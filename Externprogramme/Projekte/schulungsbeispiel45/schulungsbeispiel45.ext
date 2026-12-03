@@ -1,0 +1,61 @@
+; C 8205   Schulungsbeispiel 45   Blatt 1
+; Befehlsliste
+; Matrizenmultiplikation (UP), C = A * B, c_kl = Summe ueber j = 1 bis n1 von a_kj * b_jl
+; Bereitzustellen vom Hauptprogramm: Zelle 0001 = n1° - 1° (Spalten von A = Zeilen von B, oktal),
+; Zelle 0002 = n2° (Spalten von B, oktal), Zelle 0003 = b° (Adresse, ab der die Elemente von B stehen).
+; B zeilenweise als Gleitkommazahlen im Rechner; A als Dezimalzahlen mit SM je Zeile und BM am Ende
+; (Leser 2, je Zeile ein Satz). Ausgabe: Zeile von C ueber Schreibmaschine (9 Stellen vor, 2 nach dem
+; Komma) und als Triaden ueber den Lochbandstanzer. Das UP ist relativ zu adressieren.
+; Benoetigt die Bausteine B 2.1./8, B 5.1., B 5.2., B 4.1./5 oder B 4.1./8 und B 4.3.
+;
+;                                    ; <AC>      Bemerkungen
+;
+0000  01 4 000.
+0001  0.                             ;           Parameterzellen (werden vom HP gefüllt)
+0002  0.
+0003  0.
+0004  01 13 240.                     ;           Sicherung RS, k := 0
+0005  00 4500 030.                   ;           AW K2
+0006  00 2720 030.                   ;           Dr (WRZL)
+0007  01 54 211.                     ; 01 100 240. k := k + 1
+0010  00 7745 240.                   ;           Aufbau d. Abspeicherbef.
+0011  00 7566 025.                   ;           E (a_kj, j = 1,..., n1; SM, BM)
+0012  01 14 001.                     ;           Spr. b. Eing. v. "SM"; l := 1
+0013  0.                             ;           Rückspr. b. Eing. v. "BM"
+0014  01 3 210.
+0015  01 56 240.
+0016  01 2 220.
+0017  01 57 240.
+0020  00 7776 241.                   ; 0         C_kl := 0   j := 1
+0021  01 54 210.                     ; r+01 100 240.
+0022  01 60 240.
+0023  00 0 251.                      ; a_kj
+0024  00 7774 240.                   ;           <R3> := a_kj
+0025  01 57 211.
+0026  01 2 210.
+0027  01 57 240.
+0030  00 0 251.                      ; b_jl
+0031  00 7773 240.                   ;           <R1> := b_jl
+0032  00 7547 025.                   ;           <R1> := a_kj · b_jl
+0033  00 7553 025.                   ;           <R1> := c_kl := c_kl + a_kj · b_jl
+0034  00 7776 240.                   ;           <R2> := c_kl
+0035  01 60 211.
+0036  01 55 210.                     ; r+00 1 000. j := j + 1
+0037  01 54 220.                     ; r-01 100 240.
+0040  01 1 330.
+0041  01 21 140.                     ;           P (j <= n1)
+0042  00 4500 030.                   ;           AW K2
+0043  00 222 7561 025.               ;           Dr (c_kl)
+0044  00 4600 030.                   ;           AW K1
+0045  00 7563 025.                   ;           St (c_kl)
+0046  01 56 211.
+0047  01 55 210.                     ;           l := l + 1
+0050  01 3 220.
+0051  01 2 330.
+0052  01 5 150.                      ;           P (l <= n2)
+0053  01 14 000.
+0054  01 100 240.                    ;           Abspeicherbefehl
+0055  00 1 000.
+0056  0.
+0057  0.                             ;           Arbeitszellen
+0060  0.

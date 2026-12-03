@@ -1,0 +1,3 @@
+Ende:  | BZ=0236 AC=00000000000 AR=0300 | FE=0 FUE=0 BS=0 US=0 E=1 A=0 V1=1 V2=0
+SW-Ausgabe: 'K1 = 3\nK1 = 4\nK1 = 5\nK1 = 6\nK1 = 7\nK1 = 8\nK1 = 9\nK1 = +\nK1 = B\nK1 = D\n'
+Trommel: {'ticks': 144535, 'aufwachen': 144511, 'nachgeholte_ticks': 24, 'verspaetung_summe_ns': 691485419, 'verspaetung_max_ns': 593533, 'zugriffe': 0, 'wartezeit_summe_ticks': 0, 'rd_wr_zugriffe': 1104, 'gesperrte_schreibzugriffe': 0, 'wartezeit_summe_ticks_aufrufer': 8588}

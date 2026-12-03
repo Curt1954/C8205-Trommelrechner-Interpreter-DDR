@@ -1,0 +1,32 @@
+; C 8205   Schulungsbeispiel 37   Seite 51   Blatt 1
+; Befehlsliste
+; Vorblockeingabe und Vorblockpruefung
+;
+;                                    ; <AC>      Bemerkungen
+;
+0000  01 4 000.                      ; RS
+0001  0.                             ; -         DT-Nr._v
+0002  0.                             ; -         lfd.-Nr._v
+0003  0.                             ; -         Datum_v
+0004  01 25 240.                     ; RS        RS-Sicherung
+0005  01 26 211.                     ; 01 27240  ES (Vorblock)
+0006  + 04.                          ; "
+0007  + 65.                          ; -
+0010  01 1 211.                      ; DT-Nr._v
+0011  01 27 330.                     ; "         DT-Nr._v=DT-Nr._e
+0012  01 15 170.                     ; "
+0013  00 7777 021.                   ; 0         Stopp
+0014  01 5 000.                      ; "         Start
+0015  01 2 211.                      ; lfd.-Nr._v
+0016  01 30 330.                     ; "         lfd.-Nr._v=lfd.-Nr._e
+0017  01 21 170.                     ; "
+0020  01 13 000.                     ; "
+0021  01 3 211.                      ; Datum_v
+0022  01 31 330.                     ; "         Datum_v = Datum_e
+0023  01 25 170.                     ; "
+0024  01 13 000.                     ; "
+0025  0.                             ; "         RS
+0026  01 27 240.                     ;           Leitbefehl
+0027  0.                             ;           DT-Nr._e
+0030  0.                             ;           lfd.-Nr._e
+0031  0.                             ;           Datum_e

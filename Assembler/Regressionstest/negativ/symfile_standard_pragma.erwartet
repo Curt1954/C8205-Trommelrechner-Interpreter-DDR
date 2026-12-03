@@ -1,0 +1,3 @@
+rc 16
+stderr ;#SYMFILE3 ist nicht erlaubt: 3 ist der Standard-Namespace dieses Quelltextes
+datei-weg obj mqo test

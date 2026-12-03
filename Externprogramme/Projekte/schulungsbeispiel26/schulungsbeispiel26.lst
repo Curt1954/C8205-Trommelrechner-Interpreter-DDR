@@ -1,0 +1,30 @@
+Externbefehlseingabe 0.01-009 · Quelle: schulungsbeispiel26.ext
+
+Zeile  Rel.  Band                          Quelltext
+    1                                      ; C 8205   Schulungsbeispiel 26   Seite 35   Blatt 1
+    2                                      ; Befehlsliste
+    3                                      ; Fakturierung 1
+    4                                      ;
+    5                                      ;                                    ; <AC>      Bemerkungen
+    6                                      ;
+    7  0000  +72.                          0000  + 72.                          ; -         AWK2
+    8  0001  001170030.                    0001  00 1170 030.                   ; -         KB
+    9  0002  +73.                          0002  + 73.                          ; -         WRZL
+   10  0003  +643.                         0003  + 643.                         ; a_i       E (a_i)
+   11  0004  007773340.                    0004  00 7773 340.                   ; "         a_i = 0 ?
+   12  0005  010013170.                    0005  01 13 170.                     ; "         "
+   13  0006  +46753.                       0006  + 46753.                       ; -         De (a_i)
+   14  0007  +75.                          0007  + 75.                          ; -         Tab
+   15  0010  +253.                         0010  + 253.                         ; P_i       P_i:= a_i × p
+   16  0011  +46982.                       0011  + 46982.                       ; -         De (P_i)
+   17  0012  010002000.                    0012  01 2 000.                      ; -
+   18  0013  007777021.                    0013  00 7777 021.                   ; 0         Stopp
+
+Parameter der Externbefehle (rechtsbuendig, je Buchstabe eine Ziffer):
+  Zeile 10: +643. = M=3
+  Zeile 13: +46753. = D=7 V=5 N=3
+  Zeile 15: +253. = q=3
+  Zeile 16: +46982. = D=9 V=8 N=2
+
+0 Fehler, 0 Warnungen, Rueckgabecode 0
+Band: +72.001170030.+73.+643.007773340.010013170.+46753.+75.+253.+46982.010002000.007777021./

@@ -196,7 +196,7 @@ void stranhaengen(char *ziel, size_t groesse, const char *quelle);
 // Orte im Quelltext (mit $INCLUDE zaehlt srcLine fortlaufend ueber alle Dateien; Doku 4.14): Datei und Zeile in der Datei
 const char *qDatei(int nr);        // Dateiname zur fortlaufenden Nummer
 int qZeile(int nr);                // Zeile in dieser Datei
-const char *qOrt(int nr);          // "12" (Hauptdatei) oder "3 von 'inc/x.asm'" (eingebundene Datei), nur zum sofortigen Gebrauch
+const char *qOrt(int nr);
 int quellZeilenAnzahl(void);       // Anzahl der gelesenen Zeilen aller Dateien (fortlaufend gezaehlt)
 const char *quellZeilenText(int nr);
 

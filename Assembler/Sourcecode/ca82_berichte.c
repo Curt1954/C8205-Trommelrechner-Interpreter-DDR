@@ -1,4 +1,4 @@
-// ca82_berichte.c - Version 1.03-009 (siehe ca82_version.h)
+// ca82_berichte.c - Version 1.04-025 (siehe ca82_version.h)
 // Aufrufhilfe (Usage), Versionszeile und die Berichte nach dem Lauf: -WARN=SYM und --xref.
 // Aus ca82ass.c ausgelagert; benutzt nur die Symboltabelle (ca82_symbole.h) und ca82_standards.
 #include "ca82_standards.h"
@@ -10,7 +10,7 @@
 #include <errno.h>
 
 void printUsage(const char *programName) {
-    printf("Usage: %s -p Projektverzeichnis -s Quellcode-Datei [-o Objektdatei] [-t Testdatei] [-m Makrodatei] [-WARN=SYM,SPR,TOT,ALLE,NOSLIT] [--xref] [--makros] [--opsyms] [--ABSPR] [--no-opt] [--pass0] [--color | --no-color]\n", programName);
+    printf("Usage: %s -p Projektverzeichnis -s Quellcode-Datei [-o Objektdatei] [-t Testdatei] [-m Makrodatei] [-WARN=SYM,SPR,TOT,ALLE,NOSLIT,NOARB] [--xref] [--makros] [--QLISTE[=KURZ]] [--opsyms] [--ABSPR] [--BAUSTEIN[=Sperrdatei]] [--OHNE-ENDEKZ] [--no-opt] [--pass0] [--color | --no-color]\n", programName);
     printf("       %s -h | --help | --version\n", programName);
     printf("\n");
     printf("  -p Projektverzeichnis  Verzeichnis mit dem Quelltext; dorthin werden auch die Ausgabedateien\n");
@@ -32,12 +32,20 @@ void printUsage(const char *programName) {
     printf("                           ALLE alle drei.\n");
     printf("                           NOSLIT schaltet die (sonst immer eingeschaltete) Warnung ab, dass ein Symbol-Literal !x in einem\n");
     printf("                                Rechenausdruck steht; gehoert nicht zu ALLE.\n");
+    printf("                           NOARB schaltet die (sonst immer eingeschaltete) Warnung ab, dass ein Befehl, eine Definitionsanweisung\n");
+    printf("                                oder ein Literal Speicher ab der Relativadresse 07600 (Arbeitsbereich) belegt; gehoert nicht zu ALLE.\n");
+    printf("                                Mit ;#VERSCHIEBEGRENZE=<oktal> im Quelltext (ab 1.04-023) beginnt die Warnung an der Verschiebegrenze statt bei 07600.\n");
     printf("                         Die Meldungen stehen auch im .log (hinter der Symboltabelle).\n");
     printf("  --xref                 Gibt nach fehlerfreiem Lauf eine Querverweisliste aus: je Symbol Wert,\n");
     printf("                         Definitionszeile und alle Zeilen des Quelltexts, die es verwenden. Sie steht auch im .log.\n");
     printf("  --makros               Gibt nach fehlerfreiem Lauf die Makroliste aus: je aufgerufenem Makro die Zahl der\n");
     printf("                         Aufrufe und die Herkunft (Quelltext, c82ass.makros oder Projektdatei mit Zeile);\n");
     printf("                         dazu nicht aufgerufene Makros aus Quelltext und Projektdateien. Auch im .log.\n");
+    printf("  --QLISTE[=KURZ]        Schreibt am Ende von Pass 3 die Quellliste <name>.qlst in das Projektverzeichnis: alle Zellen nach\n");
+    printf("                         Adressen sortiert, je Zeile Marke, Operation, Operand und als Kommentar Adresse und Wort; Makroaufrufe\n");
+    printf("                         als Kommentarzeile ';+++ <Aufruf>' vor ihrer Aufloesung, Luecken als 'equ <Adresse>'. Mit --no-opt wieder\n");
+    printf("                         assemblierbar (Pruefung: testscripte/qliste_pruefen.sh). Mit --pass0 entsteht keine .qlst.\n");
+    printf("                         =KURZ: je Makroaufruf nur eine Zeile mit Zellenbereich und Zellenzahl; nur zum Lesen, nicht assemblierbar.\n");
     printf("  ;#MACRODATEI1= bis ;#MACRODATEI9=<Pfad>\n");
     printf("                         Anweisung im Quelltext (keine Option): projektspezifische Makrodatei; Pfad relativ\n");
     printf("                         zur Quelldatei. Suchreihenfolge: Quelltext, Datei 1 bis 9, c82ass.makros.\n");
@@ -47,14 +55,28 @@ void printUsage(const char *programName) {
     printf("  ;#MAKROUMORDNEN=NO     Anweisung im Quelltext (keine Option, nur einmal): schaltet die Umordnung der Makro-Rumpfbloecke ab.\n");
     printf("                         Vorgabe ist an: der Optimierer verlegt die Rumpfbloecke der Makros mit $SPEC TYP=M hinter end und\n");
     printf("                         packt sie dicht (groesste zuerst), wenn die Endadresse dadurch kleiner wird; =YES nennt die Vorgabe.\n");
+    printf("  ;#VERSCHIEBEGRENZE=<oktal>  Anweisung im Quelltext (keine Option, nur einmal): obere Grenze (exklusiv) fuer RELOC-Bloecke, Literale, Makro-Umordnung,\n");
+    printf("                         Vorgabe 07600; z. B. =07540: Bloecke, Literale und Makro-Umordnung bleiben unter 07540 (Block endet spaetestens bei 07537). Wert 0100 bis 07600.\n");
+    printf("                         Die Warnung Arbeitsbereich (-WARN=NOARB) beginnt dann ebenfalls an dieser Grenze (ab 1.04-023, auch mit --no-opt). BIS-Bausteine (ausser B 1.1): immer =07540 mit --BAUSTEIN.\n");
     printf("  ;#PRECOMMAND=<Wert>    Anweisung im Quelltext (keine Option, mehrfach erlaubt): <Wert> (Ziffern und Punkte, endet mit Punkt, z. B. 212000.) wird\n");
     printf("                         als Lochbilder vor das erste Wort des .obj-Streifens geschrieben, mehrere in der Reihenfolge des Quelltexts.\n");
-    printf("  ;#POSTCOMMAND=<Wert>   wie PRECOMMAND, aber hinter das letzte Wort, noch vor das Endekennzeichen /. Bei --ABSPR ohne Wirkung.\n");
+    printf("  ;#POSTCOMMAND=<Wert>   wie PRECOMMAND, aber hinter das letzte Wort, noch vor das Endekennzeichen /. Mit --ABSPR nicht erlaubt (Fehler).\n");
+    printf("                         Symbolform (ab 1.04-005): <KZ1><KZ2>\"Symbol\"<Operationsteil>. (z. B. 01\"anfang\"000.): das Symbol samt Anfuehrungszeichen wird durch\n");
+    printf("                         die 4 Oktalziffern seiner Adresse ersetzt (nur ein Symbolname, kein Ausdruck).\n");
+    printf("  ;#PRECOMMAND <Datei>   (ohne '=') statt <Wert> ein Dateiname: alle Zeilen der Datei sind Werte (ein Wert je Zeile, Zeilen mit ';' und leere\n");
+    printf("  ;#POSTCOMMAND <Datei>  Zeilen sind Kommentar); relativer Pfad zuerst im Verzeichnis der Quelldatei, dann im Arbeitsverzeichnis.\n");
     printf("  --opsyms               Gibt die Standardtabelle der Namen fuer Operationscodes (c82ass.opsym) aus, ohne Assemblerlauf:\n");
     printf("                         je Name Code, Triaden B-A-Z, Nummer der Einzelbefehlsuebersicht und Bedeutung.\n");
     printf("                         Im Quelltext schreibt man einen Namen mit vorangestelltem Punkt im Operationscode-Feld (.LD).\n");
     printf("  ;#OPSYM=<Pfad>         Anweisung im Quelltext (keine Option, bis 9 Zeilen): weitere Namensdatei; Pfad relativ zur Quelldatei.\n");
     printf("                         Im Quelltext selbst vereinbart  NAME: opsym <code>  einen Namen ab dieser Zeile.\n");
+    printf("  --BAUSTEIN[=Sperrdatei] Pruefung eines BIS-Bausteins (nur fuer Bausteine): ein Befehl, der eine Zelle der Sperrliste\n");
+    printf("                         (essentielle Zellen des BIS-Minimalprogramms) beschreibt, ist ein Fehler (Rueckgabecode 16); Lesen ist\n");
+    printf("                         zulaessig. Geprueft werden Operanden, die absolut adressiert sind (abs), und bei LEITADRESSE 00 die\n");
+    printf("                         belegten Zellen. Ohne Datei gilt die eingebaute Liste (17 Zellen); Datei: je Zeile <Oktaladresse> [Name].\n");
+    printf("  --OHNE-ENDEKZ          Am Ende des .obj-Streifens das Endekennzeichen / weglassen (ab 1.04-025). Fuer Bausteine, deren Hilfscode\n");
+    printf("                         mit 025 gestartet wird: das Minimalprogramm haelt danach im Stopp und liest das / nie. Immer zulaessig.\n");
+    printf("                         --BAUSTEIN ohne --OHNE-ENDEKZ gibt eine Warnung aus (kein Fehler).\n");
     printf("  --ABSPR                Statt der .obj-Datei einen absolut adressierten, binaer im R300-Code codierten\n");
     printf("                         Lochstreifen <name>.kep fuer das Kleine Eingabeprogramm (KEP) erzeugen:\n");
     printf("                         Leitbefehl <start> 240: und Worte als Dualziffern (auch --ABSOLUTPROGRAMM, --ASBPR).\n");
@@ -80,10 +102,11 @@ void printUsage(const char *programName) {
 int xrefAktiv = 0; // 1 = Aufruf mit --xref (Querverweisliste)
 int makrolisteAktiv = 0;   // 1 = Aufruf mit --makros (Makroliste und Herkunft je Aufruf im Listing)
 int warnSym = 0;   // 1 = Aufruf mit -WARN=SYM
+int warnNoArb = 0;    // 1 = Aufruf mit -WARN=NOARB: keine Warnung, wenn Speicher ab Relativadresse 07600 (ab 1.04-023: ab der Verschiebegrenze) belegt wird (ab 1.04-010)
 int warnNoSlit = 0;   // 1 = Aufruf mit -WARN=NOSLIT: keine Warnung, wenn ein Symbol-Literal !x in einem Ausdruck steht (ab 1.03-006)
 
 // Wertet alle Parameter der Form -WARN=<liste> aus. <liste> sind durch Komma getrennte Schluesselwoerter
-// (Gross-/Kleinschreibung egal): SYM, SPR, TOT, ALLE und NOSLIT.
+// (Gross-/Kleinschreibung egal): SYM, SPR, TOT, ALLE, NOSLIT und NOARB.
 void verarbeiteWarnOptionen(int argc, char *argv[]) {
     for (int i = 1; i < argc; i++) {
         if (argv[i] == NULL || !beginntOhneGrossKlein(argv[i], "-WARN=")) continue;
@@ -99,10 +122,12 @@ void verarbeiteWarnOptionen(int argc, char *argv[]) {
                 warnTot = 1;
             } else if (gleichOhneGrossKlein(wort, "NOSLIT")) {
                 warnNoSlit = 1;
+            } else if (gleichOhneGrossKlein(wort, "NOARB")) {
+                warnNoArb = 1;
             } else if (gleichOhneGrossKlein(wort, "ALLE")) {
                 warnSym = warnSpr = warnTot = 1;
             } else {
-                PRINT_WARNUNG("Unbekannter Wert '%s' bei -WARN= (erlaubt: SYM, SPR, TOT, ALLE, NOSLIT).", wort);
+                PRINT_WARNUNG("Unbekannter Wert '%s' bei -WARN= (erlaubt: SYM, SPR, TOT, ALLE, NOSLIT, NOARB).", wort);
             }
         }
     }
@@ -197,8 +222,7 @@ void pruefeUnbenutzteSymbole(void) {
 }
 // ------------------------------------------
 // Querverweisliste (--xref): je Symbol Wert, Definitionszeile und alle Zeilen, in denen der Name vorkommt.
-// Grundlage ist der Quelltext (.asm) selbst: Kommentare ab ';' werden ignoriert, Namen gelten nur als
-// ganze Woerter. Die Operanden der Makroexpansionen stehen im Listing und zaehlen deshalb mit: Ein Symbol,
+// Die Operanden der Makroexpansionen stehen im Listing und zaehlen deshalb mit: Ein Symbol,
 // das ein Makro in seinem Rumpf verwendet, gilt als verwendet in der Zeile des Makroaufrufs. Vom Assembler
 // erzeugte Symbole (Literale, Makro-Labels) stehen nicht in der Liste.
 // ------------------------------------------

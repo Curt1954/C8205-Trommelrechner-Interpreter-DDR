@@ -1,6 +1,6 @@
 ** PDF-Gestaltungsrichtlinie (Wurzeldokument für alle PDF-Ausgaben) **
 
-Version: 0.95-012
+Version: 0.95-019
 
 Dieses Dokument legt fest, nach welchen Konventionen die .md-Quelldateien dieses Projekts als
 menschenlesbare PDFs ausgegeben werden. Ziel: jede künftige PDF-Ausgabe (Knotengraph, Einzelbefehlsliste,
@@ -65,6 +65,7 @@ Was in den Zeilen steht, regelt Abschnitt 3; hier stehen Lage und Schrift. Lagen
 |---|---|---|
 | Kopfzeile, Zeile 1 | Grundlinie 38 pt vom oberen Seitenrand | 11 pt Sans Bold, Tinte |
 | Kopfzeile, Zeile 2 | Grundlinie 50 pt vom oberen Seitenrand | 8 pt Sans, Grau |
+| Kopfzeile, Zeile 2, mit Schalter `--kopf-gliederungsnummer` (6a) | statt der Legende, linksbündig, gleiche Grundlinie wie sonst die Legende | 8 pt Sans, Grau; nur die Gliederungsnummer |
 | Kopflinie | 54,5 pt vom oberen Seitenrand, Breite 0,5 pt, volle Satzbreite | Linie |
 | Inhaltsbereich (Satzspiegel) | 56 pt vom oberen bis 44 pt vom unteren Seitenrand, Breite 535,3 pt | – |
 | Fußlinie | 41 pt vom unteren Seitenrand, Breite 0,5 pt, volle Satzbreite | Linie |
@@ -73,7 +74,7 @@ Was in den Zeilen steht, regelt Abschnitt 3; hier stehen Lage und Schrift. Lagen
 - **Zeile 1 links:** „C 8205 – “ und Titel des Deckblatts (4.6); bei Kachel-PDFs folgt die Position, z. B. „Blatt 3/12 (Zeile 2/6,
   Spalte 1/2)“.
 - **Zeile 2:** genau eine Zeile, höchstens ca. 120 Zeichen. Bei redaktionellen PDFs die wichtigste Schreibweise oder Legende
-  des Dokuments; bei Wortlaut-PDFs „Quelle: <Dateiname> · im Wortlaut der Quelle“; bei Kachel-PDFs auf den Kachelseiten die
+  des Dokuments; bei Wortlaut-PDFs „Quelle: <Dateiname> · im Wortlaut der Quelle“ (mit dem Schalter `--kopf-gliederungsnummer`, 6a, statt dessen nur die Gliederungsnummer der Seite); bei Kachel-PDFs auf den Kachelseiten die
   grafische Legende der Kantenfarben (Abschnitt 5), auf den Vorspannseiten der Seitentyp („Lesehinweise“, „Referenzseiten
   Kurzcodes A-nnn“).
 - **Fußzeile links:** „C8205-Interpreter-Projekt · Stand TT.MM.JJJJ“; der Stand ist der des Deckblatts. Bei Kachel-PDFs steht
@@ -141,7 +142,7 @@ Zeilen getrennt, mit mindestens 6 Zeilen oben und 4 Zeilen unten.
 
 - **Überschriften** stehen nie allein am Seitenende. Dafür muss unter ihnen Platz bleiben: bei redaktionellen PDFs 120 pt (Ebene 1)
   und 85 pt (Ebene 2), bei Wortlaut-PDFs 60, 48 und 40 pt (Ebene 1, 2, 3), weil dort viele kurze Abschnitte folgen.
-- **Kapitel beginnen nicht grundsätzlich auf einer neuen Seite.** Die Teile eines Dokuments (Lesehinweise, Inhaltsverzeichnis,
+- **Kapitel beginnen nicht grundsätzlich auf einer neuen Seite** (Ausnahme: der Schalter `--hauptpunkt-neue-seite` für Wortlaut-PDFs, Abschnitt 6a). Die Teile eines Dokuments (Lesehinweise, Inhaltsverzeichnis,
   Referenzseiten, Inhalt) beginnen dagegen immer auf einer neuen Seite (4.4). Dokumente, deren Kapitel eigenständige
   Tabellen sind, dürfen jedes Kapitel auf einer neuen Seite beginnen (Beispiel: Knotentabellen).
 - **Abbildung und Bildunterschrift** bleiben zusammen.
@@ -364,15 +365,20 @@ ergänzt, bevor das PDF erzeugt wird.
 | `C8205-Knotentabellen_A4.pdf` | Knotentabellen | Knotentabelle und Variablentabelle T2 im Wortlaut der Quellen | REFERENZ | RECHNER UND REGELWERK |
 | `C8205-Einzelbefehlsliste_A4.pdf` | Einzelbefehlsliste | Generische Befehlsbeschreibung und vollständige Übersicht der Einzelbefehle | REFERENZ | RECHNER UND REGELWERK |
 | `C8205-Kodetabellen_A4.pdf` | Kodetabellen | Zeichenkodetabelle des C 8205: R-300-Lochstreifenkode (Tabelle 1) | REFERENZ | RECHNER UND REGELWERK |
-| `C8205-BIS_A4.pdf` | Bausteininterpretiersystem | Bausteine, Kleines Eingabeprogramm (KEP) und Minimalprogramm | BESCHREIBUNG | BIS |
+| `C8205-BIS_A4.pdf` | Interpretiersysteme | BIS FIPS FIPS-v GIPS (Sonderfall: ohne Dokumentart und ohne Kurzbeschreibung) | – | BIS |
+| `C8205-BIS_Bausteine_A4.pdf` | BIS-Bausteine | Funktionale Nachprogrammierung: Unterprogramme, Anschlusszellen, Kennzeichen und Externbefehle der 19 Bausteine | REFERENZ | BIS |
+| `C8205-BIS_Minimalprogramm_Anforderungen_A4.pdf` | BIS-Minimalprogramm: Anforderungen | Festlegungen, Belegung, Unterprogramme, Kennzeichen, Eingabe und Zeichentabellen des Minimalprogramms | REFERENZ | BIS |
 | `C8205-Assemblerdokumentation_A4.pdf` | Assemblerdokumentation | Cross-Assembler c82ass: Installation, Sprachdefinition, Anweisungen, Makros und Compilierungsbeispiel | BESCHREIBUNG | ASSEMBLER |
 | `C8205-Standardmakros_A4.pdf` | Standardmakros | Makros aus c82ass.makros nach Themen: Aufrufparameter, Wirkung und Mehrfachaufruf | REFERENZ | ASSEMBLER |
 | `C8205-ZT_Makros_A4.pdf` | ZT-Makros | Makros aus macro_zt_loader.macro: Aufrufparameter, Wirkung, Mehrfachaufruf und Spezifikationszeile | REFERENZ | ASSEMBLER |
-| `C8205-Projektstruktur_A4.pdf` | Projektstruktur | Verzeichnisse, Skripte und erzeugte Dateien des Gesamtprojekts: welcher Pfad wofür zuständig ist | RICHTLINIE | GESAMTPROJEKT |
 | `C8205-PDF_Gestaltungsrichtlinie_A4.pdf` | PDF-Gestaltungsrichtlinie | Seitenformat, Folgeseiten, Deckblatt, Farben und Kachelung aller PDF-Ausgaben | RICHTLINIE | GESAMTPROJEKT |
-| `C8205-Testuebersicht_A4.pdf` | Testübersicht | Alle Tests mit Inhalt, Geräte- und Vergleichsdateien und zugehörigem ASM-Quelltext | REFERENZ | INTERPRETER |
 | `C8205-PDF_Gestaltungsrichtlinie_A4.pdf` | PDF-Gestaltungsrichtlinie | Seitenformat, Folgeseiten, Deckblatt, Farben und Kachelung aller PDF-Ausgaben | RICHTLINIE | GESAMTPROJEKT |
 
+- `C8205-BIS_Bausteine_A4.pdf` (Einzelfallentscheidung zu 1 und 2): Die Bausteintabelle der Quelle hat sieben Spalten, deren Zellen mit `<br>`
+  mehrere einander zugeordnete Zeilen tragen. Im Hochformat bei 8,5 pt bricht dabei entweder ein Wort der Kopfzeile, oder ein Umbruch
+  in einer Spalte verschiebt die Zuordnung der übrigen. `erzeuge_bis_bausteine_pdf.py` setzt deshalb jede Zeile einer Zelle als eigene
+  Tabellenzeile (Nr. und Stichworte einmal je Baustein, verbunden; Trennlinie zwischen den Bausteinen) und die Tabelle in DejaVu Sans
+  Condensed (gleiche Familie, 8,5 pt). Querformat kennt `md2pdf.py` nicht. Die Änderung gilt nur für dieses PDF.
 - Bei Kachel-PDFs (`Knotengraph`) steht zusätzlich die Zeile „Layoutraster“ im Angabenblock; Lesereihenfolge, Kurzcodes,
   Konnektoren und die Legenden der Knoten-, Symbol- und Kantentypen stehen auf Seite 2 (4.4).
 
@@ -451,6 +457,17 @@ nach Abschnitt 2 ohnehin DejaVu Sans):
   Mindestbreite (~30 pt bei 8,5 pt Schrift), sonst brechen kurze Spalten (Nr., einzelne Codes) mitten
   im Inhalt um. Kommagetrennte Listen ohne Leerzeichen ("0,1,2,3") vor dem Rendern mit Leerzeichen nach
   jedem Komma versehen, sonst kein Umbruchpunkt vorhanden.
+- **Hauptpunkte auf neuer Seite (Schalter, Vorgabe aus):** `md2pdf.py --hauptpunkt-neue-seite` (Parameter `convert(..., hauptpunkt_neue_seite=True)`)
+  lässt jede Überschrift der Ebene 1 des Inhaltsverzeichnisses (`## ` der Quelle) auf einer neuen Seite beginnen; steht sie schon am
+  Seitenanfang, entsteht keine Leerseite. Kopfzeile 2 bleibt davon unberührt (siehe den nächsten Punkt).
+  Eingeschaltet für `C8205-BIS_A4.pdf` (`erzeuge_bis_pdf.py`); alle übrigen PDFs setzen den Schalter nicht.
+- **Gliederungsnummer im Kopf (Schalter, Vorgabe aus):** `md2pdf.py --kopf-gliederungsnummer` (Parameter `convert(..., kopf_gliederungsnummer=True)`)
+  ersetzt die Legende der Kopfzeile 2 („Quelle: <Dateiname> · im Wortlaut der Quelle“) durch **nur** die Gliederungsnummer der Seite
+  (z. B. „2.2.7a“, kein weiterer Text). Maßgeblich ist der Abschnitt, der am Seitenanfang gilt: beginnt die Seite mit einer Überschrift,
+  deren Nummer; sonst die Nummer der zuletzt begonnenen Überschrift (Fortsetzungsseiten tragen sie weiter). Die Nummer ist der
+  führende Nummernteil der Überschrift (`1`, `2.1`, `2.2.7a`). Vor der ersten Überschrift (Deckblatt-Folgeseiten, Inhaltsverzeichnis,
+  Vorspann) bleibt die Zeile leer. Eingeschaltet für `C8205-BIS_A4.pdf` (`erzeuge_bis_pdf.py`, zusammen mit `--hauptpunkt-neue-seite`);
+  alle übrigen PDFs setzen den Schalter nicht.
 - **Abbildungen:** Eine Zeile `![Bildunterschrift](abbildungen/Datei.png)` (Pfad relativ zur .md-Datei) setzt `md2pdf.py`
   als Abbildung mit Bildunterschrift (`pdflib.bild`): linksbündig, Bildunterschrift nach 3a.2, Abbildung und Bildunterschrift
   zusammen (3a.6). Folgt unmittelbar ein Absatz, der nur aus einer kursiven Zeile `*Abbildung N: ...*` besteht (so zeigt
@@ -488,6 +505,13 @@ entfällt er). Bisher (die Reihenfolge mehrerer Quellen ist die Reihenfolge auf 
   `PDF/pdf-layout-scripte/erzeuge_ueberblick_gesamtaufbau_pdf.py`, das `md2pdf.py` aufruft; das Blockschaltbild (`abbildungen/C8205-Abb-Blockschaltbild.svg`)
   setzt das Skript selbst als Vektorgrafik, weil `pdflib.bild` nur Rasterbilder kennt)
 - `C8205-BIS_A4.pdf` (Quelle: C8205-Interpreter-BIS.md; Fließtext und Tabellen nach Abschnitt 6a, ohne Kachelung)
+- `C8205-BIS_Bausteine_A4.pdf` (Quelle: `Bausteininterpretiersystem BIS/markdown-dateien/Funktionale Nachprogrammierung BIS-Bausteine.md`; Wortlaut nach
+  Abschnitt 6a, erzeugt mit `Bausteininterpretiersystem BIS/markdown-dateien/pdf-layout-scripte/erzeuge_bis_bausteine_pdf.py`, das `md2pdf.py` aufruft;
+  Besonderheit der Tabelle: Abschnitt 4.6)
+- `C8205-BIS_Minimalprogramm_Anforderungen_A4.pdf` (Quelle: `Bausteininterpretiersystem BIS/markdown-dateien/Aufgabenstellung_BIS-Minimalprogramm.md`;
+  Wortlaut nach Abschnitt 6a, erzeugt mit `Bausteininterpretiersystem BIS/markdown-dateien/pdf-layout-scripte/erzeuge_bis_minimalprogramm_anforderungen_pdf.py`,
+  das `md2pdf.py` aufruft; ohne Versionsfilter, weil die Quelle keine Versionshinweise im Sinne des Filters enthält; die Zeile `Status:` der Quelle
+  setzt das Skript in einer temporären Kopie als eigenen Absatz)
 - `C8205-Durchfuehrung_eines_Tests_A4.pdf` (Quelle: C8205-Interpreter-Durchführung_eines_Tests.md; Wortlaut nach
   Abschnitt 6a, erzeugt mit `PDF/pdf-layout-scripte/erzeuge_durchfuehrung_pdf.py`, das `md2pdf.py` aufruft)
 - `C8205-GRAFIK_Beschreibung_A4.pdf` (Quelle: C8205-Interpreter-GRAFIK_Beschreibung.md; Wortlaut nach
@@ -509,9 +533,5 @@ entfällt er). Bisher (die Reihenfolge mehrerer Quellen ist die Reihenfolge auf 
 - `C8205-Testhandbuch_A4.pdf` (redaktionell; Quelle: C8205-Interpreter-Durchführung_eines_Tests.md)
 - `C8205-Assemblerdokumentation_A4.pdf` (Quelle: C8205_Assembler_Dokumentation.md; Wortlaut nach Abschnitt 6a, erzeugt
   mit `PDF/pdf-layout-scripte/md2pdf.py`; liegt in `Assembler/Dokumentation/` neben der .md)
-- `C8205-Projektstruktur_A4.pdf` (Quelle: C8205-Projektstruktur.md; Wortlaut nach Abschnitt 6a, erzeugt mit
-  `PDF/pdf-layout-scripte/erzeuge_projektstruktur_pdf.py`, das `md2pdf.py` aufruft)
 - `C8205-PDF_Gestaltungsrichtlinie_A4.pdf` (Quelle: C8205-Interpreter-PDF.md, diese Datei; Wortlaut nach Abschnitt 6a, erzeugt
   mit `PDF/pdf-layout-scripte/md2pdf.py`)
-- `C8205-Testuebersicht_A4.pdf` (Quelle: `Testausfuehrungen/test_tabelle.md`, von `Testausfuehrungen/test_tabelle.py` aus `Tests/` und `Assembler/` erzeugt; Tabelle nach
-  Abschnitt 3a.3, erzeugt mit `Testausfuehrungen/pdf-layout-scripte/erzeuge_testuebersicht_pdf.py`, das weder `md2pdf.py` noch `pdflib` braucht; liegt in `Testausfuehrungen/`)

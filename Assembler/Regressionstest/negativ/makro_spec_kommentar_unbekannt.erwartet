@@ -1,0 +1,5 @@
+rc 16
+stderr Unbekannter Parametername $unbekannt
+nicht-stderr Parametername $SPEC
+datei-weg obj mqo test
+escape-weg

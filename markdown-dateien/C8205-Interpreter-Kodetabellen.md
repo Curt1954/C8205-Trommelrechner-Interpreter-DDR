@@ -1,6 +1,6 @@
 # Kodetabellen
 
-Version: 0.95-004
+Version: 0.95-005
 
 Die Zeichenkode-Tabellen des C 8205: R 300-Lochstreifenkode (Tabelle 1) und externer R 300-Code (Tabelle 2).
 
@@ -213,8 +213,8 @@ dort beschrieben.
   (Lochstreifenleser A0 und A4).
 - **"ZV" und "BM" (Zeilen 52 und 53):** Zeilenvorschub und Blockmarke (Ergänzung des Projektinhabers vom 11.10.2026). **Bezeichnung:** Dasselbe Zeichen heißt in Tabelle 2 (Zeile 59, Vorlage) "ZL" (Zeilenschaltung; das "ZL" steckt auch in "WRZL" = Wagenrücklauf und Zeilenschaltung). "ZV" und "ZL" sind zwei Namen für ein Zeichen: Zeilenvorschub ohne Wagenrücklauf, Eingabeadresse 72, ohne Sprung-Umstellung. Dieses Dokument verwendet "ZV" für Tabelle 1 und "ZL" nur in Tabelle 2, wo die Vorlage unverändert bleibt; im Programm (Zeichentabelle in `c8205_interp.py`) und in den Testdateien heißt es "ZV". Beide haben die Eingabeadresse 72 und unterscheiden sich
   im Lochbild (ZV v u p 8 2, BM w v u 8 2) und in der Sprung-Umstellung (ZV nein, BM ja). Ein Eingabebefehl springt also bei BM, bei ZV nicht; ein ZV wirkt wie jedes
-  Zeichen ohne Sprung-Umstellung (die Tabellenzelle wird als Datum gelesen). Nach den "Bemerkungen zur Eingabe" (BIS-2.2.1a) ist ein ZV zwischen zwei Zahlen im 8-Kanal-Code
-  anschließend mit ZR zu löschen. BM ist im R 300-Code Schlusszeichen (BIS-2.2.9). Das Schreibwerk gibt weder ZV noch BM aus; der Stanzer gibt beide aus.
+  Zeichen ohne Sprung-Umstellung (die Tabellenzelle wird als Datum gelesen). Nach den "Bemerkungen zur Eingabe" ist ein ZV zwischen zwei Zahlen im 8-Kanal-Code
+  anschließend mit ZR zu löschen. BM ist im R 300-Code Schlusszeichen. Das Schreibwerk gibt weder ZV noch BM aus; der Stanzer gibt beide aus.
 - **"Transport" (Zeile 54):** Relikt aus noch früheren Zeiten, nie
  benutzt. Der tatsächliche Transport heißt "Transport Vorspann" und hat
  keine Datenlochung, nur die kleine Transportlochung (Lochstreifenleser A4). Bei der Eingabe wird das
@@ -248,7 +248,7 @@ dort beschrieben.
 8. **ZV und BM (Zeilen 52 und 53):** Beide Zeichen fehlten bis dahin in Tabelle 1. Der Projektinhaber hat sie ergänzt: gleiche Eingabeadresse 72, aber ZV ohne und BM mit
  Sprung-Umstellung (1.3, 1.6). Das Lochbild unterscheidet sie (ZV Spur p, BM Spur w). Im Minimalprogramm sind die Eingabetabellenzellen von 072 null: In der
  Kennzeicheneingabe führen beide Zeichen zum Sprung nach 0000 (BM springt, ZV liest eine 0 und fällt in die Fehlerprüfung); in der Adresseneingabe springt BM nach 0000,
- während ZV wie die Ziffer 0 zählt (anschließend mit ZR zu löschen, BIS-2.2.1a). In der Programmstück-Eingabe ist BM neben ":" Schlusszeichen.
+ während ZV wie die Ziffer 0 zählt (anschließend mit ZR zu löschen). In der Programmstück-Eingabe ist BM neben ":" Schlusszeichen.
 
 ### 1.8 Verprobung mit dem kleinen Eingabeprogramm (KEP)
 

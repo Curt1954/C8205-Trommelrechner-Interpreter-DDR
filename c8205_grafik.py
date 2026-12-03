@@ -44,7 +44,7 @@ from grafik_geraete import GrafikLeser, GrafikStanzer, pruefe_verschieden
 from grafik_debuglog import log
 from grafik_haltzeit import HaltZeit, FEHLER, EA, SCHRITT, SCHRITT_ENDE
 
-VERSION_GRAFIK = 'G4-027'      # G4-026 (08.11.2026): ohne Pult-Fenster (--ohne-fenster, --entwickler-tasten, --entwickler-k0) Netz-Ein automatisch am Anfang, Netz-Aus automatisch nach 15 s ohne Befehlsgrenze (NetzAutoAus; kein neuer Schalter; Rueckgabecode dann 0 statt 8); G4-025 (08.11.2026): abschaltbare Taktmitschrift --taktprotokoll DATEI [--takt-max N] (grafik_takt.py TP-001, grafik_trommel.py G5-002; nur --trommelzeit echt/schnell; ohne Schalter Verhalten unveraendert; Knotenablauf unveraendert, daher kein Nachziehen in c8205_interp.py); G4-024 (07.11.2026): Leserton je Lesertyp (--LS-LESER-TYP=FS751 spielt ton/sw_toene/ls_fs751_*.wav, grafik_geraeteton.py G4-007); G4-023 (30.10.2026): Tasten im Halt (H) ohne aktiven 011: nur Klang, nichts gepuffert, vorgepufferte verfallen (grafik_sw.py G4-011); G4-022 (30.10.2026): Schalter --LS-LESER-TYP=303|FS751 (Lesetempo 130 bzw. 750 Zeichen/s, beide Leser; Ton ab G4-024 je Typ; grafik_geraeteton.py G4-006); G4-021 (29.10.2026): Vorzustand des SW nach dem Einschalten ist KB (grafik_sw.py G4-010, Festlegung des Projektinhabers); G4-020 (28.10.2026): Hilfetext --C8205Z: Anwahl 5d00 030 waehlt ZT d (0..3); G4-019 (27.10.2026): G stellt den Kanal der eingerasteten Kanaltaste ein (nicht immer K0; Rechner.kanaltaste); G4-018 (27.10.2026): Tastengeraeusche des Pults (grafik_pultton.py G4-001, ton/pult_toene/, Gruppe Pult von --TON), kein Loslass-Ton; G4-017 (27.10.2026): Tempo, Knotengraph beim Start in eine Tabelle uebersetzt (Rechner._baue_plan; exec_node fuer Normalknoten ohne Neuaufloesung, Sonderfaelle in exec_node_lang, Ausgabe-Halt in _ausgabe_halt), Verhalten unveraendert; G4-016 (26.10.2026): R nach H im Eingabe-Halt und anschliessenden E-Schritten setzt nicht mehr im alten Eingabeknoten fort, sondern beim aufgestellten BR (lauf(): wiederaufnahme nur ohne aufgestellten BR); G4-015 (26.10.2026): Grenze 18 000 000 ms = 5 Stunden = 18 000 000 000 Knoten (Auftrag: GRAFIK muss 5 Stunden am Stueck laufen); G4-014 (26.10.2026): Knotenlimit zeitbezogen (KNOTEN_JE_MS = 1000 Knoten je ms, Grenze MAX_ZEIT_MS = 1 000 000 ms = 1 000 000 000 Knoten je lauf()); G4-013 (25.10.2026): Schalter --C8205Z (Zusatztrommeln des C 8205Z ueber das C-Modul zt_modul, grafik_zt.py); G4-012 (23.10.2026): nur Hilfetext von --trommelzeit (kein 'Entwurf' mehr; Inhalt wie G4-011); G4-011 (22.10.2026): Selektor SW laesst die Schreibwerkzeit still weiterlaufen (Schreibwerk G4-004); G4-010 (22.10.2026): Schreibwerk laeuft asynchron (G4-003), Warten auf das beschaeftigte Schreibwerk = E/A-Halt; G4-009 (22.10.2026): virtuelle Trommelzeit (--trommelzeit); G4-008 G4-008 (22.10.2026): Leserton nach dem Benutzen des Lesers (LeserTon G4-005: Einzelton, Dauerton, Aus nach LS_AUS_S); G4-007 (21.10.2026): nur Kopfkommentar, Standardannahmen (1) bis (3) als bestaetigt vermerkt (OP-13), kein Verhalten geaendert; G4-006 (21.10.2026): OP-20 (E nach Abbruch des E-Schritts im Eingabe-Halt wieder wirksam); G4-005: OP-10, OP-11 (AR-Lampen bei E+, G bei gehaltenem E); G4-004: Haltzeit im Einzelschritt (HZ-004)
+VERSION_GRAFIK = 'G4-030'      # G4-030 (24.11.2026): Schalter --NETZ-EIN klickt im Pult-Fenster automatisch auf den Netzschalter (Schluesselschalter), danach laeuft alles grafisch normal (nur c8205_grafik.py, pult_betrieb). G4-029 (18.11.2026): Netz-Aus schiebt alle Lochstreifen, die noch in den Lesern sind, in den LOCHSTREIFENKORB (leser_in_den_korb). G4-028 (18.11.2026): HW-Check zeigt den AC bei BR=Ladebefehl (211) richtig (Stand NACH dem Befehl): ac_vorschau/hw_stand/hw_befehlsgrenze (HW-009, HW-010) stehen jetzt in DIESER Datei (c8205_grafik.py im Projektstamm; vorher nur in einer Kopie unter grafik-interpreter-module/, die der Start nie lud, Titel 'c8205_grafik.py zu alt'); Knotenablauf unveraendert; G4-027 (Stand davor); G4-026 (08.11.2026): ohne Pult-Fenster (--ohne-fenster, --entwickler-tasten, --entwickler-k0) Netz-Ein automatisch am Anfang, Netz-Aus automatisch nach 15 s ohne Befehlsgrenze (NetzAutoAus; kein neuer Schalter; Rueckgabecode dann 0 statt 8); G4-025 (08.11.2026): abschaltbare Taktmitschrift --taktprotokoll DATEI [--takt-max N] (grafik_takt.py TP-001, grafik_trommel.py G5-002; nur --trommelzeit echt/schnell; ohne Schalter Verhalten unveraendert; Knotenablauf unveraendert, daher kein Nachziehen in c8205_interp.py); G4-024 (07.11.2026): Leserton je Lesertyp (--LS-LESER-TYP=FS751 spielt ton/sw_toene/ls_fs751_*.wav, grafik_geraeteton.py G4-007); G4-023 (30.10.2026): Tasten im Halt (H) ohne aktiven 011: nur Klang, nichts gepuffert, vorgepufferte verfallen (grafik_sw.py G4-011); G4-022 (30.10.2026): Schalter --LS-LESER-TYP=303|FS751 (Lesetempo 130 bzw. 750 Zeichen/s, beide Leser; Ton ab G4-024 je Typ; grafik_geraeteton.py G4-006); G4-021 (29.10.2026): Vorzustand des SW nach dem Einschalten ist KB (grafik_sw.py G4-010, Festlegung des Projektinhabers); G4-020 (28.10.2026): Hilfetext --C8205Z: Anwahl 5d00 030 waehlt ZT d (0..3); G4-019 (27.10.2026): G stellt den Kanal der eingerasteten Kanaltaste ein (nicht immer K0; Rechner.kanaltaste); G4-018 (27.10.2026): Tastengeraeusche des Pults (grafik_pultton.py G4-001, ton/pult_toene/, Gruppe Pult von --TON), kein Loslass-Ton; G4-017 (27.10.2026): Tempo, Knotengraph beim Start in eine Tabelle uebersetzt (Rechner._baue_plan; exec_node fuer Normalknoten ohne Neuaufloesung, Sonderfaelle in exec_node_lang, Ausgabe-Halt in _ausgabe_halt), Verhalten unveraendert; G4-016 (26.10.2026): R nach H im Eingabe-Halt und anschliessenden E-Schritten setzt nicht mehr im alten Eingabeknoten fort, sondern beim aufgestellten BR (lauf(): wiederaufnahme nur ohne aufgestellten BR); G4-015 (26.10.2026): Grenze 18 000 000 ms = 5 Stunden = 18 000 000 000 Knoten (Auftrag: GRAFIK muss 5 Stunden am Stueck laufen); G4-014 (26.10.2026): Knotenlimit zeitbezogen (KNOTEN_JE_MS = 1000 Knoten je ms, Grenze MAX_ZEIT_MS = 1 000 000 ms = 1 000 000 000 Knoten je lauf()); G4-013 (25.10.2026): Schalter --C8205Z (Zusatztrommeln des C 8205Z ueber das C-Modul zt_modul, grafik_zt.py); G4-012 (23.10.2026): nur Hilfetext von --trommelzeit (kein 'Entwurf' mehr; Inhalt wie G4-011); G4-011 (22.10.2026): Selektor SW laesst die Schreibwerkzeit still weiterlaufen (Schreibwerk G4-004); G4-010 (22.10.2026): Schreibwerk laeuft asynchron (G4-003), Warten auf das beschaeftigte Schreibwerk = E/A-Halt; G4-009 (22.10.2026): virtuelle Trommelzeit (--trommelzeit); G4-008 G4-008 (22.10.2026): Leserton nach dem Benutzen des Lesers (LeserTon G4-005: Einzelton, Dauerton, Aus nach LS_AUS_S); G4-007 (21.10.2026): nur Kopfkommentar, Standardannahmen (1) bis (3) als bestaetigt vermerkt (OP-13), kein Verhalten geaendert; G4-006 (21.10.2026): OP-20 (E nach Abbruch des E-Schritts im Eingabe-Halt wieder wirksam); G4-005: OP-10, OP-11 (AR-Lampen bei E+, G bei gehaltenem E); G4-004: Haltzeit im Einzelschritt (HZ-004)
 SPUR_STANDARD = 'c8205_pult_klickspur.txt'
 RC_OK, RC_ABBRUCH, RC_START = 0, 8, 16
 
@@ -187,6 +187,7 @@ class Rechner:
         self._schritt = False                 # True, solange leerlauf() eine vorgemerkte Taste (E) ausfuehrt
         self.beobachter_befehl = None         # Stufe 2: Lampen (wird an der Befehlsgrenze und beim Halt aufgerufen)
         self.beobachter_halt = None
+        self._hw_letzt = None                 # HW-010: letzter zusammengehoeriger Stand fuer das HW-Check-Fenster
 
     # ------------------------------------------------------------------------------------------------------------
     # Knotenausfuehrung (KOPIE aus lauf() in c8205_interp.py)
@@ -373,6 +374,108 @@ class Rechner:
             self.zeilen.append(f'K{node:03d} {fe}')
             raise LaufFehler(fe)
         return out
+
+    def ac_vorschau(self):
+        """HW-009: AC nach Phase IV des Befehls, der nach E in BR steht (Halt vor Knoten 019), nur fuer die Anzeige im HW-Check. Der Befehl wird auf einer
+        Kopie der Maschine (Trommel nur lesend mit Ueberlagerung, keine Geraete) ueber Knoten 19 ... bis zum Eintritt in Phase I (Knoten 2) durchgerechnet;
+        der echte Rechner bleibt unberuehrt. None, wenn nicht anwendbar (Lauf, Halt, G, E gehalten) oder nicht rechenbar (Ein-/Ausgabe, Fehler)."""
+        import copy
+        m = self.m
+        if self.laeuft or self._schritt or m.halted or m.vor_phase2 or m.bz_g or not m.br_aufgestellt or m.vor_phase1:
+            return None
+        schluessel = (m.BZ, m.AR, m.OR, m.adr, m.AC, m.fl.get('FUE'), m.fl.get('V1'), m.fl.get('V2'))
+        alt = getattr(self, '_vorschau_cache', None)
+        if alt is not None and alt[0] == schluessel:
+            return alt[1]
+        wert = None
+        if not self._sperre.acquire(False):
+            return None
+        try:
+            basis = m.trommel
+            lesen = getattr(basis, 'einblick', None) or (lambda a: basis.T.lesen(a) & MASK33)
+
+            class _Ueber:
+                def __init__(self):
+                    self.d = {}
+                def rd(self, a):
+                    a &= MASK12
+                    return self.d[a] if a in self.d else lesen(a) & MASK33
+                def wr(self, a, v):
+                    self.d[a & MASK12] = v & MASK33
+
+            c = copy.copy(m)
+            c.__dict__['haltuhr'] = None
+            c.__dict__['_halted'] = False
+            c.fl = dict(m.fl)
+            c.trommel = _Ueber()
+            c.k0 = c.sw_datei = c.stanzer = None
+            c.zt = None
+            c.leser = {1: None, 2: None}
+            c.log = lambda t: None
+            plan = self._plan
+            node, schritte = 19, 0
+            while node not in (1, 2, 3, 4, 5, 6, 7, 8):      # ab Phase I/II (Knoten 1 bis 8) ist Phase IV zu Ende
+                schritte += 1
+                if schritte > 500:
+                    raise RuntimeError('Vorschau: zu viele Knoten')
+                art, f, out, falsch, sonder, ziel, _b = plan[node]
+                if art in (_K_KON, _K_KON63):
+                    nxt = ziel
+                elif art == _K_PHA:
+                    nxt = out
+                elif art == _K_PHA4:
+                    c.zaehler = 0
+                    c.start_sek = sektor(c.AR)
+                    nxt = out
+                elif art == _K_ANW and f is not None:
+                    f(c)
+                    nxt = out
+                elif art == _K_TST and f is not None:
+                    nxt = out if f(c) else falsch
+                else:
+                    raise RuntimeError('Vorschau: Knoten nicht rechenbar')
+                if c.__dict__.get('_halted') or nxt is None:
+                    break
+                node = nxt
+            wert = c.AC & MASK33
+        except BaseException as e:
+            if isinstance(e, (KeyboardInterrupt, SystemExit)):
+                raise
+            wert = None
+        finally:
+            self._sperre.release()
+        self._vorschau_cache = (schluessel, wert)
+        return wert
+
+    def _hw_bilden(self, vorschau):
+        """HW-010: ein zusammengehoeriger Satz (BZ, BR-Adressteil, OR, AR, AC) als unveraenderliches Tupel: Stand NACH der Abarbeitung eines Befehls,
+        vor dem Weiterschalten. vorschau=True: AC aus ac_vorschau() (Phase IV des Befehls in BR vorausgerechnet), sonst der Registerinhalt."""
+        from grafik_hwcheck import bz_anzeige
+        m = self.m
+        ac = self.ac_vorschau() if vorschau else None
+        return (bz_anzeige(m), m.adr & MASK12, m.OR & 0o777, m.AR & MASK12, (ac if ac is not None else m.AC) & MASK33)
+
+    def hw_befehlsgrenze(self, _r=None):
+        """Beobachter an der Befehlsgrenze (Lauf mit R): Stand nach dem vorigen Befehl in den Puffer (HW-010)."""
+        self._hw_letzt = self._hw_bilden(False)
+
+    def hw_stand(self):
+        """Puffer fuer das HW-Check-Fenster (HW-010, aus dem Fenster-Thread aufgerufen). Steht der Rechner still (kein Lauf, kein E-Schritt, Sperre frei),
+        wird der Stand frisch gebildet, sonst gilt der zuletzt veroeffentlichte, in sich stimmige Stand: das Fenster mischt nie Werte
+        verschiedener Zeitpunkte. None, solange noch nichts veroeffentlicht ist."""
+        if self.laeuft or self._schritt or not self._sperre.acquire(False):
+            return self._hw_letzt
+        try:
+            if self.laeuft or self._schritt:
+                return self._hw_letzt
+            if self.m.vor_phase2 and self._hw_letzt is not None:
+                return self._hw_letzt                 # E gedrueckt (Phase IV und I sind gelaufen, Phase II steht noch aus): Registerstand gehoert zu keinem Befehl
+            self._hw_letzt = self._hw_bilden(True)
+        except Exception:
+            pass
+        finally:
+            self._sperre.release()
+        return self._hw_letzt
 
     def ar_lampen(self):
         """Wert der Lampenreihe AR am Pult (OP-10, entschieden 21.10.2026). E+ ohne M, solange E gehalten ist (Phase IV und I sind gelaufen,
@@ -1001,6 +1104,25 @@ def richte_geraete_ein(r, leser1=None, leser2=None, stanzer1=None):
         r.m.stanzer = GrafikStanzer(stanzer1)
 
 
+def leser_in_den_korb(r, ausgabe=None):
+    """G4-029 (Netz-Aus): Nach dem Ausschalten wandern alle Lochstreifen, die noch in einem Leser sind (teilgelesene und wartende
+    Dateien), in den LOCHSTREIFENKORB des jeweiligen Leserordners (GrafikLeser.alle_in_den_korb). Fehler brechen das Ausschalten nicht ab,
+    sie werden als WARNUNG gemeldet. Nicht bei X am Fenster und nicht bei Strg+C (Abbruch). Rueckgabe: Zahl der verschobenen Dateien."""
+    ausgabe = ausgabe or (lambda z: print(z, file=sys.stderr, flush=True))
+    gesamt = 0
+    for k in sorted(getattr(r.m, 'leser', {})):
+        le = r.m.leser[k]
+        if le is None or not hasattr(le, 'alle_in_den_korb'):
+            continue
+        verschoben, fehler = le.alle_in_den_korb()
+        gesamt += len(verschoben)
+        if verschoben:
+            ausgabe(f'Netz aus: Leser {k}: {len(verschoben)} Lochstreifen in den LOCHSTREIFENKORB verschoben ({", ".join(verschoben)})')
+        for f in fehler:
+            ausgabe(f'WARNUNG: Leser {k}: Lochstreifen nicht in den LOCHSTREIFENKORB verschoben: {f}')
+    return gesamt
+
+
 def rechner_schleife(r, stop):
     """Rumpf des Rechner-Threads im Fenster-Betrieb: Tasten (auch E) werden NUR hier ausgefuehrt; eine Ausnahme beendet den Thread nicht
     (sonst waere das Pult tot)."""
@@ -1041,7 +1163,7 @@ def pult_betrieb(r, args, here):
     """Stufe 2: Pult-Fenster im Hauptthread, Rechner in einem eigenen Thread (laeuft erst nach dem Hochlauf, B gruen)."""
     try:
         import tkinter  # noqa: F401
-        from grafik_pult import PultSteuerung, HOCHLAUF_S, AUSLAUF_S, ENDE
+        from grafik_pult import PultSteuerung, HOCHLAUF_S, AUSLAUF_S, ENDE, AUS
         from grafik_pult_fenster import PultFenster
     except ImportError as e:
         print(f'\nFEHLER: Pult-Fenster nicht moeglich (Tkinter fehlt? {e}). '
@@ -1182,6 +1304,10 @@ def pult_betrieb(r, args, here):
     if getattr(args, 'HWCHECK', False):
         try:
             from grafik_hwcheck import HwCheckFenster
+            r.m.ac_vorschau = r.ac_vorschau
+            r.m.hw_stand = r.hw_stand
+            _alt_beob = r.beobachter_befehl
+            r.beobachter_befehl = (lambda rr, _a=_alt_beob: (_a(rr) if _a else None, r.hw_befehlsgrenze(rr))[0])
             fenster.zusatz.append(HwCheckFenster(fenster.root, r.m))
         except Exception as e:                      # das Pult bleibt bedienbar, auch wenn das Zusatzfenster nicht geht
             print(f'\nWARNUNG: HW-Check-Fenster nicht moeglich: {type(e).__name__}: {e}', file=sys.stderr)
@@ -1230,6 +1356,13 @@ def pult_betrieb(r, args, here):
         except TM.SenkeAusfall as e:
             ton_ausfall.append(str(e))
             durch_x.append(1)
+    if getattr(args, 'netz_ein', False) and args.wiedergabe_ereignisse is None:
+        # G4-030: ein echter Klick auf den Netzschalter, im Tk-Thread kurz nach dem Start der Hauptschleife (wie ein Mausklick: Klickton,
+        # Aufzeichnung, Hochlauf mit B rot). Bei --WIEDERGABE entfaellt er, die Klickspur enthaelt den Netzklick selbst.
+        def netz_ein_klick():
+            if st.netz == AUS:                      # nur einschalten: ein Klick bei laufendem Netz wuerde ausschalten
+                st.klick('NETZ', time.monotonic())
+        fenster.root.after(300, netz_ein_klick)
     try:
         fenster.starten()
     except KeyboardInterrupt:
@@ -1254,6 +1387,7 @@ def pult_betrieb(r, args, here):
     if durch_x:
         print('\nABBRUCH durch den Benutzer (Fenster geschlossen oder Strg+C)', file=sys.stderr)
         return RC_ABBRUCH
+    leser_in_den_korb(r)                    # G4-029: regulaeres Netz-Aus (Schluesselschalter): Lochstreifen aus den Lesern in den Korb
     return RC_OK
 
 
@@ -1276,7 +1410,7 @@ NETZ_AUS_NACH_S = 15.0       # G4-026: ohne Pult-Fenster schaltet GRAFIK das Net
 class NetzAutoAus(threading.Thread):
     """G4-026: Netz-Aus-Automatik fuer --ohne-fenster/--entwickler-tasten. Beobachtet die Befehlsgrenzen des Rechners (beobachter_befehl).
     Ist der Rechner NETZ_AUS_NACH_S Sekunden lang an keiner Befehlsgrenze mehr vorbeigekommen, beendet sie jedes Warten (Rechner.abbrechen,
-    Leser abbrechen: eine teilgelesene Datei bleibt im Ordner, wie bei Netz-Aus am Pult). Der Treiber meldet das dann als Netz-Aus, nicht als Strg+C."""
+    Leser abbrechen; der Treiber schiebt danach alle Lochstreifen der Leser in den LOCHSTREIFENKORB, G4-029, wie bei Netz-Aus am Pult). Der Treiber meldet das dann als Netz-Aus, nicht als Strg+C."""
 
     def __init__(self, rechner, nach_s):
         super().__init__(name='netz-auto-aus', daemon=True)
@@ -1351,6 +1485,8 @@ def hauptprogramm(argv=None):
                     help=f'Klicks auf die Pult-Tasten mit Zeitabstand in DATEI aufzeichnen (Standard {SPUR_STANDARD}); mit --DEBUGLOG automatisch (DEBUGLOGNAME_klickspur.txt)')
     ap.add_argument('--WIEDERGABE', '--wiedergabe', dest='WIEDERGABE', nargs='?', const=SPUR_STANDARD, default=None, metavar='DATEI',
                     help=f'Debug: eine aufgezeichnete Klickspur (Standard {SPUR_STANDARD}) im selben Zeitabstand selbst abspielen; schaltet --DEBUGLOG ein')
+    ap.add_argument('--NETZ-EIN', '--netz-ein', dest='netz_ein', action='store_true',
+                    help='mit Pult-Fenster: einmal automatisch auf den Netzschalter (Schluesselschalter) klicken; danach Bedienung wie gewohnt (ohne Fenster ist das Netz ohnehin sofort ein)')
     ap.add_argument('--netz-schnell', action='store_true', help='Entwickler: Hochlauf und Auslauf auf 0,3 s verkuerzen (nur fuer Pruefungen)')
     ap.add_argument('tests', nargs='*')            # entfaellt in GRAFIK: ignoriert
     args = ap.parse_args(argv)
@@ -1461,6 +1597,7 @@ def hauptprogramm(argv=None):
             if not netz_wache.ausgeloest:
                 raise
             print(f'Netz aus (automatisch): der Rechner hat {NETZ_AUS_NACH_S:g} s keinen Befehl mehr ausgefuehrt (Eingabe-Halt ohne Zeichen).', file=sys.stderr)
+            leser_in_den_korb(r)                    # G4-029: auch beim automatischen Netz-Aus
         finally:
             netz_wache.stop()
         m = r.m

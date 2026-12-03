@@ -1,0 +1,231 @@
+0000: 01 0225 240    einsprung3:     240 rs                                      
+0001: 00 4500 030                    030 a_kanal                                 ; Kanal 2 (Ausgabe SW1) anwählen
+      00 2720 030                    dz  $wrzl                                   ; Zeilenschaltung
+      00 0570 030                    dtm K1 = 3                                  ; Text mit Umschaltzeichen für Kleinbuchstaben/Großbuchstaben
+      00 1220 030    ;    
+      00 1170 030    ;    
+      00 0010 030    ;    
+      00 0320 030    ;    
+      00 0570 030    ;    
+      00 0400 030    ;    
+      00 0320 030    ;    
+      00 1170 030    ;    
+      00 0230 030    ;    
+      00 2720 030                    dz  $wrzl                                   ; Zeilenschaltung
+0016: 01 0224 000                    000 rs-1                                    ; Rückkehr über das gesicherte Rückkehrwort (000 7750 -> PA1, pa_ret): AC speichern, nächstes Kennzeichen
+0017: 01 0225 240    einsprung4:     240 rs                                      
+0020: 00 4500 030                    030 a_kanal                                 
+      00 2720 030                    dz  $wrzl                                   ; Zeilenschaltung
+      00 0570 030                    dtm K1 = 4                                  
+      00 1220 030    ;    
+      00 1170 030    ;    
+      00 0010 030    ;    
+      00 0320 030    ;    
+      00 0570 030    ;    
+      00 0400 030    ;    
+      00 0320 030    ;    
+      00 1170 030    ;    
+      00 0040 030    ;    
+      00 2720 030                    dz  $wrzl                                   ; Zeilenschaltung
+0035: 01 0224 000                    000 rs-1                                    ; Rückkehr über das gesicherte Rückkehrwort (000 7750 -> PA1, pa_ret): AC speichern, nächstes Kennzeichen
+0036: 01 0225 240    einsprung5:     240 rs                                      
+0037: 00 4500 030                    030 a_kanal                                 
+      00 2720 030                    dz  $wrzl                                   ; Zeilenschaltung
+      00 0570 030                    dtm K1 = 5                                  
+      00 1220 030    ;    
+      00 1170 030    ;    
+      00 0010 030    ;    
+      00 0320 030    ;    
+      00 0570 030    ;    
+      00 0400 030    ;    
+      00 0320 030    ;    
+      00 1170 030    ;    
+      00 0250 030    ;    
+      00 2720 030                    dz  $wrzl                                   
+0054: 01 0224 000                    000 rs-1                                    ; Rückkehr über das gesicherte Rückkehrwort (000 7750 -> PA1, pa_ret): AC speichern, nächstes Kennzeichen
+0055: 01 0225 240    einsprung6:     240 rs                                      
+0056: 00 4500 030                    030 a_kanal                                 
+      00 2720 030                    dz  $wrzl                                   ; Zeilenschaltung
+      00 0570 030                    dtm K1 = 6                                  
+      00 1220 030    ;    
+      00 1170 030    ;    
+      00 0010 030    ;    
+      00 0320 030    ;    
+      00 0570 030    ;    
+      00 0400 030    ;    
+      00 0320 030    ;    
+      00 1170 030    ;    
+      00 0260 030    ;    
+      00 2720 030                    dz  $wrzl                                   
+0073: 01 0224 000                    000 rs-1                                    ; Rückkehr über das gesicherte Rückkehrwort (000 7750 -> PA1, pa_ret): AC speichern, nächstes Kennzeichen
+0074: 01 0225 240    einsprung7:     240 rs                                      
+0075: 00 4500 030                    030 a_kanal                                 
+      00 2720 030                    dz  $wrzl                                   ; Zeilenschaltung
+      00 0570 030                    dtm K1 = 7                                  
+      00 1220 030    ;    
+      00 1170 030    ;    
+      00 0010 030    ;    
+      00 0320 030    ;    
+      00 0570 030    ;    
+      00 0400 030    ;    
+      00 0320 030    ;    
+      00 1170 030    ;    
+      00 0070 030    ;    
+      00 2720 030                    dz  $wrzl                                   
+0112: 01 0224 000                    000 rs-1                                    ; Rückkehr über das gesicherte Rückkehrwort (000 7750 -> PA1, pa_ret): AC speichern, nächstes Kennzeichen
+0113: 01 0225 240    einsprung8:     240 rs                                      
+0114: 00 4500 030                    030 a_kanal                                 
+      00 2720 030                    dz  $wrzl                                   ; Zeilenschaltung
+      00 0570 030                    dtm K1 = 8                                  
+      00 1220 030    ;    
+      00 1170 030    ;    
+      00 0010 030    ;    
+      00 0320 030    ;    
+      00 0570 030    ;    
+      00 0400 030    ;    
+      00 0320 030    ;    
+      00 1170 030    ;    
+      00 0100 030    ;    
+      00 2720 030                    dz  $wrzl                                   
+0131: 01 0224 000                    000 rs-1                                    ; Rückkehr über das gesicherte Rückkehrwort (000 7750 -> PA1, pa_ret): AC speichern, nächstes Kennzeichen
+0132: 01 0225 240    einsprung9:     240 rs                                      
+0133: 00 4500 030                    030 a_kanal                                 
+      00 2720 030                    dz  $wrzl                                   ; Zeilenschaltung
+      00 0570 030                    dtm K1 = 9                                  
+      00 1220 030    ;    
+      00 1170 030    ;    
+      00 0010 030    ;    
+      00 0320 030    ;    
+      00 0570 030    ;    
+      00 0400 030    ;    
+      00 0320 030    ;    
+      00 1170 030    ;    
+      00 0310 030    ;    
+      00 2720 030                    dz  $wrzl                                   
+0150: 01 0224 000                    000 rs-1                                    ; Rückkehr über das gesicherte Rückkehrwort (000 7750 -> PA1, pa_ret): AC speichern, nächstes Kennzeichen
+0151: 01 0225 240    einsprung_plus: 240 rs                                      
+0152: 00 4500 030                    030 a_kanal                                 
+      00 2720 030                    dz  $wrzl                                   ; Zeilenschaltung
+      00 0570 030                    dtm K1 = +                                  
+      00 1220 030    ;    
+      00 1170 030    ;    
+      00 0010 030    ;    
+      00 0320 030    ;    
+      00 0570 030    ;    
+      00 0400 030    ;    
+      00 0320 030    ;    
+      00 1170 030    ;    
+      00 0400 030    ;    
+      00 2720 030                    dz  $wrzl                                   
+0167: 01 0224 000                    000 rs-1                                    ; Rückkehr über das gesicherte Rückkehrwort (000 7750 -> PA1, pa_ret): AC speichern, nächstes Kennzeichen
+0170: 01 0225 240    einsprung_B:    240 rs                                      
+0171: 00 4500 030                    030 a_kanal                                 
+      00 2720 030                    dz  $wrzl                                   ; Zeilenschaltung
+      00 0570 030                    dtm K1 = B                                  
+      00 1220 030    ;    
+      00 1170 030    ;    
+      00 0010 030    ;    
+      00 0320 030    ;    
+      00 0570 030    ;    
+      00 0400 030    ;    
+      00 0320 030    ;    
+      00 0620 030    ;    
+      00 2720 030                    dz  $wrzl                                   
+0205: 01 0224 000                    000 rs-1                                    ; Rückkehr über das gesicherte Rückkehrwort (000 7705 -> PB1, rs0): nichts speichern, nächstes Kennzeichen
+0206: 01 0225 240    einsprung_D:    240 rs                                      
+0207: 00 4500 030                    030 a_kanal                                 
+      00 2720 030                    dz  $wrzl                                   ; Zeilenschaltung
+      00 0570 030                    dtm K1 = D                                  
+      00 1220 030    ;    
+      00 1170 030    ;    
+      00 0010 030    ;    
+      00 0320 030    ;    
+      00 0570 030    ;    
+      00 0400 030    ;    
+      00 0320 030    ;    
+      00 0640 030    ;    
+      00 2720 030                    dz  $wrzl                                   
+0223: 01 0224 000                    000 rs-1                                    ; Rückkehr über das gesicherte Rückkehrwort (000 7705 -> PB1, rs0): nichts speichern, nächstes Kennzeichen
+0224: 00 4700 030                    030 e_kanal                                 ; Kanal 0 (Eingabe SW1) anwählen
+0225: 20 0226        rs:             db  1                                       ; Rücksprungbefehl aus den Unterrpogrammen
+0226: 01 0225 240    fill_anschl:    240 rs                                      ; Start per Sofortbefehl 025 (Festlegung 02.12.2026): Rücksprung sichern
+0227: 01 0334 060                    060 muell                                   ; damit wegen der disjunktiven Verknüpfung nach Taste ST (mit 240 --> 260) mit dem nächsten
+0230: 01 0335 211                    211 bef3                                    
+0231: 00 0203 240                    240 anschl3                                 
+0232: 01 0336 211                    211 bef4                                    
+0233: 00 0204 240                    240 anschl4                                 
+0234: 01 0337 211                    211 bef5                                    
+0235: 00 0205 240                    240 anschl5                                 
+0236: 01 0340 211                    211 bef6                                    
+0237: 00 0206 240                    240 anschl6                                 
+0240: 01 0341 211                    211 bef7                                    
+0241: 00 0207 240                    240 anschl7                                 
+0242: 01 0342 211                    211 bef8                                    
+0243: 00 0210 240                    240 anschl8                                 
+0244: 01 0343 211                    211 bef9                                    
+0245: 00 0211 240                    240 anschl9                                 
+0246: 01 0344 211                    211 befp                                    
+0247: 00 0220 240                    240 anschlp                                 
+0250: 01 0345 211                    211 befb                                    
+0251: 00 0222 240                    240 anschlb                                 
+0252: 01 0346 211                    211 befd                                    
+0253: 00 0224 240                    240 anschld                                 
+0254: 00 4500 030                    030 a_kanal                                 ; Kanal 2 (Ausgabe SW1) anwählen
+      00 2720 030                    dz  $wrzl                                   ; Zeilenschaltung
+      00 0570 030                    dtm Kennzeichen 3 .. 9 oder + B D eintippen ; Hinweis vor dem Stopp sx
+      00 1220 030    ;    
+      00 1170 030    ;    
+      00 0450 030    ;    
+      00 1050 030    ;    
+      00 1050 030    ;    
+      00 1710 030    ;    
+      00 0450 030    ;    
+      00 0510 030    ;    
+      00 0430 030    ;    
+      00 0700 030    ;    
+      00 0450 030    ;    
+      00 1050 030    ;    
+      00 0320 030    ;    
+      00 0230 030    ;    
+      00 0320 030    ;    
+      00 0730 030    ;    
+      00 0730 030    ;    
+      00 0320 030    ;    
+      00 0310 030    ;    
+      00 0320 030    ;    
+      00 1060 030    ;    
+      00 0640 030    ;    
+      00 0450 030    ;    
+      00 1110 030    ;    
+      00 0320 030    ;    
+      00 0400 030    ;    
+      00 0320 030    ;    
+      00 0570 030    ;    
+      00 0620 030    ;    
+      00 0320 030    ;    
+      00 0640 030    ;    
+      00 0320 030    ;    
+      00 1170 030    ;    
+      00 0450 030    ;    
+      00 0510 030    ;    
+      00 1050 030    ;    
+      00 1630 030    ;    
+      00 0510 030    ;    
+      00 1270 030    ;    
+      00 1270 030    ;    
+      00 0450 030    ;    
+      00 1050 030    ;    
+      00 2720 030                    dz  $wrzl                                   ; Zeilenschaltung
+0332: 00 4600 030                    030 lb_kanal                                ; Kanal, von dem das Lochbandende gelesen werden kann
+0333: 01 0225 000                    000 rs                                      ; Rückkehr in die Folgezelle des Sofortbefehls (PX1): dort hält das BIS-Minimalprogramm (Stopp sx), Normalverhalten
+0334: 20 0335        muell:          db  1                                       
+0335: 01 0000 025    bef3:           025 einsprung3                              ; K1 = 3
+0336: 01 0017 025    bef4:           025 einsprung4                              
+0337: 01 0036 025    bef5:           025 einsprung5                              
+0340: 01 0055 025    bef6:           025 einsprung6                              
+0341: 01 0074 025    bef7:           025 einsprung7                              
+0342: 01 0113 025    bef8:           025 einsprung8                              
+0343: 01 0132 025    bef9:           025 einsprung9                              
+0344: 01 0151 025    befp:           025 einsprung_plus                          
+0345: 01 0170 025    befb:           025 einsprung_B                             
+0346: 01 0206 025    befd:           025 einsprung_D                             

@@ -1,0 +1,3 @@
+rc 16
+stderr ;#VERSCHIEBEGRENZE=077 liegt ausserhalb von 0100 bis 07600
+datei-weg obj mqo test

@@ -28,7 +28,10 @@
 ;   aa = Bruch a, e1 = Exponentenfeld; die Tabelle T10 mit Faktoren und die Arbeitsspur 7640 dienen der Multiplikation.
 ; Speicher: ohne Testhauptprogramm beginnt gk_ausgabe bei 0000, dann gk_eingabe, Literale in der Luecke vor tab, Zeichentabelle tab (0500), Tabellen T10/P/p.
 ; Das Testhauptprogramm liegt relativ ab 02000 (hinter den UP). Ein BIS-Objektprogramm laedt nie nach 0000 bis 0377 und beschreibt keine Zelle von 0000 bis 01777;
-; die Lage bestimmt der Lader mit der Leitadresse (zum Beispiel 2000: UP ab 2000, Hauptprogramm ab 4000).
+; Laden: 212000. (Leitadresse 2000), dann Band gk_ausgabe.obj (Leser 1).
+; Start: 104000000. (Sprung nach 4000 = Leitadresse 2000 + equ 02000).
+; Eingabe: Zahlen mit Punkt beenden, z. B. 56,789. ; Ausgabe: +0,56789000e+02. Das Hauptprogramm liest 11 Zahlen.
+; Andere Leitadresse L: Start 10 (L+2000) 000 .
 ;
 ; Testfaelle: Das Hauptprogramm liest Zahlen ein (K0, Datei Test-virtuelleGeraete/T-SW-Eingabe/gk_ausgabe.txt, jede Zahl mit Punkt beendet) und gibt jede mit gk_ausgabe aus.
 ;     Eingabe -16.        -> -0,16000000e+02      Eingabe 0,5.         -> +0,50000000e+00      Eingabe 1,5e3.       -> +0,15000000e+04

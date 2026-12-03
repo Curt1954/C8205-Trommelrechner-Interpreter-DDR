@@ -1,6 +1,6 @@
 # C 8205 – Standardmakros aus `c82ass.makros`
 
-Version: 0.01-021
+Version: 0.01-026
 
 Stand: 10.11.2026 · Quelle: `Assembler/Sourcecode/c82ass.makros` (1978 Zeilen, mit `KAT5SORT` und `KAT5SORT2`, jedes Makro mit `$SPEC`-Zeile; Assembler c82ass 1.03-009); Stand der kat5-Abschnitte: Lieferung 030, `KAT5SORT` ergänzt in Lieferung 007, `KAT5SORT2` ergänzt in Lieferung 011
 Art: Übersicht, abgeleitet aus den `#`-Kommentaren der Makrodatei. Die Standardmakros sind nur hier und in diesen Kommentaren beschrieben, nicht in der Assemblerdokumentation; deren Abschnitte 4.25 und 4.26 erklären nur den Makromechanismus. Bei Abweichung gilt der `#`-Kommentar des Makros in `c82ass.makros`.
@@ -147,15 +147,17 @@ Prüfprogramme: `Projekt_Gleitkomma/gk_math_op`, `gk_trigonomie_sin`, `Claude/gk
 
 Spezifikationszeile (`$SPEC`, Assemblerdokumentation 4.32): Alle Standardmakros dieses Abschnitts, die Gleitkomma-Unterprogramme enthalten (`GK_MATH` und `GK_SIN`), bekommen als zweite Zeile hinter `MACRO` die Zeile `$SPEC TYP=M CLASS=GK ACTION=None`. Stand 09.11.2026: in `c82ass.makros` eingetragen, seit c82ass 1.03-002 ausgewertet (Näheres und Übersicht aller Makros: Abschnitt 10).
 
-## 9. Festkomma (FK), Format dwf
+## 9. Festkomma (FK), Format dwf (FIPS-Festkommazahl)
 
-Format dwf: Wort = x · 2^32, Zweierkomplement 33 Bit, Komma zwischen z0 und z1, Bereich −1 bis 1 − 2^−32.
+Format dwf (ab c82ass 1.04-003): ganze FIPS-Festkommazahl (Interpreter-Datenstruktur, Abschnitt „FIPS-Festkommazahl“; Assemblerdokumentation 3.3.6): Komma hinter z31, z32 frei, Wort = 2 · Z + z32, negativ im Zweierkomplement, Bereich |Z| ≤ 2^31 − 1 (`dwf 302` = `00000001134`, `dwf -14` = `77777777744`). Der Wert ist Wort / 2.
+
+Zur Rechenstelle z32 siehe Interpreter-Datenstruktur, Abschnitt „FIPS-Festkommazahl“: z32 ist die Kommastelle (Wert 1/2), die beim Rechnen einfach mitgenommen wird. `FK_MATH` rechnet deshalb mit dem ganzen 33-Bit-Wort (Betrag und Vorzeichen) und liefert das Ergebnis bis z32: Addition und Subtraktion exakt; Multiplikation Wort = |a| · |b| / 2 und Division Wort = 2 · |a| / |b|, jeweils auf ein ganzes Wort abgeschnitten (nicht gerundet). Bei Eingaben mit z32 = 0 (`dwf`, der Regelfall) ist die Multiplikation exakt; bei der Division ist z32 die erste Kommastelle des Quotienten (7 / 2 ergibt das Wort 7, also 3,5), so dass die Ausgabe (z32 = 1: Betrag + 1) einmal richtig rundet und nicht doppelt. Die Beschreibung der Division aus der FIPS-Anleitung („\*“ als Kommastelle bei der Division) liegt nicht im Wortlaut vor.
 
 | Makro | Parameter | Kurzbeschreibung | Aufruf / Ergebnis | Mehrfachaufruf |
 |---|---|---|---|---|
-| `FK_MATH` | `$1` = `add` \| `sub` \| `mul` \| `div` \| `alle` (ohne Marke) | UP der Grundrechenarten. Ein Aufruf erzeugt den Einsprung des genannten UP (Marke `fk_add`, `fk_sub`, `fk_mul`, `fk_div`), beim ersten Bedarf von mul oder div den gemeinsamen Kern, beim allerersten Aufruf die Rückkehrzelle `fkm_rueck`. Wer nur `fk_add` braucht, bekommt keinen Kern. Add und Sub sind je ein Befehl (210, 220). | R1 (7773) und R2 (7776) laden, dann `025 fk_add` \| `fk_sub` \| `fk_mul` \| `fk_div`; Ergebnis im AC (dwf). R1, R2, R3 bleiben. Unterste Ebene. Überlauf bei Add/Sub sowie (−1)·(−1), −1/−1 erzeugt die Maschine selbst; Division durch 0 und Quotient mit Betrag ≥ 1: künstlicher Überlauf; a/b mit a = −b ergibt −1, mit a = b Überlauf. Rundung Mitte weg von 0. mul zerstört Spur 7640. | **Ja, je Teil:** jeder Teil nur einmal (Merker `fkm_add`, `fkm_sub`, `fkm_mul`, `fkm_div`, `fkm_md`, `fkm_pk`). |
+| `FK_MATH` | `$1` = `add` \| `sub` \| `mul` \| `div` \| `alle` (ohne Marke) | UP der Grundrechenarten. Ein Aufruf erzeugt den Einsprung des genannten UP (Marke `fk_add`, `fk_sub`, `fk_mul`, `fk_div`), beim ersten Bedarf von mul oder div den gemeinsamen Kern, beim allerersten Aufruf die Rückkehrzelle `fkm_rueck`. Wer nur `fk_add` braucht, bekommt keinen Kern. Add und Sub sind je ein Befehl (210, 220). | R1 (7773) und R2 (7776) laden, dann `025 fk_add` \| `fk_sub` \| `fk_mul` \| `fk_div`; Ergebnis im AC (dwf-Wort). R1, R2, R3 bleiben. Unterste Ebene. Überlauf bei Add/Sub sowie bei Mul/Div, wenn der Betrag des Wortes 2^32 erreicht (|Z| > 2^31 − 1), erzeugt die Maschine selbst; der Operand Z = −2^31 (Wort 40000000000) ist bei Mul/Div (außer mit 0) ein Überlauf; Division durch 0 (auch 0/0): künstlicher Überlauf. Ergebnis auf z32 abgeschnitten. Die Arbeitsspur 7640 wird nicht mehr benutzt. | **Ja, je Teil:** jeder Teil nur einmal (Merker `fkm_add`, `fkm_sub`, `fkm_mul`, `fkm_div`, `fkm_md`, `fkm_pk`). |
 
-Namensraum: Innere Marken beginnen mit `fkm_`. Prüfung: Projekt_Festkomma, `fk_math_op`.
+Namensraum: Innere Marken beginnen mit `fkm_`. Prüfung: Projekt_Festkomma, `fk_math_op` (108 Aufgaben gegen exakte Ganzzahlrechnung), `Claude/fk_math_ueberlauf` (Überlauf und Randfälle), `Claude/fk_math_einmal` (jeder Teil nur einmal).
 
 Spezifikationszeile (`$SPEC`, Assemblerdokumentation 4.32): `FK_MATH` (das einzige Standardmakro mit Festkomma-Unterprogrammen) bekommt als zweite Zeile hinter `MACRO` die Zeile `$SPEC TYP=M CLASS=FK ACTION=None`. Stand 09.11.2026: in `c82ass.makros` eingetragen, seit c82ass 1.03-002 ausgewertet (Näheres: Abschnitt 10).
 

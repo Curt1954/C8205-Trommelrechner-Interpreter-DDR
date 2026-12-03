@@ -1,0 +1,3 @@
+rc 16
+stderr ;#SYMFILE muss ;#SYMFILEx=<Pfad> mit x = 1 bis 9 lauten.
+datei-weg obj mqo test

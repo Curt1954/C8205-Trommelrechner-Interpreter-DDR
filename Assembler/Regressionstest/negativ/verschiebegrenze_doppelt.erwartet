@@ -1,0 +1,3 @@
+rc 16
+stderr ;#VERSCHIEBEGRENZE steht schon in Zeile 2
+datei-weg obj mqo test

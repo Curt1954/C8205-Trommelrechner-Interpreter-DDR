@@ -1,0 +1,275 @@
+; Quellliste (--QLISTE) von BIS-Minimalprogramm.asm, c82ass 1.04-025: nach Adressen sortiert, Textzeilen als dt/dto/dtm/dz (Rueckfall dw)
+; Wieder assemblierbar mit --no-opt (Speicherbild gleich dem des Originals; die .obj hat die Wortfolge nach Adressen)
+;#; LEITADRESSE 00
+STOP:            opsym   020            ; Name .STOP (Namensdatei beim erneuten Assemblieren nicht vorhanden)
+nz_16:           abs     07660          ; 616: 16 Bit zyklisch links (Operand auf Sektor 16 der Spur, Lage 16); 641 nz_16 setzt die 16 Nullzellen der Lagen 16..31 := 0
+nz_9:            abs     07653          ; 616: 9 Bit zyklisch links (Operand auf Sektor 11 der Nullspur)
+nz_14:           abs     07652          ; 616: 14 Bit zyklisch links (Operand auf Sektor 10 der Nullspur, Lage 18): Tabellenwert T = Zeichencode * 01000 zyklisch rechts um 14 Bit (Ziffer d: d * 2^28)
+RA:              abs     07717          ; Relativadresse (Adresse * 01000), nach jedem gespeicherten Wort + 01000; liegt auf LA1 - 1
+LA1:             abs     07720          ; 1. Leitadresse (Adresse * 01000)
+LA2:             abs     07721          ; 2. Leitadresse
+LA3:             abs     07722          ; 3. Leitadresse
+LA4:             abs     07723          ; 4. Leitadresse
+LA5:             abs     07724          ; 5. Leitadresse
+LA6:             abs     07725          ; 6. Leitadresse
+LA7:             abs     07726          ; 7. Leitadresse
+LA8:             abs     07727          ; 8. Leitadresse
+LA9:             abs     07730          ; 9. Leitadresse
+k1h:             abs     07643          ; Sprungziel des Wortendes (Wert von kzz: 000 h0 oder 000 ew0; 000 hb0 + K1 bei K1 = 1, 2; in der Adreßeingabe 000 aend)
+lak:             abs     07761          ; Wert der K2-ten Leitadresse (0 bei K2 = 0 oder fehlendem K2)
+k2adr:           abs     07734          ; (7706 + K2) * 01000: Adresse von LAk im Adressfeld (K2 fehlt: wie K2 = 0)
+zr_c:            abs     07742          ; Sprungziel von ZR (000 k1; in der Adreßeingabe 001 eing)
+kzz:             abs     07702          ; Wortende bei K1 = 0 (000 h0: im UP-LPR über PS speichern; 000 ew0: im Aufruf 0262 nur den AC liefern)
+wort:            abs     07754          ; Zwischenablage des Wortes
+PA:              abs     07747          ; Ausführungszelle Anschlusszelle K1 = 3..9, + (und /), Folgezelle PA1 = 000 pa_ret
+PA1:             abs     07750          ; Rückkehr nach der Anschlusszelle: AC speichern
+PB:              abs     07704          ; Ausführungszelle Anschlusszelle K1 = B, D, / und K1 = 2 (Adresse setzen), Folgezelle PB1 = 000 rs0
+PB1:             abs     07705          ; Rückkehr nach der Anschlusszelle: nichts speichern
+PX:              abs     07755          ; Ausführungszelle Sofortbefehl (K1 = 1), Folgezelle PX1 = 000 sx
+PX1:             abs     07756          ; Folgezelle des Sofortbefehls: Sprung zum Stopp
+PS:              abs     07740          ; Leitbefehl: 240 auf LA1 + RA (nächstes Wort), Folgezelle PS1 = 000 inc; essentiell (ein Baustein darf PS und PS1 nicht ändern)
+PS1:             abs     07741          ; Folgezelle des Leitbefehls: nach dem Speichern RA und PS erhöhen
+LAC:             abs     07762          ; LA1 + 0240 (Leitbefehl ohne RA); essentiell, wird in rs0 gebaut
+rueck_kz:        abs     07715          ; Rückkehrzelle von UP-LPR und 0262 (zur Laufzeit 000 <Rückkehradresse>); ein Sprung auf sie beendet das UP
+adr_rs:          abs     07650          ; Rückkehrzelle der Adreßeingabe 0316
+rueck_w:         abs     07763          ; Rückkehrzelle des Aufrufs 0262 (eigene Zelle: ein Baustein darf 0262 aufrufen, ohne die Rückkehr von UP-LPR zu zerstören)
+ende_c:          abs     07710          ; Ziel von / (000 rueck_kz im UP-LPR, 000 ew0 im Aufruf 0262)
+c_inc:           abs     0025           ; KEP-Zelle 0025 = 01000 (eine Adresseinheit im Adressfeld), nur gelesen
+nz_3:            abs     07671          ; 616: 3 Bit zyklisch links (Operand auf Sektor 25 der Nullspur)
+nz_12:           abs     07644          ; 616: 12 Bit zyklisch links (Operand auf Sektor 4 der Nullspur)
+R1:              abs     07773          ; Übergabezelle der Druck-UP (Wort, nur gelesen)
+pr:              abs     07733          ; Rückkehrwort der Druck-UP
+pw:              abs     07753          ; Arbeitskopie des Wortes (wird gedreht)
+pm:              abs     07743          ; Ablaufmuster (Bit 32 zuerst: 1 = Ziffer, 0 = Blank; Ende bei 0)
+ex:              abs     07765          ; Ausführungszelle des Ausgabebefehls
+ex1:             abs     07766          ; Folgezelle: 000 step (Rücksprung in die Druckschleife)
+k14000:          abs     0037           ; KEP-Zelle 0037 = 014000 (Schwelle K2 <= 9), nur gelesen
+                 start  
+anfang:          000     lpr            ; 0000 00000263000 ; 0000: Pultstart (H G R): Sprung nach UP-LPR 0263; der leere AC ist dann das Rückkehrwort (Sprung nach 0000)
+                 db      037            ; 0001  ; Zellen 0001 bis 0037 freihalten
+                 equ     00040          ; Adressmarke
+sx:              .STOP   0              ; 0040 00000000020 ; Sofortbefehl ausgeführt: Stopp (R: weiter)
+                 211     PX             ; 0041 00007755211 ; nach Start: Befehl wiederholen mit Adresse + 1
+                 210     c_inc          ; 0042 00000025210 ; plus 01000
+                 000     h1x            ; 0043 00000060000 ; zurück auf die Ausführungszelle und ausführen: 240 PX, 000 PX von h1 mitbenutzt (spart eine Zelle, 0275 frei)
+c_jinc:          000     inc            ; 0044 00000225000 ; PS1: nach dem Speichern RA und PS erhöhen
+eing:            341     wort           ; 0045 00007754341 ; Eintritt der Adreßeingabe (und nach ZR dort) und von k2ok: Wort := 0, AC := 0, V3 (markiert, A = 4: Vergleich 0 gegen 0 = Gleichheit); fällt in zs1
+zs1:             016     tab            ; 0046 00000300016 ; Zeichen lesen und addieren (Eingabe 1. Art ohne Löschen, mit zyklischer Linksverschiebung): AC := AC + T (Ziffer d: d * 2^28), 1 Bit links; Sprungzeichen springen (AC nur gedreht), Komma 
+zs2:             006     zs3            ; 0047 00000161006 ; 2. Bit
+                 equ     00051          ; Luecke
+c_jh0:           000     hb0            ; 0051 00000326000 ; Sprungbefehl nach hb0 (plus K1 * 01000)
+c_m:             dw      0170000        ; 0052 00000170000 ; Maske: 4 Bit der Ziffernlage
+az_befdruck:     240     pr             ; 0053 00007733240 ; 0053: Rückkehrwort sichern
+                 211     pat_b          ; 0054 00000341211 ; 0054: Muster 4 Ziffern, Blank, 3 Ziffern
+                 000     ab             ; 0055 00000102000 ; 0055
+c_la0:           dw      07717000       ; 0056 00007717000 ; Adresse von RA (= LA1 - 1) * 01000: Basis für K2
+h1:              210     lak            ; 0057 00007761210 ; Wort + Leitadresse
+h1x:             240     PX             ; 0060 00007755240 ; Befehl auf die Ausführungszelle (auch Eintritt aus der Wiederholung nach dem Start, hinter sx)
+                 000     PX             ; 0061 00007755000 ; ausführen, PX1 führt nach sx
+et:              240     pr             ; 0062 00007733240 ; Triadendruck: Rückkehrwort sichern
+                 211     pat_t          ; 0063 00000162211 ; Muster 4, Blank, 4, Blank, 3
+                 240     pm             ; 0064 00007743240
+                 641     nz_16          ; 0065 00007660641 ; Nullzellen := 0
+                 211     R1             ; 0066 00007773211 ; Wort ohne Drehung
+                 000     pws            ; 0067 00000106000
+                 equ     00071          ; Luecke
+adr_eingab:      240     adr_rs         ; 0071 00007650240 ; Adreßeingabe: Rückkehrwort sichern
+                 641     nz_16          ; 0072 00007660641 ; Nullzellen := 0 (für 616)
+                 211     c_jae          ; 0073 00000374211 ; AC := 000 aend
+                 240     k1h            ; 0074 00007643240 ; das Wortende führt nach aend
+                 211     aeing          ; 0075 00000376211 ; AC := 001 eing (Zelle aeing)
+                 240     zr_c           ; 0076 00007742240 ; ZR löscht die Ziffern, weiter bei eing
+                 001     eing           ; 0077 00000045001 ; AC := 0, Ziffern lesen (T2: ein Komma ist in der Adreßeingabe unzulässig, V3 wird nicht gebraucht)
+az_adr_druck:    240     pr             ; 0100 00007733240 ; 0100: Rückkehrwort sichern
+                 211     pat_a          ; 0101 00000163211 ; 0101: Muster 4 Ziffern
+ab:              240     pm             ; 0102 00007743240 ; Muster merken
+                 641     nz_16          ; 0103 00007660641 ; Nullzellen := 0
+                 211     R1             ; 0104 00007773211 ; Wort
+                 616     nz_12          ; 0105 00007644616 ; Ziffern 5 bis 11 nach vorn
+pws:             240     pw             ; 0106 00007753240 ; Arbeitskopie (Triadendruck springt hierher, ohne Drehung)
+                 211     c_jst          ; 0107 00000314211 ; ex1 := Sprung zur Schleife
+                 240     ex1            ; 0110 00007766240
+step:            311     pm             ; 0111 00007743311 ; AC := Muster, V3 bei 0
+                 170     done           ; 0112 00000134170 ; Muster leer: fertig
+                 040     dig            ; 0113 00000120040 ; Bit 32 gesetzt: Ziffer
+                 004     b1             ; 0114 00000115004 ; Blank: Muster links schieben
+b1:              240     pm             ; 0115 00007743240
+                 211     c_blank        ; 0116 00000257211 ; Blank-Ausgabebefehl
+                 000     put            ; 0117 00000132000
+dig:             004     s1             ; 0120 00000121004 ; Ziffer: Muster links schieben
+s1:              240     pm             ; 0121 00007743240
+                 211     pw             ; 0122 00007753211
+                 616     nz_3           ; 0123 00007671616 ; Wort 3 Bit zyklisch links
+                 240     pw             ; 0124 00007753240
+                 200     c7             ; 0125 00000377200 ; unterste Triade = Ziffer d
+                 616     nz_12          ; 0126 00007644616 ; d * 010000
+                 220     c_x            ; 0127 00000366220 ; minus 010000: (d - 1) * 010000, bei d = 0 negativ
+                 200     c_m            ; 0130 00000052200 ; auf 4 Bit begrenzen: d = 0 gibt 15 * 010000
+                 210     c_y            ; 0131 00000277210 ; plus 010030: Code (d = 0: 16) * 010000 + 030 = Ausgabebefehl
+put:             240     ex             ; 0132 00007765240
+                 000     ex             ; 0133 00007765000 ; ausführen, ex1 springt nach step
+done:            000     pr             ; 0134 00007733000 ; Rückkehr zum Aufrufer
+c_jrk:           000     rueck_kz       ; 0135 00007715000 ; / und Rücksprung im UP-LPR
+as_b:            240     PB             ; 0136 00007704240
+                 000     PB             ; 0137 00007704000 ; ausführen, PB1 führt nach rs0 (/: Sprung nach ende_c)
+init:            211     c_jpa          ; 0140 00000357211 ; Eintritt (UP-LPR und 0262)
+                 240     PA1            ; 0141 00007750240 ; PA1 := nach pa_ret
+                 211     c_jb           ; 0142 00000150211
+                 240     PB1            ; 0143 00007705240 ; PB1 := nach rs0
+                 211     c_jsx          ; 0144 00000313211
+                 240     PX1            ; 0145 00007756240 ; PX1 := nach sx
+                 211     c_jinc         ; 0146 00000044211
+                 240     PS1            ; 0147 00007741240 ; PS1 := nach inc
+c_jb:            000     rs0            ; 0150 00000346000 ; Nullzellen, ZR und Leitbefehl neu, weiter nach k1 (auch als Datenwort 000 rs0: PB1)
+ew0:             210     lak            ; 0151 00007761210 ; K1 = 0 und / im Aufruf 0262: Wort + Leitadresse
+                 240     wort           ; 0152 00007754240 ; Wort merken
+                 211     hb0            ; 0153 00000326211 ; AC := 000 h0
+                 240     kzz            ; 0154 00007702240 ; kzz wieder für das umgebende UP-LPR
+                 211     c_jrk          ; 0155 00000135211 ; AC := 000 rueck_kz
+                 240     ende_c         ; 0156 00007710240 ; ende_c wieder für das umgebende UP-LPR
+                 211     wort           ; 0157 00007754211 ; Wort zurückholen (bei / undefiniert)
+                 000     rueck_w        ; 0160 00007763000 ; Rücksprung zum Aufrufer von 0262, Wort im AC
+zs3:             006     zs1            ; 0161 00000046006 ; 3. Bit: nächstes Zeichen (das Wort bleibt im AC)
+pat_t:           dw      075734000000   ; 0162 75734000000 ; Muster Triadendruck
+pat_a:           dw      074000000000   ; 0163 74000000000 ; Muster Adreßdruck: 4 Ziffern
+k2ok:            210     c_la0          ; 0164 00000056210 ; K2 * 01000 + 07706000 = Adresse von LAk
+                 240     k2adr          ; 0165 00007734240
+                 251     0              ; 0166 00000000251 ; AC := <LAk>
+                 240     lak            ; 0167 00007761240
+                 000     eing           ; 0170 00000045000 ; Ziffernschleife; eing löscht wort und AC und setzt V3 (Kommaphase Ziffern), das Wort ist seit k1 ohnehin 0
+c_jew0:          000     ew0            ; 0171 00000151000 ; K1 = 0 und / im Aufruf 0262
+h2:              616     nz_9           ; 0172 00007653616 ; K1 = 2: Wort * 01000 (Adresse * 01000)
+                 240     wort           ; 0173 00007754240 ; merken
+                 211     k2adr          ; 0174 00007734211 ; Adresse von LAk (K2 = 0: RA)
+                 210     c_st           ; 0175 00000344210 ; plus 0240: Speicherbefehl 240 LAk (K2 = 0: 240 RA)
+                 240     PB             ; 0176 00007704240 ; auf die Ausführungszelle PB (PS bleibt der Leitbefehl)
+                 330     c_lq           ; 0177 00000331330 ; K2 = 1?
+                 170     h2z            ; 0200 00000260170 ; ja: RA := 0
+h2t:             211     wort           ; 0201 00007754211 ; AC := Adresse * 01000
+                 000     PB             ; 0202 00007704000 ; LAk := AC, PB1 führt nach rs0 (Leitbefehl neu, nächstes Wort)
+                 dbn     1              ; 0203 00000000000 ; 0203: K1 = 3
+                 dbn     1              ; 0204 00000000000 ; 0204: K1 = 4
+                 dbn     1              ; 0205 00000000000 ; 0205: K1 = 5
+                 dbn     1              ; 0206 00000000000 ; 0206: K1 = 6
+                 dbn     1              ; 0207 00000000000 ; 0207: K1 = 7
+                 dbn     1              ; 0210 00000000000 ; 0210: K1 = 8
+                 dbn     1              ; 0211 00000000000 ; 0211: K1 = 9
+pa_ret:          240     wort           ; 0212 00007754240 ; Rückkehr aus einem Baustein (PA1): Ergebnis im AC merken
+                 641     nz_16          ; 0213 00007660641 ; Nullzellen := 0 (ein Baustein kann sie verändert haben), löscht auch den AC
+                 211     j_k1           ; 0214 00000356211 ; AC := 000 k1
+                 240     zr_c           ; 0215 00007742240 ; ZR neu (die Adreßeingabe eines Bausteins hat es verstellt)
+                 211     wort           ; 0216 00007754211 ; AC := Ergebnis des Bausteins
+                 000     PS             ; 0217 00007740000 ; speichern; PS1 führt nach inc
+                 dbn     1              ; 0220 00000000000 ; 0220: K1 = +
+                 000     ende_c         ; 0221 00007710000 ; 0221: K1 = / (Versatz 021): UP verlassen
+                 dbn     1              ; 0222 00000000000 ; 0222: K1 = B
+                 equ     00224          ; Luecke
+                 dbn     1              ; 0224 00000000000 ; 0224: K1 = D
+inc:             211     RA             ; 0225 00007717211 ; nach dem Speichern (PS1): RA plus eine Adresseinheit
+                 210     c_inc          ; 0226 00000025210 ; plus 01000 (nächste Zelle; KEP-Zelle 0025)
+                 240     RA             ; 0227 00007717240
+                 210     LAC            ; 0230 00007762210 ; plus LA1 + 0240
+                 240     PS             ; 0231 00007740240 ; PS := 240 auf die nächste Zelle (fällt nach k1 durch)
+k1:              241     lak            ; 0232 00007761241 ; Wortanfang: lak := 0 (bleibt sonst nach einem Wort mit K2 <> 0 stehen; Wortende als K1 oder K2 speichert Wort 0), AC := 0
+                 311     kzz            ; 0233 00007702311 ; AC := kzz = 000 h0 (000 ew0 im Aufruf 0262), Vergleicher V1 = Kommaphase K1 (AC 0 < Konstante)
+                 240     k1h            ; 0234 00007643240 ; k1h := Wortende bei K1 = 0
+k1a:             111     tab            ; 0235 00000300111 ; K1 lesen, Eingabe 2. Art: V := Vergleich 0 gegen T (K1 = 0 V3, K1 = 1..9 V1, + B D / V2); ein Komma springt (V1 bleibt) nach kodisp und von dort hierher zurück
+                 170     k2x            ; 0236 00000246170 ; K1 = 0 (V3, häufigster Fall): K2 lesen
+k1s:             616     nz_14          ; 0237 00007652616 ; K1 <> 0: K1 * 01000
+                 330     c_3000         ; 0240 00000332330 ; K1 >= 3?
+                 150     anschl         ; 0241 00000271150 ; ja: Anschlusszelle
+                 210     c_jh0          ; 0242 00000051210 ; k1h := hb0 + K1 (K1 = 1, 2)
+                 240     k1h            ; 0243 00007643240
+                 211     c_la0          ; 0244 00000056211 ; k2adr := Adresse von RA (K2 = 0)
+                 240     k2adr          ; 0245 00007734240
+k2x:             331     c_neg          ; 0246 00000320331 ; AC := 0, Vergleicher V2 (AC 0 > negative Konstante) = Kommaphase K2
+k2:              111     tab            ; 0247 00000300111 ; K2 lesen, Eingabe 2. Art: V := Vergleich 0 gegen T (K2 = 0 V3, K2 = 1..9 V1, + B D / V2); ein Komma springt (V2 bleibt) nach kodisp und von dort nach k2x
+                 170     zs1            ; 0250 00000046170 ; K2 = 0 (V3, häufigster Fall): Ziffernschleife (das Wort ist seit k1 0), Vergleicher V3 = Kommaphase Ziffern; lak bleibt 0 (seit k1)
+                 616     nz_14          ; 0251 00007652616 ; K2 <> 0: K2 * 01000
+                 330     k14000         ; 0252 00000037330 ; K2 <= 9? (KEP-Zelle 0037)
+                 140     k2ok           ; 0253 00000164140
+                 330     c_21000        ; 0254 00000325330 ; K2 = /?
+                 170     ende_c         ; 0255 00007710170 ; ja: UP verlassen, nichts speichern
+                 000     k2x            ; 0256 00000246000 ; + (B, D ungeprüft): überlesen, nächstes K2
+c_blank:         dz      $zr            ; 0257 ; Blank-Ausgabebefehl
+h2z:             241     RA             ; 0260 00007717241 ; RA := 0, AC := 0
+                 000     h2t            ; 0261 00000201000
+az_eig_w:        000     up2            ; 0262 00000362000 ; 0262: Anschlusszelle 0262 (Aufruf 025 0262, Wort im AC)
+lpr:             240     rueck_kz       ; 0263 00007715240 ; 0263: UP-LPR: Rückkehrwort sichern
+                 211     hb0            ; 0264 00000326211 ; AC := 000 h0 (Wortende bei K1 = 0 im UP-LPR)
+                 240     kzz            ; 0265 00007702240 ; K1 = 0 speichert (über PS)
+                 211     c_jrk          ; 0266 00000135211 ; AC := 000 rueck_kz
+lpr_e:           240     ende_c         ; 0267 00007710240 ; / beendet das UP (gemeinsames Paar von lpr und up2, T1; up2 tritt hier mit AC = 000 ew0 ein)
+                 000     init           ; 0270 00000140000
+anschl:          330     c_21000        ; 0271 00000325330 ; K1 >= 021000 (/, B, D)? (Vergleich zuerst: 251 ändert V nicht, so genügt ein 251 für beide Wege)
+                 251     0200           ; 0272 00000200251 ; AC := Anschlusszelle 0200 + K1
+                 150     as_b           ; 0273 00000136150 ; V2 oder V3 (K1 >= 021000): /, B, D ohne Speichern
+                 240     PA             ; 0274 00007747240 ; auf die Ausführungszelle
+                 000     PA             ; 0275 00007747000 ; ausführen, PA1 führt nach pa_ret
+az_triadendr:    000     et             ; 0276 00000062000 ; 0276: Anschlusszelle Triadendruck (alle 11 Ziffern, Gruppen zu 4)
+c_y:             dw      010030         ; 0277 00000010030 ; Ausgabebefehl 030 plus 1 im Adressfeld der Ziffer
+tab:             dw      0              ; 0300 00000000000 ; 0300: Ziffer 0 (T = d * 2^28; + B D / sind negativ)
+                 dw      02000000000    ; 0301 02000000000 ; 0301: Ziffer 1
+                 dw      04000000000    ; 0302 04000000000 ; 0302: Ziffer 2
+                 dw      06000000000    ; 0303 06000000000 ; 0303: Ziffer 3
+                 dw      010000000000   ; 0304 10000000000 ; 0304: Ziffer 4
+                 dw      012000000000   ; 0305 12000000000 ; 0305: Ziffer 5
+                 dw      014000000000   ; 0306 14000000000 ; 0306: Ziffer 6
+                 dw      016000000000   ; 0307 16000000000 ; 0307: Ziffer 7
+                 dw      020000000000   ; 0310 20000000000 ; 0310: Ziffer 8 (nur als K1 oder K2: Versatz 010)
+                 dw      022000000000   ; 0311 22000000000 ; 0311: Ziffer 9 (Versatz 011)
+                 000     zr_c           ; 0312 00007742000 ; 0312: ZR (Code 012): neues Wort (in der Adreßeingabe: neue Adresse)
+c_jsx:           000     sx             ; 0313 00000040000 ; PX1
+c_jst:           000     step           ; 0314 00000111000 ; Sprung in die Druckschleife (kopiert nach ex1)
+                 006     k1h            ; 0315 00007643006 ; 0315: Doppelpunkt (Code 015): Wortende wie der Punkt: 1 Bit links, weiter über k1h
+az_adr_eingab:   000     adr_eingab     ; 0316 00000071000 ; 0316: Anschlusszelle Adreßeingabe (Aufruf 025 0316, Ergebnis im AC: Adresse * 01000)
+                 equ     00320          ; Luecke
+c_neg:           dw      040000000000   ; 0320 40000000000 ; 0320: + (Code 020): Versatz 020; in den Ziffern überlesen (negativ); Vergleichswert für 331 (V2)
+                 equ     00322          ; Luecke
+                 dw      044000000000   ; 0322 44000000000 ; 0322: B (Code 022): Versatz 022
+                 equ     00324          ; Luecke
+                 dw      050000000000   ; 0324 50000000000 ; 0324: D (Code 024): Versatz 024
+c_21000:         dw      021000         ; 0325 00000021000 ; K1 = /, B, D (021000, 022000, 024000): ohne Speichern; K2 = / (Gleichheit)
+hb0:             000     h0             ; 0326 00000367000 ; K1 = 0: Wort fertig
+                 000     h1             ; 0327 00000057000 ; K1 = 1: Sofortbefehl
+                 000     h2             ; 0330 00000172000 ; K1 = 2: Adresse setzen
+c_lq:            dw      07720240       ; 0331 00007720240 ; 240 auf LA1: K2 = 1 erkennen
+c_3000:          dw      03000          ; 0332 00000003000 ; K1 >= 3 (Anschlusszelle)
+                 006     k1h            ; 0333 00007643006 ; 0333: Punkt (Code 033): Wortende: 1 Bit links, weiter über k1h
+kodisp:          616     nz_16          ; 0334 00007660616 ; Komma: das Wort im AC wurde von 016 tab um 1 Bit zu weit gedreht, 32 Bit links (2 mal 16) = 1 Bit zurück (in K1 und K2 ist der AC ohne Belang)
+                 616     nz_16          ; 0335 00007660616 ; zweite Hälfte der Drehung um 32 Bit
+                 170     zs1            ; 0336 00000046170 ; V3 = Ziffernphase: nächstes Zeichen
+                 150     k2x            ; 0337 00000246150 ; V2 = Kommaphase K2: K2 neu lesen
+                 000     k1a            ; 0340 00000235000 ; V1 = Kommaphase K1: K1 neu lesen
+pat_b:           dw      075600000000   ; 0341 75600000000 ; Muster Befehlsdruck
+aend:            616     nz_9           ; 0342 00007653616 ; Ende der Adreßeingabe: Adresse * 01000 (bis 8 Ziffern)
+                 000     adr_rs         ; 0343 00007650000 ; Rückkehr zum Aufrufer, Adresse im AC
+c_st:            dw      0240           ; 0344 00000000240 ; Operationscode Speichern
+                 equ     00346          ; Luecke
+rs0:             641     nz_16          ; 0346 00007660641 ; Nullzellen := 0 (ein Baustein kann sie verändert haben)
+                 211     j_k1           ; 0347 00000356211 ; AC := 000 k1
+                 240     zr_c           ; 0350 00007742240 ; ZR neu
+                 211     LA1            ; 0351 00007720211 ; Leitbefehl neu (nach K1 = 2, B, D und beim Eintritt): LAC := LA1 + 0240
+                 210     c_st           ; 0352 00000344210 ; plus Operationscode 240
+                 240     LAC            ; 0353 00007762240
+                 210     RA             ; 0354 00007717210 ; plus RA
+                 240     PS             ; 0355 00007740240 ; PS := 240 auf LA1 + RA (PS1 = 000 inc)
+j_k1:            000     k1             ; 0356 00000232000 ; erstes Wort (auch als Datenwort 000 k1 gelesen)
+c_jpa:           000     pa_ret         ; 0357 00000212000 ; PA1: Rückkehr aus einem Baustein, Ergebnis speichern
+                 equ     00361          ; Luecke
+                 dw      042000000000   ; 0361 42000000000 ; 0361: / (Code 061): Versatz 021
+up2:             240     rueck_w        ; 0362 00007763240 ; Eintritt über 0262: Rückkehrwort sichern (eigene Zelle)
+                 211     c_jew0         ; 0363 00000171211 ; AC := 000 ew0
+                 240     kzz            ; 0364 00007702240 ; K1 = 0 liefert nur den AC
+                 000     lpr_e          ; 0365 00000267000 ; weiter mit dem Paar am Ende von lpr (T1): 240 ende_c (/ liefert nichts, Wort undefiniert), 000 init
+c_x:             dw      010000         ; 0366 00000010000 ; Ausgabebefehl: 1 im Adressfeld der Ziffer (010000 = 1 * 2^12)
+h0:              210     lak            ; 0367 00007761210 ; Wort + Leitadresse
+                 000     PS             ; 0370 00007740000 ; speichern: PS1 führt nach inc
+                 equ     00372          ; Luecke
+                 006     k1h            ; 0372 00007643006 ; 0372: Blockmarke (Code 072): Wortende
+                 000     kodisp         ; 0373 00000334000 ; 0373: Komma (Code 073): Phase am Vergleicher erkennen (V3 Ziffern, V2 K2, V1 K1)
+c_jae:           000     aend           ; 0374 00000342000 ; Wortende der Adreßeingabe
+                 006     k1h            ; 0375 00007643006 ; 0375: Tab (Code 075): Wortende
+aeing:           001     eing           ; 0376 00000045001 ; AC löschen, Ziffernschleife (auch als Datenwort 001 eing gelesen)
+c7:              dw      07             ; 0377 00000000007 ; Maske einer Triade
+                 end

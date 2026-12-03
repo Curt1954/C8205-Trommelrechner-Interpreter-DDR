@@ -1,0 +1,261 @@
+Trommeldatei:
+#DOK-0001 Programmstückeingabe: ungültiges Wort + 5 .., dann 11 Wörter mit K1 = 0 und K2 = 0 bis 9 auf 1000 bis 1012 gespeichert, RA = 013000, Ende mit / ., Stopp 0264 (alt: Zwei Einzelzeichen 1 5, dann Worteingabe 7 6 5 4
+#SPEI-0001 0040-0047
+#SPEI-0001 0052-0053
+#SPEI-0001 0060-0063
+#SPEI-0001 0073-0073
+#SPEI-0001 0100-0100
+#SPEI-0001 0104-0110
+#SPEI-0001 0113-0114
+#SPEI-0001 0117-0135
+#SPEI-0001 0140-0154
+#SPEI-0001 0156-0156
+#SPEI-0001 0160-0161
+#SPEI-0001 0163-0173
+#SPEI-0001 0200-0212
+#SPEI-0001 0215-0215
+#SPEI-0001 0220-0220
+#SPEI-0001 0222-0222
+#SPEI-0001 0224-0224
+#SPEI-0001 0233-0233
+#SPEI-0001 0240-0254
+#SPEI-0001 0261-0264
+#SPEI-0001 0272-0272
+#SPEI-0001 0276-0276
+#SPEI-0001 0300-0312
+#SPEI-0001 0315-0316
+#SPEI-0001 0320-0320
+#SPEI-0001 0322-0322
+#SPEI-0001 0324-0324
+#SPEI-0001 0333-0333
+#SPEI-0001 0340-0357
+#SPEI-0001 0361-0365
+#SPEI-0001 0372-0372
+#SPEI-0001 1000-1013
+#SPEI-0001 2000-2027
+#SPEI-0001 7600-7605
+#SPEI-0001 7636-7636
+#SPEI-0001 7700-7713
+#PROT STUFE=2
+#TROMMEL=LEER
+#BZ=1777                      # Start bei 2000: die Tastenfolge M+ E zählt BZ um 1 weiter
+--leser1 Test-virtuelleGeraete/Leser1/eingabeprogramm_wort2z.txt
+0000: 00004600030 # anfang: 030 04600 ; 4600 oder K1 oder LSL1 oder LSS1
+0001: 00000253000 # .JMP kz_schl ; Zelle 0001: Sprung nach kz_schl (0253): das nächste Wort mit Kennzeichen lesen
+0053: 00000060025 # az_befdruck: 025 up_befdruck ; 0053: UP Befehlsdruck
+0060: 00000063240 # up_befdruck: 240 rueck_befdruck ; 0060: Dummy up_befdruck: Rückkehrwort sichern
+0061: 00000000020 # .STOP 0 ; 0061: Stopp (BZ 0062)
+0062: 00000063000 # 000 rueck_befdruck ; 0062: Rücksprung zum Aufrufer (nach Fortsetzen)
+0100: 00000132025 # az_adr_druck: 025 up_adr_druck ; 0100: UP Adreßdruck
+0132: 00000135240 # up_adr_druck: 240 rueck_adr_druck ; 0132: Dummy up_adr_druck: Rückkehrwort sichern
+0133: 00000000020 # .STOP 0 ; 0133: Stopp (BZ 0134)
+0134: 00000135000 # 000 rueck_adr_druck ; 0134: Rücksprung zum Aufrufer (nach Fortsetzen)
+0240: 00000243240 # triadendruck: 240 rueck_triaden ; 0240: Dummy triadendruck: Rückkehrwort sichern
+0241: 00000000020 # .STOP 0 ; 0241: Stopp (BZ 0242)
+0242: 00000243000 # 000 rueck_triaden ; 0242: Rücksprung zum Aufrufer (nach Fortsetzen)
+0262: 00000147025 # az_eig_w_kz: 025 eig_w_kz ; 0262: Eingabe eines Wortes mit Kennzeichen (UP eig_w_kz, Rückkehr nach 0263)
+0263: 00000167025 # az_kz_eingabe: 025 kz_eingabe ; 0263: Eingabe eines Programmstückes mit Kennzeichen (UP kz_eingabe, Rückkehr nach 0264)
+0264: 00000000020 # d_ende: .STOP 0 ; 0264: Dummy: Rückkehr der Programmstückeingabe (K1 = /), BZ 0265
+0276: 00000240025 # az_triadendr: 025 triadendruck ; 0276: Triadendruck
+0316: 00000340000 # az_adr_eingab: 000 adr_eingab ; 0316: Adresseneingabe (Offset 016 gehört keinem zugelassenen Zeichen)
+0340: 00000343240 # adr_eingab: 240 rueck_adr_eing ; 0340: Dummy adr_eingab: Rückkehrwort sichern
+0341: 00000000020 # .STOP 0 ; 0341: Stopp (BZ 0342)
+0342: 00000343000 # 000 rueck_adr_eing ; 0342: Rücksprung zum Aufrufer (nach Fortsetzen)
+2000: 00004600030 # haupt: 030 04600 ; 4600 oder K1 oder LSL1 oder LSS1
+2001: 00007702241 # 241 RA ; 2001: RA := 0, AC := 0
+2002: 00002026211 # 211 c_ha1 ; 2002: AC := Adresse 01000 mal 01000 (Hauptleitadresse)
+2003: 00007703240 # 240 LA1 ; 2003: LA1 := 01000000
+2004: 00002027210 # 210 c_hd ; 2004: plus 0100 Adresseinheiten
+2005: 00007704240 # 240 LA2 ; 2005: LA2
+2006: 00002027210 # 210 c_hd ; 2006: plus 0100 Adresseinheiten
+2007: 00007705240 # 240 LA3 ; 2007: LA3
+2010: 00002027210 # 210 c_hd ; 2010: plus 0100 Adresseinheiten
+2011: 00007706240 # 240 LA4 ; 2011: LA4
+2012: 00002027210 # 210 c_hd ; 2012: plus 0100 Adresseinheiten
+2013: 00007707240 # 240 LA5 ; 2013: LA5
+2014: 00002027210 # 210 c_hd ; 2014: plus 0100 Adresseinheiten
+2015: 00007710240 # 240 LA6 ; 2015: LA6
+2016: 00002027210 # 210 c_hd ; 2016: plus 0100 Adresseinheiten
+2017: 00007711240 # 240 LA7 ; 2017: LA7
+2020: 00002027210 # 210 c_hd ; 2020: plus 0100 Adresseinheiten
+2021: 00007712240 # 240 LA8 ; 2021: LA8
+2022: 00002027210 # 210 c_hd ; 2022: plus 0100 Adresseinheiten
+2023: 00007713240 # 240 LA9 ; 2023: LA9
+2024: 00000263025 # 025 az_kz_eingabe ; 2024: Aufruf der Zelle 0263 (kz_eingabe, Rückkehr nach 0264)
+2025: 00000000020 # .STOP 0 ; 2025: wird nicht erreicht (nach dem Rücksprung steht der Stopp auf 0264)
+2026: 00001000000 # c_ha1: dw 01000000 ; 2026: Hauptleitadresse 01000 (Adresse mal 01000)
+2027: 00000100000 # c_hd: dw 0100000 ; 2027: Abstand der Leitadressen: 0100 Adresseinheiten
+0140: 00000040010 # eing: 010 ztab ; 0140: ein Zeichen lesen (Tabellenzelle ztab ODER Zeichencode), zum AC addieren, keine Verschiebung
+0141: 00000142006 # 006 schieb2 ; 0141: zyklische Linksverschiebung 1 von 3
+0142: 00000143006 # schieb2: 006 schieb3 ; 0142: zyklische Linksverschiebung 2 von 3
+0143: 00000140006 # schieb3: 006 eing ; 0143: zyklische Linksverschiebung 3 von 3, zurück zum Lesen des nächsten Zeichens
+0144: 00007636240 # fortsetzung: 240 wort_erg ; 0144: eingegebenes Wort (bei Punkt vorab: 0) nach wort_erg (7636) speichern
+0145: 00000001164 # .NOP 0001 ; 0145: Diagnoseausgabe (nur im Test)
+0146: 00000156000 # eig_w_ende: 000 rueck_eig_w ; 0146: Ende von eig_w_kz: Rücksprung zum Aufrufer (kz1 in z1, kz2 in z2, Wort in wort_erg und im AC)
+0147: 00000156240 # eig_w_kz: 240 rueck_eig_w ; 0147: Rückkehrwort sichern, weiter mit 0150
+0150: 00000200011 # 011 tab1 ; 0150: 1. Zeichen lesen (AC gelöscht, Tabellenzelle tab1 ODER Zeichencode, Wert in den AC)
+0151: 00007603240 # sp1: 240 z1 ; 0151: Wert nach z1 (7603, Sektor 011 + 032)
+0152: 00000300011 # ein2: 011 tab2 ; 0152: 2. Zeichen lesen
+0153: 00007605240 # sp2: 240 z2 ; 0153: Wert nach z2 (7605, Sektor 013 + 032)
+0154: 00000140001 # 001 eing ; 0154: AC löschen, weiter mit der Worteingabe (0140, 4 Takte ohne Wartezeit)
+0160: 00000000020 # d1_zwr: .STOP 0 ; 0160: ZWR als 1. Zeichen
+0163: 00000000020 # d2_zwr: .STOP 0 ; 0163: ZWR als 2. Zeichen
+0164: 00007603240 # pkt1: 240 z1 ; 0164: Punkt als 1. Zeichen: z1 := 0, läuft weiter in pkt2
+0165: 00007605240 # pkt2: 240 z2 ; 0165: Punkt als 2. Zeichen (Einsprung hier): z2 := 0
+0166: 00000144000 # 000 fortsetzung ; 0166: AC = 0 nach wort_erg, weiter mit dem Rücksprung (0146)
+0167: 00000161240 # kz_eingabe: 240 rueck_kz ; 0167: Rückkehrwort sichern (000 0264 von der Aufrufstelle 0263)
+0170: 00007640441 # 441 nullspur ; 0170: Nullspur := 0 (für die Verschiebung 616 nz_9), löscht auch den AC
+0171: 00000362211 # 211 c_jg ; 0171: AC := Sprungbefehl 000 kz_gesp
+0172: 00007701240 # 240 LB1 ; 0172: LB1 := 000 kz_gesp (der Leitbefehl springt nach dem Speichern dorthin)
+0173: 00000247000 # 000 lb_neu ; 0173: Leitbefehl bauen, dann die Schleife
+0040: 00000000000 # ztab: dw 00 ; 0040: Ziffer 0
+0041: 10000000000 # dw 010000000000 ; 0041: Ziffer 1
+0042: 20000000000 # dw 020000000000 ; 0042: Ziffer 2
+0043: 30000000000 # dw 030000000000 ; 0043: Ziffer 3
+0044: 40000000000 # dw 040000000000 ; 0044: Ziffer 4
+0045: 50000000000 # dw 050000000000 ; 0045: Ziffer 5
+0046: 60000000000 # dw 060000000000 ; 0046: Ziffer 6
+0047: 70000000000 # dw 070000000000 ; 0047: Ziffer 7
+0052: 00000140001 # zwr: 001 eing ; 0052: AC löschen, Sprung zum Programmanfang 0140
+0124: 00007603211 # pruef: 211 z1 ; 0124: AC := K1 (Sektor 024)
+0125: 00000202330 # 330 k_zwei ; 0125: Vergleich mit 2 (keine Operation)
+0126: 00000113140 # 140 ok1 ; 0126: K1 <= 2: gültig (0, 1, 2)
+0127: 00000261330 # 330 k_schr ; 0127: Vergleich mit 061 (/)
+0130: 00000113170 # 170 ok1 ; 0130: K1 = /: gültig
+0131: 00000000000 # 000 anfang ; 0131: K1 ungültig: Sprung nach 0000
+0113: 00007605211 # ok1: 211 z2 ; 0113: AC := K2 (Sektor 013)
+0114: 00000117000 # 000 ok1b ; 0114: Füllsprung zum 3. Block (eine Zelle mehr, Zeit vor Speicherplatz)
+0117: 00000211330 # ok1b: 330 k_neun ; 0117: Vergleich mit 9 (011) (Sektor 017)
+0120: 00000104140 # 140 ok2 ; 0120: K2 <= 9: gültig (0 bis 9)
+0121: 00000261330 # 330 k_schr ; 0121: Vergleich mit 061 (/)
+0122: 00000104170 # 170 ok2 ; 0122: K2 = /: gültig
+0123: 00000000000 # 000 anfang ; 0123: K2 ungültig: Sprung nach 0000
+0104: 00007603311 # ok2: 311 z1 ; 0104: AC := K1, V3 bei K1 = 0
+0105: 00000344170 # 170 h0 ; 0105: K1 = 0: Wort speichern (0344)
+0106: 00000261330 # 330 k_schr ; 0106: Vergleich mit 061 (/)
+0107: 00000161170 # 170 rueck_kz ; 0107: K1 = /: Ende der Programmstückeingabe, Sprung auf die Rückkehrzelle (000 0264)
+0110: 00000000020 # .STOP 0 ; 0110: Dummy: K1 = 1 oder 2 noch nicht programmiert, BZ 0111
+0344: 00007605311 # h0: 311 z2 ; 0344: AC := K2, V3 bei K2 = 0
+0345: 00000356170 # 170 sp0 ; 0345: K2 = 0: Wort unverändert speichern
+0346: 00000211330 # 330 k_neun ; 0346: Vergleich mit 9 (011)
+0347: 00000351140 # 140 la_add ; 0347: K2 <= 9: K2-te Leitadresse addieren
+0350: 00000000020 # .STOP 0 ; 0350: Dummy: K2 = / bei K1 = 0 noch nicht programmiert, BZ 0351
+0351: 00007653616 # la_add: 616 nz_9 ; 0351: AC := K2 * 01000 (9 Bit zyklisch links über die Nullspur)
+0352: 00000365210 # 210 c_la ; 0352: plus (LA1 - 1) * 01000: Adresse von LAk im Adressfeld
+0353: 00000000251 # 251 0 ; 0353: R-Lesebefehl: AC := LAk (k = K2)
+0354: 00007636210 # 210 wort_erg ; 0354: plus Wort
+0355: 00007700000 # sp: 000 LB ; 0355: speichern mit dem Leitbefehl (LB: 240 auf LA1 + RA, LB1: 000 kz_gesp)
+0356: 00007636211 # sp0: 211 wort_erg ; 0356: AC := Wort (K2 = 0)
+0357: 00007700000 # 000 LB ; 0357: speichern mit dem Leitbefehl
+0244: 00007702211 # kz_gesp: 211 RA ; 0244: Relativadresse
+0245: 00000364210 # 210 c_inc ; 0245: plus 01000 (nächste Zelle)
+0246: 00007702240 # 240 RA ; 0246: RA := RA + 01000
+0247: 00007703211 # lb_neu: 211 LA1 ; 0247: Hauptleitadresse
+0250: 00007702210 # 210 RA ; 0250: plus Relativadresse
+0251: 00000363210 # 210 c_lb0 ; 0251: plus 0240 (Speicherbefehl)
+0252: 00007700240 # 240 LB ; 0252: Leitbefehl neu
+0253: 00000147025 # kz_schl: 025 eig_w_kz ; 0253: Wort mit Kennzeichen lesen (z1, z2, wort_erg und AC), Rückkehr nach 0254
+0254: 00000124000 # 000 pruef ; 0254: weiter mit der Prüfung von z1 und z2 (0124)
+0362: 00000244000 # c_jg: 000 kz_gesp ; 0362: Sprungbefehl nach kz_gesp (wird nur in LB1 kopiert, nicht ausgeführt)
+0363: 00000000240 # c_lb0: dw 0240 ; 0363: Anfangswert des Leitbefehls (240 = Speichern)
+0364: 00000001000 # c_inc: dw 01000 ; 0364: eine Adresseinheit im Adressfeld
+0365: 00007702000 # c_la: dw 07702000 ; 0365: (LA1 - 1) = 7702, in das Adressfeld geschoben
+0073: 00000144000 # 000 fortsetzung ; 0073: Sprung nach 0144
+0200: 00000000000 # tab1: dw 0 ; 0200: Ziffer 0
+0201: 00000000001 # dw 01 ; 0201: Ziffer 1
+0202: 00000000002 # k_zwei: dw 02 ; 0202: Ziffer 2 (auch Vergleichswert der Prüfung)
+0203: 00000000003 # dw 03 ; 0203: Ziffer 3
+0204: 00000000004 # dw 04 ; 0204: Ziffer 4
+0205: 00000000005 # dw 05 ; 0205: Ziffer 5
+0206: 00000000006 # dw 06 ; 0206: Ziffer 6
+0207: 00000000007 # dw 07 ; 0207: Ziffer 7
+0210: 00000000010 # dw 010 ; 0210: Ziffer 8
+0211: 00000000011 # k_neun: dw 011 ; 0211: Ziffer 9 (auch Vergleichswert der Prüfung)
+0212: 00000160000 # 000 d1_zwr ; 0212: ZWR (Code 012), Sprung auf Dummy
+0215: 00000000000 # 000 anfang ; 0215: Doppelpunkt (Code 015), unzulässig: Sprung nach 0000
+0220: 00000000020 # dw 020 ; 0220: + (Code 020)
+0222: 00000000022 # dw 022 ; 0222: b (Code 022)
+0224: 00000000024 # dw 024 ; 0224: d (Code 024)
+0233: 00000164000 # 000 pkt1 ; 0233: Punkt (Code 033), z1 und z2 := 0, Ende mit Wert 0
+0261: 00000000061 # k_schr: dw 061 ; 0261: / (Code 061, auch Vergleichswert der Prüfung)
+0272: 00000000000 # 000 anfang ; 0272: Blockmarke (Code 072), unzulässig: Sprung nach 0000
+0300: 00000000000 # tab2: dw 0 ; 0300: Ziffer 0
+0301: 00000000001 # dw 01 ; 0301: Ziffer 1
+0302: 00000000002 # dw 02 ; 0302: Ziffer 2
+0303: 00000000003 # dw 03 ; 0303: Ziffer 3
+0304: 00000000004 # dw 04 ; 0304: Ziffer 4
+0305: 00000000005 # dw 05 ; 0305: Ziffer 5
+0306: 00000000006 # dw 06 ; 0306: Ziffer 6
+0307: 00000000007 # dw 07 ; 0307: Ziffer 7
+0310: 00000000010 # dw 010 ; 0310: Ziffer 8
+0311: 00000000011 # dw 011 ; 0311: Ziffer 9
+0312: 00000163000 # 000 d2_zwr ; 0312: ZWR (Code 012), Sprung auf Dummy
+0315: 00000000000 # 000 anfang ; 0315: Doppelpunkt (Code 015), unzulässig: Sprung nach 0000
+0320: 00000000020 # dw 020 ; 0320: + (Code 020), als K2 unzulässig: die Prüfung am Ende springt nach 0000
+0322: 00000000022 # dw 022 ; 0322: b (Code 022), als K2 unzulässig
+0324: 00000000024 # dw 024 ; 0324: d (Code 024), als K2 unzulässig
+0333: 00000165000 # 000 pkt2 ; 0333: Punkt (Code 033), z2 := 0, Ende mit Wert 0
+0361: 00000000061 # dw 061 ; 0361: / (Code 061), als K2 gültig
+0372: 00000000000 # 000 anfang ; 0372: Blockmarke (Code 072), unzulässig: Sprung nach 0000
+Tastenfolge:
+H M+ E M- R
+Prüfungen:
+BZ=0265 US=1
+0001: 00000253000   # .JMP kz_schl
+0104: 00007603311   # ok2: 311 z1
+0105: 00000344170   # 170 h0
+0106: 00000261330   # 330 k_schr
+0107: 00000161170   # 170 rueck_kz
+0110: 00000000020   # Stopp (K1 = 1 oder 2)
+0161: 00000264000   # rueck_kz: Rückkehrwort der Aufrufstelle 0263
+0156: 00000254000   # rueck_eig_w: Rückkehrwort von kz_schl (000 0254)
+0167: 00000161240   # kz_eingabe: 240 rueck_kz
+0170: 00007640441   # 441 nullspur
+0171: 00000362211   # 211 c_jg
+0172: 00007701240   # 240 LB1
+0173: 00000247000   # 000 lb_neu
+0244: 00007702211   # kz_gesp: 211 RA
+0245: 00000364210   # 210 c_inc
+0246: 00007702240   # 240 RA
+0247: 00007703211   # lb_neu: 211 LA1
+0250: 00007702210   # 210 RA
+0251: 00000363210   # 210 c_lb0
+0252: 00007700240   # 240 LB
+0253: 00000147025   # kz_schl: 025 eig_w_kz
+0254: 00000124000   # 000 pruef
+0263: 00000167025   # Aufrufstelle kz_eingabe: 025 0167
+0264: 00000000020   # Dummy-Stopp (Rückkehr der Programmstückeingabe)
+0344: 00007605311   # h0: 311 z2
+0345: 00000356170   # 170 sp0
+0346: 00000211330   # 330 k_neun
+0347: 00000351140   # 140 la_add
+0350: 00000000020   # Stopp (K2 = / bei K1 = 0)
+0351: 00007653616   # la_add: 616 nz_9
+0352: 00000365210   # 210 c_la
+0353: 00000000251   # 251 0
+0354: 00007636210   # 210 wort_erg
+0355: 00007700000   # sp: 000 LB
+0356: 00007636211   # sp0: 211 wort_erg
+0357: 00007700000   # 000 LB
+0362: 00000244000   # c_jg: 000 kz_gesp
+0363: 00000000240   # c_lb0
+0364: 00000001000   # c_inc
+0365: 00007702000   # c_la
+1000: 00001234567   # Wort (b), K2 = 0
+1001: 00001000000   # LA1
+1002: 00001100000   # LA2
+1003: 00001200000   # LA3
+1004: 00001300000   # LA4
+1005: 00001400000   # LA5
+1006: 00001500000   # LA6
+1007: 00001600000   # LA7
+1010: 00001700000   # LA8
+1011: 00002000000   # LA9
+1012: 00002434567   # LA3 + Wort 01234567
+1013: 00000000000   # nichts gespeichert (RA zeigt hierher)
+7702: 00000013000   # RA = 11 * 01000
+7700: 00001013240   # LB = LA1 + RA + 0240
+7701: 00000244000   # LB1 = 000 kz_gesp
+7703: 00001000000   # LA1
+7711: 00001600000   # LA7 (Kontrolle haupt)
+7713: 00002000000   # LA9

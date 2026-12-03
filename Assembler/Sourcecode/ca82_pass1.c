@@ -9,7 +9,7 @@ int isKeywordMatch(const char *token) {
     static const char *keywords[] = {
         "start", "equ", "abs", "end", "dw", "dwb", "dwh", "dwf", "dwg", "da", "dt",
         "dto", "dtm", "dz", "dbn", "db", "equ10", "equ40", "equ100", "spa",
-        "kat4", "kat5", "kat6", "begin", "bend"
+        "kat4", "kat5", "kat6", "katf", "begin", "bend"
     };
     if (!token) return 1;  // Falls token NULL ist, nicht zutreffend
 
@@ -227,7 +227,7 @@ static void pass1PruefeLiteralOperand(int i) {
 // ---- Symbol-Literal !<symbolname> (ab c82ass 1.03-005) ----
 
 // Steht an dieser Operation ein Symbol-Literal? Nur bei da und bei Befehlen (Operationscodes); bei allen anderen
-// Schluesselwoertern ist ein '!' Text (dt, dz, kat4 bis kat6) oder ungueltig (db, dbn, equ, abs, ...); bei dw und
+// Schluesselwoertern ist ein '!' Text (dt, dz, kat4 bis kat6, katf) oder ungueltig (db, dbn, equ, abs, ...); bei dw und
 // spa meldet pass1PruefeLiteralOperand den Fehler.
 static int pass1BangOperation(const lineElements *z) {
     if (z->sp3[0] != '!' || z->sp2[0] == '\0') return 0;

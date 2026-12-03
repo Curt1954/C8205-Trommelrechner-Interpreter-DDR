@@ -1,0 +1,4 @@
+rc 16
+stderr Zeile 2: ;#PRECOMMAND=10"nix"000.: das Symbol 'nix' ist nicht definiert
+datei-weg obj mqo test
+escape-weg

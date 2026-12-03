@@ -1,0 +1,6 @@
+args --QLISTE=KURZ
+rc 0
+datei-da qlst obj
+qlst-da 3§m1:            210     adr1
+qlst-da 1§               240     w2
+qlst-weg §               020

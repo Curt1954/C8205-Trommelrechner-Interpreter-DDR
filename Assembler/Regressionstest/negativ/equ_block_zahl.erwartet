@@ -1,0 +1,5 @@
+rc 0
+nicht-stderr Fehler
+dmp-da 20 0000 0500
+dmp-da 0501:
+datei-da obj

@@ -1,4 +1,4 @@
-# Version 1.00-030
+# Version 1.00-031
 # Erzeugt und prueft den C8205-Assembler c82ass (aus dem Verzeichnis Assembler aufrufen).
 #   make            Linux-Binary _Linux/c82ass erzeugen (mit -Wall -Wextra -Wshadow)
 #   make test       Regressionstest (139 Programme, 54 Negativtests)
@@ -9,7 +9,7 @@
 CC      ?= gcc
 CFLAGS  ?= -O2 -Wall -Wextra -Wshadow
 SRC      = $(addprefix Sourcecode/, ca82_protokoll.c ca82_standards.c ca82_symbole.c ca82_berichte.c ca82_makros.c \
-           ca82_zustand.c ca82_hilfen.c ca82_fehler.c ca82_quelle.c ca82_listing.c ca82_pass0.c ca82_pass1.c \
+           ca82_zustand.c ca82_hilfen.c ca82_fehler.c ca82_quelle.c ca82_listing.c ca82_qliste.c ca82_pass0.c ca82_pass1.c \
            ca82_pass2.c ca82_opt.c ca82_ausdruck.c ca82_codierung.c ca82_pass3.c ca82_fluss.c ca82_testdatei.c ca82_opsym.c ca82_main.c)
 HDR      = $(wildcard Sourcecode/*.h)
 

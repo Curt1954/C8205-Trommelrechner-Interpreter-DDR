@@ -1,0 +1,48 @@
+; C 8205   Schulungsbeispiel 13   Seite 17   Blatt 1
+; Befehlsliste
+; Vertauschung zweier Zahlenfelder
+;
+;                                    ; <AC>      Bemerkungen
+;
+0000  01 4 000.                      ; RS
+0001  0.                             ;           >a_0<
+0002  0.                             ;           >b_0<
+0003  0.                             ;           >a_n<
+0004  01 36 240.                     ; RS        RS-Sicherung
+0005  01 1 211.                      ; >a_0<     >a_i<:= >a_0<
+0006  01 41 210.                     ; >a_0< 211
+0007  01 17 240.                     ; "
+0010  01 40 210.                     ; >a_0< 240
+0011  01 22 240.                     ; "
+0012  01 2 211.                      ; >b_0<     >b_i<:= >b_0<
+0013  01 41 210.                     ; >b_0< 211
+0014  01 21 240.                     ; >b_i< 211
+0015  01 40 210.                     ; >b_i< 240
+0016  01 24 240.                     ; "
+0017  0.                             ; a_i       c:= a_i
+0020  01 42 240.                     ; "
+0021  0.                             ; b_i       a_i:= b_i
+0022  0.                             ; "
+0023  01 42 211.                     ; a_i       b_i:= c
+0024  0.                             ; "
+0025  01 17 211.                     ; >a_i< 211
+0026  01 3 330.                      ; "
+0027  01 37 210.                     ; >a_i<+1°211   >a_i<:= >a_i<+1°
+0030  01 17 240.                     ; "
+0031  01 40 210.                     ; >a_i<+1°240
+0032  01 22 240.                     ; "
+0033  01 21 211.                     ; >b_i< 211     >b_i<:= >b_i<+1°
+0034  01 37 210.                     ; >b_i<+1°211
+0035  01 14 140.                     ; "         >a_i< <= >a_n< ?
+0036  0.                             ; "         RS
+0037  00 1 000.                      ;           1°
+
+; C 8205   Schulungsbeispiel 13   Seite 18   Blatt 2
+; Befehlsliste
+; Vertauschung zweier Zahlenfelder
+;
+;                                    ; <AC>      Bemerkungen
+;
+0040  00 0 027.                      ;           Konstante f.Bef.Umrchg.
+0041  00 0 211.                      ;           " f.Befehlsbildung
+0042  0.                             ;           Arbeitsspeicher c

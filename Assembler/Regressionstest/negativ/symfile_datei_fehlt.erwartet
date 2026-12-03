@@ -1,0 +1,3 @@
+rc 16
+stderr Symboldatei ;#SYMFILE3 'gibtsnicht.sym' konnte nicht geoeffnet werden
+datei-weg obj mqo test

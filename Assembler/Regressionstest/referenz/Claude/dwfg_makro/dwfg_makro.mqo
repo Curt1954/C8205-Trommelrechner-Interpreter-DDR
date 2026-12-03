@@ -1,5 +1,5 @@
         000     haupt   ; Zelle 0000: Sprung zum Hauptprogramm
-w_dwf:  dwf     0.5     ; Zelle 0001: Wort 20000000000
+w_dwf:  dwf     302     ; Zelle 0001: Wort 00000001134
 w_dwg:  dwg     16      ; Zelle 0002: Wort 22600000000
         dw      4       ; Art des Symbols
         dw      1       ; 1, wenn das Symbol vorhanden ist

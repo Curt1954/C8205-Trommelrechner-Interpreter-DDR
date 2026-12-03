@@ -38,6 +38,9 @@ int printHell = 0;
 // (Hauptleitadresse, "Leitbefehl") wird dann nicht in den Objektcode und nicht in das Listing geschrieben.
 int leitadresseKennzeichen = 1;
 int leitadressePragmaGesetzt = 0;   // 1, wenn das Pragma im Quelltext angegeben war
+int zeilenLeitKz = 0;               // Vorsatz x§ der in Pass 3 bearbeiteten Zeile (0 = keiner), siehe ca82_quelle.c
+int zeilenLeitKzGenutzt = 0;
+int symNsAktiv = 0;                 // Namespace x (1..9), in dem die Symbole des Operanden der gerade bearbeiteten Zeile aufgeloest werden (0 = Standard-Namespace), ca82_quelle.c
 
 unsigned int absolutadresse;
 

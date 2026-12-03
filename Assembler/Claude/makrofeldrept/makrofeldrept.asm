@@ -1,4 +1,4 @@
-; makrofeldrept.asm - Test von $V(name(i)) in der Anzahl von $REPT (Assemblerdokumentation 4.16)
+; makrofeldrept.asm - Test von $V(name(i)) in der Anzahl von $REPT
 ;#DOK-0001 Anzahl in $REPT aus Feldelement, auch mit $CALC; der Stand gilt zu Beginn des Makroaufrufs
 ;#PROT STUFE=2
 SETR:           MACRO           ; ohne Parameter

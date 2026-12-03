@@ -1,0 +1,4 @@
+rc 16
+stderr Operand '1E3' ist ungültig (dwf erwartet [-]Ziffern, eine ganze Zahl)
+datei-weg obj mqo test
+escape-weg

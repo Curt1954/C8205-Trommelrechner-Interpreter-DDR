@@ -1,6 +1,6 @@
 ** Durchführung eines Tests **
 
-Version: 0.95-021
+Version: 0.95-037
 
 ## 1. Einordnung und Testvoraussetzungen
 
@@ -144,7 +144,7 @@ Diese Schalter gehören nicht zur Testdatei, sondern stehen auf der Kommandozeil
 |---|---|
 | `--version` | Gibt die Versionsnummer des Interpreters (Form `y.xx-zzz`) aus, endet mit Rückkehrcode 0 und führt keinen Test aus; keine Testdatei angeben. Dafür `python3 c8205_interp.py --version` direkt aufrufen, nicht über die Wrapper. |
 | `--out DATEI.log` / `--out VERZ` | Ablageort der Protokolldatei (Abschnitt 8.3): mit Dateiendung genau diese Datei (Ordner werden angelegt; nur mit **einem** Test, sonst Rückkehrcode 2), ohne Endung ein Ordner mit `VERZ/<Testname>/protokoll.txt`. Ohne `--out` gilt `Test-Protokolle/` im Ordner des Skripts; der Wrapper `c8205_interpreter.sh` schreibt nach `Test-Protokolle/<Testname>.log`. Ohne Protokolldatei (STUFE=0 oder 1) hat `--out` keine Wirkung und es erscheint ein Hinweis. |
-| `--BASP abcdef` (auch `--BASP=abcdef`) | Bahnsperrenschalter der Magnettrommel: sechs Ziffern `0`/`1` (1 = EIN), Vorgabe `000000`. Jeder andere Wert wird mit Fehlermeldung und Rückkehrcode 2 abgelehnt. Bei einem Wert ungleich `000000` steht der Parameter auf dem Bildschirm und im Protokollkopf. **Die Schreibsperre selbst ist noch nicht umgesetzt**: ein Test kann den Parameter angeben, aber nicht auf gesperrte Bahnen prüfen. Nur auf der Kommandozeile, nicht als Zeile in der Testdatei. |
+| `--BASP abcdef` (auch `--BASP=abcdef`) | Bahnsperrenschalter der Magnettrommel: sechs Ziffern `0`/`1` (1 = EIN), Vorgabe `000000`. Jeder andere Wert wird mit Fehlermeldung und Rückkehrcode 2 abgelehnt. Bei einem Wert ungleich `000000` steht der Parameter auf dem Bildschirm und im Protokollkopf. **Die Schreibsperre selbst ist im TEST-Interpreter noch nicht umgesetzt** (in GRAFIK wirkt sie, siehe 2j.1 Schritt 3): ein Test kann den Parameter angeben, aber nicht auf gesperrte Bahnen prüfen. Nur auf der Kommandozeile, nicht als Zeile in der Testdatei. |
 | `--LS-LESER-TYP 303\|FS751` | Typ des Lochbandlesers für K1 und K2 (Vorgabe 303: 130 Zeichen/s; FS751: 750 Zeichen/s). Wirkt nur im Modus GRAFIK (Lesetempo); im Modus TEST erlaubt, aber ohne Wirkung, weil alle Zeiten 0 sind. Anderer Wert: Rückkehrcode 2. |
 | `--zwischenablage auto\|tk\|system` | Kopierverfahren des Fensters „SW Ausgabe“; nur mit `--SW-TERMINAL` wirksam (Interpreter-Beschreibung, Abschnitt 8.1), für Tests ohne dieses Fenster ohne Belang. Vorgabe `auto`. |
 
@@ -362,6 +362,10 @@ Tastenfolge:
 H G R
 ```
 
+### 2a.1 Quelltextmarke `;--kep-vorlage` für `Assembler/asm_und_test.sh` (Ergänzung 25.11.2026)
+
+Ein Programm, das das KEP (Zellen 0002 bis 0037) nur liest, enthält es nicht selbst; auf einer leeren Testtrommel (`#TROMMEL=LEER`) fehlen diese Zellen aber. **Bevorzugt wird die Testmarke `;#TROMMEL=KEP` (2g):** der Interpreter lädt das KEP selbst, die `.test` bleibt ohne KEP-Zellen. Die Marke `;--kep-vorlage` bleibt für den Fall, dass die Zellen in der `.test` stehen sollen. Die Kommentarzeile `;--kep-vorlage Trommel/Trommelvorlagen/KEP.txt` im `.asm` (der Assembler ignoriert sie, wie `;--pruefe-sw-ausgabe`) veranlasst `asm_und_test.sh`, die Zellen 0002 bis 0037 der Vorlage in den Abschnitt `Trommeldatei:` der `.test` zu schreiben (30 Zellen, hinter Zelle 0000, Kommentar `# KEP (nur gelesen, …)`). Der Pfad gilt vom Projektstamm aus. Zellen, die die `.test` schon selbst enthält (z. B. ein Starter auf 0010), gehen vor: die Vorlagenzelle mit derselben Adresse wird übergangen und das Skript meldet es (früher entstand eine doppelte Adresse). Fehlt die Marke, ändert sich nichts; fehlt die Vorlage, endet das Skript mit Rückgabecode 2. Das `.obj` des Programms enthält die KEP-Zellen nicht.
+
 ## 2b. Geräte-Zeilen `--leser1`, `--leser2`, `--stanzer1`, `--sw-ausgabe` und `--k0` in der Testdatei (Ergänzung 03.10.2026, erweitert 04.10.2026)
 
 Die Zuordnung der Schreibwerk-Ausgabe (6.3.1) und der K0-Eingabequelle (6.1.2) kann nicht nur als Schalter des
@@ -498,6 +502,8 @@ aufgestellten BR beginnt bei Phase I (Phase IV des vorigen Befehls ist bereits a
 
 **Mehrfach.** Die Zeile darf mehrfach in einer Testdatei stehen, aber höchstens einmal je Befehlszeile (je Adresse `p`).
 
+**Aus dem Quelltext (`Assembler/asm_und_test.sh`, Ergänzung 03.12.2026).** Der Assembler übernimmt `#INTERRUPT` nicht, denn die Zeile muss zwischen zwei Befehlszeilen der Trommeldatei stehen. Wer die `.test` mit `asm_und_test.sh` erzeugt, schreibt dafür in das `.asm` die Kommentarzeile `;#INTERRUPT-NACH <Adresse oktal> <Tasten>`; das Skript fügt `#INTERRUPT <Tasten>` hinter der Befehlszeile `<Adresse>` in die `.test` ein. Die erste Taste muss `H` sein, `E*n` steht für n mal `E`, z. B. `;#INTERRUPT-NACH 2332 H SW=1 G E M+ E*8 M- R`. Die Adresse muss in der `.test` als Zelle stehen (auch ein Platzhalter, den ein geladenes Band später überschreibt), und eine weitere Zelle muss folgen; sonst meldet das Skript einen Fehler und endet mit Rückgabecode 2. Die Zeile darf mehrfach stehen (verschiedene Adressen). Beispiel: `Assembler/Claude/BIS-Anschlusstest/BIS-Anschlusstest_ablauf.asm` (Lauf 1 lädt ein Band über K1, die Unterbrechung nach der letzten Bandzelle wählt K0 und startet bei 0010 den Lauf 2).
+
 **Formale Prüfung (Abschnitt 5).** Formfehler sind: `#INTERRUPT` außerhalb von `Trommeldatei:` (z. B. in `Tastenfolge:`
 oder `Prüfungen:`), ohne Befehlszeile davor oder dahinter, ohne Tasten, mit einer ersten Taste außer `H`, mit unbekannter
 Taste, mit unzulässiger M-Folge (3.3), zweimal hinter derselben Befehlszeile. Der Test startet dann nicht.
@@ -603,23 +609,22 @@ Testdateien: `st-001` (`#STARTE 4`), `st-002` (Gegenprobe mit ausgeschriebener T
 Ein Test, der einen Baustein des BIS prüft (z. B. ein Unterprogramm des Minimalprogramms wie Befehlsdruck, Adressendruck oder
 Triadendruck), braucht das **Minimalprogramm auf der Trommel**. Das ist für alle BIS-Tests der Normalfall und gilt als feste Regel:
 
-1. **Schritt 1: Minimalprogramm laden.** `./c8205_interpreter.sh Tests/pj2-bis_minimalprogramm_v6.test --LOADONLY` bringt das Minimalprogramm v6 nur auf die Trommel (Sprung auf das BIS-Anfang 0040 in Zelle 0000,
-   Sprung zum Druck von BZ und AC ab 0500 in Zelle 0001, die Unterprogramme in 0040 bis 0377). Ohne `--LOADONLY` startete die Tastenfolge H G R des Tests das Programm, und es wartete auf Tastatureingabe. Der Test ist fertig und
+1. **Schritt 1: Minimalprogramm laden.** `./c8205_interpreter.sh Tests/BIS-Minimalprogramm.test --LOADONLY` bringt das BIS-Minimalprogramm nur auf die Trommel (Zelle 0000 springt nach 0263, feste Anschlusszellen 0053, 0100 und 0276). Ohne `--LOADONLY` startete die Tastenfolge H G R des Tests das Programm, und es wartete auf Tastatureingabe. Der Test ist fertig und
    beliebig oft wiederholbar. Er setzt vorher nichts zurück; wer eine saubere Ausgangslage braucht, erzeugt zuerst eine leere Trommel
    (`python3 testscripte/erzeuge_leere_trommel.py`, Abschnitt 2c).
 2. **Schritt 2: der eigentliche Test.** Er liegt mit Hauptprogramm üblicherweise ab Zelle 1000, ruft das Unterprogramm über seine
-   feste Ansprungzelle auf und endet mit einem Stopp. Er belegt **keine** Zelle des Minimalprogramms (0000 bis 0337), auch nicht 0001
+   feste Ansprungzelle auf und endet mit einem Stopp. Er belegt **keine** Zelle des Minimalprogramms (Zellen unterhalb 1000), auch nicht 0001
    (dazu die Fehlerfalle in Abschnitt 2c: Eine Testzeile `0001: …` überlagert die persistente Trommel und bleibt für spätere Tests).
 3. **Dokumentation im Test:** Der Test nennt die Voraussetzung in einer `#DOK`-Zeile.
 4. **Wrapper:** `testscripte/c8205_bis_test.sh TESTDATEI` führt Schritt 1 (mit `--LOADONLY`) und Schritt 2 hintereinander aus (Projektstruktur, Abschnitt 1).
 
-**Stand 24.10.2026 (Minimalprogramm v6).** Die Tests des Minimalprogramms selbst, `Tests/pj2-bis_v6_*.test` (35 Stück), tragen das Abbild von v6 eingebettet und setzen `#TROMMEL=LEER`; sie laufen ohne Schritt 1 in `compute_all_tests.sh`. `c8205_bis_test.sh` dient den Tests künftiger Bausteine. Die Skripte `test.sh`, `test_bis.sh`, `test2_bis.sh`, `test3_bis.sh`, das frühere Minimalprogramm `pj2-bis_minimalprogramm.*` und die Einzeltests `pj2-bis_*.txt` samt `st-004` sind entfallen. Die folgenden Beispiele und Messungen vom 08. bis 11.10.2026 beschreiben diese früheren Fassungen und bleiben als Geschichte stehen; ihre Tests heißen jetzt `pj2-bis_v6_*`.
+**Stand 24.11.2026 (BIS-Minimalprogramm).** Die Tests des Minimalprogramms selbst, `Assembler/Claude/BIS-Minimalprogramm/BIS-Minimalprogramm_*.test`, tragen das Abbild des BIS-Minimalprogramms eingebettet und setzen `#TROMMEL=LEER`; sie laufen ohne Schritt 1. `c8205_bis_test.sh` dient den Tests künftiger Bausteine. Die Skripte `test.sh`, `test_bis.sh`, `test2_bis.sh`, `test3_bis.sh`, das frühere Minimalprogramm `pj2-bis_minimalprogramm.*` und die Einzeltests `pj2-bis_*.txt` samt `st-004` sind entfallen. Die folgenden Beispiele und Messungen vom 08. bis 11.10.2026 beschreiben diese früheren Fassungen und bleiben als Geschichte stehen.
 
 Aufruf eines Unterprogramms aus dem Hauptprogramm: Der Wert steht in R1 (Register 7773, `211 wert` und `240 r1`), der Aufrufer wählt den
 Ausgabekanal an (`030 4500` für K2, die Ausgabeunterprogramme enthalten keinen Anwahlbefehl), dann folgt `025 ansprungzelle`; die
-Rückkehr erfolgt in die Zelle hinter dem Aufruf (BIS-2.2.10).
+Rückkehr erfolgt in die Zelle hinter dem Aufruf.
 
-> **Historisch (Stand 08. bis 11.10.2026):** Die folgenden Beispiele `pj2-bis_befehlsdruck.txt`, `pj2-bis_adressendruck.txt` und die Messung mit `pj2-bis_minimalprogramm.test` gehören zu den früheren Fassungen; diese Dateien gibt es nicht mehr. Heutige Entsprechungen: `Tests/pj2-bis_v6_druck_befehlsdruck.test`, `Tests/pj2-bis_v6_druck_adressdruck.test` und `Tests/pj2-bis_minimalprogramm_v6.test`.
+> **Historisch (Stand 08. bis 11.10.2026):** Die folgenden Beispiele `pj2-bis_befehlsdruck.txt`, `pj2-bis_adressendruck.txt` und die Messung mit `pj2-bis_minimalprogramm.test` gehören zu den früheren Fassungen; diese Dateien gibt es nicht mehr. Die heutige Entsprechung sind `Tests/BIS-Minimalprogramm.test` und die Tests in `Assembler/Claude/BIS-Minimalprogramm/`.
 
 **Beispiel `pj2-bis_befehlsdruck.txt`** (Soll-Datei `pj2-bis_befehlsdruck_erwartet.txt`): Das Hauptprogramm holt den Befehl aus Zelle 1000
 (`211 1000`, Wort `00001000211`) in den AC, speichert ihn nach R1 und ruft Befehlsdruck (`025 053`). Erwartet wird die Schreibwerk-Ausgabe
@@ -628,7 +633,7 @@ Rückkehr erfolgt in die Zelle hinter dem Aufruf (BIS-2.2.10).
 
 **Beispiel `pj2-bis_adressendruck.txt`** (Soll-Datei `pj2-bis_adressendruck_erwartet.txt`, Ansprungzelle 0100): Das Hauptprogramm holt das Testwort `01234567012` (`0123 4567 012`)
 aus Zelle 1010 in den AC, speichert es nach R1 und ruft Adressendruck (`025 0100`). Gedruckt werden nur die Wortstellen z12 bis z23, also die mittleren vier Oktalziffern;
-erwartet wird die Schreibwerk-Ausgabe `4567`. R1 bleibt unverändert, weil das Unterprogramm es vor der Drehung in der Arbeitszelle 7744 sichert und am Ende zurückholt
+erwartet wird die Schreibwerk-Ausgabe `4567`. R1 bleibt unverändert, weil das Unterprogramm es vor der Drehung in einer Arbeitszelle sichert und am Ende zurückholt
 (die 12 + 12 Bit Drehung beim Druck von vier Ziffern ergeben nicht eine ganze Umdrehung von 33 Bit; beim Befehlsdruck schließen die 9 Bit des Operationsteils den Kreis).
 Der AC enthält am Ende das zurückgeholte R1 (der AC nach einer Ausgabe ist belanglos). Der Code des Adressendrucks liegt auf Spur 0240 (Zellen 0240 bis 0255), die Ansprungzelle 0100 enthält den Sprung dorthin.
 Geprüft am 08.10.2026 auf leerer Trommel mit `c8205_bis_test.sh`: `Test wahr`; der Test `pj2-bis_befehlsdruck` bleibt mit dem erweiterten Minimalprogramm `Test wahr`.
@@ -643,23 +648,23 @@ Die Lochstreifendateien enthalten die Zeichen im R 300-Code, eine Zeile je Zeich
 | `_4stellig` | `1234.` | R1 = `00001234000`, Schreibwerk `1234`, Stopp 1005, BZ=1006 |
 | `_8stellig` | `12345670.` | R1 = `12345670000` (Wortstellen z0 bis z23 belegt), Schreibwerk `5670` (die mittleren vier Ziffern), BZ=1006 |
 | `_null` | `.` | R1 = 0 (die Konstante Null braucht nur das Schlusszeichen), Schreibwerk `0000`, BZ=1006 |
-| `_zr` | `1` ZR `0` `0` `5` `.` | ZR bricht die Adresseneingabe ab und springt nach `kz_neu` (Zelle `ae_zr`, 0412). Die neu gestartete Kennzeicheneingabe liest K₁ = 0, K₂ = 0 und das Wort 5 und kehrt über `kz_rs` (7700, im Test mit `000 1010` vorbesetzt) nach 1010 zurück. Die Zellen 1002 bis 1005 des Hauptprogramms (Speichern nach R₁, Druck, Stopp) werden nicht erreicht. Stopp, BZ=1011, AC = `00000000005`, `kz_k1` (7701) = `kz_k2` (7702) = 0 |
+| `_zr` | `1` ZR `0` `0` `5` `.` | ZR bricht die Adresseneingabe ab und springt nach `kz_neu` (Zelle `ae_zr`, 0412). Die neu gestartete Kennzeicheneingabe liest K₁ = 0, K₂ = 0 und das Wort 5 und kehrt über `kz_rs` (Arbeitszelle, im Test mit `000 1010` vorbesetzt) nach 1010 zurück. Die Zellen 1002 bis 1005 des Hauptprogramms (Speichern nach R₁, Druck, Stopp) werden nicht erreicht. Stopp, BZ=1011, AC = `00000000005`, `kz_k1` = `kz_k2` = 0 |
 | `_ueberzaehlig` | `1234567091.` | Ab der neunten Ziffer wird alles ignoriert (auch die 9): R1 = `12345670000`, Schreibwerk `5670`, BZ=1006 |
 | `_ziffer8_halt` | `128.` | Die 8 ist keine Oktalziffer: HALT im Befehl `ae_halt` (Zelle 0257), BZ=0260, AC = `10000012000` (gelesene Konstante plus Haltmarke 2 hoch 30) |
 | `_ziffer9_erste` | `9` | Auch als erstes Zeichen HALT: BZ=0260, AC = `10000000000`, V1=V2=1 (Gleichheit im Vergleich 330) |
 
-Die Adresseneingabe liest mit dem Eingabe-Halt `010 ae_tab` (Tabelle ab 0400, nach BIS-2.2.12.3 gehören die Plätze bis 437 zum Minimalprogramm): Jede Ziffer addiert d·0100 in den AC, danach drehen drei Sprünge `006` den AC um eine Oktalstelle nach links.
+Die Adresseneingabe liest mit dem Eingabe-Halt `010 ae_tab` (Tabelle ab 0400, die Plätze bis 437 gehören zum Minimalprogramm): Jede Ziffer addiert d·0100 in den AC, danach drehen drei Sprünge `006` den AC um eine Oktalstelle nach links.
 Die Konstante steht damit rechtsbündig in den Oktalstellen t3 bis t10 (`0000 aaaa 000` bei vier Stellen).
 **Ziffern 8 und 9** sind keine Oktalziffern und führen zum **HALT**: Ihre Tabellenzellen enthalten 2 hoch 30 (`ae_pois`), der Vergleich `330 ae_pois` mit dem Sprung `150 ae_halt` erkennt das (kein gültiger AC ist an dieser Stelle so groß), und der Stopp `ae_halt` (Zelle 0257) hält an.
-**Jede Ziffer ab der neunten wird ignoriert**, bis das Schlusszeichen kommt, auch 8 und 9: Ein Zähler (Arbeitszelle 7760, sieben Einsen, je Ziffer um 1 Bit nach links geschoben, wie im Triadendruck) zählt acht Ziffern, danach liest die Schleife `ae_ign` jedes Zeichen mit Löschen (`011`) und verwirft es.
-Die Konstante wird dazu in der Arbeitszelle 7757 gehalten, der Punkt holt sie zurück (Tabellenzellen 0433 `211 ae_sv` und 0434 `000 ae_rs`); der Rückkehrbefehl liegt in 7756. Die Arbeitszellen der Adresseneingabe liegen damit auf 7756 bis 7760; die Zellen 7554 bis 7563 sind den Ansprungzellen der anderen Bausteine vorbehalten und werden vom Minimalprogramm nicht benutzt.
+**Jede Ziffer ab der neunten wird ignoriert**, bis das Schlusszeichen kommt, auch 8 und 9: Ein Zähler (eigene Arbeitszelle, sieben Einsen, je Ziffer um 1 Bit nach links geschoben, wie im Triadendruck) zählt acht Ziffern, danach liest die Schleife `ae_ign` jedes Zeichen mit Löschen (`011`) und verwirft es.
+Die Konstante wird dazu in einer eigenen Arbeitszelle gehalten, der Punkt holt sie zurück (Tabellenzellen 0433 `211 ae_sv` und 0434 `000 ae_rs`); der Rückkehrbefehl liegt in einer weiteren Arbeitszelle; die Zellen 7554 bis 7563 sind den Ansprungzellen der anderen Bausteine vorbehalten und werden vom Minimalprogramm nicht benutzt.
 Geprüft am 08.10.2026 auf leerer Trommel mit `c8205_bis_test.sh`: alle sieben Tests `Test wahr`, ebenso `pj2-bis_befehlsdruck` und `pj2-bis_adressendruck`.
 
 **Verlegung der Arbeitszellen (11.10.2026).** Die Arbeitszellen der Ausgabe- und Eingabeunterprogramme (`okt_z`, `okt_rs`, `bd_rs`, `ad_rs`, `ad_sv`, `ae_rs`, `ae_sv`, `ae_z`) lagen auf 7554 bis 7563, den Speicherplätzen der Ansprungzellen der anderen Bausteine.
-Sie liegen jetzt auf 7740 bis 7744 und 7756 bis 7760 (Spezifikation `C8205-Interpreter-BIS.md`, BIS-A.3). Geprüft auf leerer Trommel mit dem neu assemblierten Minimalprogramm (`Assembler/Projekt_2/pj2-bis_minimalprogramm.test`, Kopie in `Tests/`):
+Ihre Adressen stehen in dieser Beschreibung nicht, nur in der Sperrtabelle der Spezifikation (`C8205-Interpreter-BIS.md`, Abschnitt 1.5.2.5, Tabelle 11). Geprüft auf leerer Trommel mit dem neu assemblierten Minimalprogramm (`Assembler/Projekt_2/pj2-bis_minimalprogramm.test`, Kopie in `Tests/`):
 alle zehn Tests `pj2-bis_*` (die oben genannten sowie `_zr` und `pj2-bis_druck_bz_ac`) `Test wahr`; die Zellen 7554 bis 7563 bleiben nach allen Läufen null.
 
-## 2g. Die Testmarke `#TROMMEL=LEER`, `#TROMMEL=KEEP` und `#TROMMEL=MP` (Ergänzung 13.10.2026, `KEEP` 24.10.2026)
+## 2g. Die Testmarke `#TROMMEL=LEER`, `#TROMMEL=KEEP`, `#TROMMEL=KEP` und `#TROMMEL=MP` (Ergänzung 13.10.2026, `KEEP` 24.10.2026, `KEP` 03.12.2026)
 
 Die Trommel ist dauerhaft (2c): Ohne weitere Angabe erbt ein Test den Trommelstand der vorigen Läufe. Mit der Testmarke `#TROMMEL=` verlangt der Test
 seinen Anfangszustand selbst. Er ist dann von der Vorgeschichte und von der Reihenfolge der Läufe unabhängig, auch im Einzellauf und in Sammelläufen.
@@ -669,6 +674,7 @@ seinen Anfangszustand selbst. Er ist dann von der Vorgeschichte und von der Reih
 ```
 #TROMMEL=LEER
 #TROMMEL=KEEP
+#TROMMEL=KEP     # Leertrommel mit dem KEP in Spur 0
 #TROMMEL=MP      # Minimalprogramm
 ```
 
@@ -676,9 +682,10 @@ seinen Anfangszustand selbst. Er ist dann von der Vorgeschichte und von der Reih
 | --- | --- |
 | `LEER` | Alle 4096 Zellen der Trommel werden 0. |
 | `KEEP` | Die Trommel bleibt unverändert (Stand des vorigen Laufs), wie ohne Marke, aber ausdrücklich: Der Test sagt damit, dass er vom Trommelstand des Vorläufers abhängen **soll** (z. B. Treiber, die ein vorher geladenes Programm starten). Bildschirm: `Trommel: unverändert, Stand des vorigen Laufs (#TROMMEL=KEEP)`; das Protokoll nennt die Marke. Keine Wirkung auf Prüfungen, kein Überschreiben, keine Vorlagenprüfung. |
+| `KEP` | Die Trommel wird geleert (alle 4096 Zellen 0), dann kommen die Zellen 0002 bis 0037 aus `Trommel/Trommelvorlagen/KEP.txt` hinein; alle übrigen Zellen bleiben 0, auch 0000, 0001, 7723 und 7724. **Nicht zu verwechseln mit `KEEP`** (Trommel unverändert), das sich nur durch ein E unterscheidet. Einzelheiten: Absatz `KEP` unten. |
 | `MP` | Die Trommel wird mit dem Abbild des Minimalprogramms belegt (Trommelvorlage `Trommel/Trommelvorlagen/MP.txt`, Format wie die Trommeldatei, 2c). |
 
-**Standard ist `KEEP`:** Fehlt die Marke `#TROMMEL=` ganz, gilt `KEEP`, die Trommel bleibt unverändert (2c); alle bisherigen Tests laufen wie vorher. `#TROMMEL=KEEP` verhält sich genauso und macht es nur sichtbar. Seit 24.10.2026 tragen die meisten vorhandenen Tests ohne `LEER`/`MP` die Zeile `#TROMMEL=KEEP` unter `#PROT STUFE=2` (Stand dieser Fassung: 242 Dateien in `Tests/`); die gleichnamigen Assembler-Quelltexte führen sie als `; #TROMMEL=KEEP` mit (`bsp_5_18_kep.asm` bleibt bei `LEER`, wie seine `.test`). Einige Tests haben noch keine Marke (26 `.test`-Dateien, darunter `bsp_5_15`, `bsp_5_16`, `bedsprung`, `code`, `mini`, `sortierung`, `ziffern`, die `deepseek_asm_*`, die `pj2_*` und die `pj2-bis_minimalprogramm_v6_test_*`); für sie gilt die Standardregel, also `KEEP`. Für neue Tests gilt: entweder `LEER` (unabhängig von der Vorgeschichte) oder `KEEP` (abhängig vom Vorläufer, gewollt); eine fehlende Marke bedeutet dasselbe wie `KEEP`, sollte aber nicht mehr vorkommen.
+**Standard ist `KEEP`:** Fehlt die Marke `#TROMMEL=` ganz, gilt `KEEP`, die Trommel bleibt unverändert (2c); alle bisherigen Tests laufen wie vorher. `#TROMMEL=KEEP` verhält sich genauso und macht es nur sichtbar. Seit 24.10.2026 tragen die meisten vorhandenen Tests ohne `LEER`/`MP` die Zeile `#TROMMEL=KEEP` unter `#PROT STUFE=2` (Stand dieser Fassung: 242 Dateien in `Tests/`); die gleichnamigen Assembler-Quelltexte führen sie als `; #TROMMEL=KEEP` mit (`bsp_5_18_kep.asm` bleibt bei `LEER`, wie seine `.test`). Einige Tests haben noch keine Marke (22 `.test`-Dateien, darunter `bsp_5_15`, `bsp_5_16`, `bedsprung`, `code`, `mini`, `sortierung`, `ziffern`, die `deepseek_asm_*` und die `pj2_*`); für sie gilt die Standardregel, also `KEEP`. Für neue Tests gilt: entweder `LEER` (unabhängig von der Vorgeschichte) oder `KEEP` (abhängig vom Vorläufer, gewollt); eine fehlende Marke bedeutet dasselbe wie `KEEP`, sollte aber nicht mehr vorkommen.
 
 **Ablauf** (Python-Interpreter):
 
@@ -687,30 +694,31 @@ seinen Anfangszustand selbst. Er ist dann von der Vorgeschichte und von der Reih
 3. die Zeilen des Abschnitts `Trommeldatei:` überlagern danach den Inhalt (2c, Regel 3);
 4. Tastenfolge und Programmlauf wie üblich.
 
-Die Reihenfolge 2 vor 3 ist zwingend: Zellen, die der Test selbst nennt, haben ihren Wert; alle übrigen sind 0 (`LEER`) bzw. haben den Wert des Abbilds (`MP`).
+Die Reihenfolge 2 vor 3 ist zwingend: Zellen, die der Test selbst nennt, haben ihren Wert; alle übrigen sind 0 (`LEER`), 0 außerhalb der Zellen 0002 bis 0037 (`KEP`) bzw. haben den Wert des Abbilds (`MP`).
 Register, Flags und Geräte sind davon nicht berührt; sie beginnen ohnehin bei jedem Test neu.
 
-**`MP`.** Das Abbild des Minimalprogramms ist eine Datei im Format der Trommeldatei (2c): `Trommel/Trommelvorlagen/MP.txt` (mit `MP.basp`). Es entsteht aus dem fertigen Minimalprogramm; im Projekt
-ist das der Trommelstand nach dem Laden mit `Tests/pj2-bis_minimalprogramm_v6.test` (`--LOADONLY`) auf leerer Trommel (2f). Mit `#TROMMEL=MP` entfällt der Vorlauf mit
-`c8205_bis_test.sh`; Beispiel: `interpreter_test.sh` (2k). Fehlt die Vorlage, ist `#TROMMEL=MP` formal ungültig: Der Test startet nicht (Rückkehrcode 16) und meldet
+**`MP`.** Das Abbild des Minimalprogramms ist eine Datei im Format der Trommeldatei (2c): `Trommel/Trommelvorlagen/MP.txt` (mit `MP.basp`). Es entsteht aus dem fertigen BIS-Minimalprogramm `Assembler/Claude/BIS-Minimalprogramm/BIS-Minimalprogramm.asm` (nur dieses ist maßgeblich): `MP.txt` ist der Trommelstand nach dem Laden der Testdatei `BIS-Minimalprogramm.test` (assembliert mit `-t`; `#TROMMEL=KEEP` statt `LEER`) mit `--LOADONLY --trommel <Kopie von KEP.txt>`; mitgeladen ist dabei das Testhauptprogramm der `.asm` auf 2000 bis 2056 (Stand 24.11.2026: neu erzeugt, gegen die Vorlage davor geändert sind die Zellen 0230, 0344, 0345, 0365 bis 0370 und 7723). Mit `#TROMMEL=MP` entfällt der Vorlauf mit
+`c8205_bis_test.sh`; Beispiel: der Ablauf in 2k.5. Fehlt die Vorlage, ist `#TROMMEL=MP` formal ungültig: Der Test startet nicht (Rückkehrcode 16) und meldet
 `#TROMMEL=MP: Trommelvorlage (Minimalprogramm) nicht gefunden: …`. Der Interpreter erzeugt die Vorlage nie selbst.
 
-**Fehlende oder fehlerhafte Trommeldatei.** Steht `#TROMMEL=LEER` (oder `#TROMMEL=MP` mit gültiger Vorlage) im **ersten** Test eines Aufrufs und ist die Trommeldatei nicht
+**`KEP`.** Die Marke legt die Trommel an, auf der ein Programm läuft, das das KEP nur **liest** (Festlegung des Inhabers 27.11.2026: die Nulltrommel des Testinterpreters geht davon aus, dass das KEP geladen ist; das BIS liest z. B. die KEP-Zellen 0020, 0025 und 0035). Vor dem Test wird die Trommel geleert, dann kommen aus `Trommel/Trommelvorlagen/KEP.txt` (Format wie die Trommeldatei, 2c) nur die Zellen 0002 bis 0037 hinein; Spur 0 hat 32 Zellen (0000 bis 0037). Alle übrigen Zellen bleiben 0, auch 0000 und 0001 und die Zellen 7723 und 7724, die `KEP.txt` zwar belegt, die aber nicht zum KEP in Spur 0 gehören. Das ist dieselbe Trommel wie die des Hilfsskripts `testscripte/erzeuge_leere_trommel.py --kep` (Nulltrommel mit geladenem KEP). Danach überlagern die Zeilen von `Trommeldatei:` den Inhalt wie bei `LEER` (Ablauf 3). Fehlt `KEP.txt` oder ist sie formal fehlerhaft, startet der Test nicht (Rückkehrcode 16) und meldet `#TROMMEL=KEP: Trommelvorlage (KEP) nicht gefunden: …`. Mit `--LOADONLY` wirkt die Marke wie im Test. Die Zusatztrommeln bleiben unberührt (dafür gibt es nur `#ZTROMMEL=`, 2g.1). Im Assembler-Quelltext steht die Zeile als `;#TROMMEL=KEP`; der Assembler reicht sie ohne Wertprüfung in die `.test` durch, `asm_und_test.sh` ergänzt dann kein `#TROMMEL=LEER` mehr und kennt die KEP-Zellen in der Fehlersuche-Hilfe als Anfangswerte. Die Zeile `;--kep-vorlage` (2a.1) legt dagegen nur die KEP-Zellen in die `.test`, ohne die Trommel zu leeren.
+
+**Fehlende oder fehlerhafte Trommeldatei.** Steht `#TROMMEL=LEER` (oder `#TROMMEL=KEP` oder `#TROMMEL=MP` mit gültiger Vorlage) im **ersten** Test eines Aufrufs und ist die Trommeldatei nicht
 vorhanden oder formal fehlerhaft (2c, Regel 4), so ist ihr alter Inhalt ohne Belang: Der Interpreter legt sie neu an (4096 Zeilen, alle Zellen 0; fehlende Ordner werden
 angelegt) und meldet das in einer Hinweiszeile, statt mit Rückkehrcode 16 zu enden. Steht die Marke erst in einem späteren Test, gilt die Prüfung vor dem ersten Test wie bisher.
 
 **Der bisherige Inhalt geht verloren.** Der Test überschreibt die verwendete Trommeldatei ohne Rückfrage. Deshalb zeigt der Bildschirm die Zeile
-`Trommel: vor dem Test geleert (#TROMMEL=LEER)` (bei `MP`: `… mit dem Abbild "Minimalprogramm" belegt (#TROMMEL=MP)`), und das Protokoll (8.1, Ausgangsbedingungen) nennt die Marke.
+`Trommel: vor dem Test geleert (#TROMMEL=LEER)` (bei `KEP`: `… geleert und das KEP in Spur 0 geladen, Zellen 0002 bis 0037 (#TROMMEL=KEP)`; bei `MP`: `… mit dem Abbild "Minimalprogramm" belegt (#TROMMEL=MP)`), und das Protokoll (8.1, Ausgangsbedingungen) nennt die Marke.
 Liegt auf der Standard-Trommel ein Arbeitsstand, den man behalten will, bekommen solche Tests mit `--trommel PFAD` eine eigene Trommeldatei.
 
 **Grenzen.** Die Marke stellt nur den leeren Zustand oder ein Abbild her. Braucht ein Test einen anderen Trommelinhalt, so nennt er die Zellen selbst im Abschnitt
 `Trommeldatei:` oder stellt den Inhalt durch einen vorherigen Lauf her. So lädt `compute_all_tests.sh` vor `st-005` die Druckroutine
 aus `asm_druck_tastenfolge.txt`; die Druckroutine ist ein bewusst vereinfachter Sonderfall und wird von Fall zu Fall hergerichtet.
 
-**Claude-Interpreter.** Er hat keine Trommeldatei; für nicht genannte Zellen gilt 0 (2c). `#TROMMEL=LEER` hat dort daher keine Wirkung. `#TROMMEL=MP` gilt entsprechend,
-sofern ihm das Abbild vorliegt; sonst startet der Test nicht (Grundsatz „laut scheitern“, Abschnitt 5).
+**Claude-Interpreter.** Er hat keine Trommeldatei; für nicht genannte Zellen gilt 0 (2c). `#TROMMEL=LEER` hat dort daher keine Wirkung. `#TROMMEL=KEP` und `#TROMMEL=MP` gelten entsprechend,
+sofern ihm das Abbild (`KEP.txt` bzw. `MP.txt`) vorliegt; sonst startet der Test nicht (Grundsatz „laut scheitern“, Abschnitt 5).
 
-**Beispiel:** `Tests/trommel-001_leer.txt` belegt zwei Zellen selbst und prüft, dass drei weitere Zellen 0 sind. Er ist auch auf einer verschmutzten Trommel `Test wahr`.
+**Beispiele:** `Tests/trommel-001_leer.txt` belegt zwei Zellen selbst und prüft, dass drei weitere Zellen 0 sind. Er ist auch auf einer verschmutzten Trommel `Test wahr`. `Tests/trommel-002_kep.txt` (`#TROMMEL=KEP`) startet ohne G bei `#BZ=2000`, belegt nur die Zellen 2000 und 2001 selbst und prüft einige KEP-Zellen (0002, 0014, 0021, 0025, 0033, 0037) sowie die Zellen 0000, 0001, 0040, 7723, 7724 und 7777 auf 0; auch er ist auf einer verschmutzten Trommel `Test wahr`.
 
 ### 2g.1 Die Testmarke `#ZTROMMEL=LEER` und `#ZTROMMEL=KEEP` (Ergänzung 30.10.2026, umgesetzt)
 
@@ -734,7 +742,7 @@ sofern ihm das Abbild vorliegt; sonst startet der Test nicht (Grundsatz „laut 
 
 Dieser Abschnitt führt einen Test durch, dessen Programm **nicht** in den Zeilen der Trommeldatei steht, sondern von einem Lochstreifen in die Trommel geladen wird. Er verbindet die Testdatei (Abschnitt 2 und 2b), die Hilfsprogramme für Lochstreifen (`C8205-Interpreter-Lochstreifen-Hilfsprogramme.md`), den TEST-Interpreter und den GRAFIK-Interpreter. Als Beispiel dient `Tests/k1_leser_stanzer.test`: Das Programm liest von Leser 1 Zeichen bis zum Zeichen `:` und stanzt sie auf Stanzer 1 (Lochstreifen kopieren). Im Beispiel enthält der Streifen den Text `Hallo Welt 123 (ok)!:`.
 
-**Warum dieser Umweg.** Ein Programm gelangt bisher nur über den Test auf die Trommel; das Minimalprogramm v6 lädt die Objektkode-Lochstreifendateien des Assemblers zwar direkt (Weg 4 in 2k), dieses Beispiel nimmt aber den Weg über die Testdatei. Der Lauf mit dem TEST-Interpreter lädt das Programm nach den Zeilen des Abschnitts `Trommeldatei:` auf die Trommel (2c) und prüft zugleich das Ergebnis. Die Trommel (`Trommel/trommel.txt`) benutzen TEST- und GRAFIK-Interpreter gemeinsam; das Programm steht danach auch für GRAFIK bereit.
+**Warum dieser Umweg.** Ein Programm gelangt bisher nur über den Test auf die Trommel; das BIS-Minimalprogramm lädt die Objektkode-Lochstreifendateien des Assemblers zwar direkt (Weg 4 in 2k), dieses Beispiel nimmt aber den Weg über die Testdatei. Der Lauf mit dem TEST-Interpreter lädt das Programm nach den Zeilen des Abschnitts `Trommeldatei:` auf die Trommel (2c) und prüft zugleich das Ergebnis. Die Trommel (`Trommel/trommel.txt`) benutzen TEST- und GRAFIK-Interpreter gemeinsam; das Programm steht danach auch für GRAFIK bereit.
 
 **Die Geräte.** Der TEST-Interpreter benutzt die Geräteordner unter `Test-virtuelleGeraete/`, der GRAFIK-Interpreter die unter `virtuelle_Geraete/`. Die beiden Ordner sind getrennt, ein Lochstreifen muss also in beide gelegt werden (Schritt 6).
 
@@ -841,6 +849,7 @@ Nach dem Lauf ist die gelesene Datei `lb_kopie_quelle.txt` aus `virtuelle_Geraet
 
 - Das Verfahren ist für jedes Programm gleich, das über Lochstreifen Daten verarbeitet: Testdatei mit `--leser1`/`--leser2`/`--stanzer1`, Streifen im Leser des TEST-Interpreters, Testlauf, danach Streifen in den Ordner des GRAFIK-Lesers kopieren.
 - Der TEST-Interpreter verbraucht den Streifen nicht: Die Datei in `Test-virtuelleGeraete/Leser1_02/` bleibt erhalten und kann für weitere Läufe benutzt werden. Der GRAFIK-Interpreter verschiebt gelesene Dateien dagegen in den `LOCHSTREIFENKORB`; für einen weiteren Lauf muss man die Datei von dort zurückkopieren.
+- Auf anderen Wegen kommt ein Programm so auf die Trommel: als KEP-Lochstreifen (2j, mit dem Druckprogramm als Befehlsfolge in 2j.3), als BIS-Objektstreifen (2k.3) und über die Trommelvorlage `#TROMMEL=MP` ganz ohne Lochstreifen (2k.5).
 
 ## 2i. Beispiel 2: Ein Assemblerprogramm anlegen, assemblieren und im GRAFIK-Interpreter ausführen (Ergänzung 20.10.2026)
 
@@ -949,13 +958,13 @@ Der erste Buchstabe wechselt von Spiel zu Spiel, weil das Programm den Namen zuf
 
 ## 2j. Beispiel 3: Ein absolut assembliertes Programm als binären Lochstreifen mit Hilfe des KEP laden (Ergänzung 22.10.2026)
 
-Der dritte Arbeitsablauf lädt das Programm nicht über den TEST-Interpreter, sondern so, wie es am Gerät geschieht: Das Kleine Eingabeprogramm (KEP) liest einen binär codierten Lochstreifen (`.kep`) vom Leser 1 und schreibt die Worte auf die Trommel. Der TEST-Interpreter bringt nur das KEP selbst auf die Trommel (Schalter `--LOADONLY`). Als Programm dient wieder `namen_raten` (Beispiel 2, 2i). Die ausführlichen Erläuterungen stehen im BIS-Dokument (BIS-2.2.11b); hier steht nur der Ablauf.
+Der dritte Arbeitsablauf lädt das Programm nicht über den TEST-Interpreter, sondern so, wie es am Gerät geschieht: Das Kleine Eingabeprogramm (KEP) liest einen binär codierten Lochstreifen (`.kep`) vom Leser 1 und schreibt die Worte auf die Trommel. Der TEST-Interpreter bringt nur das KEP selbst auf die Trommel (Schalter `--LOADONLY`). Als Programm dient wieder `namen_raten` (Beispiel 2, 2i). Die ausführlichen Erläuterungen stehen im BIS-Dokument; hier steht nur der Ablauf.
 
 ### 2j.1 Schritt für Schritt
 
 Die Aufrufe der Schritte 1 und 2 gelten vom Ordner `Assembler/` aus, die übrigen vom Projektordner (dort, wo `c8205_interp.py` liegt). Alle Pfade sind relativ zum jeweiligen Ordner.
 
-**1. Das Programm absolut assemblieren.** Der Quelltext muss absolut geschrieben sein und vor `start` das Pragma `;#; LEITADRESSE 00` tragen; `start` steht ohne Operand (bei `namen_raten` schon so). Der Schalter `--ABSPR` erzeugt statt der `.obj` den Lochstreifen `namen_raten.kep`, `-o` legt ihn in den Ordner des Lesers:
+**1. Das Programm absolut assemblieren.** Der Quelltext muss absolut geschrieben sein und vor `start` das Pragma `;#; LEITADRESSE 00` tragen; `start` steht ohne Operand (bei `namen_raten` schon so). Dazu kommen der Sprung in Zelle 0000 (`beginn: 000 anfang`) und `equ 02000`; diese drei Zeilen sind nur für das KEP da (davor die Kommentarzeile `;; nur für KEP`) und gehören nicht in ein Programm für das BIS (Assemblerdokumentation 3.1a). Der Schalter `--ABSPR` erzeugt statt der `.obj` den Lochstreifen `namen_raten.kep`, `-o` legt ihn in den Ordner des Lesers:
 
 ```
 $ cd Assembler
@@ -965,7 +974,7 @@ $ cd ..
 
 Die Warnung zur Bahn 0000 bis 0037 ist hier Absicht: Zelle 0000 trägt den Sprung zur Startadresse. Die Meldung „kein Kennzeichen 01" ist mit dem Pragma nur ein Hinweis.
 
-**2. Das KEP auf die Trommel bringen** (nur nötig, wenn es nicht schon dort steht; Assemblieren des KEP mit `-t ../Tests` siehe BIS-2.2.11b, Schritt 1):
+**2. Das KEP auf die Trommel bringen** (nur nötig, wenn es nicht schon dort steht; Assemblieren des KEP mit `-t ../Tests`):
 
 ```
 $ python3 c8205_interp.py --MODUS=TEST Tests/bsp_5_18_kep.test --LOADONLY
@@ -976,16 +985,34 @@ Der Test wird nicht ausgeführt. Die Testdatei trägt `#TROMMEL=LEER`: Die Tromm
 **3. Den GRAFIK-Interpreter starten:**
 
 ```
-$ ./c8205_grafik.sh --HWCHECK
+$ ./c8205_grafik.sh --HWCHECK --BASP 000000
 ```
+
+**Bahnsperre öffnen.** Der Streifen des BIS-Minimalprogramms schreibt als erstes Wort die Zelle 0000 (`000 0263`). Spur 0 ist durch den Bahnsperrenschalter geschützt, solange der Hauptschalter (0001) auf EIN steht; der Auslieferungsstand von `Trommel/trommel.basp` ist `100000`. Dann wird dieses Wort verworfen (`gesperrte_schreibzugriffe: 1`), Zelle 0000 behält den Sprung des KEP nach 0002, und `H G R` führt nicht in das BIS. Deshalb GRAFIK zum Laden mit `--BASP 000000` starten (sechs Schalter 0001, 0040, 0100, 0200, 0400, 1000, 0 = AUS). Die Stellung wird **dauerhaft** in `Trommel/trommel.basp` gespeichert; danach gilt sie weiter, bis ein Lauf mit `--BASP` oder die Datei sie ändert. Genauer: BIS-Dokument.
 
 **4. Das KEP ansprechen:** `H` `G` `M+` `E` `E` `M-` `K1` `R`. Der Leser 1 wird angewählt, das KEP liest den Streifen aus `virtuelle_Geraete/Leser1/`. Nach dem Lesen stehen die Worte auf der Trommel, und das Programm ist ansprungbereit (Zelle 0000 springt zur Startadresse).
 
 ### 2j.2 Hinweise
 
-- **Lochstreifenkorb.** Der gelesene Streifen wandert aus `virtuelle_Geraete/Leser1/` nach `LOCHSTREIFENKORB/`; vor einem erneuten Laden die Datei zurücklegen.
+- **Lochstreifenkorb.** Der gelesene Streifen wandert aus `virtuelle_Geraete/Leser1/` nach `LOCHSTREIFENKORB/`; vor einem erneuten Laden die Datei zurücklegen. Schaltet man den Rechner am Pult aus (Schlüsselschalter), wandern außerdem alle Streifen, die dann noch in einem Leser liegen (auch teilgelesene), in den `LOCHSTREIFENKORB` des jeweiligen Lesers; bei X am Fenster oder Strg+C bleiben sie liegen.
 - **Erneutes Laden.** Das KEP bleibt auf der Trommel stehen, Schritt 2 entfällt dann.
 - **Unterschied zu Beispiel 2 (2i).** Dort lädt der TEST-Interpreter das Programm selbst auf die Trommel; hier liest das KEP es vom Streifen, so wie am Gerät.
+
+### 2j.3 Befehlsfolge mit dem Druckprogramm als KEP-Streifen (Ergänzung 24.11.2026)
+
+Derselbe Weg mit einem zweiten Programm: dem Druckprogramm `pj2-BIS-alle-druck-up-KEP.asm` in `Assembler/Projekt_2/`, das die drei Druckunterprogramme des BIS (Adressdruck, Befehlsdruck, Triadendruck) nacheinander aufruft. Es setzt das BIS-Minimalprogramm auf der Trommel voraus (Kopfkommentar des Quelltexts). Deshalb müssen hier **zwei** Programme auf der Trommel stehen, das KEP und das BIS-Minimalprogramm; nur das Druckprogramm kommt über den Streifen. Die Testdatei des BIS-Minimalprogramms trägt `#TROMMEL=LEER` und löschte das KEP wieder (2g); darum bereitet `testscripte/bis_ueber_kep_laden.sh` die Trommel wie am Gerät vor: Das KEP kommt mit `--LOADONLY` auf die leere Trommel, dann liest das KEP das BIS-Minimalprogramm von Leser 2. Vom Projektstamm aus:
+
+```
+$ cd Assembler
+$ ./c82ass.sh -p Projekt_2 -s pj2-BIS-alle-druck-up-KEP.asm -o ../virtuelle_Geraete/Leser1/pj2-BIS-alle-druck-up-KEP.kep --ABSPR
+$ cd ..
+$ bash testscripte/bis_ueber_kep_laden.sh
+$ ./c8205_grafik.sh --HWCHECK --BASP 000000
+```
+
+Das Skript leert die Trommel selbst. `--ABSPR` mit `-o <Datei>` legt den Lochstreifen unter dem angegebenen Namen in den Ordner von Leser 1 (2k.1). `--BASP 000000` braucht GRAFIK, weil der Streifen die Zelle 0000 schreibt (2j.1 Schritt 3).
+
+Am Fenster geht es weiter wie in 2j.1 Schritt 4: `H` `G` `M+` `E` `E` `M-` `K1` `R`; das KEP liest den Streifen aus Leser 1 (die Lesedauer ist lang, das ist kein Hänger). Nach dem Lesen mit `H` anhalten und `H` `G` `R` drücken: Zelle 0000 trägt jetzt den Sprung nach 2000, das Druckprogramm läuft. Erwartete Ausgabe auf dem Schreibwerk: `4567`, `0765 432` und `0765 4321 065`; das Programm hält bei BZ=2017.
 
 ## 2k. Lademethoden und ihr Angang am Assemblerquelltext (Ergänzung 24.10.2026)
 
@@ -993,16 +1020,16 @@ Ein Programm kommt auf vier Wegen auf die Trommel. Jeder Weg verlangt etwas ande
 
 ### 2k.1 Übersicht
 
-| Weg | Was der Quelltext braucht | Assembleraufruf (von `Assembler/`) | Beispielskript |
+| Weg | Was der Quelltext braucht | Assembleraufruf (von `Assembler/`) | Ablauf als Befehlsfolge |
 | --- | --- | --- | --- |
-| **Testdatei mit `--LOADONLY`** (KEP, Minimalprogramm v6) | Testmarken als Kommentarzeilen am Zeilenanfang (`; #TROMMEL=LEER` oder `; #TROMMEL=KEEP`, `; #SPEI-…`, `; #PROT STUFE=2`); der Assembler übernimmt sie in die `.test` (3.1b) | `-t ../Tests/<name>.test` | `kep_test.sh`, `bis_test.sh` |
-| **Testdatei mit `#TROMMEL=MP`** | `; #TROMMEL=MP` im Quelltext; das Minimalprogramm kommt aus der Vorlage (2g) | `-t ../Tests/<name>.test` | `interpreter_test.sh` |
-| **KEP-Lochstreifen `.kep`** (Leser 1, KEP liest ihn) | absolut adressiert, Pragma `;#; LEITADRESSE 00` **vor** `start` (3.3.12), `start` ohne Operand | `-o ../virtuelle_Geraete/Leser1/<name>.kep --ABSPR` | `kep_test.sh` (Druckprogramm `…-KEP.asm`) |
-| **BIS-Objektstreifen `.obj`** (Leser 1, das BIS liest ihn) | **kein** Pragma `LEITADRESSE`; das Kennzeichen 01 wirkt mit der Hauptleitadresse, die man am Fenster eingibt | `-o ../virtuelle_Geraete/Leser1/` (Name aus `-s`) | `bis_test.sh` (Druckprogramm `…-BIS.asm`) |
+| **Testdatei mit `--LOADONLY`** (KEP, BIS-Minimalprogramm) | Testmarken als Kommentarzeilen am Zeilenanfang (`; #TROMMEL=LEER` oder `; #TROMMEL=KEEP`, `; #SPEI-…`, `; #PROT STUFE=2`); der Assembler übernimmt sie in die `.test` (3.1b) | `-t ../Tests/<name>.test` | 2j.1 Schritt 2, 2j.3, 2k.3 |
+| **Testdatei mit `#TROMMEL=MP`** | `; #TROMMEL=MP` im Quelltext; das Minimalprogramm kommt aus der Vorlage (2g) | `-t ../Tests/<name>.test` | 2k.5 |
+| **KEP-Lochstreifen `.kep`** (Leser 1, KEP liest ihn) | absolut adressiert, Pragma `;#; LEITADRESSE 00` **vor** `start` (3.3.22), `start` ohne Operand, dazu `beginn: 000 anfang` (Sprung in Zelle 0000) und `equ 02000`; alle drei Zeilen mit `;; nur für KEP` davor | `-o ../virtuelle_Geraete/Leser1/<name>.kep --ABSPR` | 2j.1 Schritt 1 (`namen_raten`), 2j.3 (Druckprogramm `…-KEP.asm`) |
+| **BIS-Objektstreifen `.obj`** (Leser 1, das BIS liest ihn) | **kein** Pragma `LEITADRESSE`, auch **kein** `beginn: 000 anfang` und **kein** `equ 02000` (die `;; nur für KEP`-Zeilen entfallen), weil relativ zur beim Laden eingegebenen Leitadresse übersetzt wird; Beispiel ab 2000: Leitadresse `212000.` eingeben, später mit `102000000.` starten; das Kennzeichen 01 wirkt mit der Hauptleitadresse, die man am Fenster eingibt | `-o ../virtuelle_Geraete/Leser1/` (Name aus `-s`) | 2k.3 (Druckprogramm `…-BIS.asm`) |
 
-Das BIS selbst (Minimalprogramm v6) kommt entweder mit dem TEST-Interpreter und `--LOADONLY` auf die Trommel (Zeile 1) oder, so wie am Gerät, als `.kep` über das KEP und Leser 2 (Zeile 3, `--ABSPR`). Das KEP lädt der TEST-Interpreter immer selbst; das KEP ist der einzige Teil, der nie über einen Streifen kommt.
+Das BIS selbst (BIS-Minimalprogramm) kommt entweder mit dem TEST-Interpreter und `--LOADONLY` auf die Trommel (Zeile 1) oder, so wie am Gerät, als `.kep` über das KEP und Leser 2 (Zeile 3, `--ABSPR`). Das KEP lädt der TEST-Interpreter immer selbst; das KEP ist der einzige Teil, der nie über einen Streifen kommt.
 
-**Pragma bei v6 als `.kep`.** Auch `pj2-bis_minimalprogramm_v6.asm` trägt `;#; LEITADRESSE 00` und braucht es wegen seiner `equ`-Zeilen: Ohne das Pragma änderten sich 92 von 275 Einträgen der `.kep`.
+**Pragma bei absolut geschriebenem Quelltext als `.kep`.** Auch `Claude/BIS-Minimalprogramm/BIS-Minimalprogramm.asm` trägt `;#; LEITADRESSE 00` und braucht es wegen seiner `equ`-Zeilen.
 
 ### 2k.2 Die drei Quelltextfassungen des Druckprogramms
 
@@ -1014,34 +1041,65 @@ Das Hauptprogramm „alle Druckunterprogramme“ liegt in `Assembler/Projekt_2/`
 | `pj2-BIS-alle-druck-up-KEP.asm` | KEP-Streifen `.kep` | Pragma `;#; LEITADRESSE 00`, absolut, Zelle 0000 trägt den Sprung nach 2000 |
 | `pj2-BIS-alle-druck-up-BIS.asm` | BIS-Streifen `.obj` | kein Pragma, relativ zur eingegebenen Hauptleitadresse (`21 3000`) |
 
-### 2k.3 Der BIS-Weg Schritt für Schritt (`bis_test.sh`)
+### 2k.3 Der BIS-Weg Schritt für Schritt
 
-1. Trommel leeren; KEP und BIS (v6) mit `-t` assemblieren und mit `--LOADONLY` laden (die Testdateien tragen `KEEP` bzw. `LEER`, siehe 2g).
-2. Das Druckprogramm als `.obj` in den Ordner von Leser 1 assemblieren, das BIS (v6) zusätzlich mit `--ABSPR` als `.kep` in den Ordner von Leser 2.
-3. GRAFIK starten (`./c8205_grafik.sh --HWCHECK`). Das KEP ansprechen: `H G M+ E E M- K2 R` (Kanal vor `R`, wie in 2j.1); es liest das BIS von Leser 2.
-4. Das BIS ansprechen: `H G R`. Als Leitadresse für das Druckprogramm `21 3000.` eingeben (ohne Leerzeichen), dann `K1` wählen; der Streifen wird geladen. Am Ende steht das BIS wieder in der Kennzeicheneingabe.
+Die Schritte 1 und 2 als Befehle, vom Projektstamm aus (das Druckprogramm und das BIS tragen hier keine Testdatei; sie kommen nur über die Streifen):
+
+```
+$ python3 testscripte/erzeuge_leere_trommel.py
+$ cd Assembler
+$ ./c82ass.sh -p Claude_bsp_reassemblierung/bsp_5_18_kep -s bsp_5_18_kep.asm -t ../Tests/bsp_5_18_kep.test
+$ ./c82ass.sh -p Projekt_2 -s pj2-BIS-alle-druck-up-BIS.asm -o ../virtuelle_Geraete/Leser1/
+$ ./c82ass.sh -p Claude/BIS-Minimalprogramm -s BIS-Minimalprogramm.asm -o ../virtuelle_Geraete/Leser2/BIS-Minimalprogramm.kep --ABSPR
+$ cd ..
+$ python3 c8205_interp.py --MODUS=TEST Tests/bsp_5_18_kep.test --LOADONLY
+```
+
+`-o` mit einem Ordner (Schrägstrich am Ende) legt die `.obj` dort ab, der Name kommt aus `-s`; `-o` mit einem Dateinamen und `--ABSPR` legt das `.kep` ab (2k.1).
+
+1. Trommel leeren; das KEP mit `-t` assemblieren und mit `--LOADONLY` laden (die Testdatei trägt `LEER`, siehe 2g). Das BIS-Minimalprogramm kommt nicht auf diesem Weg auf die Trommel, sondern in Schritt 3 über das KEP.
+2. Das Druckprogramm als `.obj` in den Ordner von Leser 1 assemblieren, das BIS-Minimalprogramm zusätzlich mit `--ABSPR` als `.kep` in den Ordner von Leser 2.
+3. GRAFIK starten (`./c8205_grafik.sh --HWCHECK --BASP 000000`; `--BASP 000000` öffnet die Bahnsperre, sonst wird Zelle 0000 des BIS nicht geschrieben, siehe 2j.1 Schritt 3). Das KEP ansprechen: `H G M+ E E M- K2 R` (Kanal vor `R`, wie in 2j.1); es liest das BIS von Leser 2.
+4. GRAFIK mit `--BASP 111100` neu starten (oder `Trommel/trommel.basp` auf `111100` setzen), sonst ist der BIS-Code beim Laden des Druckprogramms nicht geschützt; siehe unten. Das BIS ansprechen: `H G R`. Als Leitadresse für das Druckprogramm `21 3000.` eingeben (ohne Leerzeichen), dann `K1` wählen; der Streifen wird geladen. Am Ende steht das BIS wieder in der Kennzeicheneingabe.
 5. Startadresse eingeben: `K0` und `10 3000 000 .` (ohne Leerzeichen). Das Druckprogramm prüft die drei Druckunterprogramme des BIS und hält an.
 
-Der automatisierte Test zu diesem Weg ist `Tests/pj2-bis_v6_obj_laden.test` (Programm auf 3000 bis 3021).
+Einen automatisierten Ablauf dieses Wegs ohne Fenster führt `testscripte/bis_band_laden_und_starten.sh` aus.
+
+**Bahnsperre beim Laden eines Objektcode-Lochstreifens über das BIS-Minimalprogramm.** Jeder BIS-Objektcode-Lochstreifen (`.obj`), der mit Hilfe des auf der Trommel stehenden BIS-Minimalprogramms geladen wird, sollte mit `--BASP 111100` geladen werden:
+
+```
+$ ./c8205_grafik.sh <übrige Parameter> --BASP 111100
+```
+
+Die Stellung sperrt die Zellen 0000 bis 0377 (Bahnen 0 bis 7: Hauptschalter 0001 und Zusatzschalter 0040, 0100, 0200 EIN, 0400 und 1000 AUS) und schützt damit das KEP und das BIS-Minimalprogramm (Code in 0040 bis 0377) gegen Überschreiben durch ein falsch adressiertes Programm. Alternativ lassen sich die Bahnsperrenschalter in der Datei `Trommel/trommel.basp` mit einem Editor auf `111100` setzen (eine Zeile, sechs Ziffern); GRAFIK übernimmt die Stellung beim Start der Trommel und behält sie bis zur nächsten Änderung. Das BIS-Minimalprogramm selbst über das KEP zu laden braucht dagegen `--BASP 000000` (2j.1 Schritt 3); die Stellung wird zwischen zwei GRAFIK-Starts gewechselt.
 
 ### 2k.4 Fallen am Quelltext
 
 - **Pragma und Weg müssen zusammenpassen.** `.kep` verlangt `LEITADRESSE 00`, `.obj` für das BIS darf es nicht tragen. Beim Pragma ersetzt der Assembler das Kennzeichen 01 durch 00 (absolut); fehlt es, bleibt 01 und die Hauptleitadresse wirkt.
-- **Das Pragma steht vor `start`** (3.3.12), nicht zwingend in der ersten Zeile.
+- **Das Pragma steht vor `start`** (3.3.22), nicht zwingend in der ersten Zeile.
 - **Startbefehl als Wort.** Der Befehl steht mit der Adresse links vor dem Befehlscode: `10 2000000.` für „Sprung nach 2000“, nicht `10 2000`.
 - **Testmarken** zählen nur, wenn die Zeile mit `;` beginnt (3.1b); ein Kommentar hinter einem Befehl wird nicht übernommen.
-- **Nur ein Streifen im Leserordner.** `kep_test.sh` legt `…-KEP.kep`, `bis_test.sh` legt `…-BIS.obj` nach `virtuelle_Geraete/Leser1/`; beide Skripte räumen den Ordner nicht auf. Liegen nach beiden Läufen beide Streifen dort, ist nicht gesagt, welchen der Leser nimmt: den nicht benötigten Streifen vorher entfernen (der gelesene wandert ohnehin in den `LOCHSTREIFENKORB`).
+- **`LEER` löscht, was vorher geladen wurde.** Werden mehrere Programme mit `--LOADONLY` geladen (2j.3), kommt das KEP zuerst (`LEER`). Der Quelltext `Claude/BIS-Minimalprogramm/BIS-Minimalprogramm.asm` trägt `;#TROMMEL=LEER`: Als zweites geladen, löscht er das KEP wieder; das BIS-Minimalprogramm kommt deshalb über das KEP auf die Trommel (`testscripte/bis_ueber_kep_laden.sh`, 2j.3).
+- **Nur ein Streifen im Leserordner.** Die Befehlsfolgen in 2j.3 und 2k.3 legen `…-KEP.kep` bzw. `…-BIS.obj` nach `virtuelle_Geraete/Leser1/` und räumen den Ordner nicht auf. Liegen nach beiden Abläufen beide Streifen dort, ist nicht gesagt, welchen der Leser nimmt: den nicht benötigten Streifen vorher entfernen (der gelesene wandert ohnehin in den `LOCHSTREIFENKORB`).
 - **Die `.obj` ist binär.** Sie ist ein R300-Lochstreifen (Lochbildzeilen 0/1), kein Text; sie entsteht nur mit dem Assembler ab 1.00-036.
 
-### 2k.5 Die drei Skripte in `Testausfuehrungen/`
+### 2k.5 Der MP-Weg Schritt für Schritt (Ergänzung 24.11.2026)
 
-| Skript | Was es tut | Prüfung |
-| --- | --- | --- |
-| `interpreter_test.sh` | Trommel leeren, Druckprogramm mit `#TROMMEL=MP` assemblieren, mit dem TEST-Interpreter ausführen, Protokollende zeigen | „Test wahr“ |
-| `kep_test.sh` | KEP und v6 mit `--LOADONLY` laden, Druckprogramm als `.kep` nach Leser 1, danach GRAFIK; Bedienung wie 2j.1 (Ausgabe `4567`, `0765 432`, `0765 4321 065`, Halt bei BZ=2017) | am Fenster |
-| `bis_test.sh` | KEP laden, Druckprogramm als `.obj` nach Leser 1, BIS als `.kep` nach Leser 2, GRAFIK; Bedienung wie 2k.3 | am Fenster |
+Der Weg mit der Trommelvorlage kommt ohne Lochstreifen aus (2g). Der Quelltext trägt die Testmarken als Kommentarzeilen am Zeilenanfang (`; #TROMMEL=MP`, `; --k0 datei=…`, `; --sw-ausgabe …`, siehe 2k.1); der Assembler übernimmt sie mit `-t` in die `.test`; das Minimalprogramm kommt aus `Trommel/Trommelvorlagen/MP.txt`. Der Test startet mit der Tastenfolge `H G R`, den Startbefehl liefert die K0-Datei `Test-virtuelleGeraete/T-SW-Eingabe/pj2-bis-minimalprogramm-alle-druck-up.txt`: Sie enthält `10 0000 2000 000 .`, also den Sofortbefehl 10 mit dem Befehl `000 2000`. Vom Projektstamm aus:
 
-Die Skripte wechseln selbst in den Projektstamm und laufen von überall (Aufruf `bash Testausfuehrungen/<name>.sh`).
+```
+$ cd Assembler
+$ ./c82ass.sh -p Projekt_2 -s pj2-bis-minimalprogramm-alle-druck-up.asm -t ../Tests/pj2-bis-minimalprogramm-alle-druck-up.test
+$ cd ..
+$ python3 c8205_interp.py --MODUS=TEST Tests/pj2-bis-minimalprogramm-alle-druck-up.test
+$ tail -n 20 Test-Protokolle/pj2-bis-minimalprogramm-alle-druck-up/protokoll.txt
+```
+
+Die Marke `MP` setzt die Trommel selbst; ein Leeren vorher (`testscripte/erzeuge_leere_trommel.py`) ist nicht nötig. Der frühere Aufruf erwartete „Test wahr“ mit den Ausgaben `4567`, `0765 432` und `0765 4321 065` und BZ=2017.
+
+**Stand 24.11.2026 (Fehler behoben).** Mit dem Stand 0.98.4-105 brach dieser Test zunächst mit Rückkehrcode 8 und der Meldung `Geraet nicht nutzbar (Knoten 48): --leser2 nicht angegeben` ab (BZ=0107). Die Ursache war nicht die Vorlage, sondern das Druckprogramm: Es rief die Ansprungzellen 0200 (Triadendruck), 0220 (Adreßdruck) und 0240 (Befehlsdruck) des BIS-Minimalprogramms auf. Die Vorlage `MP.txt` trägt das BIS-Minimalprogramm aus `Assembler/Claude/BIS-Minimalprogramm` (Zelle 0000 springt nach 0263); dort sind die Zellen 0200, 0220 und 0240 nicht belegt, der Aufruf lief über Zelle 0000 in die Eingabe von K2. Behoben ist es im Quelltext `Assembler/Projekt_2/pj2-bis-minimalprogramm-alle-druck-up.asm`: Er ruft jetzt die festen Anschlusszellen des BIS-Minimalprogramms auf, 0100 (Adreßdruck), 0053 (Befehlsdruck) und 0276 (Triadendruck). Danach endet der Test mit „Test wahr“ (Rückkehrcode 0) und den erwarteten Ausgaben und BZ=2017. Er läuft weiterhin nicht im Sammellauf `compute_all_tests.sh` mit (dort nur `Tests/*.txt`); er wird wie oben von Hand aufgerufen. Wer die Vorlage `MP.txt` erneuert, prüft die drei Anschlusszellen.
+
+Der Ordner `Testausfuehrungen/` mit den früheren Vorführskripten `kep_test.sh`, `bis_test.sh`, `interpreter_test.sh` und `testwahl.sh` und der Testtabelle (`test_tabelle*`, Testübersicht) ist am 24.11.2026 entfallen; die Abläufe der Vorführskripte stehen in 2j.3, 2k.3 und hier.
 
 ## 3. Schritt 2 jedes Tests: die Tastenfolge zur Definition des Ausgangszustands
 
@@ -1702,7 +1760,7 @@ Dazu gilt:
 - Sie erscheint auch mit `--NO-TERMOUT`, weil sie keine Ergebnisausgabe ist.
 - Ist K0 mit `--k0` umgeleitet (6.1.2), erscheint sie nie.
 - Strg+C beendet den Test.
-- Stand 24.10.2026: Die Tests `Tests/pj2-bis_v6_*.test` tragen die Tastenfolge H G R und warten sonst auf Tastatureingabe; `compute_all_tests.sh` startet sie deshalb mit geschlossenem Standardeingang (`</dev/null`), `c8205_bis_test.sh` lädt das Minimalprogramm mit `--LOADONLY`.
+- Stand 24.11.2026: Tests mit der Tastenfolge H G R warten sonst auf Tastatureingabe; `compute_all_tests.sh` startet sie deshalb mit geschlossenem Standardeingang (`</dev/null`), `c8205_bis_test.sh` bereitet das Minimalprogramm über das KEP vor.
 
 #### 6.1.2 Flag für Datei-Eingabe: beide Subkanäle aus Datei
 

@@ -1,6 +1,6 @@
 # C 8205 – Simulation of a 1968 East German Small Computer
 
-Version: 0.95-009
+Version: 0.95-012
 
 [Deutsch](README.md) | **English**
 
@@ -50,7 +50,7 @@ as regression tests.
 | `ton/` | sounds (`sw_toene/`, `toene_rechner_stanzer/`, `pult_toene/` key sounds of the panel, power sounds), test harness `sw_ton.py`, `SW_Ton_Beschreibung.md` |
 | `testscripte/` | checks and test scripts, e.g. `grafik_alle_tests.sh`, `grafik_stufe4_tests.py` |
 | `Hilfsprogramme/` | helper programs: `c8205_lochstreifen_anzeige.py` (shows a virtual punched tape as plain text in a window), `c8205_lochstreifen_eingabe.py` (creates a virtual punched tape from keyboard input), `c8205_lochstreifen_umwandlung.py` (converts a text file to a binary-coded R300 punched tape and back) |
-| `testscripte/` | test scripts; each one changes to the project directory itself and can be started from anywhere: `compute_all_tests.sh` (all test definitions in `Tests/`), `c8205_bis_test.sh` (tests of future BIS building blocks: first loads the minimal program `Tests/pj2-bis_minimalprogramm_v6.test` with `--LOADONLY`, then the given test file; the tests of the minimal program itself, `Tests/pj2-bis_v6_*.test`, carry its image and run through `compute_all_tests.sh`), `c8205_befehlssweep.py` (completeness test over all 512 operation codes; call from the project folder with `--interp c8205_interp.py`, or from `testscripte/` with `--interp ../c8205_interp.py`), `erzeuge_leere_trommel.py` (creates the empty drum file `Trommel/trommel.txt`, also resets a used drum) |
+| `testscripte/` | test scripts; each one changes to the project directory itself and can be started from anywhere: `compute_all_tests.sh` (all test definitions in `Tests/`), `c8205_bis_test.sh` (tests of future BIS building blocks: prepares the drum as on the machine (load the KEP, read the BIS minimal program through the KEP from reader 2, `bis_ueber_kep_laden.sh`), then the given test file; the tests of the BIS minimal program itself are in `Assembler/Claude/BIS-Minimalprogramm/`), `c8205_befehlssweep.py` (completeness test over all 512 operation codes; call from the project folder with `--interp c8205_interp.py`, or from `testscripte/` with `--interp ../c8205_interp.py`), `erzeuge_leere_trommel.py` (creates the empty drum file `Trommel/trommel.txt`, also resets a used drum) |
 | `pult/` | images and manifest of the control-panel window (GRAFIK mode) |
 | `make_pdf.sh`, `make_all_pdf.sh` | helpers for generating the PDFs (scripts in the `pdf-layout-scripte/` folders) |
 | `markdown-dateien/` | Rule set and project description (.md); the interpreter reads the node graph from here |
@@ -62,7 +62,6 @@ as regression tests.
 | `virtuelle_Geraete/` | Virtual devices of the GRAFIK interpreter (`Leser1/`, `Leser2/`, `Stanzer1/`) |
 | `Lochstreifen/` | Ready-made punched tape and load files, sorted by format (`im_KEP-Format/`, `im_BIS-Format/`, `das_KEP_im_TEST-Format/`, `Datenformat/`) |
 | `Trommel/` | The drum file `trommel.txt`, shared by both interpreters |
-| `Testausfuehrungen/` | Running tests and overviewing them: `testwahl.sh` (choose a test from the list and run it), `kep_test.sh`, `interpreter_test.sh` and `bis_test.sh` (demonstration runs with KEP, TEST interpreter and BIS); plus the overview table of all tests (`test_tabelle.py` produces `.csv`, `.md`, `.xlsx`; `test_tabelle_csv_anzeigen.sh` opens it in LibreOffice Calc) |
 | `Bausteininterpretiersystem BIS/` | Sub-project BIS (documentation only for now) |
 | `Assembler/` | Assembler `c82ass` with source code, Linux binary, examples and documentation |
 
@@ -87,7 +86,6 @@ C8205/
 ├── Tests/                          Test orders (.txt or .test)
 ├── Test-Ergebnisvergleiche/        Expected-result files for file checks
 ├── Test-Protokolle/                Logs of the runs (.log); in the total zip only as Test-Protokolle.zip (unpack in the project root; otherwise the interpreter recreates it)
-├── Testausfuehrungen/              Test execution (testwahl.sh etc.) and overview table of all tests (test_tabelle.py)
 ├── Bausteininterpretiersystem BIS/ Sub-project BIS (documentation only for now)
 ├── Lochstreifen/                   ready-made punched tape and load files, sorted by format
 ├── Trommel/                        Drum file trommel.txt (shared by TEST and GRAFIK)
@@ -257,9 +255,7 @@ All PDFs are in German.
 | `C8205-Kodetabellen_A4.pdf` | Character code table (R 300 punched tape code) |
 | `C8205-Einstieg_fuer_Neueinsteiger_A4.pdf` | Orientation for newcomers: what the project contains, reading order |
 | `C8205-Lochstreifen-Hilfsprogramme_A4.pdf` | The punched-tape helper programs in `Hilfsprogramme/` |
-| `C8205-Projektstruktur_A4.pdf` | Directory structure of the whole project |
 | `C8205-PDF_Gestaltungsrichtlinie_A4.pdf` | Design guideline for all PDF output |
-| `Testausfuehrungen/C8205-Testuebersicht_A4.pdf` | Overview of all tests |
 | `Bausteininterpretiersystem BIS/markdown-dateien/C8205-BIS_A4.pdf` | The building-block interpreter system BIS |
 | `Assembler/Dokumentation/C8205-Assemblerdokumentation_A4.pdf` | Assembler `c82ass`: call, language, macros, example |
 

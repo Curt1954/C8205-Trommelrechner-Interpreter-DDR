@@ -1,0 +1,13 @@
+Trommeldatei:
+#DOK-0001 BIS-Minimalprogramm ueber das KEP laden, wie am Geraet (headless): H G M+ E E M- K2 R; das KEP liest 1_BIS-Minimalprogramm.kep von Leser 2, danach das Stopp-Band 2_stopp.txt = 10000 : . (Leitbefehl 020 0000, Halt auf 7724: ohne Stopp-Band wartet der Interpreter am Bandende endlos)
+--leser2 Test-virtuelleGeraete/Leser2_BIS   # Ordner: 1_BIS-Minimalprogramm.kep (Kopie aus Lochstreifen/im_KEP-Format/BIS-Minimalprogramm), 2_stopp.txt
+#PROT STUFE=2
+#TROMMEL=KEEP                # das KEP steht auf der Trommel (vorher: bsp_5_18_kep.test --LOADONLY)
+Tastenfolge:
+H G M+ E E M- K2 R
+Prüfungen:
+BZ=7724 AC=00000000000 AR=0000 FE=0 FUE=0 BS=0 US=1 E=0 A=0 V1=0 V2=0
+0000: 00000263000
+0040: 00000000020
+0100: 00007733240
+0263: 00007715240

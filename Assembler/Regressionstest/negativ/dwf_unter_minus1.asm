@@ -1,3 +1,3 @@
         start
-        dwf     -1.00000000012       ; rundet auf -1.0000000001: Wort laege unter -1
+        dwf     -2147483648           ; ein Betrag ueber 2^31 - 1: Zahlenbereich (Wort 40000000000 liegt ausserhalb der FIPS-Festkommazahl)
         end

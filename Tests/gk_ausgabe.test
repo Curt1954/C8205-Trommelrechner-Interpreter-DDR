@@ -433,4 +433,4 @@ Trommeldatei:
 2026: 00002016000 # rwa: da nacha ; Rueckkehrwort der Ausgabe
 2030: 00000000012 # zn: dw 10 ; Zaehler: 11 Zahlen
 Tastenfolge:
-H G R
+H SW=1 M+ E M- R

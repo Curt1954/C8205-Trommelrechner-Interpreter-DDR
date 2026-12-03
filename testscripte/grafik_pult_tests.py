@@ -412,7 +412,7 @@ class HwCheck(unittest.TestCase):
         z = hwcheck_zeilen(m)
         self.assertEqual([n for n, w in z][:4], ['BZ', 'BR', 'Spur Sektor', 'AC'])
         self.assertEqual(len(z), 6); self.assertEqual(z[5], ('Haltzeit', '     ---.- ms'))      # HW-004: sechste Zeile, ohne Messung (kein m.haltuhr)
-        self.assertEqual(z[0][1], '2404'); self.assertEqual(z[1][1], '0010 025')
+        self.assertEqual(z[0][1], '2403'); self.assertEqual(z[1][1], '0010 025')      # HW-008: Zeile BZ zeigt BZ-1 (Adresse des Befehls in BR/AR)
         self.assertEqual(z[2][1], '024 34')                      # AR=1234 oktal: Spur 024 (=AR>>5), Sektor 34 (=AR&037)
         self.assertEqual(z[3][1], '2206 0635 124')
         self.assertTrue(z[4][0].startswith('<<AR>>')); self.assertIn('AR=1234', z[4][0]); self.assertEqual(z[4][1], '1234 5670 123')
@@ -561,9 +561,11 @@ class HwCheck(unittest.TestCase):
         m = types.SimpleNamespace(BZ=1, adr=2, OR=3, AC=4, AR=5, trommel=tr)
         f = HwCheckFenster(object(), m, tk=tk)
         self.assertEqual(f.win.bound['WM_DELETE_WINDOW'](), None)           # X wirkt nicht
-        self.assertEqual(f._werte[0].cfg['text'], '0001'); self.assertEqual(f._werte[2].cfg['text'], '000 05'); self.assertEqual(f._werte[4].cfg['text'], '0000 0000 005')
+        self.assertEqual(f._werte[0].cfg['text'], '0000'); self.assertEqual(f._werte[2].cfg['text'], '000 05'); self.assertEqual(f._werte[4].cfg['text'], '0000 0000 005')
         self.assertEqual(len(f._werte), 6); self.assertEqual(f._werte[5].cfg['text'], '     ---.- ms')      # HW-004
-        m.BZ = 0o2404; f.aktualisieren(); self.assertEqual(f._werte[0].cfg['text'], '2404')
+        m.BZ = 0o2404; f.aktualisieren(); self.assertEqual(f._werte[0].cfg['text'], '2403')      # HW-008: BZ-1
+        m.bz_g = True; f.aktualisieren(); self.assertEqual(f._werte[0].cfg['text'], '2404')      # nach G (noch nichts ausgefuehrt): BZ unveraendert
+        m.bz_g = False; m.vor_phase2 = True; f.aktualisieren(); self.assertEqual(f._werte[0].cfg['text'], '2404')      # E gehalten vor Phase II: BZ unveraendert
 
 
 class EUnterM(unittest.TestCase):

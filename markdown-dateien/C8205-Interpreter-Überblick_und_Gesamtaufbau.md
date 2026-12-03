@@ -1,6 +1,6 @@
 ** Überblick und Gesamtaufbau (Wurzeldokument für Rechner und Regelwerk) **
 
-Version: 0.95-010
+Version: 0.95-011
 
 Dieses Dokument fasst die allgemeinen, einführenden Angaben zum C 8205 zusammen, wie sie in den
 Übersichtsgrafiken (upload_c8205-1 … upload_c8205-6) enthalten sind, und ordnet die Teilprojekte
@@ -429,7 +429,7 @@ Einzelheiten stehen nicht hier, sondern in "C8205-Interpreter-BIS.md"; Einordnun
 **BIS**
 - Inhalt (allgemeine Beschreibung, KEP, Minimalprogramm, Eingabekennzeichen K₁/K₂): "C8205-Interpreter-BIS.md".
 - Einordnung als Teilprojekt: "C8205-Interpreter-Projektueberblick.md", Abschnitt 3a; "C8205-Projektstruktur.md", Abschnitt 3a.
-- Zahlendarstellungen: Übersicht, ganze Festkommazahl und interne Gleitkommadarstellung: "C8205-Interpreter-Datenstruktur_und_Verarbeitungseinheiten.md"; externe Gleitkommadarstellung und Tetraden des BIS: "C8205-Interpreter-BIS.md", Abschnitt BIS-1.1.
+- Zahlendarstellungen (alle Formate im Vergleich): "C8205-Interpreter-Datenstruktur_und_Verarbeitungseinheiten.md", Abschnitt „Übersicht der Zahlendarstellungen".
 
 **Ausgabe**
 - Gestaltung aller PDF-Ausgaben sowie Namensschema und Liste der erzeugten PDFs: "C8205-Interpreter-PDF.md" (Abschnitt 8: Dateibenennung).

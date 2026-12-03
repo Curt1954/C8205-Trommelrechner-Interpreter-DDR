@@ -1,0 +1,45 @@
+; C 8205   Schulungsbeispiel 46   Blatt 1
+; Befehlsliste
+; Beispiel fuer die Anwendung der Festkommaoperationen und der Externbefehle: Zeitfondsbilanzierung
+; Je Kostenstelle K_i: benoetigter Zeitfonds T = Summe (n · t_s + t_A) und Auslastung T_p = 100 · T / T_f in Prozent
+; (T_f geplanter Zeitfonds, n Stueckzahl, t_s Stueckzeit, t_A Vorbereitungs-, Einrichtezeit, alle in min).
+; Datenstreifen ueber Leser 2: K_i T_f n t_s t_A SM n t_s t_A SM ... SM BM, je Kostenstelle; Schluss mit K = 0.
+; Ausgabe ueber die Schreibmaschine: Kostenstelle, geplanter Zeitfonds, benoetigter Zeitfonds, Auslastung in Prozent.
+; Bausteine: B 2.5./8 bei der Eingabe des Programms; bei der Abarbeitung B 2.2./8, B 4.5., B 5.4. und B 5.5.
+;
+;                                    ; <AC>      Bemerkungen
+;
+0000  01 40 240.                     ;           Sicherung des Rücksprungs
+0001  + 72.                          ;           AW K2
+0002  + 73.                          ;           Dr (WRZL)
+0003  + 61.                          ; K_i       E (K_i)
+0004  00 7773 340.                   ;           <R1> := K_i
+0005  01 40 170.                     ;           P (K_i = 0)
+0006  + 45340.                      ;           Dr (K_i)
+0007  + 61.                          ; T_f       E (T_f)
+0010  01 41 240.                     ;           a := T_f
+0011  + 75.                          ;           Dr (Tab.)
+0012  + 01.                          ;           <R1> := T_f
+0013  + 45450.                      ;           Dr (T_f)
+0014  00 7776 241.                   ; 0         <R2> := Σ := 0
+0015  01 12 211.                     ; 00 7773 240.
+0016  + 04.                          ;           Aufbau des Abspeicherbefehls
+0017  + 65.                          ;           E (n_i, t_s, t_A, SM, BM)   <R1> := n_i, <R3> := t_s
+0020  01 33 000.                     ;           Sprung b. Eingabe "SM"
+0021  + 75.                          ;           Dr (Tab.)
+0022  00 7776 211.
+0023  + 01.                          ;           <R1> := T := Σ
+0024  + 45890.                      ;           Dr (T)
+0025  01 41 211.
+0026  + 03.                          ;           <R3> := T_f
+0027  + 265.                         ;           <R1> := T_p := T / T_f · 100
+0030  + 75.                          ;           Dr (Tab.)
+0031  + 46642.                      ;           Dr (T_p)
+0032  01 2 000.
+0033  + 15.                          ; n_i · t_s
+0034  00 7775 210.                   ; n_i · t_s + t_A
+0035  00 7776 210.
+0036  + 02.                          ;           Σ := Σ + n_i · t_s + t_A
+0037  01 15 000.
+0040  0.                             ;           Rücksprung
+0041  0.                             ;           Arbeitszelle

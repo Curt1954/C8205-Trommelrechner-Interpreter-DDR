@@ -30,7 +30,7 @@ typedef struct {
     elementType sp2;
     elementType sp3;
     elementType sp4;
-    int srcLine;         // Zeilennummer in der .asm-Quelle (0 = unbekannt); fuer Fehlerorte auf STDERR
+    int srcLine;
     char opname[16];     // ursprünglicher markierter Name (.LD) nach Ersetzung durch den Code in sp2 (leer: kein Name); nur fuer Listing, .dmp, .test
     int verlegt;         // Marke des Optimierers (ab c82ass 1.01-030, Doku 5.4): 0 = Zeile des Programmierers, 1 = equ100 * eines verschobenen Blocks (jetzt equ <Adresse>),
                          // 2 = ebenso fuer equ40 *, 3 = Literal, das der Optimierer bei FILL in die Luecke eines verschobenen Blocks gesetzt hat,

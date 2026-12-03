@@ -1,0 +1,6 @@
+args -WARN=ALLE
+rc 0
+stderr arbeitsbereich_07600_alle.asm:10: Warnung: Die Zeile belegt die Zelle 7600 im Arbeitsbereich ab 07600 (Arbeitsspur und Nullspur).
+anzahl-stderr 3 im Arbeitsbereich ab 07600
+nicht-stderr Fehler:
+datei-da obj mqo test

@@ -1,0 +1,7 @@
+rc 0
+stderr arbeitsbereich_07600_viele.asm:4: Warnung: Die Zeile belegt die Zelle 7600 im Arbeitsbereich ab 07600 (Arbeitsspur und Nullspur).
+stderr arbeitsbereich_07600_viele.asm: Warnung: 2 weitere Zeilen belegen Zellen im Arbeitsbereich ab 07600 (insgesamt 22 Zeilen, einzeln gemeldet 20).
+anzahl-stderr 20 Die Zeile belegt die Zelle
+anzahl-stderr 1 2 weitere Zeilen
+nicht-stderr Fehler:
+datei-da obj mqo test

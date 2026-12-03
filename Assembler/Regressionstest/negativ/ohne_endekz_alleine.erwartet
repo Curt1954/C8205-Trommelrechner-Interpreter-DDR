@@ -1,0 +1,6 @@
+args --OHNE-ENDEKZ
+rc 0
+nicht-stderr Warnung
+datei-da obj
+obj-ende 00111011
+escape-weg

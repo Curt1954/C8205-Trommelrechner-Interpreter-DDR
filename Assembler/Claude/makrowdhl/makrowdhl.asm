@@ -1,4 +1,4 @@
-; makrowdhl.asm - Test: mehrere !$wdhl-Zeilen in einem Makro (Assemblerdokumentation 4.16)
+; makrowdhl.asm - Test: mehrere !$wdhl-Zeilen in einem Makro
 ;#DOK-0001 Test: Makro ZWEISCHIEB (zwei Zeilen neue Form) und ZWEIALT (zwei Zeilen alte Form) aus macro_wdhl.macro
 ;#PROT STUFE=2
 ;#MACRODATEI1=macro_wdhl.macro

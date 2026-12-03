@@ -1,0 +1,115 @@
+; Quellliste (--QLISTE) von r300_eingabe.asm, c82ass 1.04-005: nach Adressen sortiert, Textzeilen als dt/dto/dtm/dz (Rueckfall dw)
+; Wieder assemblierbar mit --no-opt (Speicherbild gleich dem des Originals; die .obj hat die Wortfolge nach Adressen)
+SPURBEGINN:      abs     03000          ; 
+                 start  
+beginn:          000     anfang         ; 0000 00000001000 ; Zelle 0000: Sprung zum Programmanfang
+;+++ anfang:              ANWAHL               4500                 ; K2 = Schreibwerk-Ausgabe
+anfang:          030     04500          ; 0001 00004500030 ; 4500 oder K2 oder LSL2 oder SW1 Output
+                 dtm     \R300 Eingabe, die Anzeige jeder Taste macht das Fenster\ ; 0002 (65 Zellen)
+                 dz      $inkb          ; 0103 ; Ausgabelage KB (das erste Eingabezeichen kommt ohne Umschaltzeichen)
+                 dz      $wrzl          ; 0104
+;+++                      ANWAHL               4700                 ; K0 (liest die Schalterstellung SW)
+                 030     04700          ; 0105 00004700030 ; 4700 oder K0 oder SW1 Input oder KON Input
+schleife:        011     ztab           ; 0106 00000400011 ; Eingabe-Halt mit Loeschen: AC := Tabellenwort ztab OR Code (Zeichen ohne Sprung)
+gemein:          240     SPURBEGINN     ; 0107 00003000240 ; Spur: AC (Ausgabewort des Zeichens) -> Spurzelle (Adresse wird je Zeichen um 1 erhoeht)
+                 211     gemein         ; 0110 00000107211 ; AC := der Speicherbefehl (Zelle gemein)
+                 210     eins           ; 0111 00000114210 ; + 1 in den Adressstellen
+                 240     gemein         ; 0112 00000107240 ; zurueckschreiben
+                 000     schleife       ; 0113 00000106000
+eins:            dw      01000          ; 0114 00000001000 ; 1 in den Adressstellen (Adresse << 9)
+h75:             211     w75            ; 0115 00000117211 ; Tabulator / Tabulator (Code 75): Ausgabewort laden
+                 000     gemein         ; 0116 00000107000
+w75:             dw      01550030       ; 0117 00001550030
+h15:             211     w15            ; 0120 00000122211 ; : / ( (Code 15): Ausgabewort laden
+                 000     gemein         ; 0121 00000107000
+w15:             dw      0150030        ; 0122 00000150030
+h57:             211     w57            ; 0123 00000125211 ; Um. KB / Um. KB (Code 57): Ausgabewort laden
+                 000     gemein         ; 0124 00000107000
+w57:             dw      01170030       ; 0125 00001170030
+h37:             211     w37            ; 0126 00000130211 ; Um. GB / Um. GB (Code 37): Ausgabewort laden
+                 000     gemein         ; 0127 00000107000
+w37:             dw      0570030        ; 0130 00000570030
+h60:             211     w60            ; 0131 00000133211 ; ` / ; (Code 60): Ausgabewort laden
+                 000     gemein         ; 0132 00000107000
+w60:             dw      01600030       ; 0133 00001600030
+h32:             211     w32            ; 0134 00000136211 ; SatzMarke / WRZL (Code 32): Ausgabewort laden
+                 000     gemein         ; 0135 00000107000
+w32:             dw      02720030       ; 0136 00002720030
+h73:             211     w73            ; 0137 00000141211 ; , / ? (Code 73): Ausgabewort laden
+                 000     gemein         ; 0140 00000107000
+w73:             dw      01530030       ; 0141 00001530030
+h33:             211     w33            ; 0142 00000144211 ; . / ! (Code 33): Ausgabewort laden
+                 000     gemein         ; 0143 00000107000
+w33:             dw      0730030        ; 0144 00000730030
+h40:             211     w40            ; 0145 00000147211 ; - / △ (Code 40): Ausgabewort laden
+                 000     gemein         ; 0146 00000107000
+w40:             dw      01000030       ; 0147 00001000030
+h12:             211     w12            ; 0150 00000152211 ; Leertaste / ZR (Code 12): Ausgabewort laden
+                 000     gemein         ; 0151 00000107000
+w12:             dw      0320030        ; 0152 00000320030
+h16:             020     0              ; 0153 00000000020 ; Irrung Satz (Code 16): Ende (nur im TEST-Lauf)
+                 equ     00400          ; Luecke
+ztab:            dw      0200030        ; 0400 00000200030 ; 00: 0 / #
+                 dw      010030         ; 0401 00000010030 ; 01: 1 / <
+                 dw      020030         ; 0402 00000020030 ; 02: 2 / "
+                 dw      0230030        ; 0403 00000230030 ; 03: 3 / ≈
+                 dw      040030         ; 0404 00000040030 ; 04: 4 / [
+                 dw      0250030        ; 0405 00000250030 ; 05: 5 / >
+                 dw      0260030        ; 0406 00000260030 ; 06: 6 / '
+                 dw      070030         ; 0407 00000070030 ; 07: 7 / ≋
+                 dw      0100030        ; 0410 00000100030 ; 10: 8 / ~
+                 dw      0310030        ; 0411 00000310030 ; 11: 9 / ]
+                 000     h12            ; 0412 00000150000 ; 12: Leertaste / ZR (Sprung-Umstellung)
+                 dw      0              ; 0413 00000000000 ; 13: unbelegt
+                 dw      0              ; 0414 00000000000 ; 14: unbelegt
+                 000     h15            ; 0415 00000120000 ; 15: : / ( (Sprung-Umstellung)
+                 000     h16            ; 0416 00000153000 ; 16: Irrung Satz / Irrung Satz (Sprung-Umstellung)
+                 dw      0              ; 0417 00000000000 ; 17: unbelegt
+                 dw      0400030        ; 0420 00000400030 ; 20: + / =
+                 dw      0610030        ; 0421 00000610030 ; 21: a / A
+                 dw      0620030        ; 0422 00000620030 ; 22: b / B
+                 dw      0430030        ; 0423 00000430030 ; 23: c / C
+                 dw      0640030        ; 0424 00000640030 ; 24: d / D
+                 dw      0450030        ; 0425 00000450030 ; 25: e / E
+                 dw      0460030        ; 0426 00000460030 ; 26: f / F
+                 dw      0670030        ; 0427 00000670030 ; 27: g / G
+                 dw      0700030        ; 0430 00000700030 ; 30: h / H
+                 dw      0510030        ; 0431 00000510030 ; 31: i / I
+                 000     h32            ; 0432 00000134000 ; 32: SatzMarke / WRZL (Sprung-Umstellung)
+                 000     h33            ; 0433 00000142000 ; 33: . / ! (Sprung-Umstellung)
+                 dw      0              ; 0434 00000000000 ; 34: unbelegt
+                 dw      0              ; 0435 00000000000 ; 35: unbelegt
+                 dw      0              ; 0436 00000000000 ; 36: unbelegt
+                 000     h37            ; 0437 00000126000 ; 37: Um. GB / Um. GB (Sprung-Umstellung)
+                 000     h40            ; 0440 00000145000 ; 40: - / △ (Sprung-Umstellung)
+                 dw      01210030       ; 0441 00001210030 ; 41: j / J
+                 dw      01220030       ; 0442 00001220030 ; 42: k / K
+                 dw      01030030       ; 0443 00001030030 ; 43: l / L
+                 dw      01240030       ; 0444 00001240030 ; 44: m / M
+                 dw      01050030       ; 0445 00001050030 ; 45: n / N
+                 dw      01060030       ; 0446 00001060030 ; 46: o / O
+                 dw      01270030       ; 0447 00001270030 ; 47: p / P
+                 dw      01300030       ; 0450 00001300030 ; 50: q / Q
+                 dw      01110030       ; 0451 00001110030 ; 51: r / R
+                 dw      01120030       ; 0452 00001120030 ; 52: WR / WR
+                 dw      0              ; 0453 00000000000 ; 53: unbelegt
+                 dw      0              ; 0454 00000000000 ; 54: unbelegt
+                 dw      0              ; 0455 00000000000 ; 55: unbelegt
+                 dw      0              ; 0456 00000000000 ; 56: unbelegt
+                 000     h57            ; 0457 00000123000 ; 57: Um. KB / Um. KB (Sprung-Umstellung)
+                 000     h60            ; 0460 00000131000 ; 60: ` / ; (Sprung-Umstellung)
+                 dw      01410030       ; 0461 00001410030 ; 61: / / )
+                 dw      01420030       ; 0462 00001420030 ; 62: s / S
+                 dw      01630030       ; 0463 00001630030 ; 63: t / T
+                 dw      01440030       ; 0464 00001440030 ; 64: u / U
+                 dw      01650030       ; 0465 00001650030 ; 65: v / V
+                 dw      01660030       ; 0466 00001660030 ; 66: w / W
+                 dw      01470030       ; 0467 00001470030 ; 67: x / X
+                 dw      01500030       ; 0470 00001500030 ; 70: y / Y
+                 dw      01710030       ; 0471 00001710030 ; 71: z / Z
+                 dw      0              ; 0472 00000000000 ; 72: BM/ZV: keine Taste, nicht behandelt (Zelle wuerde als Sprung nach 0000 laufen)
+                 000     h73            ; 0473 00000137000 ; 73: , / ? (Sprung-Umstellung)
+                 dw      01740030       ; 0474 00001740030 ; 74: % / *
+                 000     h75            ; 0475 00000115000 ; 75: Tabulator / Tabulator (Sprung-Umstellung)
+                 dw      0              ; 0476 00000000000 ; 76: unbelegt
+                 dw      0              ; 0477 00000000000 ; 77: unbelegt

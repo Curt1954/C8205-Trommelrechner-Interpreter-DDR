@@ -1,0 +1,46 @@
+Trommeldatei:
+#DOK-0001 Worteingabe 7 6 5 4 3 2 1 0 4 5 6 Punkt über K1 (davor 1 2 3 ZWR): AC und wort_erg = 76543210456
+#SPEI-0001 3000-3006
+#SPEI-0001 3040-3047
+#SPEI-0001 3052-3052
+#SPEI-0001 3073-3073
+#SPEI-0001 7636-7636
+#PROT STUFE=2
+#TROMMEL=LEER
+--leser1 Test-virtuelleGeraete/Leser1/eingabeprogramm_wort.txt
+0000: 00004600030 # 030 04600 ; 4600 oder K1 oder LSL1 oder LSS1
+0001: 00003052000 # .JMP zwr ; Zelle 0001: Sprung nach 3052, dort AC löschen und weiter nach 3000
+3000: 00003040010 # eing: 010 ztab ; 3000: ein Zeichen lesen (Tabellenzelle ztab ODER Zeichencode), zum AC addieren, keine Verschiebung
+3001: 00003002006 # 006 schieb2 ; 3001: zyklische Linksverschiebung 1 von 3
+3002: 00003003006 # schieb2: 006 schieb3 ; 3002: zyklische Linksverschiebung 2 von 3
+3003: 00003000006 # schieb3: 006 eing ; 3003: zyklische Linksverschiebung 3 von 3, zurück zum Lesen des nächsten Zeichens
+3004: 00007636240 # fortsetzung: 240 wort_erg ; 3004: eingegebenes Wort nach wort_erg (7636) speichern, Operand zeitoptimal
+3005: 00000001164 # .NOP 0001 ; 3005: Diagnoseausgabe (nur im Test)
+3006: 00000000020 # .STOP 0 ; 3006: unbedingter Stopp
+3040: 00000000000 # ztab: dw 00 ; 3040: Ziffer 0
+3041: 10000000000 # dw 010000000000 ; 3041: Ziffer 1
+3042: 20000000000 # dw 020000000000 ; 3042: Ziffer 2
+3043: 30000000000 # dw 030000000000 ; 3043: Ziffer 3
+3044: 40000000000 # dw 040000000000 ; 3044: Ziffer 4
+3045: 50000000000 # dw 050000000000 ; 3045: Ziffer 5
+3046: 60000000000 # dw 060000000000 ; 3046: Ziffer 6
+3047: 70000000000 # dw 070000000000 ; 3047: Ziffer 7
+3052: 00003000001 # zwr: 001 eing ; 3052: AC löschen, Sprung zum Programmanfang 3000
+3073: 00003004000 # 000 fortsetzung ; 3073: Sprung nach 3004 (die Ziffern stehen schon richtig, keine Rückschiebung nötig)
+Tastenfolge:
+H G R
+Prüfungen:
+BZ=3007 AC=76543210456 US=1
+0000: 00004600030   # ANWAHL K1 (030 04600)
+0001: 00003052000   # Sprung nach 3052
+3000: 00003040010   # 010 ztab
+3001: 00003002006   # 006 schieb2
+3002: 00003003006   # 006 schieb3
+3003: 00003000006   # 006 eing
+3004: 00007636240   # 240 wort_erg
+7636: 76543210456   # wort_erg: eingegebenes Wort
+3040: 00000000000   # Ziffer 0
+3041: 10000000000   # Ziffer 1
+3047: 70000000000   # Ziffer 7
+3052: 00003000001   # 001 eing
+3073: 00003004000   # 000 fortsetzung

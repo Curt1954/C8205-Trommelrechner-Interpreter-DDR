@@ -1,0 +1,3 @@
+rc 16
+stderr ;#SYMFILE3 ohne '='
+datei-weg obj mqo test

@@ -1,4 +1,4 @@
-// ca82_fluss.c - Version 1.00-034 (siehe ca82_version.h)
+// ca82_fluss.c - Version 1.04-006 (siehe ca82_version.h)
 // Ablaufpruefungen nach Pass 3 (nur mit -WARN=SPR bzw. -WARN=TOT; sie aendern weder .obj noch .log noch .dmp):
 //
 //   SPR  Ein Sprungbefehl (unbedingt, bedingt oder mit Rueckkehrabsicht) fuehrt auf eine Adresse, an der kein
@@ -95,7 +95,7 @@ void flussMerkeDaten(int von, int bis, const char *operation, int zeile) {
     int art;
     if (strcmp(operation, "dwf") == 0 || strcmp(operation, "dwg") == 0)   art = flussZahlwortIstNull ? PLATZHALTER : DATEN;
     else if (strcmp(operation, "dw") == 0 || strcmp(operation, "dwb") == 0 || strcmp(operation, "dwh") == 0)   art = istNullOperand(zeile) ? PLATZHALTER : DATEN;
-    else if (strcmp(operation, "da") == 0 || strcmp(operation, "kat4") == 0 || strcmp(operation, "kat5") == 0 || strcmp(operation, "kat6") == 0)   art = DATEN;
+    else if (strcmp(operation, "da") == 0 || strcmp(operation, "kat4") == 0 || strcmp(operation, "kat5") == 0 || strcmp(operation, "kat6") == 0 || strcmp(operation, "katf") == 0)   art = DATEN;
     else if (strcmp(operation, "db") == 0 || strcmp(operation, "dbn") == 0) art = PLATZHALTER;
     else                                     art = AUSGABE;   // dz, dt, dto, dtm
     for (int a = von; a < bis && a < TROMMEL; a++) {

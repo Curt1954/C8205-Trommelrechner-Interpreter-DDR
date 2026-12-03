@@ -1,5 +1,3 @@
-beginn:                                                     000                                                         anfang                                                      ; Zelle 0000: Sprung nach 02000
-                                                            equ                                                         02000                                                       
 anfang:                                                     030                                                         04500                                                       ; 4500 oder K2 oder LSL2 oder SW1 Output
                                                             dtm                                                         \Rate mal, welchen Namen ich mir gemerkt habe.\             
 ; 
@@ -488,7 +486,7 @@ atab:                                                       dw                  
                                                             dw                                                          0                                                           ; 75
                                                             dw                                                          0                                                           ; 76
                                                             dw                                                          0                                                           ; 77
-                                                            equ100                                                      03000                                                           
+                                                            equ100                                                      01000                                                           
 ztab:                                                       dw                                                          0                                                           ; 00: kein Buchstabe (Fehlversuch)
                                                             dw                                                          0                                                           ; 01: kein Buchstabe (Fehlversuch)
                                                             dw                                                          0                                                           ; 02: kein Buchstabe (Fehlversuch)

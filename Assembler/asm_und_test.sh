@@ -25,6 +25,19 @@
 #
 # Dateiprüfung: Zeile ";--pruefe-sw-ausgabe DATEI" (oder --pruefe-stanzer1) im .asm wird in den Abschnitt Prüfungen: der .test übernommen.
 #
+# #TROMMEL=KEP im .asm (Zeile ";#TROMMEL=KEP" im Vorspann): Leertrommel mit dem KEP in Spur 0 statt der leeren Trommel (Interpreter 0.95-022); steht keine
+#   #TROMMEL=-Zeile da, ergänzt das Skript weiter #TROMMEL=LEER. Die Fehlersuche-Hilfe kennt die KEP-Zellen als Anfangswerte.
+#
+# KEP: Zeile ";--kep-vorlage Trommel/Trommelvorlagen/KEP.txt" im .asm legt die Zellen 0002 bis 0037 der Vorlage in die .test (hinter Zelle 0000),
+#   damit ein Programm, das das KEP nur liest, es nicht selbst enthalten muss (Handbuch, Durchführung eines Tests 2a.1). Ohne Marke keine Änderung.
+#   Zellen, die die .test schon selbst enthält (z. B. ein Starter auf 0010), gehen vor: die Vorlagenzelle mit derselben Adresse wird übergangen (Hinweis).
+#
+# Unterbrechung des Laufs (Testmarke #INTERRUPT, Durchführung eines Tests 2d): Der Assembler übernimmt #INTERRUPT nicht (die Zeile muss ZWISCHEN
+#   zwei Befehlszeilen der Trommeldatei stehen). Deshalb setzt dieses Skript sie: Zeile ";#INTERRUPT-NACH <Adresse> <Tasten>" im .asm (Adresse oktal,
+#   Tasten wie hinter #INTERRUPT, erste Taste H) fügt in die .test die Zeile "#INTERRUPT <Tasten>" hinter der Befehlszeile <Adresse> ein. Die Adresse
+#   muss in der .test als Zelle stehen (auch ein Platzhalter, den ein geladenes Band später überschreibt) und eine weitere Zelle muss folgen. Kurzschreibweise:
+#   "E*n" steht für n mal E (z. B. M+ E*8 M-). Die Zeile darf mehrfach stehen (verschiedene Adressen). Beispiel: ;#INTERRUPT-NACH 2332 H SW=1 G E M+ E*8 M- R
+#
 # Zusatztrommeln (C 8205Z): Steht im .asm die Testmarke ";#ZTROMMEL=LEER" (oder KEEP) im Vorspann und/oder im ;#PRUEFE-Block der Unterabschnitt
 #   ";ZT-Zellen-Pruefung:" mit Zeilen ";o-aaaa: ttttttttttt" (o = 0 bis 3, alles oktal; Durchfuehrung_eines_Tests.md 2g.1 und 3a.6), startet das
 #   Skript den Interpreter mit --C8205Z (Zusatztrommel-Ordner: Trommel/ZT/, abweichend ASM_ZTVERZ=<Ordner>). Gibt es ZT-Zeilen, aber keine Marke
@@ -106,6 +119,11 @@ fi
 # Optionen: Umgebungsvariable ASM_OPTIONEN und/oder eine Zeile ";#ASMOPTIONEN <optionen>" im .asm (z. B. ";#ASMOPTIONEN --no-opt")
 asm_opt=$(sed -n 's/^;[[:space:]]*#ASMOPTIONEN[[:space:]]\{1,\}\([^;]*[^;[:space:]]\).*/\1/p' "$ordner/$name.asm" 2>/dev/null | head -1)
 [ -n "$asm_opt" ] && echo "Assembleroptionen aus dem .asm: $asm_opt"
+# Lauf mit --ABSPR (Lochstreifen): die Warnung "Arbeitsbereich ab 07600" ist dort nicht erwuenscht, sonst bleibt sie an
+if printf '%s %s' "$asm_opt" "$ASM_OPTIONEN" | grep -qi -e '--ABSPR'; then
+    asm_opt="$asm_opt -WARN=NOARB"
+    echo "Warnung Arbeitsbereich aus (--ABSPR): -WARN=NOARB"
+fi
 ./c82ass.sh -p "$ordner" -s "$name.asm" --WARN=ALLE --no-color $asm_opt $ASM_OPTIONEN
 rc=$?
 if [ $rc -ne 0 ]; then echo "Assembler: Rückgabecode $rc, kein Test."; exit $rc; fi
@@ -155,6 +173,50 @@ for schalter in ('pruefe-sw-ausgabe', 'pruefe-stanzer1'):
     if m and not re.search(r'^--' + schalter + r'\b', t, re.M):
         t = t.rstrip('\n') + '\n--' + schalter + ' ' + m.group(1) + '\n'
         print('Hinweis: Dateiprüfung aus dem Quelltext uebernommen: --' + schalter + ' ' + m.group(1))
+# KEP-Zellen (Festlegung des Inhabers 25.11.2026): Zeile ";--kep-vorlage <Trommelvorlage>" im .asm legt die Zellen 0002 bis 0037
+# der Vorlage (KEP, z. B. Trommel/Trommelvorlagen/KEP.txt) in die .test, damit das Programm sie nur lesen muss und nicht selbst enthaelt.
+m = re.search(r'^;\s*--kep-vorlage[ \t]+(\S.*?)\s*$', q, re.M)
+if m:
+    import os
+    vor = [v for v in (m.group(1), os.path.join('..', m.group(1))) if os.path.exists(v)]
+    if not vor:
+        print('FEHLER: KEP-Vorlage nicht gefunden: ' + m.group(1)); sys.exit(2)
+    kep = [l.strip() for l in open(vor[0], encoding='utf-8') if re.match(r'^00(0[2-9]|[1-3][0-7]): ', l)]
+    # Zellen, die die .test schon selbst hat, gehen vor (kein doppelter Adresseintrag)
+    schon = [l[:4] for l in kep if re.search(r'^' + l[:4] + r': ', t, re.M)]
+    kep = [l for l in kep if l[:4] not in schon]
+    if schon:
+        print('Hinweis: KEP-Zellen der Vorlage uebergangen, weil die .test sie selbst enthaelt: ' + ' '.join(schon))
+    zeilen = t.split('\n')
+    ein = [l + ' # KEP (nur gelesen, Vorlage ' + m.group(1) + ')' for l in kep]
+    pos = next((i + 1 for i, l in enumerate(zeilen) if l.startswith('0000: ')), None)
+    if pos is None:
+        pos = next(i for i, l in enumerate(zeilen) if re.match(r'^[0-7]{4}: ', l))
+    zeilen[pos:pos] = ein
+    t = '\n'.join(zeilen)
+    print('Hinweis: KEP-Zellen 0002 bis 0037 aus %s in die .test uebernommen (%d Zellen).' % (m.group(1), len(kep)))
+# Unterbrechung: ";#INTERRUPT-NACH <Adresse> <Tasten>" -> "#INTERRUPT <Tasten>" hinter der Befehlszeile <Adresse> (nur im Abschnitt Trommeldatei:)
+for m in re.finditer(r'^;\s*#INTERRUPT-NACH(?:[ \t]+(\S+)(?:[ \t]+([^\n]*))?)?$', q, re.M):
+    adr_t, rest = m.group(1) or '', (m.group(2) or '').split('#', 1)[0].split()
+    if not re.fullmatch(r'[0-7]{1,4}', adr_t) or not rest:
+        print('FEHLER: ;#INTERRUPT-NACH <Adresse oktal> <Tasten>: ' + m.group(0).strip()); sys.exit(2)
+    adr = '%04o' % int(adr_t, 8)
+    tasten = []
+    for tok in rest:
+        w = re.fullmatch(r'E\*(\d+)', tok, re.I)
+        tasten += ['E'] * int(w.group(1)) if w else [tok]
+    if tasten[0].upper() != 'H':
+        print('FEHLER: ;#INTERRUPT-NACH %s: die erste Taste muss H sein' % adr); sys.exit(2)
+    zeilen = t.split('\n')
+    ende = next((i for i, l in enumerate(zeilen) if l.startswith(('Tastenfolge:', 'Prüfungen:'))), len(zeilen))
+    pos = [i for i, l in enumerate(zeilen[:ende]) if l.startswith(adr + ': ')]
+    if len(pos) != 1:
+        print('FEHLER: ;#INTERRUPT-NACH %s: die .test enthaelt keine (oder mehrere) Zelle(n) %s im Abschnitt Trommeldatei:' % (adr, adr)); sys.exit(2)
+    if not any(re.match(r'^[0-7]{4}: ', l) for l in zeilen[pos[0] + 1:ende]):
+        print('FEHLER: ;#INTERRUPT-NACH %s: hinter der Zelle %s fehlt eine weitere Zelle' % (adr, adr)); sys.exit(2)
+    zeilen.insert(pos[0] + 1, '#INTERRUPT ' + ' '.join(tasten))
+    t = '\n'.join(zeilen)
+    print('Hinweis: #INTERRUPT nach Zelle %s aus dem Quelltext uebernommen (%d Tasten).' % (adr, len(tasten)))
 open(pfad, 'w', encoding='utf-8').write(t)
 PY
 [ $? -eq 0 ] || { echo "Ergänzen der .test fehlgeschlagen"; exit 2; }
@@ -193,6 +255,12 @@ for z in lies(test):
     if m:
         anf[int(m.group(1), 8)] = int(m.group(2), 8)
         text[int(m.group(1), 8)] = (m.group(3) or '').strip()
+# #TROMMEL=KEP: Anfangszustand = Leertrommel mit dem KEP in Spur 0 (Zellen 0002 bis 0037 der KEP-Vorlage); Zellen der .test gehen vor
+if any(l.strip().startswith('#TROMMEL=KEP') for l in lies(test)):
+    for z in lies(os.path.join(stamm, 'Trommel', 'Trommelvorlagen', 'KEP.txt')):
+        m = re.match(r'^([0-7]{4}): ([0-7]{11})$', z.strip())
+        if m and 0o2 <= int(m.group(1), 8) <= 0o37 and int(m.group(1), 8) not in anf:
+            anf[int(m.group(1), 8)] = int(m.group(2), 8)
 sym = {}
 for z in lies(basis + '.sym'):
     m = re.match(r'^(\S+),([0-7]{4})$', z.strip())
@@ -237,8 +305,8 @@ for a in sorted(set(sym) | set(endst) | set(anf)):
 M = 70
 for z in zeilen[:M]: print(z)
 if len(zeilen) > M: print('  ... %d weitere Zellen ausgelassen (Trommel/trommel.txt)' % (len(zeilen) - M))
-if not any(l.strip().startswith('#TROMMEL=LEER') for l in lies(test)):
-    print('Hinweis: #TROMMEL=LEER fehlt, Anfangswerte außerhalb der .test sind unbekannt (angenommen 0).')
+if not any(l.strip().startswith(('#TROMMEL=LEER', '#TROMMEL=KEP')) for l in lies(test)):
+    print('Hinweis: #TROMMEL=LEER (oder #TROMMEL=KEP) fehlt, Anfangswerte außerhalb der .test sind unbekannt (angenommen 0).')
 PY
 fi
 if [ -n "$orig_name" ] && [ "${ASM_TB_BEHALTEN:-0}" != "1" ]; then

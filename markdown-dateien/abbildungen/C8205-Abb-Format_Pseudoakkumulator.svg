@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="535.28pt" height="288.00pt" viewBox="0 0 535.28 288.00">
+<title>Pseudoakkumulator AC: Füllwort, Miniwort und Normalwort in Halbwort-Einteilung</title>
+<desc>Die Zellen 7607 (Vorzeichen), 7612 (höherwertiger Teil) und 7610 (32 Bit) als zusammenhängender Akkumulator; jede Zelle in zwei Halbworte geteilt</desc>
+<defs><pattern id="schraffur" width="4" height="4" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="4" height="4" fill="#F3F4F6"/><line x1="0" y1="0" x2="0" y2="4" stroke="#D1D5DB" stroke-width="1"/></pattern></defs>
+<rect width="535.28" height="288.00" fill="#FFFFFF"/>
+<text x="0.00" y="10.50" font-family="DejaVu Sans" font-size="9.5" fill="#1F2937" font-weight="bold" text-anchor="start">Pseudoakkumulator AC: Füllwort, Miniwort und Normalwort in Halbwort-Einteilung</text>
+<text x="0.00" y="21.00" font-family="DejaVu Sans" font-size="6.8" fill="#6B7280" text-anchor="start">Zellen 7607, 7612 und 7610 bilden zusammen den AC; jede Zelle hat ein oberes (Füllwort-)Halbwort und ein unteres (Miniwort-)Halbwort</text>
+<text x="0.00" y="57.50" font-family="DejaVu Sans" font-size="8.0" fill="#1F2937" font-weight="bold" text-anchor="start">Hauptspeicher</text>
+<text x="0.00" y="67.50" font-family="DejaVu Sans" font-size="6.8" fill="#6B7280" text-anchor="start">eine Zelle</text>
+<rect x="84.00" y="46.00" width="38.00" height="22.00" fill="#FDE6C8" stroke="#D97706" stroke-width="1.2"/>
+<text x="103.00" y="59.60" font-family="DejaVu Sans" font-size="7.0" fill="#1F2937" font-weight="bold" text-anchor="middle">Vz</text>
+<rect x="122.00" y="46.00" width="137.00" height="22.00" fill="#E6DCFB" stroke="#7C3AED" stroke-width="1.2"/>
+<text x="190.50" y="59.60" font-family="DejaVu Sans" font-size="7.0" fill="#1F2937" font-weight="bold" text-anchor="middle">Füllwort</text>
+<rect x="259.00" y="46.00" width="137.00" height="22.00" fill="#D5F2E3" stroke="#059669" stroke-width="1.2"/>
+<text x="327.50" y="59.60" font-family="DejaVu Sans" font-size="7.0" fill="#1F2937" font-weight="bold" text-anchor="middle">Miniwort (mit Vz)</text>
+<text x="259.00" y="79.00" font-family="DejaVu Sans" font-size="6.8" fill="#6B7280" text-anchor="start">Normalwort der Zelle = beide Halbworte (Vz in z₀)</text>
+<text x="0.00" y="145.50" font-family="DejaVu Sans" font-size="8.0" fill="#1F2937" font-weight="bold" text-anchor="start">Pseudo-</text>
+<text x="0.00" y="155.50" font-family="DejaVu Sans" font-size="8.0" fill="#1F2937" font-weight="bold" text-anchor="start">akkumulator AC</text>
+<text x="103.00" y="116.00" font-family="DejaVu Sans" font-size="7.6" fill="#1F2937" font-weight="bold" text-anchor="middle">7607</text>
+<text x="103.00" y="125.00" font-family="DejaVu Sans" font-size="6.4" fill="#6B7280" text-anchor="middle">nur z₀</text>
+<line x1="84.00" y1="129.00" x2="122.00" y2="129.00" stroke="#6B7280" stroke-width="0.8"/>
+<text x="190.50" y="116.00" font-family="DejaVu Sans" font-size="7.6" fill="#1F2937" font-weight="bold" text-anchor="middle">7612</text>
+<text x="190.50" y="125.00" font-family="DejaVu Sans" font-size="6.4" fill="#6B7280" text-anchor="middle">höherwertige Bit</text>
+<line x1="122.00" y1="129.00" x2="259.00" y2="129.00" stroke="#6B7280" stroke-width="0.8"/>
+<text x="396.00" y="116.00" font-family="DejaVu Sans" font-size="7.6" fill="#1F2937" font-weight="bold" text-anchor="middle">7610</text>
+<text x="396.00" y="125.00" font-family="DejaVu Sans" font-size="6.4" fill="#6B7280" text-anchor="middle">32 Bit</text>
+<line x1="259.00" y1="129.00" x2="533.00" y2="129.00" stroke="#6B7280" stroke-width="0.8"/>
+<rect x="84.00" y="130.00" width="38.00" height="30.00" fill="#FDE6C8" stroke="#D97706" stroke-width="1.2"/>
+<text x="103.00" y="147.60" font-family="DejaVu Sans" font-size="7.0" fill="#1F2937" font-weight="bold" text-anchor="middle">Vz</text>
+<rect x="122.00" y="130.00" width="137.00" height="30.00" fill="#E6DCFB" stroke="#7C3AED" stroke-width="1.2"/>
+<text x="190.50" y="143.50" font-family="DejaVu Sans" font-size="7.0" fill="#1F2937" font-weight="bold" text-anchor="middle">Füllwort</text>
+<text x="190.50" y="153.00" font-family="DejaVu Sans" font-size="6.3" fill="#6B7280" text-anchor="middle">Gewicht 2⁴³ … 2³²</text>
+<rect x="259.00" y="130.00" width="137.00" height="30.00" fill="#DCE8FF" stroke="#2563EB" stroke-width="1.2"/>
+<text x="327.50" y="143.50" font-family="DejaVu Sans" font-size="7.0" fill="#1F2937" font-weight="bold" text-anchor="middle">obere Hälfte</text>
+<text x="327.50" y="153.00" font-family="DejaVu Sans" font-size="6.3" fill="#6B7280" text-anchor="middle">Gewicht 2³¹ … 2²⁰</text>
+<rect x="396.00" y="130.00" width="137.00" height="30.00" fill="#DCE8FF" stroke="#2563EB" stroke-width="1.2"/>
+<text x="464.50" y="143.50" font-family="DejaVu Sans" font-size="7.0" fill="#1F2937" font-weight="bold" text-anchor="middle">untere Hälfte (Miniwort)</text>
+<text x="464.50" y="153.00" font-family="DejaVu Sans" font-size="6.3" fill="#6B7280" text-anchor="middle">Gewicht 2¹⁹ … 2⁰</text>
+<path d="M85.00,160.00 L85.00,164.00 L121.00,164.00 L121.00,160.00" fill="none" stroke="#D97706" stroke-width="1.4"/>
+<text x="103.00" y="173.50" font-family="DejaVu Sans" font-size="7.2" fill="#D97706" font-weight="bold" text-anchor="middle">Vz</text>
+<path d="M123.00,160.00 L123.00,164.00 L258.00,164.00 L258.00,160.00" fill="none" stroke="#7C3AED" stroke-width="1.4"/>
+<text x="190.50" y="173.50" font-family="DejaVu Sans" font-size="7.2" fill="#7C3AED" font-weight="bold" text-anchor="middle">Füllwort</text>
+<path d="M397.00,160.00 L397.00,164.00 L532.00,164.00 L532.00,160.00" fill="none" stroke="#059669" stroke-width="1.4"/>
+<text x="464.50" y="173.50" font-family="DejaVu Sans" font-size="7.2" fill="#059669" font-weight="bold" text-anchor="middle">Miniwort</text>
+<path d="M260.00,186.00 L260.00,190.00 L532.00,190.00 L532.00,186.00" fill="none" stroke="#2563EB" stroke-width="1.4"/>
+<text x="396.00" y="199.50" font-family="DejaVu Sans" font-size="7.2" fill="#2563EB" font-weight="bold" text-anchor="middle">Normalwort (7610, 32 Bit)</text>
+<path d="M123.00,212.00 L123.00,216.00 L532.00,216.00 L532.00,212.00" fill="none" stroke="#7C3AED" stroke-width="1.4"/>
+<text x="327.50" y="225.50" font-family="DejaVu Sans" font-size="7.2" fill="#7C3AED" font-weight="bold" text-anchor="middle">Doppelwort = Füllwort · 2³² + Normalwort (44 Bit)</text>
+<text x="0.00" y="252.00" font-family="DejaVu Sans" font-size="6.8" fill="#1F2937" text-anchor="start">Das Vorzeichen des AC steht in z₀ von 7607 (sonst ist 7607 nicht belegt); das Füllwort hat kein Vorzeichen (nur positiv).</text>
+<text x="0.00" y="262.00" font-family="DejaVu Sans" font-size="6.8" fill="#1F2937" text-anchor="start">Das Miniwort ist das untere Halbwort von 7610; das Normalwort umfasst beide Halbworte von 7610. Das untere Halbwort von 7612</text>
+<text x="0.00" y="272.00" font-family="DejaVu Sans" font-size="6.8" fill="#1F2937" text-anchor="start">gehört nicht zum AC (in der Quelle nicht beschrieben). Die Gewichte stehen nur zur Orientierung, die Einteilung ist halbwortweise.</text>
+</svg>

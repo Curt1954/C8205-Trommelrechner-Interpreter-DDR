@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """
-r300_eingabe_erzeugen.py - erzeugt das Eingabeprogramm "alle Zeichen des R300-Codes" (Version RE-001, 18.10.2026).
+r300_eingabe_erzeugen.py - erzeugt das Eingabeprogramm "alle Zeichen des R300-Codes" (Version RE-001, 18.10.2026; Meldung und Testkopf der .asm angeglichen 21.11.2026; Trommel liegt in Trommel/Testtrommeln/ seit 21.11.2026).
 
 Aus EINER Quelle (c8205_interp.TABELLE1) entstehen:
   Assembler/Projekt_1/r300_eingabe/r300_eingabe.asm   Quelltext (danach: Assembler/c82ass.sh -p Projekt_1/r300_eingabe -s r300_eingabe)
@@ -8,6 +8,7 @@ Aus EINER Quelle (c8205_interp.TABELLE1) entstehen:
   Test-virtuelleGeraete/T-SW-Eingabe/r300_eingabe.txt      K0-Eingabedatei fuer den TEST-Interpreter (je Zeile ein Zeichen oder Name)
   Tests/r300_eingabe_klickspur.txt                     Klickspur fuer GRAFIK (--WIEDERGABE): Pult-Klicks UND Tasten im SW-Fenster ("tipp")
   Tests/r300_eingabe_soll.txt                          Sollfolge (Zeichen, Umschaltzeichen, Code, Spur-Wort) zum Vergleich mit dem Debug-Log
+  Trommel/Testtrommeln/trommel_r300_eingabe.txt        Trommel mit dem aufgespielten Programm (fuer GRAFIK und den Trockenlauf; nur mit "rest")
 
 Aufruf (aus dem Projektordner):
   python3 -I testscripte/r300_eingabe_erzeugen.py asm        nur den Quelltext schreiben
@@ -26,8 +27,14 @@ PROJ = os.path.dirname(HIER)
 sys.path.insert(0, PROJ); sys.path.insert(0, os.path.join(PROJ, 'grafik-interpreter-module'))
 import c8205_interp as I          # noqa: E402
 
-H16 = 0o153                       # Adresse des Handlers 'Irrung Satz' (Stopp), laut .sym; BZ steht danach auf H16+1
-MELDUNG = 'R300 Eingabe, die Anzeige jeder Taste macht das Fenster'
+H16 = 0o216                       # Adresse des Handlers 'Irrung Satz' (Stopp); Vorgabe, schreibe_rest() liest sie aus der .sym; BZ steht danach auf H16+1
+MELDUNG = 'R300 Eingabe, die Anzeige jeder Taste macht das Fenster, Beenden mit Netzschalter-AUS'
+# Test-Kopfzeilen (stehen als Kommentar am Anfang der .asm und als Kopf der Tests/r300_eingabe.test)
+TESTKOPF = ['#DOK-0001 R300-Eingabe: alle Zeichen mit Computertaste ueber SW einlesen und als Echo ausgeben (RE-001)',
+            '#TROMMEL=LEER',
+            '--sw-ausgabe Test-virtuelleGeraete/SW-Ausgabe/r300_eingabe.txt',
+            '--k0 datei=Test-virtuelleGeraete/T-SW-Eingabe/r300_eingabe.txt',
+            '#PROT STUFE=2']
 ZTAB = 0o400                      # Tabelle: 64 Worte ZTAB .. ZTAB+077 (Code = Eingabeadresse des Zeichens)
 SPUR = 0o3000                     # Spurpuffer: je getipptem Zeichen ein Wort (das Ausgabewort des Zeichens)
 ASM_DIR = os.path.join(PROJ, 'Assembler', 'Projekt_1', 'r300_eingabe')
@@ -85,7 +92,7 @@ def tipp_zeichen():
 
 
 def folge():
-    """Die Tippfolge: beginnt in KB (der Vorzustand des SW ist unbestimmt, das erste Zeichen setzt ihn), alle KB-Zeichen, dann GB-Zeichen.
+    """Die Tippfolge: beginnt in KB (Lage des SW nach dem Einschalten, G4-010), alle KB-Zeichen, dann GB-Zeichen.
     Rueckgabe Liste (zeichen, name)."""
     kb, gb, beide = tipp_zeichen()
     f = [(z, n) for z, _l, n in kb]
@@ -100,9 +107,10 @@ NICHT_R300 = [('ä', 'ae'), ('ö', 'oe'), ('ü', 'ue'), ('ß', 'ss'), ('@', 'at'
 
 
 def k0_tokens():
-    """Was der Rechner ueber K0 bekommt (wie SwEingabe.abbilden, Vorzustand unbestimmt) - Liste (token, zeichen_name)."""
+    """Was der Rechner ueber K0 bekommt (wie SwEingabe.abbilden; nach dem Einschalten ist die SW-Lage KB, G4-010, daher kein fuehrendes
+    Umschaltzeichen) - Liste (token, zeichen_name)."""
     import grafik_sw as S
-    lage = None
+    lage = 'KB'
     out = []
     for z, n in folge():
         tok = S.abbilden(z, lage)
@@ -123,6 +131,8 @@ def k0_tokens():
 def asm_text():
     L = []
     w = L.append
+    for z in TESTKOPF:
+        w('; ' + z)
     w('         start  0')
     w('; r300_eingabe.asm  --  Eingabeprogramm fuer ALLE Zeichen des R300-Codes, die eine Computertaste haben (Version RE-001)')
     w('; ERZEUGT von testscripte/r300_eingabe_erzeugen.py - nicht von Hand aendern, sondern das Skript.')
@@ -214,7 +224,20 @@ def soll_liste():
     return out
 
 
+def h16_aus_sym():
+    """Adresse des Symbols h16 aus der .sym des Assemblers (Zeile \"h16,0216\", oktal); sonst die Vorgabe H16."""
+    try:
+        with open(os.path.join(ASM_DIR, NAME + '.sym'), encoding='utf-8') as f:
+            for z in f:
+                if z.startswith('h16,'):
+                    return int(z.split(',')[1].strip(), 8)
+    except OSError:
+        pass
+    return H16
+
+
 def schreibe_rest():
+    h16 = h16_aus_sym()
     soll_gr = soll_liste()
     # In einer K0-Datei beginnt ein Kommentar mit '#': das Zeichen '#' kann der TEST-Interpreter nicht lesen (Code 00 ist aber derselbe wie bei '0').
     soll = [x for x in soll_gr if x[0] != '#']
@@ -235,14 +258,11 @@ def schreibe_rest():
     quelle = os.path.join(ASM_DIR, NAME + '.test')
     with open(quelle, encoding='utf-8') as f:
         zl = f.read().splitlines()
-    kopf = ['Trommeldatei:', '#DOK-0001 R300-Eingabe: alle Zeichen mit Computertaste ueber SW einlesen und als Echo ausgeben (RE-001)',
-            '#TROMMEL=LEER',
-            f'--sw-ausgabe Test-virtuelleGeraete/SW-Ausgabe/{NAME}.txt',
-            f'--k0 datei=Test-virtuelleGeraete/T-SW-Eingabe/{NAME}.txt', '#PROT STUFE=2']
+    kopf = ['Trommeldatei:'] + TESTKOPF
     koerper = [z for z in zl if z[:1].isdigit()]
     spur = [f'{SPUR + i:04o}: {wort_oktal(w)} # Spur {i + 1}: {tok} ({n})' for i, (tok, n, _c, w) in enumerate(soll)]
     fuss = ['', 'Tastenfolge:', 'H SW=1 G R', '', 'Prüfungen:',
-            f'BZ={H16 + 1:04o} AC=00000000000 AR=0000 FE=0 FUE=0 BS=0 US=1 E=0 A=0 V1=0 V2=0'] + \
+            f'BZ={h16 + 1:04o} AC=00000000000 AR=0000 FE=0 FUE=0 BS=0 US=1 E=0 A=0 V1=0 V2=0'] + \
            [f'{SPUR + i:04o}: {wort_oktal(w)}' for i, (_t, _n, _c, w) in enumerate(soll)] + \
            [f'{SPUR + len(soll):04o}: 00000000000', f'--pruefe-sw-ausgabe Test-Ergebnisvergleiche/{NAME}-sw-ausgabe.txt']
     erwartet = MELDUNG + '\n'        # kein Echo des Programms (S3-04: das Fenster zeigt die Eingabe, im TEST-Lauf gibt es kein Fenster)
@@ -276,7 +296,7 @@ def klickspur_text():
     """Klickspur fuer GRAFIK: Netz, Taste SW (Schalter SW gedrueckt), G, R; dann alle Tasten im SW-Fenster; Netz aus."""
     z = ['# C8205-Klickspur 1',
          '# fall: r300_eingabe (RE-001): alle Zeichen des R300-Codes mit Computertaste, getippt im SW-Fenster (Ereignisart tipp, ab DL-003)',
-         '# aufruf: siehe testscripte/r300_eingabe_grafik.sh; Trommel: Trommel/trommel_r300_eingabe.txt',
+         '# aufruf: siehe testscripte/r300_eingabe_grafik.sh; Trommel: Trommel/Testtrommeln/trommel_r300_eingabe.txt',
          '# erwartet: Sollfolge in Tests/r300_eingabe_soll.txt; Spur im Speicher ab 3000 (Trommeldatei nach dem Lauf)',
          '    0.000 klick NETZ wirkt=1',
          '    1.000 klick SW wirkt=1',
@@ -314,7 +334,7 @@ def schreibe_gr():
                 break
             if len(zl) > 17 and zl[:4].isdigit() and zl[4:6] == ': ':
                 mem[int(zl[:4], 8)] = int(zl[6:17], 8)
-    with open(os.path.join(PROJ, 'Trommel', 'trommel_' + NAME + '.txt'), 'w', encoding='utf-8', newline='') as f:
+    with open(os.path.join(PROJ, 'Trommel', 'Testtrommeln', 'trommel_' + NAME + '.txt'), 'w', encoding='utf-8', newline='') as f:
         f.write(''.join(f'{a:04o}: {mem.get(a, 0):011o}\n' for a in range(4096)))
     print('geschrieben: Klickspur und Trommel (Programm bei 0000..', f'{max(mem):04o}', ')')
 

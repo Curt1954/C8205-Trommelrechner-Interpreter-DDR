@@ -1,0 +1,7 @@
+args --BAUSTEIN
+rc 0
+stderr --BAUSTEIN ohne --OHNE-ENDEKZ: Der Streifen endet mit dem Endekennzeichen /.
+anzahl-stderr 1 --BAUSTEIN ohne --OHNE-ENDEKZ
+datei-da obj
+obj-ende 01100001
+escape-weg

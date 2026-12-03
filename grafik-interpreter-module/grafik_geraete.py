@@ -14,7 +14,11 @@ Leser
     "Ende bedeutet Leser leer" entfaellt: naechste() liefert nie None.
   * Ist eine Datei komplett gelesen, wird sie in den Unterordner LOCHSTREIFENKORB verschoben (bei Bedarf angelegt) und,
     solange der Eingabe-Halt noch aktiv ist, die naechste Datei genommen. Eine nicht ganz gelesene Datei bleibt stehen.
-  * Netz-Aus: eine teilgelesene Datei bleibt im Ordner und wird beim naechsten Start von vorn gelesen.
+  * Netz-Aus (G4-029, Festlegung des Projektinhabers 18.11.2026): Nach dem Ausschalten werden ALLE Lochstreifen, die noch im Leser
+    sind (die teilgelesene Datei und alle wartenden Dateien des Leserordners), in den LOCHSTREIFENKORB verschoben
+    (alle_in_den_korb(), Aufruf durch c8205_grafik.py). Das gilt fuer Netz-Aus am Pult und die Netz-Automatik, nicht fuer X am
+    Fenster und nicht fuer Strg+C (die wirken wie ein Abbruch, die Dateien bleiben liegen). Ersetzt die fruehere Regel
+    \"teilgelesene Datei bleibt im Ordner und wird beim naechsten Start von vorn gelesen\".
   * Fehler (ungueltige Zeile, Ordner fehlt, Korb nicht benutzbar) sind KonfigFehler: der Rechner haelt mit Meldung
     (GRAFIK_Beschreibung §11 (alt: Dok. 04 Punkt 14)).
   * Zwei Leser auf demselben Ordner sind ein Startfehler: pruefe_verschieden().
@@ -34,12 +38,13 @@ Standardannahmen dieser Datei (zur Abnahme, nicht ausdruecklich bestaetigt):
 import os
 import re
 import shutil
+import threading
 import time
 
 from c8205_interp import KonfigFehler, LaufFehler
 from grafik_trommel import GrafikAbbruch
 
-VERSION_GERAETE = 'G4-004'
+VERSION_GERAETE = 'G4-006'
 KORB = 'LOCHSTREIFENKORB'
 STANZER_DATEI = 'stanzer.ls'
 _LOCHBILD = re.compile(r'[01]{8}')
@@ -64,6 +69,7 @@ class GrafikLeser:
         self.pos = 0
         self.wartet = False          # True solange der Leser auf eine Datei wartet (Stufe 2: Lesestatus am Pult)
         self._abbruch = False
+        self._sperre = threading.RLock()   # G4-029: schuetzt datei/zeilen/pos gegen alle_in_den_korb() aus einem anderen Thread
         self.bei_halt = None         # HZ-001: Aufruf ohne Argument, wenn der Leser zu warten beginnt (E/A-Halt: keine Lochbanddatei)
         self.bei_weiter = None       # HZ-001: Aufruf ohne Argument, wenn er danach ein Zeichen liefert
         self.bei_zeichen = None      # Stufe 4 (S4-09): Aufruf ohne Argument bei jedem gelieferten Zeichen (Ton, Lesetempo); sonst None
@@ -92,6 +98,12 @@ class GrafikLeser:
                     roh = [x.strip() for x in fh]
             except OSError:
                 continue
+            except UnicodeDecodeError as e:
+                # G4-006: Eine Datei, die kein UTF-8-Text ist (unter Windows z. B. desktop.ini = UTF-16, Thumbs.db = binaer), war bisher
+                # eine nicht abgefangene Ausnahme: der Rechner-Thread endete ohne Meldung. Jetzt KonfigFehler wie bei einer ungueltigen Zeile
+                # (der Rechner haelt mit Meldung "FEHLER bei Taste ...").
+                raise KonfigFehler(f'Lochstreifen {p}: keine Textdatei mit Lochbildern (nicht UTF-8: {e.reason} an Byte {e.start}); '
+                                   f'Datei aus dem Leserordner entfernen')
             zeilen = [z for z in roh if z]
             for z in zeilen:
                 if not _LOCHBILD.fullmatch(z):
@@ -116,7 +128,21 @@ class GrafikLeser:
             while True:
                 if self._abbruch:
                     raise GrafikAbbruch('Lochbandleser: Warten abgebrochen')
-                if self.zeilen is None and not self._oeffne_naechste():
+                with self._sperre:                    # G4-029: Zugriff auf die geoeffnete Datei gegen alle_in_den_korb()
+                    if self._abbruch:
+                        raise GrafikAbbruch('Lochbandleser: Warten abgebrochen')
+                    leer = self.zeilen is None and not self._oeffne_naechste()
+                    z = None
+                    if not leer:
+                        if self.pos >= len(self.zeilen):      # leere Datei: gleich weiter
+                            self._in_den_korb()
+                            continue
+                        z = self.zeilen[self.pos]
+                        if self.pos + 1 >= len(self.zeilen):  # letztes Lochbild: Datei ist damit komplett gelesen (Annahme a)
+                            self._in_den_korb()
+                        else:
+                            self.pos += 1
+                if leer:
                     if self.ende_wenn_leer:
                         raise LaufFehler(f'Lochbandleser {self.nr}: keine Lochstreifendatei mehr (ohne Fenster kann keine nachgelegt werden, Entwicklerlauf endet)')
                     if not self.wartet and self.bei_halt is not None:
@@ -129,19 +155,40 @@ class GrafikLeser:
                 if self.wartet and self.bei_weiter is not None:
                     self.bei_weiter()
                 self.wartet = False
-                if self.pos >= len(self.zeilen):      # leere Datei: gleich weiter
-                    self._in_den_korb()
-                    continue
-                z = self.zeilen[self.pos]
-                if self.pos + 1 >= len(self.zeilen):  # letztes Lochbild: Datei ist damit komplett gelesen (Annahme a)
-                    self._in_den_korb()
-                else:
-                    self.pos += 1
                 if self.bei_zeichen is not None:
                     self.bei_zeichen()                    # genau ein Zeichen je Zugriff (S4-09); bremst nur so weit, wie das Lesetempo verlangt
                 return z
         finally:
             self.wartet = False
+
+    def alle_in_den_korb(self):
+        """G4-029 (Netz-Aus): Alle Lochstreifen, die noch im Leser sind, in den LOCHSTREIFENKORB verschieben: die gerade geoeffnete
+        (teilgelesene) Datei und alle wartenden Dateien des Leserordners (Reihenfolge wie beim Lesen: Aenderungszeit, dann Name).
+        Danach ist der Leser abgebrochen (naechste() wirft GrafikAbbruch). Eine gleichnamige Datei im Korb wird ueberschrieben (OP-34).
+        Wirft nie eine Ausnahme (das Ausschalten muss durchlaufen): Rueckgabe (verschoben, fehler) = Liste der Dateinamen und
+        Liste der Fehlertexte. Fehlt der Leserordner, ist nichts zu tun. Ein Unterordner (auch der Korb), Punktdateien bleiben unbeachtet."""
+        self._abbruch = True                          # ein noch wartender oder lesender Thread liest keine Datei mehr
+        verschoben, fehler = [], []
+        with self._sperre:
+            pfade = []
+            if self.datei is not None:
+                pfade.append(self.datei)
+            self.datei, self.zeilen, self.pos = None, None, 0
+            try:
+                pfade += [p for p in self._kandidaten() if p not in pfade]
+            except KonfigFehler:
+                pass                                  # Ordner fehlt: kein Streifen im Leser
+            korb = os.path.join(self.ordner, KORB)
+            for p in pfade:
+                if not os.path.isfile(p) or os.path.basename(p) == KORB:
+                    continue                          # Datei ist inzwischen weg; eine Datei namens LOCHSTREIFENKORB ist kein Streifen
+                try:
+                    os.makedirs(korb, exist_ok=True)
+                    shutil.move(p, os.path.join(korb, os.path.basename(p)))
+                    verschoben.append(os.path.basename(p))
+                except OSError as e:
+                    fehler.append(f'{p}: {e}')
+        return verschoben, fehler
 
     def abbrechen(self):
         self._abbruch = True

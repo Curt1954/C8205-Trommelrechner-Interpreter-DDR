@@ -1,0 +1,87 @@
+Trommeldatei:
+#DOK-0001
+#SPEI-0001 0000-0000
+#PROT STUFE=2
+0001: 00000041240 # einspr62: 240 rs ; +62: Rückkehrwort sichern
+0002: 00000006001 # 001 tet ; AC löschen, zur Ziffernschleife
+0003: 00000041240 # einspr_k6: 240 rs ; K1 = 6: Rückkehrwort sichern
+0004: 00000006001 # 001 tet ; AC löschen, zur Ziffernschleife
+0005: 00000006006 # t4: 006 tet ; 0005: 4 von 4, nächstes Zeichen
+0006: 00000100010 # tet: 010 tabT ; 0006: Zeichen lesen: Ziffer * 2^29 zum AC addieren; Punkt springt nach rs (Wert im AC)
+0007: 00000010006 # 006 t2 ; 0007: zyklisch links 1 von 4
+0010: 00000011006 # t2: 006 t3 ; 0010: 2 von 4
+0011: 00000005006 # t3: 006 t4 ; 0011: 3 von 4
+0012: 00000041240 # einspr63: 240 rs ; +63: Rückkehrwort sichern
+0013: 00000015000 # 000 fk8 ; zur gemeinsamen Eingabe
+0014: 00000041240 # einspr_k7: 240 rs ; K1 = 7: Rückkehrwort sichern, weiter mit fk8
+0015: 00000043241 # fk8: 241 neg ; neg := 0, AC := 0
+0016: 00000300011 # fk_e: 011 tabF ; 1. Zeichen: Ziffer (AC := Wert), - springt nach minus, Punkt nach fk_vz
+0017: 00000042240 # f1: 240 t ; t := AC (Wert vor dem Malnehmen)
+0020: 00000021006 # 006 f2 ; AC * 2
+0021: 00000022006 # f2: 006 f3 ; AC * 4
+0022: 00000042210 # f3: 210 t ; AC * 5
+0023: 00000024006 # 006 f5 ; AC * 10
+0024: 00000200010 # f5: 010 tabD ; plus nächste Ziffer; Punkt springt nach pkt
+0025: 00000017000 # 000 f1 ; weiter mit der nächsten Ziffer
+0026: 00000044211 # minus: 211 c_eins ; Minuszeichen: AC := 1
+0027: 00000043240 # 240 neg ; neg := 1
+0030: 00000016000 # 000 fk_e ; weiter mit dem 1. Zeichen der Zahl
+0031: 00000042211 # pkt: 211 t ; Punkt nach Ziffern: AC := Wert vor dem letzten Malnehmen
+0032: 00000042240 # fk_vz: 240 t ; t := AC (bei Punkt als 1. Zeichen: 0)
+0033: 00000043311 # 311 neg ; AC := neg, V3 bei neg = 0
+0034: 00000037170 # 170 pos ; positiv
+0035: 00000042221 # 221 t ; AC := -t
+0036: 00000041000 # 000 rs ; Rücksprung
+0037: 00000042211 # pos: 211 t ; AC := t
+0040: 00000041000 # 000 rs ; Rücksprung
+0044: 00000000001 # c_eins: dw 1 ; Konstante 1
+0100: 00000000000 # tabT: dw 0 ; 0100: Ziffer 0 (Wert * 2^29)
+0101: 04000000000 # dw 04000000000 ; 0101: Ziffer 1
+0102: 10000000000 # dw 010000000000 ; 0102: Ziffer 2
+0103: 14000000000 # dw 014000000000 ; 0103: Ziffer 3
+0104: 20000000000 # dw 020000000000 ; 0104: Ziffer 4
+0105: 24000000000 # dw 024000000000 ; 0105: Ziffer 5
+0106: 30000000000 # dw 030000000000 ; 0106: Ziffer 6
+0107: 34000000000 # dw 034000000000 ; 0107: Ziffer 7
+0110: 40000000000 # dw 040000000000 ; 0110: Ziffer 8
+0111: 44000000000 # dw 044000000000 ; 0111: Ziffer 9
+0133: 00000041000 # 000 rs ; 0133: Punkt: Ende, Wert im AC
+0200: 00000000000 # tabD: dw 0 ; 0200: Ziffer 0
+0201: 00000000001 # dw 1 ; 0201: Ziffer 1
+0202: 00000000002 # dw 2 ; 0202: Ziffer 2
+0203: 00000000003 # dw 3 ; 0203: Ziffer 3
+0204: 00000000004 # dw 4 ; 0204: Ziffer 4
+0205: 00000000005 # dw 5 ; 0205: Ziffer 5
+0206: 00000000006 # dw 6 ; 0206: Ziffer 6
+0207: 00000000007 # dw 7 ; 0207: Ziffer 7
+0210: 00000000010 # dw 010 ; 0210: Ziffer 8
+0211: 00000000011 # dw 011 ; 0211: Ziffer 9
+0233: 00000031000 # 000 pkt ; 0233: Punkt nach mindestens einer Ziffer
+0300: 00000000000 # tabF: dw 0 ; 0300: Ziffer 0
+0301: 00000000001 # dw 1 ; 0301: Ziffer 1
+0302: 00000000002 # dw 2 ; 0302: Ziffer 2
+0303: 00000000003 # dw 3 ; 0303: Ziffer 3
+0304: 00000000004 # dw 4 ; 0304: Ziffer 4
+0305: 00000000005 # dw 5 ; 0305: Ziffer 5
+0306: 00000000006 # dw 6 ; 0306: Ziffer 6
+0307: 00000000007 # dw 7 ; 0307: Ziffer 7
+0310: 00000000010 # dw 010 ; 0310: Ziffer 8
+0311: 00000000011 # dw 011 ; 0311: Ziffer 9
+0333: 00000032000 # 000 fk_vz ; 0333: Punkt als 1. Zeichen: Wert 0
+0340: 00000026000 # 000 minus ; 0340: Minuszeichen
+0341: 00000041240 # init_23: 240 rs ; Hilfscode ab hier, nach dem Laden frei (Start mit 025): Rückkehrwort (AC) sichern
+0342: 00000353211 # 211 upruf_62 ; Aufrufbefehl 025 einspr62 holen
+0343: 00007570240 # 240 anschl62 ; in Zelle 7570 schreiben
+0344: 00000354211 # 211 upruf_63 ; Aufrufbefehl 025 einspr63 holen
+0345: 00007571240 # 240 anschl63 ; in Zelle 7571 schreiben
+0346: 00000355211 # 211 upruf_k6 ; Aufrufbefehl 025 einspr_k6 holen
+0347: 00000206240 # 240 k1_6 ; in Anschlusszelle 0206 schreiben
+0350: 00000356211 # 211 upruf_k7 ; Aufrufbefehl 025 einspr_k7 holen
+0351: 00000207240 # 240 k1_7 ; in Anschlusszelle 0207 schreiben
+0352: 00000041000 # 000 rs ; Rückkehr: Folgezelle der Ausführungszelle des Sofortbefehls, dort hält der Rechner (Stopp sx)
+0353: 00000001025 # upruf_62: 025 einspr62 ; Befehlswort für 7570 (beim Laden plus Hauptleitadresse)
+0354: 00000012025 # upruf_63: 025 einspr63 ; Befehlswort für 7571
+0355: 00000003025 # upruf_k6: 025 einspr_k6 ; Befehlswort für 0206
+0356: 00000014025 # upruf_k7: 025 einspr_k7 ; Befehlswort für 0207
+Tastenfolge:
+H G R

@@ -1,0 +1,13 @@
+#
+# Pfade setzen für alle Benutzer-Scripte.sh
+#
+
+BASIS=/home/shared_folder_1/scan/fertig/neu
+TROMMEL="$BASIS/Trommel"
+LESER1="$BASIS/virtuelle_Geraete/Leser1"
+LESER2="$BASIS/virtuelle_Geraete/Leser2"
+STANZER="$BASIS/virtuelle_Geraete/Stanzer"
+# Der pfad mit den fertigen (produktiven)  Lochstreifen
+LOCHSTREIFEN="$BASIS/Lochstreifen"
+
+

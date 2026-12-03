@@ -1,0 +1,160 @@
+; Quellliste (--QLISTE) von einmal_mul.asm, c82ass 1.04-005: nach Adressen sortiert, Textzeilen als dt/dto/dtm/dz (Rueckfall dw)
+; Wieder assemblierbar mit --no-opt (Speicherbild gleich dem des Originals; die .obj hat die Wortfolge nach Adressen)
+r1:              abs     07773          ; Register R1 (nur Bezug)
+r2:              abs     07776          ; Register R2 (nur Bezug)
+fkm_r1:          abs     07773          ; Register R1 (nur Bezug)
+fkm_r2:          abs     07776          ; Register R2 (nur Bezug)
+                 start  
+                 000     haupt          ; 0000 00000004000 ; Zelle 0000: Sprung ueber die Daten zum Hauptprogramm
+wa:              dw      016            ; 0001 00000000016 ; Zelle 0001: a = 7 (Wort 14)
+wb:              dw      04             ; 0002 00000000004 ; Zelle 0002: b = 2 (Wort 4)
+res_mul:         dw      0              ; 0003 00000000000 ; Ergebnis mul
+haupt:           211     wa             ; 0004 00000001211 ; AC := a
+                 240     r1             ; 0005 00007773240 ; R1 := a
+                 211     wb             ; 0006 00000002211 ; AC := b
+                 240     r2             ; 0007 00007776240 ; R2 := b
+                 025     fk_mul         ; 0010 00000026025 ; Aufruf fk_mul, Ergebnis im AC
+                 240     res_mul        ; 0011 00000003240 ; Ergebnis ablegen
+                 020     0              ; 0012 00000000020 ; Halt
+;+++                      FK_MATH              mul                  ; erster Aufruf: Einsprung fk_mul, Kern von mul/div, gemeinsamer Teil
+fkm_fl:          db      1              ; 0013  ; Operation: 0 Multiplikation, 1 Division
+fkm_xa:          db      1              ; 0014  ; Operand a (dann Betrag)
+fkm_xb:          db      1              ; 0015  ; Operand b (dann Betrag)
+fkm_sg:          db      1              ; 0016  ; Vorzeichenmerker (1: Ergebnis negativ)
+fkm_r:           db      1              ; 0017  ; Rest
+fkm_y:           db      1              ; 0020  ; Quotient
+fkm_t:           db      1              ; 0021  ; Hilfszelle
+fkm_cn:          db      1              ; 0022  ; Zaehler
+fkm_z:           db      1              ; 0023  ; Betrag des Ergebnisses
+fkm_d:           db      1              ; 0024  ; Bit des Dividenden bzw. unterstes Bit des Multiplikators
+fkm_h:           db      1              ; 0025  ; Betrag a / 2 (Multiplikation)
+fk_mul:          240     fkm_rueck      ; 0026 00000220240 ; Eintritt: Rueckkehrwort sichern
+                 241     fkm_fl         ; 0027 00000013241 ; fl := 0 (Multiplikation), AC := 0
+fkm_md:          211     fkm_r1         ; 0030 00007773211 ; R1
+                 240     fkm_xa         ; 0031 00000014240 ; Operand a
+                 211     fkm_r2         ; 0032 00007776211 ; R2
+                 240     fkm_xb         ; 0033 00000015240 ; Operand b
+                 311     fkm_xb         ; 0034 00000015311 ; AC := b, V3 bei b = 0
+                 170     fkm_b0         ; 0035 00000134170 ; b = 0
+                 311     fkm_xa         ; 0036 00000014311 ; AC := a, V3 bei a = 0
+                 170     fkm_null       ; 0037 00000142170 ; a = 0: Ergebnis 0
+                 241     fkm_sg         ; 0040 00000016241 ; sg := 0, AC := 0
+                 211     fkm_xa         ; 0041 00000014211 ; a
+                 050     fkm_a1         ; 0042 00000047050 ; a >= 0: Betrag steht schon da
+                 221     fkm_xa         ; 0043 00000014221 ; AC := -a (a = -2^32: Ueberlauf der Maschine)
+                 240     fkm_xa         ; 0044 00000014240 ; Betrag von a
+                 211     l0001          ; 0045 00000221211 ; AC := 1
+                 240     fkm_sg         ; 0046 00000016240 ; sg := 1
+fkm_a1:          211     fkm_xb         ; 0047 00000015211 ; b
+                 050     fkm_b1         ; 0050 00000056050 ; b >= 0: Betrag steht schon da
+                 221     fkm_xb         ; 0051 00000015221 ; AC := -b (b = -2^32: Ueberlauf der Maschine)
+                 240     fkm_xb         ; 0052 00000015240 ; Betrag von b
+                 211     fkm_sg         ; 0053 00000016211 ; sg
+                 210     l0001          ; 0054 00000221210 ; sg + 1 (0, 1 oder 2; 1 heisst: Ergebnis negativ)
+                 240     fkm_sg         ; 0055 00000016240 ; merken
+fkm_b1:          311     fkm_fl         ; 0056 00000013311 ; AC := fl, V3 bei Multiplikation
+                 170     fkm_mu         ; 0057 00000143170 ; fl = 0: Multiplikation
+                 241     fkm_r          ; 0060 00000017241 ; Rest := 0, AC := 0
+                 241     fkm_y          ; 0061 00000020241 ; Quotient := 0
+                 211     l0002          ; 0062 00000222211 ; 33 Durchlaeufe (32 bis 0)
+                 240     fkm_cn         ; 0063 00000022240 ; Zaehler
+fkm_dl:          211     fkm_xa         ; 0064 00000014211 ; Rest des Dividenden (links ausgerichtet)
+                 330     l0003          ; 0065 00000223330 ; mit 2^31 vergleichen
+                 150     fkm_d1         ; 0066 00000071150 ; >= 2^31: naechstes Bit des Dividenden ist 1
+                 241     fkm_d          ; 0067 00000024241 ; d := 0, AC := 0
+                 000     fkm_d2         ; 0070 00000076000 ; weiter
+fkm_d1:          211     fkm_xa         ; 0071 00000014211 ; Dividend
+                 220     l0003          ; 0072 00000223220 ; - 2^31
+                 240     fkm_xa         ; 0073 00000014240 ; merken
+                 211     l0001          ; 0074 00000221211 ; AC := 1
+                 240     fkm_d          ; 0075 00000024240 ; d := 1
+fkm_d2:          211     fkm_xa         ; 0076 00000014211 ; Dividend (kleiner als 2^31)
+                 210     fkm_xa         ; 0077 00000014210 ; 2 mal: das naechste Bit steht links
+                 240     fkm_xa         ; 0100 00000014240 ; merken
+                 211     fkm_xb         ; 0101 00000015211 ; Betrag b
+                 220     fkm_r          ; 0102 00000017220 ; - r
+                 220     fkm_d          ; 0103 00000024220 ; - d
+                 240     fkm_t          ; 0104 00000021240 ; t := Betrag b - r - d (nicht negativ, da r < b)
+                 211     fkm_r          ; 0105 00000017211 ; r
+                 330     fkm_t          ; 0106 00000021330 ; mit t vergleichen (r >= t heisst 2 r + d >= Betrag b)
+                 150     fkm_dg         ; 0107 00000117150 ; r >= t: Bit 1
+                 211     fkm_r          ; 0110 00000017211 ; r
+                 210     fkm_r          ; 0111 00000017210 ; 2 r
+                 210     fkm_d          ; 0112 00000024210 ; 2 r + d
+                 240     fkm_r          ; 0113 00000017240 ; merken
+                 211     fkm_y          ; 0114 00000020211 ; y
+                 210     fkm_y          ; 0115 00000020210 ; 2 y (Ueberlauf: Maschine)
+                 000     fkm_dn         ; 0116 00000125000 ; weiter
+fkm_dg:          211     fkm_r          ; 0117 00000017211 ; r
+                 220     fkm_t          ; 0120 00000021220 ; r - t = 2 r + d - Betrag b
+                 240     fkm_r          ; 0121 00000017240 ; merken
+                 211     fkm_y          ; 0122 00000020211 ; y
+                 210     fkm_y          ; 0123 00000020210 ; 2 y (Ueberlauf: Maschine)
+                 210     l0001          ; 0124 00000221210 ; + 1
+fkm_dn:          240     fkm_y          ; 0125 00000020240 ; merken
+                 211     fkm_cn         ; 0126 00000022211 ; Zaehler
+                 220     l0001          ; 0127 00000221220 ; - 1
+                 240     fkm_cn         ; 0130 00000022240 ; merken
+                 050     fkm_dl         ; 0131 00000064050 ; noch nicht negativ: weiter
+                 211     fkm_y          ; 0132 00000020211 ; Betrag des Quotienten (Wort)
+                 000     fkm_fin        ; 0133 00000211000 ; weiter zum Vorzeichen
+fkm_b0:          311     fkm_fl         ; 0134 00000013311 ; AC := fl, V3 bei Multiplikation
+                 170     fkm_null       ; 0135 00000142170 ; Multiplikation mit 0: Ergebnis 0
+                 000     fkm_fue        ; 0136 00000137000 ; Division durch 0: Ueberlauf
+fkm_fue:         211     l0004          ; 0137 00000224211 ; kuenstlicher Ueberlauf: 2^32 - 1
+                 210     l0001          ; 0140 00000221210 ; + 1: Ueberlauf (FUE), Halt beim naechsten Befehl
+                 000     fkm_rueck      ; 0141 00000220000 ; (nie erreicht)
+fkm_null:        001     fkm_rueck      ; 0142 00000220001 ; Ergebnis 0: AC loeschen, zurueck
+fkm_mu:          241     fkm_y          ; 0143 00000020241 ; Summe := 0, AC := 0
+                 213     fkm_xb         ; 0144 00000015213 ; AC := Betrag b / 2 (Rechtsverschiebung)
+                 240     fkm_t          ; 0145 00000021240 ; t := b / 2 (Multiplikator)
+                 210     fkm_t          ; 0146 00000021210 ; AC := 2 * (b / 2)
+                 240     fkm_r          ; 0147 00000017240 ; r := 2 * (b / 2)
+                 211     fkm_xb         ; 0150 00000015211 ; Betrag b
+                 220     fkm_r          ; 0151 00000017220 ; - 2 * (b / 2) = unterstes Bit von b
+                 240     fkm_r          ; 0152 00000017240 ; r := unterstes Bit von b (0 oder 1)
+                 213     fkm_xa         ; 0153 00000014213 ; AC := Betrag a / 2
+                 240     fkm_h          ; 0154 00000025240 ; h := a / 2
+                 311     fkm_t          ; 0155 00000021311 ; AC := t, V3 bei t = 0
+                 170     fkm_me         ; 0156 00000203170 ; t = 0 (b = 1): kein Teilprodukt
+fkm_ml:          213     fkm_t          ; 0157 00000021213 ; AC := t / 2
+                 240     fkm_cn         ; 0160 00000022240 ; cn := t / 2
+                 210     fkm_cn         ; 0161 00000022210 ; AC := 2 * (t / 2)
+                 240     fkm_d          ; 0162 00000024240 ; d := 2 * (t / 2)
+                 211     fkm_t          ; 0163 00000021211 ; t
+                 220     fkm_d          ; 0164 00000024220 ; t - 2 * (t / 2) = unterstes Bit von t
+                 240     fkm_d          ; 0165 00000024240 ; d := unterstes Bit von t
+                 311     fkm_d          ; 0166 00000024311 ; AC := d, V3 bei d = 0
+                 170     fkm_m0         ; 0167 00000173170 ; Bit 0: nichts addieren
+                 211     fkm_y          ; 0170 00000020211 ; Summe
+                 210     fkm_xa         ; 0171 00000014210 ; + a * 2^i (Ueberlauf: Maschine)
+                 240     fkm_y          ; 0172 00000020240 ; merken
+fkm_m0:          211     fkm_cn         ; 0173 00000022211 ; t / 2
+                 240     fkm_t          ; 0174 00000021240 ; t := t / 2
+                 311     fkm_t          ; 0175 00000021311 ; AC := t, V3 bei t = 0
+                 170     fkm_me         ; 0176 00000203170 ; t = 0: alle Bits behandelt
+                 211     fkm_xa         ; 0177 00000014211 ; a * 2^i
+                 210     fkm_xa         ; 0200 00000014210 ; 2 mal
+                 240     fkm_xa         ; 0201 00000014240 ; a * 2^(i+1) (nur, wenn noch Bits folgen; Ueberlauf: Maschine)
+                 000     fkm_ml         ; 0202 00000157000 ; naechstes Bit
+fkm_me:          311     fkm_r          ; 0203 00000017311 ; AC := unterstes Bit von b, V3 bei 0
+                 170     fkm_mz         ; 0204 00000210170 ; 0: fertig
+                 211     fkm_y          ; 0205 00000020211 ; Summe
+                 210     fkm_h          ; 0206 00000025210 ; + a / 2 (Ueberlauf: Maschine)
+                 240     fkm_y          ; 0207 00000020240 ; merken
+fkm_mz:          211     fkm_y          ; 0210 00000020211 ; Betrag des Produkts (Wort)
+fkm_fin:         240     fkm_z          ; 0211 00000023240 ; Betrag merken
+                 211     fkm_sg         ; 0212 00000016211 ; sg
+                 330     l0001          ; 0213 00000221330 ; mit 1 vergleichen
+                 170     fkm_ng         ; 0214 00000217170 ; 1: Ergebnis negativ
+                 211     fkm_z          ; 0215 00000023211 ; Betrag
+                 000     fkm_rueck      ; 0216 00000220000 ; zurueck
+fkm_ng:          221     fkm_z          ; 0217 00000023221 ; AC := -Betrag
+fkm_rueck:       db      1              ; 0220  ; Laufzeit: Rueckkehrwort vom Aufrufer, wird zuletzt durchlaufen (Festlegung 010)
+;+++                      FK_MATH              mul                  ; Wiederholung: nichts
+ende:                                   ; 0221
+l0001:           dw      1              ; 0221 00000000001
+l0002:           dw      32             ; 0222 00000000040
+l0003:           dw      020000000000   ; 0223 20000000000
+l0004:           dw      037777777777   ; 0224 37777777777
+                 end

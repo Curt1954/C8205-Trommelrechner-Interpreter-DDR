@@ -1,0 +1,9 @@
+          000       haupt     ; Zelle 0000: Sprung zum Hauptprogramm
+a:        dw        0         ; Zelle 0001: Adresse 1
+b:        dw        0         ; Zelle 0002: Adresse 2
+c:        dw        0         ; Zelle 0003: Adresse 3
+p1:       da        a+1       ; Zelle 0004: Adresse 2
+p2:       da        c-1       ; Zelle 0005: Adresse 2
+p3:       da        a-b+c     ; Zelle 0006: 1-2+3 = Adresse 2
+p4:       da        c-b+a+1   ; Zelle 0007: 3-2+1+1 = Adresse 3
+haupt:    020       0         ; Zelle 0010: Halt

@@ -65,6 +65,7 @@ static void pass0PruefeMakrodefinitionen(void) {
     erzeugeMacroArray(makroDateiName());              // 1. c82ass.makros (niedrigste Rangfolge)
     int quelltext_errors = ladeMakroLokalSchalter();  // 1a. ;#MAKROLOKAL=1 (Makro-Variablen standardmaessig lokal, ab 1.02-001)
     quelltext_errors += ladeMakroUmordnenSchalter(); // 1b. ;#MAKROUMORDNEN=YES/NO (Makro-Umordnung im Optimierer, ab 1.03-007)
+    quelltext_errors += ladeVerschiebegrenze();      // 1b2. ;#VERSCHIEBEGRENZE=<oktal> (obere Grenze der verschobenen RELOC-Bloecke, ab 1.04-018)
     quelltext_errors += ladeObjBefehle();            // 1c. ;#PRECOMMAND= und ;#POSTCOMMAND= (Befehlsworte im .obj, ab 1.03-009)
     quelltext_errors += ladeProjektMakrodateien();    // 2. ;#MACRODATEI1= bis 9= (ersetzen gleichnamige Makros aus c82ass.makros)
     quelltext_errors += makroSpecFehler();            // 2a. Fehler in $SPEC-Zeilen der Makrodateien (ab 1.03-002, Doku 4.32)

@@ -1,0 +1,245 @@
+; Quellliste (--QLISTE) von eingabeprogramm_wort2z.asm, c82ass 1.03-019: nach Adressen sortiert, Textzeilen als dt/dto/dtm/dz (Rueckfall dw)
+; Wieder assemblierbar mit --no-opt (Speicherbild gleich dem des Originals; die .obj hat die Wortfolge nach Adressen)
+JMP:             opsym   000            ; Name .JMP (Namensdatei beim erneuten Assemblieren nicht vorhanden)
+STOP:            opsym   020            ; Name .STOP (Namensdatei beim erneuten Assemblieren nicht vorhanden)
+NOP:             opsym   164            ; Name .NOP (Namensdatei beim erneuten Assemblieren nicht vorhanden)
+LB:              abs     07700          ; Leitbefehl (240 mit Adresse), Folgezelle LB1 enthält den Rücksprung
+LB1:             abs     07701          ; Sprung zurück ins Programm nach der Abarbeitung des Leitbefehls
+RA:              abs     07702          ; Relativadresse (Wert = Adresse * 01000), Anfangswert 0, nach jedem gespeicherten Wort + 01000
+LA1:             abs     07703          ; 1. Leitadresse (Wert = Adresse * 01000)
+LA2:             abs     07704          ; 2. Leitadresse
+LA3:             abs     07705          ; 3. Leitadresse
+LA4:             abs     07706          ; 4. Leitadresse
+LA5:             abs     07707          ; 5. Leitadresse
+LA6:             abs     07710          ; 6. Leitadresse
+LA7:             abs     07711          ; 7. Leitadresse
+LA8:             abs     07712          ; 8. Leitadresse
+LA9:             abs     07713          ; 9. Leitadresse
+R1:              abs     07773          ; Register 1: Übergabezelle für Unterprogramme, wird bei Gebrauch neu belegt
+R3:              abs     07774          ; Register 3: Übergabezelle für Unterprogramme
+R2:              abs     07776          ; Register 2: Übergabezelle für Unterprogramme
+nullspur:        abs     07640          ; Nullspur (441: alle 32 Zellen := 0)
+nz_9:            abs     07653          ; 616: 9 Linksverschiebungen (Sektor 013 der Nullspur)
+                 start  
+;+++ anfang:              ANWAHL               K1                   ; Zelle 0000: Kanal K1 (Leser 1) anwählen, 030 04600 (Ziel aller ungültigen Eingaben)
+anfang:          030     04600          ; 0000 00004600030 ; 4600 oder K1 oder LSL1 oder LSS1
+                 .JMP    kz_schl        ; 0001 00000253000 ; Zelle 0001: Sprung nach kz_schl (0253): das nächste Wort mit Kennzeichen lesen
+                 db      036            ; 0002  ; Zellen 0002 bis 0037 freihalten
+                 equ     00040          ; Adressmarke
+ztab:            dw      00             ; 0040 00000000000 ; 0040: Ziffer 0
+                 dw      010000000000   ; 0041 10000000000 ; 0041: Ziffer 1
+                 dw      020000000000   ; 0042 20000000000 ; 0042: Ziffer 2
+                 dw      030000000000   ; 0043 30000000000 ; 0043: Ziffer 3
+                 dw      040000000000   ; 0044 40000000000 ; 0044: Ziffer 4
+                 dw      050000000000   ; 0045 50000000000 ; 0045: Ziffer 5
+                 dw      060000000000   ; 0046 60000000000 ; 0046: Ziffer 6
+                 dw      070000000000   ; 0047 70000000000 ; 0047: Ziffer 7
+                 equ     00052          ; Luecke
+zwr:             001     eing           ; 0052 00000140001 ; 0052: AC löschen, Sprung zum Programmanfang 0140
+                 equ     00053          ; Adressmarke
+az_befdruck:     025     up_befdruck    ; 0053 00000060025 ; 0053: UP Befehlsdruck
+                 equ     00060          ; Luecke
+up_befdruck:     240     rueck_befdruck ; 0060 00000063240 ; 0060: Dummy up_befdruck: Rückkehrwort sichern
+                 .STOP   0              ; 0061 00000000020 ; 0061: Stopp (BZ 0062)
+                 000     rueck_befdruck ; 0062 00000063000 ; 0062: Rücksprung zum Aufrufer (nach Fortsetzen)
+rueck_befdruck:  db      1              ; 0063  ; 0063: Rückkehrzelle (Laufzeit: 000 <Rückkehradresse>)
+                 equ     00073          ; Luecke
+                 000     fortsetzung    ; 0073 00000144000 ; 0073: Sprung nach 0144
+                 equ     00100          ; Luecke
+az_adr_druck:    025     up_adr_druck   ; 0100 00000132025 ; 0100: UP Adreßdruck
+                 equ     00104          ; Luecke
+ok2:             311     z1             ; 0104 00007603311 ; 0104: AC := K1, V3 bei K1 = 0
+                 170     h0             ; 0105 00000344170 ; 0105: K1 = 0: Wort speichern (0344)
+                 330     k_schr         ; 0106 00000261330 ; 0106: Vergleich mit 061 (/)
+                 170     rueck_kz       ; 0107 00000161170 ; 0107: K1 = /: Ende der Programmstückeingabe, Sprung auf die Rückkehrzelle (000 0264)
+                 .STOP   0              ; 0110 00000000020 ; 0110: Dummy: K1 = 1 oder 2 noch nicht programmiert, BZ 0111
+                 equ     00113          ; Luecke
+ok1:             211     z2             ; 0113 00007605211 ; 0113: AC := K2 (Sektor 013)
+                 000     ok1b           ; 0114 00000117000 ; 0114: Füllsprung zum 3. Block (eine Zelle mehr, Zeit vor Speicherplatz)
+                 equ     00117          ; Luecke
+ok1b:            330     k_neun         ; 0117 00000211330 ; 0117: Vergleich mit 9 (011) (Sektor 017)
+                 140     ok2            ; 0120 00000104140 ; 0120: K2 <= 9: gültig (0 bis 9)
+                 330     k_schr         ; 0121 00000261330 ; 0121: Vergleich mit 061 (/)
+                 170     ok2            ; 0122 00000104170 ; 0122: K2 = /: gültig
+                 000     anfang         ; 0123 00000000000 ; 0123: K2 ungültig: Sprung nach 0000
+                 equ     00124          ; Adressmarke
+pruef:           211     z1             ; 0124 00007603211 ; 0124: AC := K1 (Sektor 024)
+                 330     k_zwei         ; 0125 00000202330 ; 0125: Vergleich mit 2 (keine Operation)
+                 140     ok1            ; 0126 00000113140 ; 0126: K1 <= 2: gültig (0, 1, 2)
+                 330     k_schr         ; 0127 00000261330 ; 0127: Vergleich mit 061 (/)
+                 170     ok1            ; 0130 00000113170 ; 0130: K1 = /: gültig
+                 000     anfang         ; 0131 00000000000 ; 0131: K1 ungültig: Sprung nach 0000
+                 equ     00132          ; Adressmarke
+up_adr_druck:    240     rueck_adr_druck ; 0132 00000135240 ; 0132: Dummy up_adr_druck: Rückkehrwort sichern
+                 .STOP   0              ; 0133 00000000020 ; 0133: Stopp (BZ 0134)
+                 000     rueck_adr_druck ; 0134 00000135000 ; 0134: Rücksprung zum Aufrufer (nach Fortsetzen)
+rueck_adr_druck: db      1              ; 0135  ; 0135: Rückkehrzelle
+                 equ     00140          ; Luecke
+eing:            010     ztab           ; 0140 00000040010 ; 0140: ein Zeichen lesen (Tabellenzelle ztab ODER Zeichencode), zum AC addieren, keine Verschiebung
+                 006     schieb2        ; 0141 00000142006 ; 0141: zyklische Linksverschiebung 1 von 3
+schieb2:         006     schieb3        ; 0142 00000143006 ; 0142: zyklische Linksverschiebung 2 von 3
+schieb3:         006     eing           ; 0143 00000140006 ; 0143: zyklische Linksverschiebung 3 von 3, zurück zum Lesen des nächsten Zeichens
+fortsetzung:     240     wort_erg       ; 0144 00007636240 ; 0144: eingegebenes Wort (bei Punkt vorab: 0) nach wort_erg (7636) speichern
+                 .NOP    0001           ; 0145 00000001164 ; 0145: Diagnoseausgabe (nur im Test)
+eig_w_ende:      000     rueck_eig_w    ; 0146 00000156000 ; 0146: Ende von eig_w_kz: Rücksprung zum Aufrufer (kz1 in z1, kz2 in z2, Wort in wort_erg und im AC)
+                 equ     00147          ; Adressmarke
+eig_w_kz:        240     rueck_eig_w    ; 0147 00000156240 ; 0147: Rückkehrwort sichern, weiter mit 0150
+                 011     tab1           ; 0150 00000200011 ; 0150: 1. Zeichen lesen (AC gelöscht, Tabellenzelle tab1 ODER Zeichencode, Wert in den AC)
+sp1:             240     z1             ; 0151 00007603240 ; 0151: Wert nach z1 (7603, Sektor 011 + 032)
+ein2:            011     tab2           ; 0152 00000300011 ; 0152: 2. Zeichen lesen
+sp2:             240     z2             ; 0153 00007605240 ; 0153: Wert nach z2 (7605, Sektor 013 + 032)
+                 001     eing           ; 0154 00000140001 ; 0154: AC löschen, weiter mit der Worteingabe (0140, 4 Takte ohne Wartezeit)
+                 equ     00156          ; Luecke
+rueck_eig_w:     db      1              ; 0156  ; 0156: Rückkehrzelle von eig_w_kz (Laufzeit: 000 <Rückkehradresse>); Rücksprung 000 rueck_eig_w bei 0146
+                 equ     00160          ; Luecke
+d1_zwr:          .STOP   0              ; 0160 00000000020 ; 0160: ZWR als 1. Zeichen
+                 equ     00161          ; Adressmarke
+rueck_kz:        db      1              ; 0161  ; 0161: Rückkehrzelle von kz_eingabe (Laufzeit: 000 <Rückkehradresse>); Rücksprung bei K1 = / mit 170 rueck_kz (0107)
+                 equ     00163          ; Luecke
+d2_zwr:          .STOP   0              ; 0163 00000000020 ; 0163: ZWR als 2. Zeichen
+                 equ     00164          ; Adressmarke
+pkt1:            240     z1             ; 0164 00007603240 ; 0164: Punkt als 1. Zeichen: z1 := 0, läuft weiter in pkt2
+pkt2:            240     z2             ; 0165 00007605240 ; 0165: Punkt als 2. Zeichen (Einsprung hier): z2 := 0
+                 000     fortsetzung    ; 0166 00000144000 ; 0166: AC = 0 nach wort_erg, weiter mit dem Rücksprung (0146)
+                 equ     00167          ; Adressmarke
+kz_eingabe:      240     rueck_kz       ; 0167 00000161240 ; 0167: Rückkehrwort sichern (000 0264 von der Aufrufstelle 0263)
+                 441     nullspur       ; 0170 00007640441 ; 0170: Nullspur := 0 (für die Verschiebung 616 nz_9), löscht auch den AC
+                 211     c_jg           ; 0171 00000362211 ; 0171: AC := Sprungbefehl 000 kz_gesp
+                 240     LB1            ; 0172 00007701240 ; 0172: LB1 := 000 kz_gesp (der Leitbefehl springt nach dem Speichern dorthin)
+                 000     lb_neu         ; 0173 00000247000 ; 0173: Leitbefehl bauen, dann die Schleife
+                 equ     00200          ; Luecke
+tab1:            dw      0              ; 0200 00000000000 ; 0200: Ziffer 0
+                 dw      01             ; 0201 00000000001 ; 0201: Ziffer 1
+k_zwei:          dw      02             ; 0202 00000000002 ; 0202: Ziffer 2 (auch Vergleichswert der Prüfung)
+                 dw      03             ; 0203 00000000003 ; 0203: Ziffer 3
+                 dw      04             ; 0204 00000000004 ; 0204: Ziffer 4
+                 dw      05             ; 0205 00000000005 ; 0205: Ziffer 5
+                 dw      06             ; 0206 00000000006 ; 0206: Ziffer 6
+                 dw      07             ; 0207 00000000007 ; 0207: Ziffer 7
+                 dw      010            ; 0210 00000000010 ; 0210: Ziffer 8
+k_neun:          dw      011            ; 0211 00000000011 ; 0211: Ziffer 9 (auch Vergleichswert der Prüfung)
+                 000     d1_zwr         ; 0212 00000160000 ; 0212: ZWR (Code 012), Sprung auf Dummy
+                 equ     00215          ; Luecke
+                 000     anfang         ; 0215 00000000000 ; 0215: Doppelpunkt (Code 015), unzulässig: Sprung nach 0000
+                 equ     00220          ; Luecke
+                 dw      020            ; 0220 00000000020 ; 0220: + (Code 020)
+                 equ     00222          ; Luecke
+                 dw      022            ; 0222 00000000022 ; 0222: b (Code 022)
+                 equ     00224          ; Luecke
+                 dw      024            ; 0224 00000000024 ; 0224: d (Code 024)
+                 equ     00233          ; Luecke
+                 000     pkt1           ; 0233 00000164000 ; 0233: Punkt (Code 033), z1 und z2 := 0, Ende mit Wert 0
+                 equ     00240          ; Luecke
+triadendruck:    240     rueck_triaden  ; 0240 00000243240 ; 0240: Dummy triadendruck: Rückkehrwort sichern
+                 .STOP   0              ; 0241 00000000020 ; 0241: Stopp (BZ 0242)
+                 000     rueck_triaden  ; 0242 00000243000 ; 0242: Rücksprung zum Aufrufer (nach Fortsetzen)
+rueck_triaden:   db      1              ; 0243  ; 0243: Rückkehrzelle
+                 equ     00244          ; Adressmarke
+kz_gesp:         211     RA             ; 0244 00007702211 ; 0244: Relativadresse
+                 210     c_inc          ; 0245 00000364210 ; 0245: plus 01000 (nächste Zelle)
+                 240     RA             ; 0246 00007702240 ; 0246: RA := RA + 01000
+lb_neu:          211     LA1            ; 0247 00007703211 ; 0247: Hauptleitadresse
+                 210     RA             ; 0250 00007702210 ; 0250: plus Relativadresse
+                 210     c_lb0          ; 0251 00000363210 ; 0251: plus 0240 (Speicherbefehl)
+                 240     LB             ; 0252 00007700240 ; 0252: Leitbefehl neu
+kz_schl:         025     eig_w_kz       ; 0253 00000147025 ; 0253: Wort mit Kennzeichen lesen (z1, z2, wort_erg und AC), Rückkehr nach 0254
+                 000     pruef          ; 0254 00000124000 ; 0254: weiter mit der Prüfung von z1 und z2 (0124)
+                 equ     00261          ; Luecke
+k_schr:          dw      061            ; 0261 00000000061 ; 0261: / (Code 061, auch Vergleichswert der Prüfung)
+                 equ     00262          ; Adressmarke
+az_eig_w_kz:     025     eig_w_kz       ; 0262 00000147025 ; 0262: Eingabe eines Wortes mit Kennzeichen (UP eig_w_kz, Rückkehr nach 0263)
+az_kz_eingabe:   025     kz_eingabe     ; 0263 00000167025 ; 0263: Eingabe eines Programmstückes mit Kennzeichen (UP kz_eingabe, Rückkehr nach 0264)
+                 equ     00264          ; Adressmarke
+d_ende:          .STOP   0              ; 0264 00000000020 ; 0264: Dummy: Rückkehr der Programmstückeingabe (K1 = /), BZ 0265
+                 equ     00272          ; Luecke
+                 000     anfang         ; 0272 00000000000 ; 0272: Blockmarke (Code 072), unzulässig: Sprung nach 0000
+                 equ     00276          ; Luecke
+az_triadendr:    025     triadendruck   ; 0276 00000240025 ; 0276: Triadendruck
+                 equ     00300          ; Luecke
+tab2:            dw      0              ; 0300 00000000000 ; 0300: Ziffer 0
+                 dw      01             ; 0301 00000000001 ; 0301: Ziffer 1
+                 dw      02             ; 0302 00000000002 ; 0302: Ziffer 2
+                 dw      03             ; 0303 00000000003 ; 0303: Ziffer 3
+                 dw      04             ; 0304 00000000004 ; 0304: Ziffer 4
+                 dw      05             ; 0305 00000000005 ; 0305: Ziffer 5
+                 dw      06             ; 0306 00000000006 ; 0306: Ziffer 6
+                 dw      07             ; 0307 00000000007 ; 0307: Ziffer 7
+                 dw      010            ; 0310 00000000010 ; 0310: Ziffer 8
+                 dw      011            ; 0311 00000000011 ; 0311: Ziffer 9
+                 000     d2_zwr         ; 0312 00000163000 ; 0312: ZWR (Code 012), Sprung auf Dummy
+                 equ     00315          ; Luecke
+                 000     anfang         ; 0315 00000000000 ; 0315: Doppelpunkt (Code 015), unzulässig: Sprung nach 0000
+                 equ     00316          ; Adressmarke
+az_adr_eingab:   000     adr_eingab     ; 0316 00000340000 ; 0316: Adresseneingabe (Offset 016 gehört keinem zugelassenen Zeichen)
+                 equ     00320          ; Luecke
+                 dw      020            ; 0320 00000000020 ; 0320: + (Code 020), als K2 unzulässig: die Prüfung am Ende springt nach 0000
+                 equ     00322          ; Luecke
+                 dw      022            ; 0322 00000000022 ; 0322: b (Code 022), als K2 unzulässig
+                 equ     00324          ; Luecke
+                 dw      024            ; 0324 00000000024 ; 0324: d (Code 024), als K2 unzulässig
+                 equ     00333          ; Luecke
+                 000     pkt2           ; 0333 00000165000 ; 0333: Punkt (Code 033), z2 := 0, Ende mit Wert 0
+                 equ     00340          ; Luecke
+adr_eingab:      240     rueck_adr_eing ; 0340 00000343240 ; 0340: Dummy adr_eingab: Rückkehrwort sichern
+                 .STOP   0              ; 0341 00000000020 ; 0341: Stopp (BZ 0342)
+                 000     rueck_adr_eing ; 0342 00000343000 ; 0342: Rücksprung zum Aufrufer (nach Fortsetzen)
+rueck_adr_eing:  db      1              ; 0343  ; 0343: Rückkehrzelle
+                 equ     00344          ; Adressmarke
+h0:              311     z2             ; 0344 00007605311 ; 0344: AC := K2, V3 bei K2 = 0
+                 170     sp0            ; 0345 00000356170 ; 0345: K2 = 0: Wort unverändert speichern
+                 330     k_neun         ; 0346 00000211330 ; 0346: Vergleich mit 9 (011)
+                 140     la_add         ; 0347 00000351140 ; 0347: K2 <= 9: K2-te Leitadresse addieren
+                 .STOP   0              ; 0350 00000000020 ; 0350: Dummy: K2 = / bei K1 = 0 noch nicht programmiert, BZ 0351
+la_add:          616     nz_9           ; 0351 00007653616 ; 0351: AC := K2 * 01000 (9 Bit zyklisch links über die Nullspur)
+                 210     c_la           ; 0352 00000365210 ; 0352: plus (LA1 - 1) * 01000: Adresse von LAk im Adressfeld
+                 251     0              ; 0353 00000000251 ; 0353: R-Lesebefehl: AC := LAk (k = K2)
+                 210     wort_erg       ; 0354 00007636210 ; 0354: plus Wort
+sp:              000     LB             ; 0355 00007700000 ; 0355: speichern mit dem Leitbefehl (LB: 240 auf LA1 + RA, LB1: 000 kz_gesp)
+sp0:             211     wort_erg       ; 0356 00007636211 ; 0356: AC := Wort (K2 = 0)
+                 000     LB             ; 0357 00007700000 ; 0357: speichern mit dem Leitbefehl
+                 equ     00361          ; Luecke
+                 dw      061            ; 0361 00000000061 ; 0361: / (Code 061), als K2 gültig
+                 equ     00362          ; Adressmarke
+c_jg:            000     kz_gesp        ; 0362 00000244000 ; 0362: Sprungbefehl nach kz_gesp (wird nur in LB1 kopiert, nicht ausgeführt)
+c_lb0:           dw      0240           ; 0363 00000000240 ; 0363: Anfangswert des Leitbefehls (240 = Speichern)
+c_inc:           dw      01000          ; 0364 00000001000 ; 0364: eine Adresseinheit im Adressfeld
+c_la:            dw      07702000       ; 0365 00007702000 ; 0365: (LA1 - 1) = 7702, in das Adressfeld geschoben
+                 equ     00372          ; Luecke
+                 000     anfang         ; 0372 00000000000 ; 0372: Blockmarke (Code 072), unzulässig: Sprung nach 0000
+                 equ     02000          ; Luecke
+;+++ haupt:               ANWAHL               K1                   ; 2000: Kanal K1 (Leser 1) anwählen
+haupt:           030     04600          ; 2000 00004600030 ; 4600 oder K1 oder LSL1 oder LSS1
+                 241     RA             ; 2001 00007702241 ; 2001: RA := 0, AC := 0
+                 211     c_ha1          ; 2002 00002026211 ; 2002: AC := Adresse 01000 mal 01000 (Hauptleitadresse)
+                 240     LA1            ; 2003 00007703240 ; 2003: LA1 := 01000000
+                 210     c_hd           ; 2004 00002027210 ; 2004: plus 0100 Adresseinheiten
+                 240     LA2            ; 2005 00007704240 ; 2005: LA2
+                 210     c_hd           ; 2006 00002027210 ; 2006: plus 0100 Adresseinheiten
+                 240     LA3            ; 2007 00007705240 ; 2007: LA3
+                 210     c_hd           ; 2010 00002027210 ; 2010: plus 0100 Adresseinheiten
+                 240     LA4            ; 2011 00007706240 ; 2011: LA4
+                 210     c_hd           ; 2012 00002027210 ; 2012: plus 0100 Adresseinheiten
+                 240     LA5            ; 2013 00007707240 ; 2013: LA5
+                 210     c_hd           ; 2014 00002027210 ; 2014: plus 0100 Adresseinheiten
+                 240     LA6            ; 2015 00007710240 ; 2015: LA6
+                 210     c_hd           ; 2016 00002027210 ; 2016: plus 0100 Adresseinheiten
+                 240     LA7            ; 2017 00007711240 ; 2017: LA7
+                 210     c_hd           ; 2020 00002027210 ; 2020: plus 0100 Adresseinheiten
+                 240     LA8            ; 2021 00007712240 ; 2021: LA8
+                 210     c_hd           ; 2022 00002027210 ; 2022: plus 0100 Adresseinheiten
+                 240     LA9            ; 2023 00007713240 ; 2023: LA9
+                 025     az_kz_eingabe  ; 2024 00000263025 ; 2024: Aufruf der Zelle 0263 (kz_eingabe, Rückkehr nach 0264)
+                 .STOP   0              ; 2025 00000000020 ; 2025: wird nicht erreicht (nach dem Rücksprung steht der Stopp auf 0264)
+c_ha1:           dw      01000000       ; 2026 00001000000 ; 2026: Hauptleitadresse 01000 (Adresse mal 01000)
+c_hd:            dw      0100000        ; 2027 00000100000 ; 2027: Abstand der Leitadressen: 0100 Adresseinheiten
+                 equ     07600          ; Luecke
+                 equ     07603          ; Luecke
+z1:              equ     *              ; 7603
+                 db      1              ; 7603  ; 7603: Wert des 1. Zeichens
+                 equ     07605          ; Luecke
+z2:              equ     *              ; 7605
+                 db      1              ; 7605  ; 7605: Wert des 2. Zeichens
+                 equ     07636          ; Luecke
+wort_erg:        equ     *              ; 7636
+                 db      1              ; 7636  ; 7636: Ergebnis, 11 Oktalziffern (wird beschrieben, kein Anfangswert nötig)
+                 end

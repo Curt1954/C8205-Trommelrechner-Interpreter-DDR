@@ -1,4 +1,4 @@
-; makrofeld.asm - Test der Makro-Felder $DIM, $SET name(i) und $V(name(i)) (Assemblerdokumentation 4.16)
+; makrofeld.asm - Test der Makro-Felder $DIM, $SET name(i) und $V(name(i))
 ;#DOK-0001 Acht Quadrate in einem Feld berechnen und in umgekehrter Reihenfolge ausgeben
 ;#PROT STUFE=2
 QUADRATE:       MACRO           ; ohne Parameter

@@ -34,7 +34,7 @@ extern EquEntry equ_tabelle[EQU_ELEMENTS];
 extern int equ_fuellstand;
 extern AbsEntry abs_tabelle[EQU_ELEMENTS];
 extern int abs_fuellstand;
-extern char inputFileName[1024];     // Quelltext (Projektverzeichnis/Datei.asm)
+extern char inputFileName[1024];
 
 int isLiteralInTable(const char *name);                  // Literalsymbol (l0001 ...) vorhanden? 1/0
 int isLiteralInTableRelativAdresse(const char *name);    // relative Adresse des Literals, -1 wenn nicht vorhanden

@@ -431,7 +431,7 @@ Trommeldatei:
 1054: 00000636000 # l0026 da gks_kte
 1055: 00000623000 # l0027 da gks_st
 Tastenfolge:
-H G R
+H M+ E M- R
 Prüfungen:
 BZ=1015 AC=17765356417 US=1   # Halt auf 1014 nach dem dritten Aufruf von gk_sin; AC = sin(0,5)
 1020: 20327325222   # e1 = sin(1)

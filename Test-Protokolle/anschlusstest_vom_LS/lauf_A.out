@@ -1,0 +1,3 @@
+Ende: Unbedingter Stop (US:=1) | BZ=0041 AC=00002175025 AR=0000 | FE=0 FUE=0 BS=0 US=1 E=0 A=0 V1=1 V2=1
+SW-Ausgabe: '\nKennzeichen 3 .. 9 oder + B D eintippen\n'
+Trommel: {'ticks': 1098, 'aufwachen': 1097, 'nachgeholte_ticks': 1, 'verspaetung_summe_ns': 2104721, 'verspaetung_max_ns': 104766, 'zugriffe': 0, 'wartezeit_summe_ticks': 0, 'rd_wr_zugriffe': 15926, 'gesperrte_schreibzugriffe': 0, 'wartezeit_summe_ticks_aufrufer': 142683}

@@ -1,0 +1,15 @@
+; C 8205   Schulungsbeispiel 1   Seite 1   Blatt 1
+; Befehlsliste
+; Ermittlung des Maximums von drei Zahlen
+;
+;                                    ; <AC>      Bemerkungen
+;
+0000  02 0 211.                      ; a           M := a
+0001  02 1 330.                      ; "           M >= b ?
+0002  01 4 150.                      ; "
+0003  02 1 211.                      ; b           M := b
+0004  02 2 330.                      ; M           M >= c ?
+0005  01 7 150.                      ; "
+0006  02 2 211.                      ; c           M := c
+0007  00 7776 240.                   ; M           M -> R2
+0010  00 1111 021.                   ; 0           Stopp

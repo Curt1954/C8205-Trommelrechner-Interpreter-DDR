@@ -1,0 +1,4 @@
+rc 16
+stderr Operand '2147483648' ist ungültig (dwf: Zahlenbereich -2147483647 bis 2147483647 überschritten)
+datei-weg obj mqo test
+escape-weg

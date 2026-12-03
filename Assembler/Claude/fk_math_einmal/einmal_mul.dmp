@@ -1,0 +1,149 @@
+0000: 01 0004 000               000 haupt        ; Zelle 0000: Sprung ueber die Daten zum Hauptprogramm
+0001: 00 00000000016 wa:        dw  016          ; Zelle 0001: a = 7 (Wort 14)
+0002: 00 00000000004 wb:        dw  04           ; Zelle 0002: b = 2 (Wort 4)
+0003: 0              res_mul:   dw  0            ; Ergebnis mul
+0004: 01 0001 211    haupt:     211 wa           ; AC := a
+0005: 00 7773 240               240 r1           ; R1 := a
+0006: 01 0002 211               211 wb           ; AC := b
+0007: 00 7776 240               240 r2           ; R2 := b
+0010: 01 0026 025               025 fk_mul       ; Aufruf fk_mul, Ergebnis im AC
+0011: 01 0003 240               240 res_mul      ; Ergebnis ablegen
+0012: 01 0000 020               020 0            ; Halt
+0013: 20 0014        fkm_fl:    db  1            ; Operation: 0 Multiplikation, 1 Division
+0014: 20 0015        fkm_xa:    db  1            ; Operand a (dann Betrag)
+0015: 20 0016        fkm_xb:    db  1            ; Operand b (dann Betrag)
+0016: 20 0017        fkm_sg:    db  1            ; Vorzeichenmerker (1: Ergebnis negativ)
+0017: 20 0020        fkm_r:     db  1            ; Rest
+0020: 20 0021        fkm_y:     db  1            ; Quotient
+0021: 20 0022        fkm_t:     db  1            ; Hilfszelle
+0022: 20 0023        fkm_cn:    db  1            ; Zaehler
+0023: 20 0024        fkm_z:     db  1            ; Betrag des Ergebnisses
+0024: 20 0025        fkm_d:     db  1            ; Bit des Dividenden bzw. unterstes Bit des Multiplikators
+0025: 20 0026        fkm_h:     db  1            ; Betrag a / 2 (Multiplikation)
+0026: 01 0220 240    fk_mul:    240 fkm_rueck    ; Eintritt: Rueckkehrwort sichern
+0027: 01 0013 241               241 fkm_fl       ; fl := 0 (Multiplikation), AC := 0
+0030: 00 7773 211    fkm_md:    211 fkm_r1       ; R1
+0031: 01 0014 240               240 fkm_xa       ; Operand a
+0032: 00 7776 211               211 fkm_r2       ; R2
+0033: 01 0015 240               240 fkm_xb       ; Operand b
+0034: 01 0015 311               311 fkm_xb       ; AC := b, V3 bei b = 0
+0035: 01 0134 170               170 fkm_b0       ; b = 0
+0036: 01 0014 311               311 fkm_xa       ; AC := a, V3 bei a = 0
+0037: 01 0142 170               170 fkm_null     ; a = 0: Ergebnis 0
+0040: 01 0016 241               241 fkm_sg       ; sg := 0, AC := 0
+0041: 01 0014 211               211 fkm_xa       ; a
+0042: 01 0047 050               050 fkm_a1       ; a >= 0: Betrag steht schon da
+0043: 01 0014 221               221 fkm_xa       ; AC := -a (a = -2^32: Ueberlauf der Maschine)
+0044: 01 0014 240               240 fkm_xa       ; Betrag von a
+0045: 01 0221 211               211 l0001        ; AC := 1
+0046: 01 0016 240               240 fkm_sg       ; sg := 1
+0047: 01 0015 211    fkm_a1:    211 fkm_xb       ; b
+0050: 01 0056 050               050 fkm_b1       ; b >= 0: Betrag steht schon da
+0051: 01 0015 221               221 fkm_xb       ; AC := -b (b = -2^32: Ueberlauf der Maschine)
+0052: 01 0015 240               240 fkm_xb       ; Betrag von b
+0053: 01 0016 211               211 fkm_sg       ; sg
+0054: 01 0221 210               210 l0001        ; sg + 1 (0, 1 oder 2; 1 heisst: Ergebnis negativ)
+0055: 01 0016 240               240 fkm_sg       ; merken
+0056: 01 0013 311    fkm_b1:    311 fkm_fl       ; AC := fl, V3 bei Multiplikation
+0057: 01 0143 170               170 fkm_mu       ; fl = 0: Multiplikation
+0060: 01 0017 241               241 fkm_r        ; Rest := 0, AC := 0
+0061: 01 0020 241               241 fkm_y        ; Quotient := 0
+0062: 01 0222 211               211 l0002        ; 33 Durchlaeufe (32 bis 0)
+0063: 01 0022 240               240 fkm_cn       ; Zaehler
+0064: 01 0014 211    fkm_dl:    211 fkm_xa       ; Rest des Dividenden (links ausgerichtet)
+0065: 01 0223 330               330 l0003        ; mit 2^31 vergleichen
+0066: 01 0071 150               150 fkm_d1       ; >= 2^31: naechstes Bit des Dividenden ist 1
+0067: 01 0024 241               241 fkm_d        ; d := 0, AC := 0
+0070: 01 0076 000               000 fkm_d2       ; weiter
+0071: 01 0014 211    fkm_d1:    211 fkm_xa       ; Dividend
+0072: 01 0223 220               220 l0003        ; - 2^31
+0073: 01 0014 240               240 fkm_xa       ; merken
+0074: 01 0221 211               211 l0001        ; AC := 1
+0075: 01 0024 240               240 fkm_d        ; d := 1
+0076: 01 0014 211    fkm_d2:    211 fkm_xa       ; Dividend (kleiner als 2^31)
+0077: 01 0014 210               210 fkm_xa       ; 2 mal: das naechste Bit steht links
+0100: 01 0014 240               240 fkm_xa       ; merken
+0101: 01 0015 211               211 fkm_xb       ; Betrag b
+0102: 01 0017 220               220 fkm_r        ; - r
+0103: 01 0024 220               220 fkm_d        ; - d
+0104: 01 0021 240               240 fkm_t        ; t := Betrag b - r - d (nicht negativ, da r < b)
+0105: 01 0017 211               211 fkm_r        ; r
+0106: 01 0021 330               330 fkm_t        ; mit t vergleichen (r >= t heisst 2 r + d >= Betrag b)
+0107: 01 0117 150               150 fkm_dg       ; r >= t: Bit 1
+0110: 01 0017 211               211 fkm_r        ; r
+0111: 01 0017 210               210 fkm_r        ; 2 r
+0112: 01 0024 210               210 fkm_d        ; 2 r + d
+0113: 01 0017 240               240 fkm_r        ; merken
+0114: 01 0020 211               211 fkm_y        ; y
+0115: 01 0020 210               210 fkm_y        ; 2 y (Ueberlauf: Maschine)
+0116: 01 0125 000               000 fkm_dn       ; weiter
+0117: 01 0017 211    fkm_dg:    211 fkm_r        ; r
+0120: 01 0021 220               220 fkm_t        ; r - t = 2 r + d - Betrag b
+0121: 01 0017 240               240 fkm_r        ; merken
+0122: 01 0020 211               211 fkm_y        ; y
+0123: 01 0020 210               210 fkm_y        ; 2 y (Ueberlauf: Maschine)
+0124: 01 0221 210               210 l0001        ; + 1
+0125: 01 0020 240    fkm_dn:    240 fkm_y        ; merken
+0126: 01 0022 211               211 fkm_cn       ; Zaehler
+0127: 01 0221 220               220 l0001        ; - 1
+0130: 01 0022 240               240 fkm_cn       ; merken
+0131: 01 0064 050               050 fkm_dl       ; noch nicht negativ: weiter
+0132: 01 0020 211               211 fkm_y        ; Betrag des Quotienten (Wort)
+0133: 01 0211 000               000 fkm_fin      ; weiter zum Vorzeichen
+0134: 01 0013 311    fkm_b0:    311 fkm_fl       ; AC := fl, V3 bei Multiplikation
+0135: 01 0142 170               170 fkm_null     ; Multiplikation mit 0: Ergebnis 0
+0136: 01 0137 000               000 fkm_fue      ; Division durch 0: Ueberlauf
+0137: 01 0224 211    fkm_fue:   211 l0004        ; kuenstlicher Ueberlauf: 2^32 - 1
+0140: 01 0221 210               210 l0001        ; + 1: Ueberlauf (FUE), Halt beim naechsten Befehl
+0141: 01 0220 000               000 fkm_rueck    ; (nie erreicht)
+0142: 01 0220 001    fkm_null:  001 fkm_rueck    ; Ergebnis 0: AC loeschen, zurueck
+0143: 01 0020 241    fkm_mu:    241 fkm_y        ; Summe := 0, AC := 0
+0144: 01 0015 213               213 fkm_xb       ; AC := Betrag b / 2 (Rechtsverschiebung)
+0145: 01 0021 240               240 fkm_t        ; t := b / 2 (Multiplikator)
+0146: 01 0021 210               210 fkm_t        ; AC := 2 * (b / 2)
+0147: 01 0017 240               240 fkm_r        ; r := 2 * (b / 2)
+0150: 01 0015 211               211 fkm_xb       ; Betrag b
+0151: 01 0017 220               220 fkm_r        ; - 2 * (b / 2) = unterstes Bit von b
+0152: 01 0017 240               240 fkm_r        ; r := unterstes Bit von b (0 oder 1)
+0153: 01 0014 213               213 fkm_xa       ; AC := Betrag a / 2
+0154: 01 0025 240               240 fkm_h        ; h := a / 2
+0155: 01 0021 311               311 fkm_t        ; AC := t, V3 bei t = 0
+0156: 01 0203 170               170 fkm_me       ; t = 0 (b = 1): kein Teilprodukt
+0157: 01 0021 213    fkm_ml:    213 fkm_t        ; AC := t / 2
+0160: 01 0022 240               240 fkm_cn       ; cn := t / 2
+0161: 01 0022 210               210 fkm_cn       ; AC := 2 * (t / 2)
+0162: 01 0024 240               240 fkm_d        ; d := 2 * (t / 2)
+0163: 01 0021 211               211 fkm_t        ; t
+0164: 01 0024 220               220 fkm_d        ; t - 2 * (t / 2) = unterstes Bit von t
+0165: 01 0024 240               240 fkm_d        ; d := unterstes Bit von t
+0166: 01 0024 311               311 fkm_d        ; AC := d, V3 bei d = 0
+0167: 01 0173 170               170 fkm_m0       ; Bit 0: nichts addieren
+0170: 01 0020 211               211 fkm_y        ; Summe
+0171: 01 0014 210               210 fkm_xa       ; + a * 2^i (Ueberlauf: Maschine)
+0172: 01 0020 240               240 fkm_y        ; merken
+0173: 01 0022 211    fkm_m0:    211 fkm_cn       ; t / 2
+0174: 01 0021 240               240 fkm_t        ; t := t / 2
+0175: 01 0021 311               311 fkm_t        ; AC := t, V3 bei t = 0
+0176: 01 0203 170               170 fkm_me       ; t = 0: alle Bits behandelt
+0177: 01 0014 211               211 fkm_xa       ; a * 2^i
+0200: 01 0014 210               210 fkm_xa       ; 2 mal
+0201: 01 0014 240               240 fkm_xa       ; a * 2^(i+1) (nur, wenn noch Bits folgen; Ueberlauf: Maschine)
+0202: 01 0157 000               000 fkm_ml       ; naechstes Bit
+0203: 01 0017 311    fkm_me:    311 fkm_r        ; AC := unterstes Bit von b, V3 bei 0
+0204: 01 0210 170               170 fkm_mz       ; 0: fertig
+0205: 01 0020 211               211 fkm_y        ; Summe
+0206: 01 0025 210               210 fkm_h        ; + a / 2 (Ueberlauf: Maschine)
+0207: 01 0020 240               240 fkm_y        ; merken
+0210: 01 0020 211    fkm_mz:    211 fkm_y        ; Betrag des Produkts (Wort)
+0211: 01 0023 240    fkm_fin:   240 fkm_z        ; Betrag merken
+0212: 01 0016 211               211 fkm_sg       ; sg
+0213: 01 0221 330               330 l0001        ; mit 1 vergleichen
+0214: 01 0217 170               170 fkm_ng       ; 1: Ergebnis negativ
+0215: 01 0023 211               211 fkm_z        ; Betrag
+0216: 01 0220 000               000 fkm_rueck    ; zurueck
+0217: 01 0023 221    fkm_ng:    221 fkm_z        ; AC := -Betrag
+0220: 20 0221        fkm_rueck: db  1            ; Laufzeit: Rueckkehrwort vom Aufrufer, wird zuletzt durchlaufen (Festlegung 010)
+0221: 00 00000000001 l0001      dw  1            
+0222: 00 00000000040 l0002      dw  32           
+0223: 00 20000000000 l0003      dw  020000000000 
+0224: 00 37777777777 l0004      dw  037777777777 

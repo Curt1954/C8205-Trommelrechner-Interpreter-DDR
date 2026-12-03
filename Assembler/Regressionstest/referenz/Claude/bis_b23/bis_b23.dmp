@@ -1,0 +1,106 @@
+0000: 01 0400 000               000   haupt        ; Zelle 0000: Sprung zum Testhauptprogramm (nicht Teil des Bausteins)
+0001: 01 0041 240    einspr62:  240   rs           ; +62: Rückkehrwort sichern
+0002: 01 0006 001               001   tet          ; AC löschen, zur Ziffernschleife
+0003: 01 0041 240    einspr_k6: 240   rs           ; K1 = 6: Rückkehrwort sichern
+0004: 01 0006 001               001   tet          ; AC löschen, zur Ziffernschleife
+0005: 01 0006 006    t4:        006   tet          ; 0005: 4 von 4, nächstes Zeichen
+0006: 01 0100 010    tet:       010   tabT         ; 0006: Zeichen lesen: Ziffer * 2^29 zum AC addieren; Punkt springt nach rs (Wert im AC)
+0007: 01 0010 006               006   t2           ; 0007: zyklisch links 1 von 4
+0010: 01 0011 006    t2:        006   t3           ; 0010: 2 von 4
+0011: 01 0005 006    t3:        006   t4           ; 0011: 3 von 4
+0012: 01 0041 240    einspr63:  240   rs           ; +63: Rückkehrwort sichern
+0013: 01 0015 000               000   fk8          ; zur gemeinsamen Eingabe
+0014: 01 0041 240    einspr_k7: 240   rs           ; K1 = 7: Rückkehrwort sichern, weiter mit fk8
+0015: 01 0043 241    fk8:       241   neg          ; neg := 0, AC := 0
+0016: 01 0300 011    fk_e:      011   tabF         ; 1. Zeichen: Ziffer (AC := Wert), - springt nach minus, Punkt nach fk_vz
+0017: 01 0042 240    f1:        240   t            ; t := AC (Wert vor dem Malnehmen)
+0020: 01 0021 006               006   f2           ; AC * 2
+0021: 01 0022 006    f2:        006   f3           ; AC * 4
+0022: 01 0042 210    f3:        210   t            ; AC * 5
+0023: 01 0024 006               006   f5           ; AC * 10
+0024: 01 0200 010    f5:        010   tabD         ; plus nächste Ziffer; Punkt springt nach pkt
+0025: 01 0017 000               000   f1           ; weiter mit der nächsten Ziffer
+0026: 01 0044 211    minus:     211   c_eins       ; Minuszeichen: AC := 1
+0027: 01 0043 240               240   neg          ; neg := 1
+0030: 01 0016 000               000   fk_e         ; weiter mit dem 1. Zeichen der Zahl
+0031: 01 0042 211    pkt:       211   t            ; Punkt nach Ziffern: AC := Wert vor dem letzten Malnehmen
+0032: 01 0042 240    fk_vz:     240   t            ; t := AC (bei Punkt als 1. Zeichen: 0)
+0033: 01 0043 311               311   neg          ; AC := neg, V3 bei neg = 0
+0034: 01 0037 170               170   pos          ; positiv
+0035: 01 0042 221               221   t            ; AC := -t
+0036: 01 0041 000               000   rs           ; Rücksprung
+0037: 01 0042 211    pos:       211   t            ; AC := t
+0040: 01 0041 000               000   rs           ; Rücksprung
+0041: 20 0042        rs:        db    1            ; gemeinsame Rücksprungzelle (Laufzeit: 000 <Rückkehradresse>)
+0042: 20 0043        t:         db    1            ; Wert vor dem Malnehmen (wird vor dem Lesen beschrieben)
+0043: 20 0044        neg:       db    1            ; Kennzeichen Minus (wird mit 241 gesetzt)
+0044: 00 00000000001 c_eins:    dw    1            ; Konstante 1
+      20 0000 0100              equ   00100        
+0100: 0              tabT:      dw    0            ; 0100: Ziffer 0 (Wert * 2^29)
+0101: 00 04000000000            dw    04000000000  ; 0101: Ziffer 1
+0102: 00 10000000000            dw    010000000000 ; 0102: Ziffer 2
+0103: 00 14000000000            dw    014000000000 ; 0103: Ziffer 3
+0104: 00 20000000000            dw    020000000000 ; 0104: Ziffer 4
+0105: 00 24000000000            dw    024000000000 ; 0105: Ziffer 5
+0106: 00 30000000000            dw    030000000000 ; 0106: Ziffer 6
+0107: 00 34000000000            dw    034000000000 ; 0107: Ziffer 7
+0110: 00 40000000000            dw    040000000000 ; 0110: Ziffer 8
+0111: 00 44000000000            dw    044000000000 ; 0111: Ziffer 9
+      20 0000 0133              equ   00133        
+0133: 01 0041 000               000   rs           ; 0133: Punkt: Ende, Wert im AC
+      20 0000 0200              equ   00200        
+0200: 0              tabD:      dw    0            ; 0200: Ziffer 0
+0201: 00 00000000001            dw    1            ; 0201: Ziffer 1
+0202: 00 00000000002            dw    2            ; 0202: Ziffer 2
+0203: 00 00000000003            dw    3            ; 0203: Ziffer 3
+0204: 00 00000000004            dw    4            ; 0204: Ziffer 4
+0205: 00 00000000005            dw    5            ; 0205: Ziffer 5
+0206: 00 00000000006            dw    6            ; 0206: Ziffer 6
+0207: 00 00000000007            dw    7            ; 0207: Ziffer 7
+0210: 00 00000000010            dw    010          ; 0210: Ziffer 8
+0211: 00 00000000011            dw    011          ; 0211: Ziffer 9
+      20 0000 0233              equ   00233        
+0233: 01 0031 000               000   pkt          ; 0233: Punkt nach mindestens einer Ziffer
+      20 0000 0300              equ   00300        
+0300: 0              tabF:      dw    0            ; 0300: Ziffer 0
+0301: 00 00000000001            dw    1            ; 0301: Ziffer 1
+0302: 00 00000000002            dw    2            ; 0302: Ziffer 2
+0303: 00 00000000003            dw    3            ; 0303: Ziffer 3
+0304: 00 00000000004            dw    4            ; 0304: Ziffer 4
+0305: 00 00000000005            dw    5            ; 0305: Ziffer 5
+0306: 00 00000000006            dw    6            ; 0306: Ziffer 6
+0307: 00 00000000007            dw    7            ; 0307: Ziffer 7
+0310: 00 00000000010            dw    010          ; 0310: Ziffer 8
+0311: 00 00000000011            dw    011          ; 0311: Ziffer 9
+      20 0000 0333              equ   00333        
+0333: 01 0032 000               000   fk_vz        ; 0333: Punkt als 1. Zeichen: Wert 0
+      20 0000 0340              equ   00340        
+0340: 01 0026 000               000   minus        ; 0340: Minuszeichen
+      20 0000 0400              equ   00400        
+0400: 00 4600 030    haupt:     030   04600        ; 4600 oder K1 oder LSL1 oder LSS1
+0401: 01 0001 025               025   einspr62     ; 0401: 65437100. als Tetraden
+0402: 01 0500 240               240   r1           ; 0402
+0403: 01 0003 025               025   einspr_k6    ; 0403: 12345678. als Tetraden (K1 = 6)
+0404: 01 0501 240               240   r2           ; 0404
+0405: 01 0001 025               025   einspr62     ; 0405: 7. als Tetraden
+0406: 01 0502 240               240   r3           ; 0406
+0407: 01 0012 025               025   einspr63     ; 0407: 355. als Fk8
+0410: 01 0503 240               240   r4           ; 0410
+0411: 01 0014 025               025   einspr_k7    ; 0411: -12345678. als Fk8 (K1 = 7)
+0412: 01 0504 240               240   r5           ; 0412
+0413: 01 0012 025               025   einspr63     ; 0413: 99999999. als Fk8
+0414: 01 0505 240               240   r6           ; 0414
+0415: 01 0014 025               025   einspr_k7    ; 0415: Punkt allein, Wert 0
+0416: 01 0506 240               240   r7           ; 0416
+0417: 01 0012 025               025   einspr63     ; 0417: -5. als Fk8
+0420: 01 0507 240               240   r8           ; 0420
+0421: 01 0000 020               .STOP 0            ; 0421: Halt, BZ = 0422
+      20 0000 0500              equ   00500        
+0500: 00 00000000777 r1:        dw    0777         ; 0500: Ergebnis 1 (vorbelegt, damit der Wert 0 in r7 etwas beweist)
+0501: 00 00000000777 r2:        dw    0777         ; 0501
+0502: 00 00000000777 r3:        dw    0777         ; 0502
+0503: 00 00000000777 r4:        dw    0777         ; 0503
+0504: 00 00000000777 r5:        dw    0777         ; 0504
+0505: 00 00000000777 r6:        dw    0777         ; 0505
+0506: 00 00000000777 r7:        dw    0777         ; 0506
+0507: 00 00000000777 r8:        dw    0777         ; 0507

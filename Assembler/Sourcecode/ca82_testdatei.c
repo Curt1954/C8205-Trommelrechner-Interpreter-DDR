@@ -21,6 +21,7 @@ extern char inputFileName[1024];   // wird weiter unten definiert
 // oder '=' dahinter). Bewusst NICHT enthalten: --pruefe-... (gehoert in den Abschnitt "Pruefungen:"),
 // #INTERRUPT (muss ZWISCHEN zwei Befehlszeilen stehen, nicht im Vorspann) und das Pragma ";#; LEITADRESSE ...".
 // #STARTE ersetzt die Tastenfolge: Ist es im Vorspann, erzeugt der Assembler keinen Abschnitt "Tastenfolge:".
+// ;#TASTENFOLGE <Tasten> (nur Kommentarzeile im Quelltext) setzt die Zeile des Abschnitts "Tastenfolge:" statt "H G R".
 static int istTestVorspannText(const char *t) {
     static const char *marken[] = {
         "#DOK-", "#SPEI-", "#SPUR-", "#PROT", "#AC", "#BZ", "#STARTE", "#TROMMEL", "#ZTROMMEL",
@@ -114,6 +115,7 @@ void erzeugeTestDatei(lineElementsX lineAsmAufgeloest_p[], int lineCountAsmAufge
     fprintf(testFile, "Trommeldatei:\n");
     int vorspannZeilen = 0;
     int startezeile = 0;       // #STARTE im Vorspann ersetzt die Tastenfolge
+    char tastenfolge[512] = ""; // ;#TASTENFOLGE <Tasten> im Quelltext ersetzt das vorgegebene "H G R" (leer = nicht angegeben)
     FILE *quelle = fopen(inputFileName, "r");
     if (quelle) {
         char zeile[2048];
@@ -129,6 +131,18 @@ void erzeugeTestDatei(lineElementsX lineAsmAufgeloest_p[], int lineCountAsmAufge
             if (*p != ';') continue;                 // nur Kommentarzeilen
             p++;
             while (*p == ' ' || *p == '\t') p++;
+            if (beginntMitMarke(p, "#TASTENFOLGE")) {
+                // Tastenfolge der .test-Datei: Rest der Zeile ohne Leerraum an den Raendern; die erste Zeile gilt
+                const char *r = p + strlen("#TASTENFOLGE");
+                while (*r == ' ' || *r == '\t') r++;
+                size_t rl = strlen(r);
+                while (rl > 0 && (r[rl-1] == '\n' || r[rl-1] == '\r' || r[rl-1] == ' ' || r[rl-1] == '\t')) rl--;
+                if (tastenfolge[0] == '\0' && rl > 0 && rl < sizeof(tastenfolge)) {
+                    memcpy(tastenfolge, r, rl);
+                    tastenfolge[rl] = '\0';
+                }
+                continue;                            // gehoert nicht in den Vorspann
+            }
             if (!istTestVorspannText(p)) continue;
             size_t len = strlen(p);
             while (len > 0 && (p[len-1] == '\n' || p[len-1] == '\r' || p[len-1] == ' ' || p[len-1] == '\t')) len--;
@@ -224,7 +238,7 @@ void erzeugeTestDatei(lineElementsX lineAsmAufgeloest_p[], int lineCountAsmAufge
     // #STARTE ersetzt die Tastenfolge vollstaendig, zusaetzliche Tasten waeren ein Formfehler.
     if (!startezeile) {
         fprintf(testFile, "Tastenfolge:\n");
-        fprintf(testFile, "H G R\n");
+        fprintf(testFile, "%s\n", tastenfolge[0] ? tastenfolge : "H G R");
     }
 
     // Nachspann: Abschnitt "Pruefungen:" aus ;#PRUEFE-START ... ;#PRUEFE-ENDE (Dokumentation 3.1c)

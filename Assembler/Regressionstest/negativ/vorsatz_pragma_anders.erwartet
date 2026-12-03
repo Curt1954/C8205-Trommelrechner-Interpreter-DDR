@@ -1,0 +1,6 @@
+rc 0
+stdout 0000: 02 0003 211
+stdout 0001: 03 0004 240
+stdout 0002: 01 0000 020
+nicht-stderr Fehler:
+datei-da obj mqo test

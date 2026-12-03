@@ -1,0 +1,17 @@
+0000: 01 0005 000           000 haupt    
+0001: 00 00000000777 cfill: dw  0777     ; Fuellwert (ungleich 0)
+0002: 00 00000000113 cx:    dw  0113     ; Probewert fuer die Drehung
+0003: 0              erg1:  dw  0        
+0004: 0              erg2:  dw  0        
+0005: 01 0001 211    haupt: 211 cfill    ; AC := 0777
+0006: 00 7640 440           440 nullspur ; alle 32 Zellen der Spur := 0777 (G-Transport ohne Loeschen)
+0007: 00 7667 641           641 nz_13    ; W-Transport mit Loeschen ab Lage 19: nur 13 Zellen := 0
+0010: 01 0002 211           211 cx       ; AC := 0113
+0011: 00 7667 616           616 nz_13    ; 13 Bit links
+0012: 00 7667 616           616 nz_13    ; 13 Bit links
+0013: 00 7662 616           616 nz_6     ; 6 Bit links: zusammen 32 = 1 Bit rechts
+0014: 01 0003 240           240 erg1     ; Ergebnis der Kette
+0015: 01 0002 211           211 cx       
+0016: 00 7667 616           616 nz_13    ; 13 Bit links (nur Probe: 13 Bit)
+0017: 01 0004 240           240 erg2     
+0020: 01 0000 020           020 0        ; Halt

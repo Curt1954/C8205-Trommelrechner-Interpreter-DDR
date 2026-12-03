@@ -1,4 +1,4 @@
-; makrofeldglobal.asm - Test der Lebensdauer von Makro-Feldern und der erneuten Vereinbarung (Assemblerdokumentation 4.16)
+; makrofeldglobal.asm - Test der Lebensdauer von Makro-Feldern und der erneuten Vereinbarung
 ;#DOK-0001 Feldwerte bleiben ueber Makroaufrufe erhalten; $DIM mit gleicher Groesse setzt auf 0 zurueck
 ;#PROT STUFE=2
 GA:             MACRO           ; ohne Parameter

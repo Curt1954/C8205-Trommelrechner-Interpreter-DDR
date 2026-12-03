@@ -75,8 +75,10 @@ static void entferneFarbcodes(char *text) {
 // Ersetzt in der Adress-/Kennzeichenspalte des Listings (sp0, z. B. "0007: 01 2006 241" oder "      01 2006 241")
 // das Kennzeichen 01 durch den Wert des Pragmas LEITADRESSE (Standard 01 = keine Aenderung).
 // Die Ersetzung erfolgt an Ort und Stelle (zwei Zeichen durch zwei Zeichen), die Spaltenbreite bleibt gleich.
-static void ersetzeKennzeichen01(char *sp0) {
-    if (leitadresseKennzeichen == 1) return;
+// leitKz = Vorsatz x§ der Zeile (0 = keiner): er geht dem Pragma vor (Doku 3.3.22).
+static void ersetzeKennzeichen01(char *sp0, int leitKz) {
+    int eff = leitKz ? leitKz : leitadresseKennzeichen;
+    if (eff == 1) return;
     char *p = sp0;
     while (*p == ' ') p++;
     char *q = p;
@@ -86,8 +88,8 @@ static void ersetzeKennzeichen01(char *sp0) {
         while (*p == ' ') p++;
     }
     if (p[0] == '0' && p[1] == '1' && (p[2] == ' ' || p[2] == '\0')) {
-        p[0] = (char)('0' + leitadresseKennzeichen / 10);
-        p[1] = (char)('0' + leitadresseKennzeichen % 10);
+        p[0] = (char)('0' + eff / 10);
+        p[1] = (char)('0' + eff % 10);
     }
 }
 
@@ -113,9 +115,9 @@ static void schreibeListingX(FILE *f, int ohneFarben, lineElementsX lineAsmAufge
             snprintf(b3, sizeof(b3), "%s", s3); entferneFarbcodes(b3); s3 = b3; \
             snprintf(b4, sizeof(b4), "%s", s4); entferneFarbcodes(b4); s4 = b4; \
         } \
-        if (leitadresseKennzeichen != 1) { \
+        if ((lineAsmAufgeloest_p[idx].leitKz ? lineAsmAufgeloest_p[idx].leitKz : leitadresseKennzeichen) != 1) { \
             if (s0 != b0) snprintf(b0, sizeof(b0), "%s", s0); \
-            ersetzeKennzeichen01(b0); s0 = b0; \
+            ersetzeKennzeichen01(b0, lineAsmAufgeloest_p[idx].leitKz); s0 = b0; \
         } \
     } while (0)
 

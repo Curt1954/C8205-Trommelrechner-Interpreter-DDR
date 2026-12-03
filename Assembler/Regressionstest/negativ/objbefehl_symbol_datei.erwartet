@@ -1,0 +1,4 @@
+rc 16
+stderr Zeile 2: ;#POSTCOMMAND=10"nix"000.: das Symbol
+datei-weg obj mqo test
+escape-weg

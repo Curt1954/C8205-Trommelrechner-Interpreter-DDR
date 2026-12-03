@@ -1,0 +1,6 @@
+rc 0
+stderr arbeitsbereich_vgrenze_07600.asm:6: Warnung: Die Zeile belegt die Zelle 7600 im Arbeitsbereich ab 07600 (Arbeitsspur und Nullspur).
+anzahl-stderr 1 im Arbeitsbereich ab 07600
+nicht-stderr Verschiebegrenze
+nicht-stderr Fehler:
+datei-da obj mqo test

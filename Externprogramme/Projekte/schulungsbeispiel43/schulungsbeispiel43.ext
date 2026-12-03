@@ -1,0 +1,37 @@
+; C 8205   Schulungsbeispiel 43   Seite 69   Blatt 1
+; Befehlsliste
+; Ausgabe eines Lochbandes zur wahlweisen Weiterverarbeitung auf Optima 528 bzw. C 8205
+;
+;                                    ; <AC>      Bemerkungen
+;
+0000  01 20 000.                     ;           0
+0001  01 20 000.                     ;           1
+0002  01 20 000.                     ;           2
+0003  01 20 000.                     ;           3
+0004  01 20 000.                     ;           4
+0005  01 20 000.                     ;           5
+0006  01 20 000.                     ;           6
+0007  01 20 000.                     ;           7
+0010  01 20 000.                     ;           8
+0011  01 20 000.                     ;           9
+0012  01 20 000.                     ;           ZR
+0013  02 0 240.                      ;           Speicherbefehl
+0014  01 23 000.                     ;           NS
+0015  01 24 240.                     ;           Sicherung RS
+0016  01 13 211.                     ;           Speicherbefehl stellen
+0017  00 7745 240.                   ;
+0020  01 0 011.                      ;           E(Zeichen Z)
+0021  01 22 240.                     ;
+0022  0.                             ;
+0023  + 65.                          ;           E ( Satz)
+0024  0.                             ;           RS
+0025  0.                             ;
+0026  0.                             ;
+0027  0.                             ;
+0030  0.                             ;
+0031  0.                             ;
+0032  01 20 000.                     ;           WRZL
+0034  01 20 000.                     ;           WS
+0040  01 20 000.                     ;           -
+0073  01 20 000.                     ;
+0075  01 20 000.                     ;           Tab

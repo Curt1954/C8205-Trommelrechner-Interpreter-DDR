@@ -385,7 +385,7 @@ KAT4EINGABE: MACRO
 #             Gespeichert wird in (R2 + 3) / 4 Worten; mit WRZL nach genau 4, 8, ... Zeichen steht ein leeres Endwort (nur z0) hinter dem letzten vollen Wort. Umschaltzeichen (Um. KB, Um. GB) werden gespeichert und zählen mit.
 # Rückkehr:   Das Rückkehrwort steht auf der Zelle ML0001%, die am Ende des UP sequentiell durchlaufen wird (kein eigener Rücksprung, Festlegung 010).
 # Tabelle:    Die Zeichentabelle ML0026% (64 Zellen, Eingabeadresse = Zellenadresse ODER ML0026%) liegt auf einer 0100-Grenze (`equ100 *`, davor bleiben bis zu 77 Zellen frei).
-#             Umfang: gemessen im Test Claude/kat4eingabe (Start 0032): bis zur Tabellengrenze 0200 sind es 0146 Zellen (Programm, Behandler, Zustandsübergabe, Füllzellen/Literale), dann 0100 Zellen Tabelle bis 0277; je nach Lage zur 0100-Grenze 0 bis 077 Füllzellen mehr oder weniger.
+#             Umfang: bis zur Tabellengrenze 0200 sind es 0146 Zellen (Programm, Behandler, Zustandsübergabe, Füllzellen/Literale), dann 0100 Zellen Tabelle bis 0277; je nach Lage zur 0100-Grenze 0 bis 077 Füllzellen mehr oder weniger.
 #             ML0027% und ML0028% sind nur die abs-Marken von R1 und R2 und belegen keine Zelle.
 # Mehrfachaufruf: Der Rumpf entsteht nur beim ersten Aufruf im Lauf (globale Variable kat4eingabe_da, über $GLOBAL auch mit ;#MAKROLOKAL=1);
 #             jeder weitere Aufruf erzeugt nichts. Die Marke steht nur beim ersten Aufruf auf dem UP; eine Marke auf einem späteren Aufruf bekäme die Adresse der nächsten Zelle (4.1),
@@ -1213,12 +1213,12 @@ GK_MATH: MACRO 1
 # Benutzung:  R1 (Zelle 7773) und R2 (Zelle 7776) laden, dann  025 gk_add | gk_sub | gk_mul | gk_div ;  Ergebnis im AC (dwg). R1 und R2 bleiben unveraendert. gk_add: R1+R2, gk_sub: R1-R2, gk_mul: R1*R2, gk_div: R1/R2.
 #             Das UP ruft kein weiteres UP auf (unterste Ebene). Die Rueckkehr laeuft ueber die gemeinsame Zelle gkm_rueck am Ende des gemeinsamen Teils (Festlegung 010); jeder Einsprung beginnt mit 240 gkm_rueck.
 # Annahmen:   Division durch 0 (auch 0/0) und Exponentenueberlauf (Ergebnis >= 2^31) erzeugen einen kuenstlichen Ueberlauf (AC := 2^32-1, + 1, Halt beim naechsten Befehl, FUE); Exponentenunterlauf (Ergebnis < 2^-33) ergibt 0;
-#             Rundung: Mitte weg von 0 (Betrag); bitgenau gleich der exakten Bruchrechnung (Projekt_Gleitkomma, gk_modell).
+#             Rundung: Mitte weg von 0 (Betrag); bitgenau gleich der exakten Bruchrechnung.
 # AC:         bei der Rueckkehr das Ergebnis. Zerstoerte Zellen: die eigenen Arbeitszellen (gkm_xa, gkm_xb, gkm_t, gkm_ee, gkm_sg, gkm_m, gkm_cn, gkm_r; bei add/sub gkm_br, gkm_st, gkm_rr; bei mul/div gkm_y, gkm_z, gkm_fl,
 #             gkm_ea, gkm_eb, gkm_ma, gkm_mb) und die Arbeitsspur 7640 bis 7677 (SCHIEBE_*, 440, 472, 412). R3 bleibt unberuehrt. gkm_r1 (7773) und gkm_r2 (7776) sind nur abs-Marken und belegen keine Zelle.
 # Namen:      Alle inneren Marken beginnen mit gkm_ (vermeidet Zusammenstoesse mit gk_ausgabe/gk_eingabe, die gk_rueck, gk_pk, gk_null selbst definieren); feste Marken statt ML0001%, weil spaetere Aufrufe
 #             die Zellen eines frueheren Aufrufs ansprechen. Die Marken gk_add, gk_sub, gk_mul, gk_div entstehen nur im Aufruf mit dem jeweiligen Parameter (oder alle).
-# Befehlszahl je Aufruf (Testfaelle Projekt_Gleitkomma/gk_math_op): add 12 bis 853, sub 13 bis 858, mul 14 bis 72, div 14 bis 554 (Mittel 214, 225, 64, 461).
+# Befehlszahl je Aufruf: add 12 bis 853, sub 13 bis 858, mul 14 bis 72, div 14 bis 554 (Mittel 214, 225, 64, 461).
 $PR1 add sub mul div alle
 $GLOBAL gkm_add gkm_sub gkm_mul gkm_div gkm_ad gkm_md gkm_pk   ; Merker: 1 = Teil ist schon erzeugt (legt fehlende globale Variablen mit 0 an)
 $LOCAL wa ws wm wd ea es em ed ead emd                          ; wa..wd: Parameter verlangt; ea..ed: Einsprung in diesem Aufruf erzeugen; ead, emd: Kern in diesem Aufruf erzeugen
@@ -1580,10 +1580,10 @@ GK_SIN: MACRO
 #             A5 gk_cos: derselbe Bereich |x| < 4096 * pi/2; Fehler hoechstens etwa 1,4 Einheiten der letzten Mantissenstelle (Modell gegen exakte Reihe, 20000 Zufallsfaelle: 1,39); cos(x) gilt fuer das auf dwg gerundete x; nahe den Nullstellen ist der relative Fehler gross (cos(pi/2) = -2,78E-8 fuer das gerundete dwg-pi/2). cos(0) = 1.
 #             A3 sin(0) = 0 (Wort 0); sehr kleine x: sin(x) = x. A4 Ein Ergebniswort -0 gibt es nicht. sin(x) gilt fuer das auf dwg gerundete x.
 # AC:         bei der Rueckkehr sin(x). Zerstoert: AC, die eigenen Arbeitszellen (gks_rr, gks_f, gks_w, gks_nf, gks_q, gks_zp, gks_ze, gks_y, gks_p, gks_res), R1 (7773), R2 (7776), die Arbeitsspur 7640 bis 7677 (durch gk_add, gk_sub, gk_mul) und die Zellen von GK_MATH. R3 bleibt unberuehrt.
-# Verfahren:  Argumentreduktion nach Cody und Waite mit pi/2 = P1 + P2 + P3, dann Horner-Reihe fuer sin (5 Koeffizienten) oder cos (6 Koeffizienten) je nach Quadrant; Einzelheiten und Sollwerte: Projekt_Gleitkomma/gk_trigonomie_sin.asm, Assemblerdokumentation 4.32.
+# Verfahren:  Argumentreduktion nach Cody und Waite mit pi/2 = P1 + P2 + P3, dann Horner-Reihe fuer sin (5 Koeffizienten) oder cos (6 Koeffizienten) je nach Quadrant; Einzelheiten: Assemblerdokumentation 4.32.
 # Namen:      Alle inneren Marken beginnen mit gks_ (ausser den Einsprungmarken gk_sin und gk_cos). Im Programm darf keine eigene Marke gks_*, gk_sin oder gk_cos stehen.
-# Umfang:     gk_sin und gk_cos zusammen 0234 Zellen (156; zwei Einspruenge, Parameter, Code, Arbeitszellen, Tabellen; der Kosinus kostet 12 Zellen); mit GK_MATH add, sub, mul zusammen 0636 Zellen (gemessen mit Projekt_Gleitkomma/gk_trigonomie_sin).
-# Doku:       C8205_Standardmakros_c82ass.md, Abschnitt 8. Prüfung: Projekt_Gleitkomma/gk_trigonomie_sin (23 Fälle), Claude/gk_sin_makro (Mehrfachaufruf) und Claude/gk_cos_makro (gk_cos, 10 Fälle).
+# Umfang:     gk_sin und gk_cos zusammen 0234 Zellen (156; zwei Einspruenge, Parameter, Code, Arbeitszellen, Tabellen; der Kosinus kostet 12 Zellen); mit GK_MATH add, sub, mul zusammen 0636 Zellen.
+# Doku:       C8205_Standardmakros_c82ass.md, Abschnitt 8.
          $GLOBAL gk_sin_da                        ; gk_sin schon erzeugt? (0 = nein)
          $IF $V(gk_sin_da) = 0
          $SET gk_sin_da 1                         ; ab jetzt gilt: gk_sin ist da
@@ -1752,25 +1752,31 @@ gks_kte:        equ     *            ; Ende der Kosinustabelle
 
 FK_MATH: MACRO 1
          $SPEC   TYP=M CLASS=FK ACTION=None
-# FK_MATH: Unterprogramme der Festkomma-Grundrechenarten im Format dwf (Wort = x * 2^32, Zweierkomplement 33 Bit, Komma zwischen z0 und z1, Bereich -1 bis 1 - 2^-32).
+# FK_MATH: Unterprogramme der Festkomma-Grundrechenarten im Format dwf, der ganzen FIPS-Festkommazahl (Datenstruktur-Datei, BIS 1.2 Abb. Z3): Komma hinter z31, z32 frei, Wort = 2 * Z + z32, Zweierkomplement 33 Bit, |Z| <= 2^31 - 1.
+#             Das Wort ist das Doppelte des Wertes (dwf 302 = 00000001134, dwf -14 = 77777777744). z32 ist die Kommastelle (die erste Stelle hinter dem Komma, Wert 1/2), sie wird beim Rechnen einfach mitgenommen; erst die Ausgabe rundet damit.
+#             Wert v = Wort / 2. Die UP rechnen mit dem ganzen 33-Bit-Wort (Betrag und Vorzeichen) und liefern das Ergebnis bis z32 (auf z32 abgeschnitten, nicht gerundet).
 # Aufruf:     FK_MATH add | sub | mul | div | alle   (ohne Marke; der Parameter nennt das Unterprogramm, das der Aufrufer braucht; alle = alle vier)
 #             Das Makro darf beliebig oft und mit jedem Parameter aufgerufen werden: JEDER TEIL DES CODES WIRD NUR EINMAL ERZEUGT (Merker fkm_add, fkm_sub, fkm_mul, fkm_div, fkm_md, fkm_pk).
 #             Ein Aufruf erzeugt nur, was noch fehlt: den Einsprung des genannten UP (Marke fk_add, fk_sub, fk_mul bzw. fk_div), beim ersten Bedarf von mul oder div den gemeinsamen Kern von
 #             Multiplikation und Division mit seinen Arbeitszellen und beim allerersten Aufruf den gemeinsamen Teil (die Rueckkehrzelle fkm_rueck). Wer nur fk_add braucht, bekommt keinen Kern.
 #             Reihenfolge im Speicher je Aufruf: Einsprung add, Einsprung sub, Arbeitszellen, Einsprung mul, Einsprung div, Kern von Multiplikation und Division, gemeinsamer Teil.
 #             Das Makro steht wie jedes UP-Makro dort, wo der Ablauf nicht hineinlaeuft (Festlegung 035: jeder Aufruf nutzt dieselben Zellen).
-# Benutzung:  R1 (Zelle 7773) und R2 (Zelle 7776) laden, dann  025 fk_add | fk_sub | fk_mul | fk_div ;  Ergebnis im AC (dwf). R1 und R2 bleiben unveraendert. fk_add: R1+R2, fk_sub: R1-R2, fk_mul: R1*R2, fk_div: R1/R2.
+# Benutzung:  R1 (Zelle 7773) und R2 (Zelle 7776) laden, dann  025 fk_add | fk_sub | fk_mul | fk_div ;  Ergebnis im AC (dwf-Wort). R1 und R2 bleiben unveraendert. fk_add: R1+R2, fk_sub: R1-R2, fk_mul: R1*R2, fk_div: R1/R2.
 #             Das UP ruft kein weiteres UP auf (unterste Ebene). Die Rueckkehr laeuft ueber die gemeinsame Zelle fkm_rueck am Ende (Festlegung 010); jeder Einsprung beginnt mit 240 fkm_rueck.
-# Annahmen:   D1 Ueberlauf bei Addition und Subtraktion sowie bei (-1) * (-1), -1 / -1 und a / -1 mit a = -1: die Maschine erzeugt ihn selbst (FUE, Halt beim naechsten Befehl).
-#             D2 Division durch 0 (auch 0/0) und Quotient mit Betrag >= 1 (|a| >= |b|, ausser a = -b): kuenstlicher Ueberlauf (AC := 2^32-1, + 1, Halt beim naechsten Befehl).
-#             D3 Rundung bei mul und div: Mitte weg von 0 (Betrag); bitgenau gleich der exakten Bruchrechnung (Projekt_Festkomma, fk_math_op). D4 a / b mit a = -b ergibt -1, mit a = b Ueberlauf.
-# AC:         bei der Rueckkehr das Ergebnis. Zerstoerte Zellen: die eigenen Arbeitszellen (bei mul/div fkm_fl, fkm_xa, fkm_xb, fkm_sg, fkm_r, fkm_y, fkm_t, fkm_cn, fkm_z) und bei mul die Arbeitsspur
-#             7640 bis 7677 (440, 472, 412). R3 bleibt unberuehrt. fkm_r1 (7773) und fkm_r2 (7776) sind nur abs-Marken und belegen keine Zelle.
+# Annahmen:   D1 Ueberlauf (Ergebnis ausserhalb -2^32 bis 2^32 - 1 als Wort): bei Addition und Subtraktion sowie bei der Betragsbildung eines Operanden Z = -2^31 (Wort 040000000000, D5) erzeugt die Maschine ihn selbst (FUE, Halt beim naechsten Befehl);
+#             ebenso bei der Multiplikation und Division, wenn der Betrag des Ergebnisses 2^32 erreicht (|Z| > 2^31 - 1 bzw. beim Quotienten Betrag a * 2 / Betrag b >= 2^32).
+#             D2 Division durch 0 (auch 0/0): kuenstlicher Ueberlauf (AC := 2^32-1, + 1, Halt beim naechsten Befehl).
+#             D3 Ergebnis bis z32: Multiplikation Wort = Betrag a * Betrag b / 2, Division Wort = Betrag a * 2 / Betrag b, jeweils auf ganzzahliges Wort abgeschnitten (Betrag, danach Vorzeichen). Bei Eingaben mit z32 = 0 ist die Multiplikation exakt;
+#             bei der Division ist z32 die erste Kommastelle des Quotienten (abgeschnitten), so dass die Ausgabe (z32 = 1: Betrag + 1) einmal richtig rundet. D4 0 * b = 0, a * 0 = 0, 0 / b = 0 auch fuer Z = -2^31 als anderen Operanden.
+#             D5 Der Operand Z = -2^31 (Wort 040000000000) fuehrt bei Multiplikation und Division (ausser mit 0) zum Ueberlauf, wie in der Datenstruktur-Datei fuer Multiplikation und Division beschrieben.
+# AC:         bei der Rueckkehr das Ergebnis. Zerstoerte Zellen: die eigenen Arbeitszellen (bei mul/div fkm_fl, fkm_xa, fkm_xb, fkm_sg, fkm_r, fkm_y, fkm_t, fkm_cn, fkm_z, fkm_d, fkm_h). Die Arbeitsspur 7640 bis 7677 und R3 bleiben unberuehrt.
+#             fkm_r1 (7773) und fkm_r2 (7776) sind nur abs-Marken und belegen keine Zelle.
 # Namen:      Alle inneren Marken beginnen mit fkm_ (vermeidet Zusammenstoesse mit fk_ausgabe/fk_eingabe, die fk_rueck selbst definieren); feste Marken statt ML0001%, weil spaetere Aufrufe
 #             die Zellen eines frueheren Aufrufs ansprechen. Die Marken fk_add, fk_sub, fk_mul, fk_div entstehen nur im Aufruf mit dem jeweiligen Parameter (oder alle).
-# Verfahren:  Addition und Subtraktion: ein Befehl (210, 220). Multiplikation und Division: Betraege und Vorzeichenmerker; die Faelle 0 und -1 vorab (a * (-1) = -a, a / (-1) = -a);
-#             Multiplikation: Betraege 32 Bit, Gruppenbefehle 440, 472, 412 mit Rundungskonstante 2^31; Division: 32 Schritte bitweise (t = |b| - r; r >= t: Bit 1, r := r - t; sonst Bit 0, r := 2 r;
-#             alle Werte bleiben unter 2^32), ein 33. Schritt ergibt das Rundungsbit.
+# Verfahren:  Addition und Subtraktion: ein Befehl (210, 220). Multiplikation und Division: Betraege und Vorzeichenmerker; die Faelle 0 vorab.
+#             Multiplikation: Wort = a * (b / 2) + (unterstes Bit von b) * (a / 2) (a, b Betraege, / ganzzahlig): Schieben und Addieren ueber die Bits von b / 2 (Befehl 213 = Rechtsverschiebung), a wird nur verdoppelt, solange noch Bits folgen
+#             (so entsteht kein falscher Ueberlauf); Division: 33 Schritte bitweise ueber die 32 Bits von a und ein angehaengtes Bit 0 (Betrag von 2 a / Betrag b; Rest r, Bit d des Dividenden: t = b - r - d; r >= t: Quotientenbit 1, r := r - t;
+#             sonst Bit 0, r := 2 r + d; alle Werte bleiben unter 2^32). Die Maschine meldet jeden Ueberlauf selbst.
 $PR1 add sub mul div alle
 $GLOBAL fkm_add fkm_sub fkm_mul fkm_div fkm_md fkm_pk           ; Merker: 1 = Teil ist schon erzeugt (legt fehlende globale Variablen mit 0 an)
 $LOCAL wa ws wm wd ea es em ed emd                              ; wa..wd: Parameter verlangt; ea..ed: Einsprung in diesem Aufruf erzeugen; emd: Kern in diesem Aufruf erzeugen
@@ -1838,6 +1844,8 @@ fkm_y:          db      1                       ; Quotient
 fkm_t:          db      1                       ; Hilfszelle
 fkm_cn:         db      1                       ; Zaehler
 fkm_z:          db      1                       ; Betrag des Ergebnisses
+fkm_d:          db      1                       ; Bit des Dividenden bzw. unterstes Bit des Multiplikators
+fkm_h:          db      1                       ; Betrag a / 2 (Multiplikation)
 $ENDIF
 $IF $V(em) = 1
 fk_mul:         240     fkm_rueck               ; Eintritt: Rueckkehrwort sichern
@@ -1865,97 +1873,113 @@ fkm_md:         211     fkm_r1                  ; R1
                 170     fkm_b0                  ; b = 0
                 311     fkm_xa                  ; AC := a, V3 bei a = 0
                 170     fkm_null                ; a = 0: Ergebnis 0
-                211     fkm_xb                  ; b
-                330     #040000000000           ; mit -1 vergleichen
-                170     fkm_mb                  ; b = -1: Ergebnis -a
-                211     fkm_xa                  ; a
-                330     #040000000000           ; mit -1 vergleichen
-                170     fkm_ma                  ; a = -1
                 241     fkm_sg                  ; sg := 0, AC := 0
                 211     fkm_xa                  ; a
                 050     fkm_a1                  ; a >= 0: Betrag steht schon da
-                221     fkm_xa                  ; AC := -a
+                221     fkm_xa                  ; AC := -a (a = -2^32: Ueberlauf der Maschine)
                 240     fkm_xa                  ; Betrag von a
                 211     #1                      ; AC := 1
                 240     fkm_sg                  ; sg := 1
 fkm_a1:         211     fkm_xb                  ; b
                 050     fkm_b1                  ; b >= 0: Betrag steht schon da
-                221     fkm_xb                  ; AC := -b
+                221     fkm_xb                  ; AC := -b (b = -2^32: Ueberlauf der Maschine)
                 240     fkm_xb                  ; Betrag von b
                 211     fkm_sg                  ; sg
                 210     #1                      ; sg + 1 (0, 1 oder 2; 1 heisst: Ergebnis negativ)
                 240     fkm_sg                  ; merken
 fkm_b1:         311     fkm_fl                  ; AC := fl, V3 bei Multiplikation
                 170     fkm_mu                  ; fl = 0: Multiplikation
-; ---- Division Betrag a / Betrag b, beide 32 Bit, 1 bis 2^32-1
-                211     fkm_xa                  ; Betrag a
-                330     fkm_xb                  ; mit Betrag b vergleichen
-                170     fkm_gl                  ; gleich
-                150     fkm_fue                 ; Betrag a > Betrag b: Ueberlauf
-                240     fkm_r                   ; Rest := Betrag a
+; ---- Division: Betrag 2 a / Betrag b, a und b 1 bis 2^32-1; 33 Schritte (die 32 Bits von a von links, dann ein Bit 0)
+                241     fkm_r                   ; Rest := 0, AC := 0
                 241     fkm_y                   ; Quotient := 0
-                211     #31                     ; 32 Durchlaeufe (31 bis 0)
+                211     #32                     ; 33 Durchlaeufe (32 bis 0)
                 240     fkm_cn                  ; Zaehler
-fkm_dl:         211     fkm_xb                  ; Betrag b
+fkm_dl:         211     fkm_xa                  ; Rest des Dividenden (links ausgerichtet)
+                330     #020000000000           ; mit 2^31 vergleichen
+                150     fkm_d1                  ; >= 2^31: naechstes Bit des Dividenden ist 1
+                241     fkm_d                   ; d := 0, AC := 0
+                000     fkm_d2                  ; weiter
+fkm_d1:         211     fkm_xa                  ; Dividend
+                220     #020000000000           ; - 2^31
+                240     fkm_xa                  ; merken
+                211     #1                      ; AC := 1
+                240     fkm_d                   ; d := 1
+fkm_d2:         211     fkm_xa                  ; Dividend (kleiner als 2^31)
+                210     fkm_xa                  ; 2 mal: das naechste Bit steht links
+                240     fkm_xa                  ; merken
+                211     fkm_xb                  ; Betrag b
                 220     fkm_r                   ; - r
-                240     fkm_t                   ; t := Betrag b - r
+                220     fkm_d                   ; - d
+                240     fkm_t                   ; t := Betrag b - r - d (nicht negativ, da r < b)
                 211     fkm_r                   ; r
-                330     fkm_t                   ; mit t vergleichen
+                330     fkm_t                   ; mit t vergleichen (r >= t heisst 2 r + d >= Betrag b)
                 150     fkm_dg                  ; r >= t: Bit 1
                 211     fkm_r                   ; r
                 210     fkm_r                   ; 2 r
+                210     fkm_d                   ; 2 r + d
                 240     fkm_r                   ; merken
                 211     fkm_y                   ; y
-                210     fkm_y                   ; 2 y
+                210     fkm_y                   ; 2 y (Ueberlauf: Maschine)
                 000     fkm_dn                  ; weiter
 fkm_dg:         211     fkm_r                   ; r
-                220     fkm_t                   ; r - t = 2 r - Betrag b
+                220     fkm_t                   ; r - t = 2 r + d - Betrag b
                 240     fkm_r                   ; merken
                 211     fkm_y                   ; y
-                210     fkm_y                   ; 2 y
+                210     fkm_y                   ; 2 y (Ueberlauf: Maschine)
                 210     #1                      ; + 1
 fkm_dn:         240     fkm_y                   ; merken
                 211     fkm_cn                  ; Zaehler
                 220     #1                      ; - 1
                 240     fkm_cn                  ; merken
                 050     fkm_dl                  ; noch nicht negativ: weiter
-                211     fkm_xb                  ; 33. Schritt: Rundungsbit
-                220     fkm_r                   ; - r
-                240     fkm_t                   ; t
-                211     fkm_r                   ; r
-                330     fkm_t                   ; mit t vergleichen
-                140     fkm_dz                  ; r < t: Bit 0
-                211     fkm_y                   ; y
-                210     #1                      ; + 1 (aufrunden, Mitte weg von 0)
+                211     fkm_y                   ; Betrag des Quotienten (Wort)
                 000     fkm_fin                 ; weiter zum Vorzeichen
-fkm_dz:         211     fkm_y                   ; y
-                000     fkm_fin                 ; weiter zum Vorzeichen
-fkm_gl:         211     fkm_sg                  ; Betrag a = Betrag b: sg
-                330     #1                      ; mit 1 vergleichen
-                170     fkm_m1                  ; verschiedene Vorzeichen: a / b = -1
-                000     fkm_fue                 ; gleiche Vorzeichen: +1, Ueberlauf
-fkm_m1:         211     #040000000000           ; Wort -1
-                000     fkm_rueck               ; zurueck
-fkm_mb:         221     fkm_xa                  ; b = -1: Ergebnis -a (Multiplikation und Division; a = -1: Ueberlauf der Maschine)
-                000     fkm_rueck               ; zurueck
-fkm_ma:         311     fkm_fl                  ; a = -1: AC := fl, V3 bei Multiplikation
-                170     fkm_ma1                 ; Multiplikation
-                000     fkm_fue                 ; Division: Betrag >= 1, Ueberlauf
-fkm_ma1:        221     fkm_xb                  ; Ergebnis -b
-                000     fkm_rueck               ; zurueck
 fkm_b0:         311     fkm_fl                  ; AC := fl, V3 bei Multiplikation
                 170     fkm_null                ; Multiplikation mit 0: Ergebnis 0
+                000     fkm_fue                 ; Division durch 0: Ueberlauf
 fkm_fue:        211     #037777777777           ; kuenstlicher Ueberlauf: 2^32 - 1
                 210     #1                      ; + 1: Ueberlauf (FUE), Halt beim naechsten Befehl
                 000     fkm_rueck               ; (nie erreicht)
 fkm_null:       001     fkm_rueck               ; Ergebnis 0: AC loeschen, zurueck
-; ---- Multiplikation Betrag a * Betrag b mit Gruppenbefehlen auf der Arbeitsspur 7640
-fkm_mu:         211     fkm_xa                  ; Betrag a
-                440     07640                   ; in alle Zellen der Arbeitsspur
-                211     fkm_xb                  ; Betrag b (Multiplikator)
-                472     07640                   ; Teilprodukte
-                211     #020000000000           ; Rundungskonstante 2^31 (halbe letzte Stelle)
-                412     07640                   ; AC := Summe der Teilprodukte
+; ---- Multiplikation: Betrag a * Betrag b / 2 = a * (b / 2) + (unterstes Bit von b) * (a / 2), ganzzahlig
+fkm_mu:         241     fkm_y                   ; Summe := 0, AC := 0
+                213     fkm_xb                  ; AC := Betrag b / 2 (Rechtsverschiebung)
+                240     fkm_t                   ; t := b / 2 (Multiplikator)
+                210     fkm_t                   ; AC := 2 * (b / 2)
+                240     fkm_r                   ; r := 2 * (b / 2)
+                211     fkm_xb                  ; Betrag b
+                220     fkm_r                   ; - 2 * (b / 2) = unterstes Bit von b
+                240     fkm_r                   ; r := unterstes Bit von b (0 oder 1)
+                213     fkm_xa                  ; AC := Betrag a / 2
+                240     fkm_h                   ; h := a / 2
+                311     fkm_t                   ; AC := t, V3 bei t = 0
+                170     fkm_me                  ; t = 0 (b = 1): kein Teilprodukt
+fkm_ml:         213     fkm_t                   ; AC := t / 2
+                240     fkm_cn                  ; cn := t / 2
+                210     fkm_cn                  ; AC := 2 * (t / 2)
+                240     fkm_d                   ; d := 2 * (t / 2)
+                211     fkm_t                   ; t
+                220     fkm_d                   ; t - 2 * (t / 2) = unterstes Bit von t
+                240     fkm_d                   ; d := unterstes Bit von t
+                311     fkm_d                   ; AC := d, V3 bei d = 0
+                170     fkm_m0                  ; Bit 0: nichts addieren
+                211     fkm_y                   ; Summe
+                210     fkm_xa                  ; + a * 2^i (Ueberlauf: Maschine)
+                240     fkm_y                   ; merken
+fkm_m0:         211     fkm_cn                  ; t / 2
+                240     fkm_t                   ; t := t / 2
+                311     fkm_t                   ; AC := t, V3 bei t = 0
+                170     fkm_me                  ; t = 0: alle Bits behandelt
+                211     fkm_xa                  ; a * 2^i
+                210     fkm_xa                  ; 2 mal
+                240     fkm_xa                  ; a * 2^(i+1) (nur, wenn noch Bits folgen; Ueberlauf: Maschine)
+                000     fkm_ml                  ; naechstes Bit
+fkm_me:         311     fkm_r                   ; AC := unterstes Bit von b, V3 bei 0
+                170     fkm_mz                  ; 0: fertig
+                211     fkm_y                   ; Summe
+                210     fkm_h                   ; + a / 2 (Ueberlauf: Maschine)
+                240     fkm_y                   ; merken
+fkm_mz:         211     fkm_y                   ; Betrag des Produkts (Wort)
 ; ---- gemeinsam: Betrag im AC, Vorzeichen anbringen
 fkm_fin:        240     fkm_z                   ; Betrag merken
                 211     fkm_sg                  ; sg
@@ -1976,3 +2000,5 @@ fkm_r2:         abs     07776                   ; Register R2 (nur Bezug)
 $SET fkm_pk 1
 $ENDIF
          MEND
+
+

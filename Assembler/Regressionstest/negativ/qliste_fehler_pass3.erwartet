@@ -1,0 +1,5 @@
+args --QLISTE
+rc 16
+stderr Symbol 'nirgends' ist nicht definiert
+datei-da dmp log sym
+datei-weg qlst obj test

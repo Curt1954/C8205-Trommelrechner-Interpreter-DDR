@@ -41,6 +41,10 @@ class Lauf:
         shutil.copy(os.path.join(PROJ, 'Trommel', 'trommel.txt'), pfad)
         if self.t.trommel_vor == 'LEER':
             I.schreibe_leere_trommeldatei(pfad)
+        elif self.t.trommel_vor == 'KEP':           # Leertrommel mit dem KEP in Spur 0 (wie I.lade_nur)
+            ab = I.kep_trommelabbild()
+            with open(pfad, 'w', encoding='utf-8', newline='') as fh:
+                fh.write(''.join(f'{a:04o}: {ab.get(a, 0):011o}\n' for a in range(4096)))
         mem = {}
         with open(pfad, encoding='utf-8', newline='') as fh:
             for z in fh:
@@ -167,13 +171,13 @@ class ZifferEndeZuEnde(unittest.TestCase):
                     l.ausfuehren(zeit=4)
                     self.assertIsNone(l.fehler)
                     self.assertEqual([(a, g) for _, a, g in l.protokoll], [('folgt', 'GB')])      # Um. KB geliefert, die Ziffer folgt
-                    # 21.10.2026: ziffern_2 endet nach dem Umschaltzeichen (kein zweites 011); die Ziffer bleibt im Puffer (G4-009, kein Verlust,
-                    # keine Lieferung ohne 011) und wird weder geliefert noch angezeigt. Die alte Erwartung 'geliefert' / Anzeige '2' galt vor dem Puffer.
-                    self.assertEqual(l.zweite, [])
-                    self.assertEqual([e[0] for e in l.sw.puffer], ['2'])
+                    # Stand 18.11.2026: Die Ziffer (zweite Eingabe) wird geliefert, sobald das Programm nach der wiederholten Aufforderung wieder bei 011 ist
+                    # (keine Vormerkung seit 18.10.2026, siehe Docstring). Die Fassung vom 21.10.2026 (Ziffer bleibt im Puffer, nichts geliefert) war veraltet.
+                    self.assertEqual(l.zweite, ['geliefert'])
+                    self.assertEqual(l.sw.puffer, [])
                     self.assertEqual(l.sw.lage, 'KB')
-                    self.assertEqual(l.ausgabe(), 'Geben Sie eine Ziffer von 0-3 ein\n')           # Aufforderung einmal; Programm kennt Um. KB nicht
-                    self.assertEqual(l.eingabe_angezeigt(), '')
+                    self.assertEqual(l.ausgabe(), 'Geben Sie eine Ziffer von 0-3 ein\nGeben Sie eine Ziffer von 0-3 ein\nZiffer 2 eingegeben, machen Sie weiter ...\n')      # Aufforderung nach Um. KB noch einmal (Programm kennt Um. KB nicht)
+                    self.assertEqual(l.eingabe_angezeigt(), '2')
                 finally:
                     l.schliessen()
 

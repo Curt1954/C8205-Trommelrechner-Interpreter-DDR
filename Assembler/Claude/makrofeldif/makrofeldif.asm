@@ -1,4 +1,4 @@
-; makrofeldif.asm - Test von $V(name(i)) und $V(@name) in $IF und $ELIF (Assemblerdokumentation 4.16)
+; makrofeldif.asm - Test von $V(name(i)) und $V(@name) in $IF und $ELIF
 ;#DOK-0001 Feldzugriffe in den Bedingungen von $IF und $ELIF, auch mit $CALC
 ;#PROT STUFE=2
 IFT:            MACRO           ; ohne Parameter

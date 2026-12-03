@@ -1,0 +1,27 @@
+; C 8205   Schulungsbeispiel 27   Seite 36   Blatt 1
+; Befehlsliste
+; Fakturierung 2
+;
+;                                    ; <AC>      Bemerkungen
+;
+0000  + 72.                          ; -         AWK2
+0001  00 1170 030.                   ; -         KB
+0002  01 24 241.                     ; 0         P_ges:= 0
+0003  + 73.                          ; -         WRZL
+0004  + 643.                         ; a_i       E (a_i)
+0005  00 7773 340.                   ; "         a_i = 0 ?
+0006  01 16 170.                     ; "         "
+0007  + 46752.                       ; -         De (a_i)
+0010  + 75.                          ; -         Tab
+0011  + 253.                         ; P_i       P_i:= a_i × p
+0012  01 24 210.                     ; P_ges     P_ges:= P_ges + P_i
+0013  01 24 240.                     ; "         "
+0014  + 46982.                       ; -         De (P_i)
+0015  01 3 000.                      ; -
+0016  + 74.                          ; 0         ZL
+0017  + 75.                          ; "         Tab
+0020  01 24 211.                     ; P_ges
+0021  + 01.                          ; "
+0022  + 46982.                       ; -         De (P_ges)
+0023  00 7777 021.                   ; 0         Stopp
+0024  0.                             ;           Arbeitszelle P_ges

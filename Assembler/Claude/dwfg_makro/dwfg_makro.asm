@@ -1,4 +1,4 @@
-; dwfg_makro.asm - dwf und dwg im Makro-Praeprozessor: art, def und zellen einer dwf- und einer dwg-Marke (Assemblerdokumentation 4.23, 3.3.20, 3.3.21)
+; dwfg_makro.asm - dwf und dwg im Makro-Praeprozessor: art, def und zellen einer dwf- und einer dwg-Marke (Assemblerdokumentation 4.23, 3.3.6, 3.3.7)
 ; FRAGE_ART, FRAGE_DEF, FRAGE_ZELLEN: je ein Wort mit dem Ergebnis der Abfrage
 FRAGE_ART:      MACRO 1
                 dw      $CALC(art($1))              ; Art des Symbols
@@ -11,7 +11,7 @@ FRAGE_ZELLEN:   MACRO 1
                 MEND
                 start                ; Zaehlung beginnt bei 0000
                 000     haupt        ; Zelle 0000: Sprung zum Hauptprogramm
-w_dwf:          dwf     0.5          ; Zelle 0001: Wort 20000000000
+w_dwf:          dwf     302          ; Zelle 0001: Wort 00000001134
 w_dwg:          dwg     16           ; Zelle 0002: Wort 22600000000
                 FRAGE_ART    w_dwf   ; Zelle 0003: art = 4 (Marke einer anderen Zeile)
                 FRAGE_DEF    w_dwf   ; Zelle 0004: def = 1
@@ -23,11 +23,11 @@ haupt:          164     0001         ; Zelle 0011: Diagnoseausgabe (nur im Test)
                 020     0            ; Zelle 0012: Halt
 ende:           end
 
-; Sollwerte von Hand hergeleitet: dwf 0.5 = z1 = 020000000000 oktal; dwg 16 = 0.5 * 2^5, e' = 37 = 045 oktal, Mantisse 2^25:
-; (045 << 26) + 2^25 = 22600000000 oktal (Beispiel der Doku 3.3.21); art 4, def 1, zellen 1. Halt auf 0012, also BZ = 0013.
+; Sollwerte von Hand hergeleitet: dwf 302 = ganze FIPS-Festkommazahl, Wort 2 * 302 = 604 = 1134 oktal; dwg 16 = 0.5 * 2^5, e' = 37 = 045 oktal, Mantisse 2^25:
+; (045 << 26) + 2^25 = 22600000000 oktal (Beispiel der Doku 3.3.7); art 4, def 1, zellen 1. Halt auf 0012, also BZ = 0013.
 ;#PRUEFE-START
 ; BZ=0013 US=1
-; 0001: 20000000000   # w_dwf
+; 0001: 00000001134   # w_dwf
 ; 0002: 22600000000   # w_dwg
 ; 0003: 00000000004   # FRAGE_ART w_dwf
 ; 0004: 00000000001   # FRAGE_DEF w_dwf

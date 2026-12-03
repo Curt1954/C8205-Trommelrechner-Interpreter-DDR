@@ -1,4 +1,4 @@
 rc 16
-stderr Operand '5.' ist ungültig (dwf erwartet [+|-]Ziffern[.Ziffern])
+stderr Operand '5.' ist ungültig (dwf erwartet [-]Ziffern, eine ganze Zahl)
 datei-weg obj mqo test
 escape-weg

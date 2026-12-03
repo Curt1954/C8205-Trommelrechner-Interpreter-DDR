@@ -1,0 +1,101 @@
+; Quellliste (--QLISTE) von bst2_3.asm, c82ass 1.04-025: nach Adressen sortiert, Textzeilen als dt/dto/dtm/dz (Rueckfall dw)
+; Wieder assemblierbar mit --no-opt (Speicherbild gleich dem des Originals; die .obj hat die Wortfolge nach Adressen)
+;#POSTCOMMAND=11"init_23"025.
+anschl62:        abs     07570          ; Ansprungzelle +62
+anschl63:        abs     07571          ; Ansprungzelle +63
+k1_6:            abs     0206           ; Anschlusszelle K1 = 6
+k1_7:            abs     0207           ; Anschlusszelle K1 = 7
+                 start  
+                 equ     00001          ; Luecke
+einspr62:        240     rs             ; 0001 00000041240 ; +62: Rückkehrwort sichern
+                 001     tet            ; 0002 00000006001 ; AC löschen, zur Ziffernschleife
+einspr_k6:       240     rs             ; 0003 00000041240 ; K1 = 6: Rückkehrwort sichern
+                 001     tet            ; 0004 00000006001 ; AC löschen, zur Ziffernschleife
+t4:              006     tet            ; 0005 00000006006 ; 0005: 4 von 4, nächstes Zeichen
+tet:             010     tabT           ; 0006 00000100010 ; 0006: Zeichen lesen: Ziffer * 2^29 zum AC addieren; Punkt springt nach rs (Wert im AC)
+                 006     t2             ; 0007 00000010006 ; 0007: zyklisch links 1 von 4
+t2:              006     t3             ; 0010 00000011006 ; 0010: 2 von 4
+t3:              006     t4             ; 0011 00000005006 ; 0011: 3 von 4
+einspr63:        240     rs             ; 0012 00000041240 ; +63: Rückkehrwort sichern
+                 000     fk8            ; 0013 00000015000 ; zur gemeinsamen Eingabe
+einspr_k7:       240     rs             ; 0014 00000041240 ; K1 = 7: Rückkehrwort sichern, weiter mit fk8
+fk8:             241     neg            ; 0015 00000043241 ; neg := 0, AC := 0
+fk_e:            011     tabF           ; 0016 00000300011 ; 1. Zeichen: Ziffer (AC := Wert), - springt nach minus, Punkt nach fk_vz
+f1:              240     t              ; 0017 00000042240 ; t := AC (Wert vor dem Malnehmen)
+                 006     f2             ; 0020 00000021006 ; AC * 2
+f2:              006     f3             ; 0021 00000022006 ; AC * 4
+f3:              210     t              ; 0022 00000042210 ; AC * 5
+                 006     f5             ; 0023 00000024006 ; AC * 10
+f5:              010     tabD           ; 0024 00000200010 ; plus nächste Ziffer; Punkt springt nach pkt
+                 000     f1             ; 0025 00000017000 ; weiter mit der nächsten Ziffer
+minus:           211     c_eins         ; 0026 00000044211 ; Minuszeichen: AC := 1
+                 240     neg            ; 0027 00000043240 ; neg := 1
+                 000     fk_e           ; 0030 00000016000 ; weiter mit dem 1. Zeichen der Zahl
+pkt:             211     t              ; 0031 00000042211 ; Punkt nach Ziffern: AC := Wert vor dem letzten Malnehmen
+fk_vz:           240     t              ; 0032 00000042240 ; t := AC (bei Punkt als 1. Zeichen: 0)
+                 311     neg            ; 0033 00000043311 ; AC := neg, V3 bei neg = 0
+                 170     pos            ; 0034 00000037170 ; positiv
+                 221     t              ; 0035 00000042221 ; AC := -t
+                 000     rs             ; 0036 00000041000 ; Rücksprung
+pos:             211     t              ; 0037 00000042211 ; AC := t
+                 000     rs             ; 0040 00000041000 ; Rücksprung
+rs:              db      1              ; 0041  ; gemeinsame Rücksprungzelle (Laufzeit: 000 <Rückkehradresse>)
+t:               db      1              ; 0042  ; Wert vor dem Malnehmen (wird vor dem Lesen beschrieben)
+neg:             db      1              ; 0043  ; Kennzeichen Minus (wird mit 241 gesetzt)
+c_eins:          dw      1              ; 0044 00000000001 ; Konstante 1
+                 equ     00100          ; Luecke
+tabT:            dw      0              ; 0100 00000000000 ; 0100: Ziffer 0 (Wert * 2^29)
+                 dw      04000000000    ; 0101 04000000000 ; 0101: Ziffer 1
+                 dw      010000000000   ; 0102 10000000000 ; 0102: Ziffer 2
+                 dw      014000000000   ; 0103 14000000000 ; 0103: Ziffer 3
+                 dw      020000000000   ; 0104 20000000000 ; 0104: Ziffer 4
+                 dw      024000000000   ; 0105 24000000000 ; 0105: Ziffer 5
+                 dw      030000000000   ; 0106 30000000000 ; 0106: Ziffer 6
+                 dw      034000000000   ; 0107 34000000000 ; 0107: Ziffer 7
+                 dw      040000000000   ; 0110 40000000000 ; 0110: Ziffer 8
+                 dw      044000000000   ; 0111 44000000000 ; 0111: Ziffer 9
+                 equ     00133          ; Luecke
+                 000     rs             ; 0133 00000041000 ; 0133: Punkt: Ende, Wert im AC
+                 equ     00200          ; Luecke
+tabD:            dw      0              ; 0200 00000000000 ; 0200: Ziffer 0
+                 dw      1              ; 0201 00000000001 ; 0201: Ziffer 1
+                 dw      2              ; 0202 00000000002 ; 0202: Ziffer 2
+                 dw      3              ; 0203 00000000003 ; 0203: Ziffer 3
+                 dw      4              ; 0204 00000000004 ; 0204: Ziffer 4
+                 dw      5              ; 0205 00000000005 ; 0205: Ziffer 5
+                 dw      6              ; 0206 00000000006 ; 0206: Ziffer 6
+                 dw      7              ; 0207 00000000007 ; 0207: Ziffer 7
+                 dw      010            ; 0210 00000000010 ; 0210: Ziffer 8
+                 dw      011            ; 0211 00000000011 ; 0211: Ziffer 9
+                 equ     00233          ; Luecke
+                 000     pkt            ; 0233 00000031000 ; 0233: Punkt nach mindestens einer Ziffer
+                 equ     00300          ; Luecke
+tabF:            dw      0              ; 0300 00000000000 ; 0300: Ziffer 0
+                 dw      1              ; 0301 00000000001 ; 0301: Ziffer 1
+                 dw      2              ; 0302 00000000002 ; 0302: Ziffer 2
+                 dw      3              ; 0303 00000000003 ; 0303: Ziffer 3
+                 dw      4              ; 0304 00000000004 ; 0304: Ziffer 4
+                 dw      5              ; 0305 00000000005 ; 0305: Ziffer 5
+                 dw      6              ; 0306 00000000006 ; 0306: Ziffer 6
+                 dw      7              ; 0307 00000000007 ; 0307: Ziffer 7
+                 dw      010            ; 0310 00000000010 ; 0310: Ziffer 8
+                 dw      011            ; 0311 00000000011 ; 0311: Ziffer 9
+                 equ     00333          ; Luecke
+                 000     fk_vz          ; 0333 00000032000 ; 0333: Punkt als 1. Zeichen: Wert 0
+                 equ     00340          ; Luecke
+                 000     minus          ; 0340 00000026000 ; 0340: Minuszeichen
+init_23:         240     rs             ; 0341 00000041240 ; Hilfscode ab hier, nach dem Laden frei (Start mit 025): Rückkehrwort (AC) sichern
+                 211     upruf_62       ; 0342 00000353211 ; Aufrufbefehl 025 einspr62 holen
+                 240     anschl62       ; 0343 00007570240 ; in Zelle 7570 schreiben
+                 211     upruf_63       ; 0344 00000354211 ; Aufrufbefehl 025 einspr63 holen
+                 240     anschl63       ; 0345 00007571240 ; in Zelle 7571 schreiben
+                 211     upruf_k6       ; 0346 00000355211 ; Aufrufbefehl 025 einspr_k6 holen
+                 240     k1_6           ; 0347 00000206240 ; in Anschlusszelle 0206 schreiben
+                 211     upruf_k7       ; 0350 00000356211 ; Aufrufbefehl 025 einspr_k7 holen
+                 240     k1_7           ; 0351 00000207240 ; in Anschlusszelle 0207 schreiben
+                 000     rs             ; 0352 00000041000 ; Rückkehr: Folgezelle der Ausführungszelle des Sofortbefehls, dort hält der Rechner (Stopp sx)
+upruf_62:        025     einspr62       ; 0353 00000001025 ; Befehlswort für 7570 (beim Laden plus Hauptleitadresse)
+upruf_63:        025     einspr63       ; 0354 00000012025 ; Befehlswort für 7571
+upruf_k6:        025     einspr_k6      ; 0355 00000003025 ; Befehlswort für 0206
+upruf_k7:        025     einspr_k7      ; 0356 00000014025 ; Befehlswort für 0207
+                 end

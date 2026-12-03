@@ -462,7 +462,7 @@ Trommeldatei:
 3064: 00000000240 # l0030 dw 000000000240
 3065: 00002427000 # l0031 da fallend
 Tastenfolge:
-H G R
+H M+ E M- R
 Prüfungen:
 BZ=0575 AC=40000000000 FUE=1 US=0   # Halt im kuenstlichen Ueberlauf von gk_sin (Fall 7000), BZ = Adresse des Befehls hinter dem .ADD in gks_fue + 1
 3000: 00000000000   # Fall 1: sin(0)

@@ -1,0 +1,38 @@
+Externbefehlspruefung 0.01-010 · Quelle: schulungsbeispiel44.ext
+
+Zeile  Rel.  Band                          Quelltext
+    1                                      ; C 8205   Schulungsbeispiel 44   Blatt 1
+    2                                      ; Befehlsliste
+    3                                      ; Betrag eines Vektors (UP)  |K| = Wurzel aus Summe k_i^2, i = 1 bis n
+    4                                      ; Bereitzustellen vom Hauptprogramm: Zelle 0001 = a° (Adresse der ersten Komponente k_i), Zelle 0002 = n° - 1°
+    5                                      ; (Anzahl der Komponenten, oktal). Ergebnis im Akkumulator. Das UP ist relativ zu adressieren.
+    6                                      ; Benoetigt die Bausteine B 5.1 (Gleitkommaaddition/-subtraktion) und B 5.2 (Gleitkommamultiplikation)
+    7                                      ; sowie das UP Quadratwurzel (Aufruf in 0022; das Quadrat des Betrages steht dabei in R1).
+    8                                      ;
+    9                                      ;                                    ; <AC>      Bemerkungen
+   10                                      ;
+   11  0000  010003000.                    0000  01 3 000.
+   12  0001  0.                            0001  0.                             ;           Parameterzellen (werden vom HP gefüllt)
+   13  0002  0.                            0002  0.
+   14  0003  010023240.                    0003  01 23 240.                     ;           Sicherung Rücksprung
+   15  0004  007776241.                    0004  00 7776 241.                   ; 0         Σ := 0; i := 0
+   16  0005  010001210.                    0005  01 1 210.
+   17  0006  010024240.                    0006  01 24 240.                     ;           i := i + 1
+   18  0007  000000251.                    0007  00 0 251.                      ; k_i       Lesebef. f. d. Komp. k_i
+   19  0010  007773240.                    0010  00 7773 240.                   ;           <R1> := k_i
+   20  0011  007774240.                    0011  00 7774 240.                   ;           <R3> := k_i
+   21  0012  007547025.                    0012  00 7547 025.                   ;           <R1> := k_i^2
+   22  0013  007553025.                    0013  00 7553 025.                   ;           <R1> := Σ + k_i^2
+   23  0014  007776240.                    0014  00 7776 240.                   ;           <R2> := Σ + k_i^2
+   24  0015  010024211.                    0015  01 24 211.
+   25  0016  010025210.                    0016  01 25 210.
+   26  0017  010001220.                    0017  01 1 220.
+   27  0020  010002330.                    0020  01 2 330.
+   28  0021  010005140.                    0021  01 5 140.                      ;           P (i <= n)
+   29  0022  020000025.                    0022  02 0 025.                      ; |K|       UP Quadratwurzel
+   30  0023  0.                            0023  0.                             ;           Rücksprung
+   31  0024  0.                            0024  0.
+   32  0025  000001000.                    0025  00 1 000.
+
+0 Fehler, 0 Warnungen, Rueckgabecode 0
+Band: 010003000.0.0.010023240.007776241.010001210.010024240.000000251.007773240.007774240.007547025.007553025.007776240.010024211.010025210.010001220.010002330.010005140.020000025.0.0.000001000./

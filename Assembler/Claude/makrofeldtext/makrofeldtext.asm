@@ -1,4 +1,4 @@
-; makrofeldtext.asm - Test der Textelemente von Makro-Feldern und $V(#name(i)), $V(@name) (Assemblerdokumentation 4.16)
+; makrofeldtext.asm - Test der Textelemente von Makro-Feldern und $V(#name(i)), $V(@name)
 ;#DOK-0001 Textelemente, Wechsel zwischen Text und Zahl, $INC auf Feldelement, $V(#t(i)) und $V(@t)
 ;#PROT STUFE=2
 TXT:            MACRO           ; ohne Parameter

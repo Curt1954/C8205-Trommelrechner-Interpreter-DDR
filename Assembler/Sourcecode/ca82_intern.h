@@ -32,6 +32,7 @@ typedef struct {
     elementType sp4;
     int adr;        // Trommeladresse der Zeile (nur gueltig, wenn adrValid == 1)
     int adrValid;   // 1 = Zeile traegt eine Adresse, die sp0 nicht enthaelt (dt/dto/dtm)
+    int leitKz;     // Vorsatz x§ der Quelltextzeile (Doku 3.3.22): 0 = keiner, sonst 1 bis 9 = Kennzeichen 0x statt 01 in Listing und .obj
 } lineElementsX;
 
 
@@ -112,9 +113,23 @@ extern int is_error, is_error0, is_error1, is_error2, is_error3, is_error_abs;
 extern int printHell;
 extern int leitadresseKennzeichen;
 extern int leitadressePragmaGesetzt;
+// Vorsatz x§ vor einer Quelltextzeile (Doku 3.3.22): Tabelle je Quelltextzeile (srcLine), Wirkung wie das Pragma LEITADRESSE, aber nur fuer diese Zeile
+extern int zeilenLeitKz;            // Pass 3: Vorsatz der gerade bearbeiteten Zeile (0 = keiner)
+extern int zeilenLeitKzGenutzt;     // Pass 3: 1, sobald die Zeile ein Wort mit Kennzeichen 01 (jetzt 0x) ausgegeben hat
+extern int symNsAktiv;               // Pass 2/3: Namespace der Operandsymbole der bearbeiteten Zeile (Vorsatz x§ ungleich Standard-Namespace), 0 = Standard
+int symNsFuerQuellzeile(int srcLine);               // Namespace fuer die Operanden dieser Quelltextzeile (0 = Standard-Namespace)
+int symNsSuche(int ns, const char *name, int *adr); // Symbol aus der Symboldatei ;#SYMFILEns= : 1 = gefunden
+void symfileLadenUndPruefen(const char *hauptdatei); // nach dem Einlesen: ;#SYMFILEx= und Vorsatz x§ pruefen, Symboldateien lesen
+void leitKzSetze(int srcLine, int x);
+int leitKzHole(int srcLine);
+int leitKzPruefeBesucht(void);       // nach Pass 3: Vorsatz ohne bearbeitete Zeile melden, Rueckgabe = Zahl der Fehler
+void leitKzPruefeMitPragma(void);    // nach dem Einlesen: Vorsatz gegen das Pragma LEITADRESSE pruefen (Fehler)
 extern unsigned int absolutadresse;
 extern int line_ausgegeben;
 extern unsigned int startAdresse;
+extern int ohneEndeKzAktiv;          // 1 = --OHNE-ENDEKZ: kein Endekennzeichen / am Streifenende (ca82_pass3.c)
+extern int bausteinPruefAktiv;       // 1 = --BAUSTEIN: Sperrlistenpruefung (ca82_pass3.c)
+int bausteinOptionSetzen(const char *a);   // erkennt --BAUSTEIN[=Datei]; 1 = erkannt
 extern int absprAktiv;            // 1 = --ABSPR: .kep statt .obj
 void absprStart(FILE *f);         // erster Leitbefehl der .kep-Datei
 extern int absprAnzahl0209;       // K1=02..09-Zeilen, nicht umgesetzt (Warnung)
@@ -225,6 +240,7 @@ int isValueInTable(const char *operand, TableRow outUmschluesselungsTable_p[], i
 void copyAndIncrementLineElementsX(int i, char *buffer);
 void copyAndIncrementLineElementsSpOnly(int i, char *buffer);
 void schreibeObjZeile(FILE *objFile, const char *zeile);
+void objMarkeRuecksetzen(void);   // Pass 3 beginnt: die naechste Adressmarke wird immer geschrieben
 void schreibeLochbilder(FILE *f, const char *text);
 void erzeugenText(char operand[], FILE *machineCodeFile, FILE *hilfsFile, const char *line, int no_kbgb ,int iii);
 int zaehleText(char operand[], int no_kbgb);
@@ -233,13 +249,22 @@ void erzeugenKat4(const char operand[], FILE *machineCodeFile, FILE *hilfsFile, 
 int zaehleKat5(const char operand[]);
 void erzeugenKat5(const char operand[], FILE *machineCodeFile, FILE *hilfsFile, const char *line, int iii);
 int zaehleKat6(const char operand[]);
+int zaehleKatf(const char operand[]);
 void erzeugenKat6(const char operand[], FILE *machineCodeFile, FILE *hilfsFile, const char *line, int iii);
+void erzeugenKatf(const char operand[], FILE *machineCodeFile, FILE *hilfsFile, const char *line, int iii);
 void dzAuswertung(char operand[], FILE *machineCodeFile, FILE *hilfsFile, const char *line, int iii);
 int zaehleBackslashes(const char *templine);
 void replaceSubstring(char *line, size_t lineSize, const char *operand, unsigned int dwValue);
 
 /* ---- ca82_pass3.c: Pass 3: Erzeugung von .obj, .mqo und .dmp ---- */
 void outAdressError(const char *label, char *typ, char *text);
+extern int qlisteAktiv;                    // 1 = --QLISTE (ca82_qliste.c)
+extern char qlisteDateiName[1024];        // <name>.qlst
+void qlisteZuruecksetzen(void);
+extern int qlisteKurz;                     // 1 = --QLISTE=KURZ: Makroaufrufe je Aufruf eine Zeile (nicht wieder assemblierbar)
+void qlisteZeileMerken(int xIdx, int srcLine);   // Pass 3: vor jeder aufgeloesten Zeile (Lauf gleicher Quelltextzeile)
+void qlisteMakroMerken(int xIdx, const char *text);
+void schreibeQListe(void);
 void pass3(char *machineCodeFileName, char *hilfsFileName, char *dmpFileName, char *testFileName);
 
 /* ---- ca82_testdatei.c: Erzeugung der .test-Datei ---- */

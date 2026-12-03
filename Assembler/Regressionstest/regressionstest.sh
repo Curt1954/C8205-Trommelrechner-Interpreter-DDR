@@ -1,5 +1,5 @@
 #!/bin/bash
-# Version 1.00-070
+# Version 1.00-075
 # Regressionstest fuer den C8205-Assembler c82ass.
 #
 #   Regressionstest/regressionstest.sh                  prueft alle .asm gegen die Referenz (normaler Lauf, Lauf mit --ABSPR und Lauf mit --no-opt)
@@ -64,7 +64,7 @@ fi
 
 # Projektspezifische Makrodateien (*.macro, dazu *.inc fuer $INCLUDE, Anweisung ;#MACRODATEIn=) und Namensdateien (*.opsym, ;#OPSYM=): alle *.macro und *.opsym des Baums mit gleichem Pfad in die drei Arbeitsbaeume kopieren
 # (die Makrodatei liegt oft ausserhalb des Programmordners, z. B. Claude/macro_zt_loader.macro fuer Claude/typ10eingabe)
-( cd "$ASM" && find . \( -name '*.macro' -o -name '*.inc' -o -name '*.opsym' \) -not -path './Regressionstest/*' -not -path './Sourcecode/*' ) | sed 's#^\./##' | while read -r mf; do
+( cd "$ASM" && find . \( -name '*.macro' -o -name '*.inc' -o -name '*.precom' -o -name '*.opsym' \) -not -path './Regressionstest/*' -not -path './Sourcecode/*' ) | sed 's#^\./##' | while read -r mf; do
     for wb in w k N/w; do mkdir -p "$TMP/$wb/$(dirname "$mf")"; cp "$ASM/$mf" "$TMP/$wb/$mf"; done
 done
 
@@ -162,6 +162,7 @@ fi
 #   vorher-verz <name>    vor dem Lauf im Arbeitsverzeichnis ein Verzeichnis <name> anlegen (z. B. temp_projekdetails,
 #                         damit die Temp-Datei nicht angelegt werden kann); wird nach dem Test wieder entfernt
 #   (Namensdateien <name>_1.opsym, <name>_2.opsym ... neben dem Test werden fuer ;#OPSYM= in w/negativ bereitgestellt)
+#   (Symboldateien <name>_1.sym ... neben dem Test werden fuer ;#SYMFILEx= in w/negativ bereitgestellt)
 #   (Include-Dateien <name>_1.inc, <name>_2.inc ... neben dem Test werden fuer $INCLUDE im Quelltext in w/negativ bereitgestellt)
 #   vorher-weg <name>     vor dem Lauf im Arbeitsverzeichnis die Datei <name> entfernen (z. B. c82ass.opsym); wird danach wieder angelegt
 #   binary-mit-tabelle    Programm aus <Temp>/prog/_Linux/c82ass starten, die Standardtabelle liegt nur in <Temp>/prog/Sourcecode/ (Suche neben dem
@@ -180,10 +181,14 @@ fi
 #                         prueft die Einrueckung der Spurzeilen (bei stderr <text> geht fuehrender Leerraum beim Einlesen verloren)
 #   datei-da <endung>...  diese Ausgabedateien muessen existieren
 #   datei-weg <endung>... diese Ausgabedateien duerfen nicht existieren
+#   obj-ende <8 Bit>      die letzte nichtleere Zeile der .obj (Lochstreifen, eine Zeile je Zeichen, 8 Bit) muss genau dieser Text sein (ab 1.00-075;
+#                         `/` = 01100001 am Streifenende, `.` = 00111011 ohne Endekennzeichen, Schalter --OHNE-ENDEKZ)
 #   log-da <text>         Text muss (als feste Zeichenkette) in der .log-Datei stehen
 #   log-weg <text>        Text darf nicht in der .log-Datei stehen
 #   dmp-da <text>         Text muss (als feste Zeichenkette) in der .dmp-Datei stehen
 #   dmp-weg <text>        Text darf nicht in der .dmp-Datei stehen
+#   qlst-da <text>        Text muss (als feste Zeichenkette) in der .qlst-Datei stehen (Aufruf mit args --QLISTE; ab 1.00-073; seit 1.00-074 mit unveraenderten Leerzeichen, auch hinter dem ersten Wort)
+#   qlst-weg <text>       Text darf nicht in der .qlst-Datei stehen
 #   escape-da | escape-weg   ESC-Zeichen in STDOUT/STDERR vorhanden bzw. nicht vorhanden
 neg=0; negfehl=0
 mkdir -p "$TMP/w/negativ" "$TMP/bin" "$TMP/prog/_Linux" "$TMP/prog/Sourcecode"
@@ -197,6 +202,7 @@ for erw in "$NEGATIV"/*.erwartet; do
     cp "$NEGATIV/$name.makros" "$TMP/w/negativ/" 2>/dev/null   # eigene Makrodatei zum Test (mit "args -m w/negativ/<name>.makros")
     cp "$NEGATIV/$name"_*.macro "$TMP/w/negativ/" 2>/dev/null     # projektspezifische Makrodateien zum Test (im .asm: ;#MACRODATEI1=<name>_1.macro)
     cp "$NEGATIV/$name"_*.opsym "$TMP/w/negativ/" 2>/dev/null     # Namensdateien zum Test (im .asm: ;#OPSYM=<name>_1.opsym)
+    cp "$NEGATIV/$name"_*.sym "$TMP/w/negativ/" 2>/dev/null       # Symboldateien zum Test (im .asm: ;#SYMFILE3=<name>_1.sym, c82ass ab 1.04-013)
     cp "$NEGATIV/$name"_*.inc "$TMP/w/negativ/" 2>/dev/null       # Include-Dateien zum Test ($INCLUDE <name>_1.inc im Quelltext, c82ass ab 1.01-009)
     args=""; ps=1; farbe=aus; vorher=(); wieder=(); binlauf="$TMP/bin/c82ass"
     while read -r k rest; do
@@ -218,8 +224,11 @@ for erw in "$NEGATIV"/*.erwartet; do
     meld=""; reihepos=0
     ist_rc=$(cat "$TMP/w/negativ/$name.rc")
     zaehle() { grep -aF -- "$2" "$TMP/w/negativ/$name.$1" | wc -l; }
-    while read -r k a b; do
+    while IFS= read -r zeile; do
+        read -r k a b <<< "$zeile"
         rest="$a${b:+ $b}"
+        # roher Rest der Zeile mit unveraenderten Leerzeichen (fuer qlst-da/qlst-weg: die Spalten der .qlst gehoeren zum Text)
+        raw=${zeile#"$k"}; raw=${raw#"${raw%%[![:space:]]*}"}
         case "$k" in
             rc)            [ "$ist_rc" = "$a" ] || meld="$meld rc=$ist_rc statt $a;" ;;
             stdout|stderr) [ "$(zaehle $k "$rest")" -ge 1 ] || meld="$meld '$rest' fehlt in $k;" ;;
@@ -232,10 +241,13 @@ for erw in "$NEGATIV"/*.erwartet; do
                 n=$(zaehle "${k#anzahl-}" "$b"); [ "$n" -eq "$a" ] || meld="$meld '$b' kommt ${n}x vor statt ${a}x in ${k#anzahl-};" ;;
             datei-da)  for e in $a $b; do [ -f "$TMP/w/negativ/$name.$e" ] || meld="$meld .$e fehlt;"; done ;;
             datei-weg) for e in $a $b; do [ ! -f "$TMP/w/negativ/$name.$e" ] || meld="$meld .$e unerwartet vorhanden;"; done ;;
+            obj-ende)  oz=$(grep -av "^[[:space:]]*$" "$TMP/w/negativ/$name.obj" 2>/dev/null | tail -n 1 | tr -d "\r"); [ "$oz" = "$a" ] || meld="$meld letzte Zeile der .obj '$oz' statt '$a';" ;;
             log-da)   grep -aqF -- "$rest" "$TMP/w/negativ/$name.log" 2>/dev/null || meld="$meld '$rest' fehlt in .log;" ;;
             log-weg)  grep -aqF -- "$rest" "$TMP/w/negativ/$name.log" 2>/dev/null && meld="$meld '$rest' unerwartet in .log;" ;;
             dmp-da)   grep -aqF -- "$rest" "$TMP/w/negativ/$name.dmp" 2>/dev/null || meld="$meld '$rest' fehlt in .dmp;" ;;
             dmp-weg)  grep -aqF -- "$rest" "$TMP/w/negativ/$name.dmp" 2>/dev/null && meld="$meld '$rest' unerwartet in .dmp;" ;;
+            qlst-da)  grep -aqF -- "$raw" "$TMP/w/negativ/$name.qlst" 2>/dev/null || meld="$meld '$raw' fehlt in .qlst;" ;;
+            qlst-weg) grep -aqF -- "$raw" "$TMP/w/negativ/$name.qlst" 2>/dev/null && meld="$meld '$raw' unerwartet in .qlst;" ;;
             escape-da)  cat "$TMP/w/negativ/$name.stdout" "$TMP/w/negativ/$name.stderr" | grep -aq $'\033' || meld="$meld kein ESC-Zeichen;" ;;
             escape-weg) cat "$TMP/w/negativ/$name.stdout" "$TMP/w/negativ/$name.stderr" | grep -aq $'\033' && meld="$meld ESC-Zeichen vorhanden;" ;;
         esac

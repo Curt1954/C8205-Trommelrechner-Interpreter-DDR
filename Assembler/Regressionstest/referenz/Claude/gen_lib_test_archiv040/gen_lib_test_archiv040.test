@@ -633,7 +633,7 @@ Trommeldatei:
 1164: 00000000011 # k_11: dw 011 ; Konstante 9
 1165: 00000040000 # k_40000: dw 040000 ; Konstante 16384
 Tastenfolge:
-H G R
+H SW=1 G R
 Prüfungen:
 BZ=0626 US=1
 0734: 36024713563   # l1

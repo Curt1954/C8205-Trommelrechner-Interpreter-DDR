@@ -1,0 +1,4 @@
+rc 16
+stderr makro_vpl_nix.asm:6: Fehler: M1 Variable nix ist nicht definiert ($SET fehlt)
+datei-weg obj mqo test
+escape-weg

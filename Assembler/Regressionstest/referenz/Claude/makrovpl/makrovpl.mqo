@@ -1,0 +1,57 @@
+        000     haupt   ; Zelle 0000: Sprung zum Hauptprogramm
+        dw      66      ; 66
+        dw      777     ; 777
+        dw      66      ; Laenge des Textes ab = 2, also Parameter 2: 66
+        dw      66      ; Text 2 gilt als Zahl 2: 66
+        dw      66      ; Feldelement a(1) = 2: 66
+        dw      66      ; Feldindex aus der Variablen i: a(1) = 2: 66
+        dw      5       ; DEFINED(i) = 1: 5
+        dw      66      ; 66
+        dw      777     ; MDEFINED(OP) = 1 (OP ist das aufgerufene Makro): Parameter 3: 777
+        dw      2       ; Parameter 2 = 66: 2 Zeichen
+        dw      3       ; Parameter 3 = 777: 3 Zeichen
+        dw      2       ; Text 2: Parameter 2: 2 Zeichen
+        dw      2       ; Laenge 2: Parameter 2: 2 Zeichen
+        dw      2       ; a(1) = 2: Parameter 2: 2 Zeichen
+        dw      5       ; Kommentar mit 66 und 3; Wert 5
+        dw      67      ; 66 + 1 = 67
+        dw      4       ; 3 + 1 = 4
+        dw      2       ; ELIF mit P: wahr
+        dw      3       ; IF mit LEN: wahr
+        dw      4       ; ELIF mit LEN: wahr
+        dw      1       ; 1 und 2
+        dw      2       ; 1 und 2
+        dw      1       ; 1 und 2
+        dw      2       ; 1 und 2
+        dw      7       
+        dw      7       
+        dw      7       
+        dw      7       
+        dw      7       
+        dw      8       
+        dw      8       
+        dw      8       
+        dw      66      ; 66
+        dw      5       ; 5
+        dw      5       ; Parameter 1: 5
+        dw      66      ; Parametername zwei: 66
+        dw      10      ; zehnter Parameter: 10
+        dw      2       ; Zeichenzahl des zehnten Parameters: 2
+        dw      11      ; elfter Parameter: 11
+        dw      6       ; Operand: Stand an der Stelle, i = 2: Parameter 2 = 6
+        dw      4       
+        dw      4       
+        dw      4       
+        dw      4       
+        dw      4       
+        dw      2       ; LEN(1): 2
+        dw      3       ; LEN(2): 3
+        dw      2       ; ein Name, den es nicht gibt, ergibt 0: LEN(1): 2
+        dw      2       ; MDEFINED(DEFIN) = 1: LEN(1): 2
+        dw      15      ; LEN(3) = 5, plus 10: 15
+        dw      6       ; ELIF mit LEN(DEFINED): wahr
+        dw      5       ; IF mit LEN(DEFINED): wahr
+        dw      7       
+        dw      7       
+haupt:  164     0001    ; Zelle 0067: Diagnoseausgabe (nur im Test)
+        020     0       ; Zelle 0070: Halt

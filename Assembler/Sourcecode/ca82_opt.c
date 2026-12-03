@@ -20,6 +20,9 @@ unsigned int *optAdrVor = NULL;         // Befehlszaehler vor der Zeile (von Pas
 unsigned int *optAdrNach = NULL;        // Befehlszaehler nach der Zeile
 
 #define OPT_ZELLEN 020000
+// Ab OPT_SPERRE (07600, Arbeitsspur und Nullspur) verlegt der Optimierer nie ein Literal hin (Doku 5.1); mit ;#VERSCHIEBEGRENZE (ab 1.04-018) gilt stattdessen
+// optVerschiebegrenze (Vorgabe = OPT_SPERRE). Die Grenze gilt fuer Literale, RELOC-Bloecke und die Makro-Umordnung.
+#define OPT_SPERRE optVerschiebegrenze
 
 // Ist tok an Stelle p ein eigenstaendiger Bezeichner l<4 Ziffern>?
 int optHatLiteralsymbol(const char *s) {
@@ -104,6 +107,7 @@ static int textZellen(const lineElements *e, const char *op, int *zustand) {
     if (strcmp(op, "kat4") == 0) return zaehleKat4(puffer);
     if (strcmp(op, "kat5") == 0) return zaehleKat5(puffer);
     if (strcmp(op, "kat6") == 0) return zaehleKat6(puffer);
+    if (strcmp(op, "katf") == 0) return zaehleKatf(puffer);
     int kbgb;
     if (strcmp(op, "dt") == 0) kbgb = 0;
     else if (strcmp(op, "dto") == 0) kbgb = 1;
@@ -133,7 +137,7 @@ static int blockZellen(const lineElements *z, int eq, int bis, unsigned int *nOu
             n += (unsigned int)w;
         } else if (strcmp(op, "dw") == 0 || strcmp(op, "dwb") == 0 || strcmp(op, "dwh") == 0 || strcmp(op, "dwf") == 0 || strcmp(op, "dwg") == 0 || strcmp(op, "da") == 0 || strcmp(op, "dz") == 0) {
             n++;
-        } else if (strcmp(op, "dt") == 0 || strcmp(op, "dto") == 0 || strcmp(op, "dtm") == 0 || strcmp(op, "kat4") == 0 || strcmp(op, "kat5") == 0 || strcmp(op, "kat6") == 0) {
+        } else if (strcmp(op, "dt") == 0 || strcmp(op, "dto") == 0 || strcmp(op, "dtm") == 0 || strcmp(op, "kat4") == 0 || strcmp(op, "kat5") == 0 || strcmp(op, "kat6") == 0 || strcmp(op, "katf") == 0) {
             n += (unsigned int)textZellen(&z[k], op, zustand);
         } else if (isKeywordMatch(op) == 1) {
             n++;   // Maschinenbefehl
@@ -173,8 +177,9 @@ static void blockVerschieben(void) {
         i = bis;   // hinter dem Block weitersuchen
         if (eq < 0) continue;
         int gruppe = 0;
-        if (strcmp(z[eq].sp2, "equ100") == 0 && z[eq].sp3[0] == '*') gruppe = 1;
-        else if (strcmp(z[eq].sp2, "equ40") == 0 && z[eq].sp3[0] == '*') gruppe = 2;
+        // ab 1.04-017: bei RELOC-ALL gilt equ100/equ40 auch mit Werteausdruck als Ausrichtung (Wert entfaellt, der Block wird immer verschoben)
+        if (strcmp(z[eq].sp2, "equ100") == 0 && (z[eq].sp3[0] == '*' || (reloc == 2 && z[eq].sp3[0] != '\0'))) gruppe = 1;
+        else if (strcmp(z[eq].sp2, "equ40") == 0 && (z[eq].sp3[0] == '*' || (reloc == 2 && z[eq].sp3[0] != '\0'))) gruppe = 2;
         if (gruppe != 0) {
             if (markeVorEqu || isValidLabel(z[i0].sp1)) continue;   // Marke auf begin oder vor der equ-Zeile: Fehler aus Pass 2, kein Verschieben
         } else if (reloc == 2) {
@@ -217,13 +222,18 @@ static void blockVerschieben(void) {
     }
 
     // Anfaenge: Gruppe 1 in Quelltextreihenfolge nach unten ab 07600, danach Gruppe 2 darunter (F10)
-    unsigned int oben = 07600;
+    // Obergrenze: 07600 oder ;#VERSCHIEBEGRENZE (ab 1.04-018). Ist sie nicht ausgerichtet, rundet der Anfang auf das Raster ab; die Luecke
+    // hinter dem Block (n bis r) endet an der Grenze, die beim Setzen des Blocks galt.
+    unsigned int oben = optVerschiebegrenze;
     for (int g = 1; g <= 2; g++) {
+        unsigned int raster = (g == 1) ? 0100u : 040u;
         for (int k = 0; k < nb; k++) {
             if (b[k].gruppe != g) continue;
-            if (b[k].r > oben) { z[b[k].von].verlegt = 4; free(b); return; }   // Anfang kleiner als 0: nichts verschieben, Pass 2 meldet es
-            oben -= b[k].r;
-            b[k].start = oben;
+            if (b[k].n > oben) { z[b[k].von].verlegt = 4; free(b); return; }   // Anfang kleiner als 0: nichts verschieben, Pass 2 meldet es
+            unsigned int start = (oben - b[k].n) / raster * raster;
+            if (start + b[k].r > oben) b[k].r = oben - start;   // Luecke endet an der Grenze (nur bei nicht ausgerichteter Grenze)
+            b[k].start = start;
+            oben = start;
         }
     }
     // Gruppe 4 (RELOC-ALL ohne equ, ab 1.03-011): ohne Ausrichtung, groesster Block zuerst (bei Gleichstand der erste im Quelltext).
@@ -282,13 +292,14 @@ static void blockVerschieben(void) {
             for (int j = b[k].von; j <= b[k].bis; j++) {
                 neu[m] = z[j];
                 if (j == b[k].eq) {
-                    char alt[16], altKomm[160];
+                    char alt[16], altKomm[160], altOp[48];
                     snprintfGekuerzt(alt, sizeof(alt), "%s", z[j].sp2);
+                    snprintfGekuerzt(altOp, sizeof(altOp), "%s", z[j].sp3);
                     snprintfGekuerzt(altKomm, sizeof(altKomm), "%s", z[j].sp4);
                     strcpy(neu[m].sp2, "equ");
                     snprintf(neu[m].sp3, sizeof(neu[m].sp3), "0%o", b[k].start);
-                    if (altKomm[0] == ';') snprintf(neu[m].sp4, sizeof(neu[m].sp4), "; vorher %s *   %s", alt, altKomm + 1);
-                    else snprintf(neu[m].sp4, sizeof(neu[m].sp4), "; vorher %s *", alt);
+                    if (altKomm[0] == ';') snprintf(neu[m].sp4, sizeof(neu[m].sp4), "; vorher %s %s   %s", alt, altOp, altKomm + 1);
+                    else snprintf(neu[m].sp4, sizeof(neu[m].sp4), "; vorher %s %s", alt, altOp);
                     neu[m].verlegt = g;
                 }
                 m++;
@@ -575,7 +586,8 @@ static void makroUmordnen(char *logName, char *symName, long logGroesse, const l
         if (echt == cur) break;
         cur = echt;
     }
-    int uebernehmen = !fehler && makroEndAdresse() < e0;
+    unsigned int eNeu = makroEndAdresse();
+    int uebernehmen = !fehler && eNeu < e0 && eNeu <= optVerschiebegrenze;   // ab 1.04-018: die verlegten Rumpfbloecke duerfen die Verschiebegrenze nicht ueberschreiten
     if (!uebernehmen) {
         memcpy(lineAsmAufgeloestTemp, orig, sizeof(lineElements) * (size_t)n);
         if (logGroesse >= 0 && truncate(logName, logGroesse) != 0) { }
@@ -644,8 +656,8 @@ static int optimiereZeilen(int **erwartetOut, int *neuAnzahlOut) {
         if (strcmp(z[i].sp2, "begin") == 0) imBlock = 1;
         else if (strcmp(z[i].sp2, "bend") == 0) imBlock = 0;
         if (imBlock || !istSprungOp(z[i].sp2, z[i].sp3)) continue;
-        if (optAdrNach[i] > optAdrVor[i] && optAdrNach[i] - optAdrVor[i] <= 077) {
-            sp[ns].equIdx = i; sp[ns].a = optAdrVor[i]; sp[ns].n = optAdrNach[i]; sp[ns].next = sp[ns].a; sp[ns].luecke = 0; ns++;
+        if (optAdrNach[i] > optAdrVor[i] && optAdrNach[i] - optAdrVor[i] <= 077 && optAdrVor[i] < OPT_SPERRE) {
+            sp[ns].equIdx = i; sp[ns].a = optAdrVor[i]; sp[ns].n = optAdrNach[i] > OPT_SPERRE ? OPT_SPERRE : optAdrNach[i]; sp[ns].next = sp[ns].a; sp[ns].luecke = 0; ns++;
         }
     }
     qsort(sp, (size_t)ns, sizeof(Sprung), vergleicheSprung);
@@ -655,7 +667,7 @@ static int optimiereZeilen(int **erwartetOut, int *neuAnzahlOut) {
     for (int k = 0; k < optBlockAnzahl; k++) {
         if (!optBloecke[k].fill) continue;
         unsigned int von = optBloecke[k].start + optBloecke[k].n, bis = von, grenze = optBloecke[k].start + optBloecke[k].r;
-        if (grenze > OPT_ZELLEN) grenze = OPT_ZELLEN;
+        if (grenze > OPT_SPERRE) grenze = OPT_SPERRE;
         while (bis < grenze && !belegt[bis]) bis++;
         if (bis <= von) continue;
         sp[ns].equIdx = optBloecke[k].bendIdx; sp[ns].a = von; sp[ns].n = bis; sp[ns].next = von; sp[ns].luecke = 1; ns++;

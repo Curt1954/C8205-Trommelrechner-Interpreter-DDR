@@ -1,6 +1,6 @@
 # C 8205 – Simulation eines DDR-Kleinrechners von 1968
 
-Version: 0.95-014
+Version: 0.95-019
 
 **Deutsch** | [English](README.en.md)
 
@@ -51,7 +51,7 @@ sich Läufe als Regressionstests wiederholen.
 | `aufgabe` | Arbeitsstand für KI-Sitzungen (Datei ohne Endung): Stand mit Datum und offene Probleme, wird nach jedem Arbeitsschritt nachgeführt; eine leere Datei ist gewollt |
 | `ton/` | Klänge (`sw_toene/`, `toene_rechner_stanzer/`, `pult_toene/` Tastengeräusche des Pults, Netzgeräusche), Testrahmen `sw_ton.py`, `SW_Ton_Beschreibung.md` |
 | `Hilfsprogramme/` | `c8205_lochstreifen_anzeige.py` (virtuellen Lochstreifen als Klartext in einem Fenster ausschreiben), `c8205_lochstreifen_eingabe.py` (virtuellen Lochstreifen aus Tastatureingaben erzeugen), `c8205_lochstreifen_umwandlung.py` (Textdatei in binär kodierten R300-Lochstreifen umwandeln und zurück) |
-| `testscripte/` | Testskripte; jedes wechselt selbst ins Projektverzeichnis und darf von überall gestartet werden: `compute_all_tests.sh` (alle Testdefinitionen in `Tests/`), `c8205_bis_test.sh` (Tests künftiger BIS-Bausteine: lädt zuerst das Minimalprogramm `Tests/pj2-bis_minimalprogramm_v6.test` mit `--LOADONLY`, dann die angegebene Testdatei; die Tests des Minimalprogramms selbst, `Tests/pj2-bis_v6_*.test`, tragen ihr Abbild und laufen über `compute_all_tests.sh`), `c8205_befehlssweep.py` (Vollständigkeitstest über alle 512 Operationscodes; Aufruf aus dem Projektordner mit `--interp c8205_interp.py` bzw. aus `testscripte/` mit `--interp ../c8205_interp.py`), `erzeuge_leere_trommel.py` (erzeugt die leere Trommeldatei `Trommel/trommel.txt`, setzt auch eine benutzte Trommel zurück), `grafik_alle_tests.sh` und `grafik_stufe4_tests.py` (Prüfungen des Modus GRAFIK), `gen_alle_tests.sh` (alle Python-Generatoren der Assemblerprogramme) |
+| `testscripte/` | Testskripte; jedes wechselt selbst ins Projektverzeichnis und darf von überall gestartet werden: `compute_all_tests.sh` (alle Testdefinitionen in `Tests/`), `c8205_bis_test.sh` (Tests künftiger BIS-Bausteine: bereitet die Trommel wie am Gerät vor (KEP laden, BIS-Minimalprogramm über das KEP von Leser 2 lesen, `bis_ueber_kep_laden.sh`), dann die angegebene Testdatei; die Tests des BIS-Minimalprogramms selbst liegen unter `Assembler/Claude/BIS-Minimalprogramm/`), `c8205_befehlssweep.py` (Vollständigkeitstest über alle 512 Operationscodes; Aufruf aus dem Projektordner mit `--interp c8205_interp.py` bzw. aus `testscripte/` mit `--interp ../c8205_interp.py`), `erzeuge_leere_trommel.py` (erzeugt die leere Trommeldatei `Trommel/trommel.txt`, setzt auch eine benutzte Trommel zurück), `grafik_alle_tests.sh` und `grafik_stufe4_tests.py` (Prüfungen des Modus GRAFIK), `gen_alle_tests.sh` (alle Python-Generatoren der Assemblerprogramme) |
 | `pult/` | Bilder und Manifest des Bedienpult-Fensters (Modus GRAFIK) |
 | `make_pdf.sh`, `make_all_pdf.sh` | Aufrufhilfen zum Erzeugen der PDFs (Skripte in den Ordnern `pdf-layout-scripte/`) |
 | `markdown-dateien/` | Regelwerk und Projektbeschreibung (.md); der Interpreter liest den Knotengraphen von hier |
@@ -63,7 +63,6 @@ sich Läufe als Regressionstests wiederholen.
 | `virtuelle_Geraete/` | Virtuelle Geräte des GRAFIK-Interpreters (`Leser1/`, `Leser2/`, `Stanzer1/`) |
 | `Lochstreifen/` | Fertige Lochstreifen- und Ladedateien, nach Format geordnet (`im_KEP-Format/`, `im_BIS-Format/`, `das_KEP_im_TEST-Format/`, `Datenformat/`) |
 | `Trommel/` | Die Trommeldatei `trommel.txt`, gemeinsam für beide Interpreter |
-| `Testausfuehrungen/` | Test ausführen und Tests überblicken: `testwahl.sh` (Test aus der Liste wählen und ausführen), `kep_test.sh`, `interpreter_test.sh` und `bis_test.sh` (Vorführläufe mit KEP, TEST-Interpreter und BIS); dazu die Übersichtstabelle aller Tests (`test_tabelle.py` erzeugt `.csv`, `.md`, `.xlsx`; `test_tabelle_csv_anzeigen.sh` öffnet sie in LibreOffice Calc) |
 | `Bausteininterpretiersystem BIS/` | Teilprojekt BIS (derzeit nur Dokumentation) |
 | `Assembler/` | Assembler `c82ass` mit Quellcode, Linux-Binary, Beispielen und Dokumentation |
 
@@ -84,6 +83,7 @@ C8205/
 ├── Hilfsprogramme/                 Lochstreifen-Hilfsprogramme
 ├── testscripte/                    Testskripte (compute_all_tests.sh, BIS-Tests, GRAFIK-Prüfungen,
 │                                   erzeuge_leere_trommel.py)
+├── optimierungsscripte/            Werkzeuge zur Laufzeitoptimierung von Trommelprogrammen (README.md dort)
 ├── make_pdf.sh, make_all_pdf.sh    PDF-Erzeugung
 ├── c8205_zip_packen.sh             Gesamt-Zip "C8205 Simulator V.M.P.zip" packen (mit den Sub-Zips Test-Protokolle.zip und Regressionstest.zip); mit `--claude` die schlanke Variante ohne PDFs, Klänge und Pult-Bilder
 ├── lieferung_packen.sh             Lieferung (Checkpoint) als Zip mit Projektpfaden packen (für KI-Sitzungen)
@@ -92,7 +92,6 @@ C8205/
 ├── Tests/                          Testaufträge (.txt oder .test)
 ├── Test-Ergebnisvergleiche/        Soll-Dateien der Dateiprüfungen
 ├── Test-Protokolle/                Protokolle der Läufe (.log); im Gesamt-Zip nur als Test-Protokolle.zip (im Projektstamm entpacken, wird sonst vom Interpreter neu angelegt)
-├── Testausfuehrungen/              Testausführung (testwahl.sh u. a.) und Übersichtstabelle aller Tests (test_tabelle.py)
 ├── Bausteininterpretiersystem BIS/ Teilprojekt BIS (derzeit nur Dokumentation)
 ├── Lochstreifen/                   fertige Lochstreifen- und Ladedateien, nach Format geordnet
 ├── Trommel/                        Trommeldatei trommel.txt (gemeinsam für TEST und GRAFIK)
@@ -264,9 +263,7 @@ können deshalb einen älteren Stand haben (der Stand steht im Dokument). Maßge
 | `C8205-Kodetabellen_A4.pdf` | Zeichenkodetabelle (R 300-Lochstreifenkode) |
 | `C8205-Einstieg_fuer_Neueinsteiger_A4.pdf` | Orientierung für neue Leser: Inhalt des Projekts, Lesereihenfolge |
 | `C8205-Lochstreifen-Hilfsprogramme_A4.pdf` | Die Lochstreifen-Hilfsprogramme in `Hilfsprogramme/` |
-| `C8205-Projektstruktur_A4.pdf` | Verzeichnisstruktur des Gesamtprojekts |
 | `C8205-PDF_Gestaltungsrichtlinie_A4.pdf` | Gestaltungsrichtlinie für alle PDF-Ausgaben |
-| `Testausfuehrungen/C8205-Testuebersicht_A4.pdf` | Übersicht aller Tests |
 | `Bausteininterpretiersystem BIS/markdown-dateien/C8205-BIS_A4.pdf` | Das Bausteininterpretiersystem BIS |
 | `Assembler/Dokumentation/C8205-Assemblerdokumentation_A4.pdf` | Assembler `c82ass`: Aufruf, Sprache, Makros, Beispiel |
 

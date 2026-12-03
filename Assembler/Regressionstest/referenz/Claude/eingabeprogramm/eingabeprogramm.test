@@ -1,0 +1,43 @@
+Trommeldatei:
+#DOK-0001 Adresseneingabe 1 2 3 4 Punkt über K1: AC und adr_erg = 0000 1234 000
+#SPEI-0001 3000-3006
+#SPEI-0001 3040-3047
+#SPEI-0001 3052-3052
+#SPEI-0001 3073-3073
+#PROT STUFE=2
+#TROMMEL=LEER
+--leser1 Test-virtuelleGeraete/Leser1/eingabeprogramm.txt
+0000: 00004600030 # 030 04600 ; 4600 oder K1 oder LSL1 oder LSS1
+0001: 00003052000 # .JMP zwr ; Zelle 0001: Sprung nach 3052, dort AC löschen und weiter nach 3000
+3000: 00003040014 # eing: 014 ztab ; 3000: ein Zeichen lesen (Tabellenzelle ztab ODER Zeichencode), zum AC addieren, Linksverschiebung
+3001: 00003002004 # 004 schieb ; 3001: Linksverschiebung
+3002: 00003000004 # schieb: 004 eing ; 3002: Linksverschiebung, zurück zum Lesen des nächsten Zeichens
+3003: 00003006240 # fortsetzung: 240 adr_erg ; 3003: eingegebene Adresse nach adr_erg speichern
+3004: 00000001164 # .NOP 0001 ; 3004: Diagnoseausgabe (nur im Test)
+3005: 00000000020 # .STOP 0 ; 3005: unbedingter Stopp
+3040: 00000000000 # ztab: dw 0 ; 3040: Ziffer 0
+3041: 00000000100 # dw 0100 ; 3041: Ziffer 1
+3042: 00000000200 # dw 0200 ; 3042: Ziffer 2
+3043: 00000000300 # dw 0300 ; 3043: Ziffer 3
+3044: 00000000400 # dw 0400 ; 3044: Ziffer 4
+3045: 00000000500 # dw 0500 ; 3045: Ziffer 5
+3046: 00000000600 # dw 0600 ; 3046: Ziffer 6
+3047: 00000000700 # dw 0700 ; 3047: Ziffer 7
+3052: 00003000001 # zwr: 001 eing ; 3052: AC löschen, Sprung zum Programmanfang 3000
+3073: 00003003002 # 002 fortsetzung ; 3073: Rechtsverschiebung (macht die Linksverschiebung der Eingabe rückgängig), weiter nach 3003
+Tastenfolge:
+H G R
+Prüfungen:
+BZ=3006 AC=00001234000 US=1
+0000: 00004600030   # ANWAHL K1 (030 04600)
+0001: 00003052000   # Sprung nach 3052
+3000: 00003040014   # 014 ztab
+3001: 00003002004   # 004 schieb
+3002: 00003000004   # 004 eing
+3003: 00003006240   # 240 adr_erg
+3006: 00001234000   # adr_erg: eingegebene Adresse
+3040: 00000000000   # Ziffer 0
+3041: 00000000100   # Ziffer 1
+3047: 00000000700   # Ziffer 7
+3052: 00003000001   # 001 eing
+3073: 00003003002   # 002 fortsetzung

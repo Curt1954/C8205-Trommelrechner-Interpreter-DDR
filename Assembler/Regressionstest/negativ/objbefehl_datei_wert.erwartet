@@ -1,0 +1,6 @@
+rc 16
+stderr Zeile 2: ;#POSTCOMMAND objbefehl_datei_wert_1.inc, Dateizeile 2: '13a.' ist ungueltig
+stderr Zeile 2: ;#POSTCOMMAND objbefehl_datei_wert_1.inc, Dateizeile 3: '102' ist ungueltig
+anzahl-stderr 2 ist ungueltig
+datei-weg obj mqo test
+escape-weg

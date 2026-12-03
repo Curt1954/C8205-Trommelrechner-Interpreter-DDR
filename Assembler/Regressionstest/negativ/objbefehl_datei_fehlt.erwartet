@@ -1,0 +1,4 @@
+rc 16
+stderr Zeile 2: ;#PRECOMMAND: Datei 'gibt_es_nicht.inc' konnte nicht geoeffnet werden
+datei-weg obj mqo test
+escape-weg

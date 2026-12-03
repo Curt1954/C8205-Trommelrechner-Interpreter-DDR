@@ -150,6 +150,7 @@ int isValueInTable(const char *operand, TableRow outUmschluesselungsTable_p[], i
 void copyAndIncrementLineElementsX(int i, char *buffer) {
     pruefeZeilenfeld(lineCountAsmAufgeloestX);
     lineAsmAufgeloestX[lineCountAsmAufgeloestX].adrValid = 0;
+    lineAsmAufgeloestX[lineCountAsmAufgeloestX].leitKz = zeilenLeitKz;   // Vorsatz x§ (Doku 3.3.22) fuer das Listing
     STRKOPIE(lineAsmAufgeloestX[lineCountAsmAufgeloestX].sp0, buffer);
     STRKOPIE(lineAsmAufgeloestX[lineCountAsmAufgeloestX].sp1, lineAsmAufgeloest[i].sp1);
     // Listing, .dmp und .test zeigen den Namen (.LD), .mqo und .obj den Code (OPSYM, O-21)
@@ -165,6 +166,7 @@ void copyAndIncrementLineElementsSpOnly(int i, char *buffer) {
     (void)i;
     pruefeZeilenfeld(lineCountAsmAufgeloestX);
     lineAsmAufgeloestX[lineCountAsmAufgeloestX].adrValid = 0;
+    lineAsmAufgeloestX[lineCountAsmAufgeloestX].leitKz = 0;
     STRKOPIE(lineAsmAufgeloestX[lineCountAsmAufgeloestX].sp0, buffer);
     STRKOPIE(lineAsmAufgeloestX[lineCountAsmAufgeloestX].sp1, "; ");
     STRKOPIE(lineAsmAufgeloestX[lineCountAsmAufgeloestX].sp2, "");
@@ -252,15 +254,16 @@ static void absprZeile(FILE *f, const char *p) {
     }   // sonst (Nullwort "0"): wie K1=00
     for (; *p && n < sizeof(rest) - 1; p++) if (*p != ' ') rest[n++] = *p;
     rest[n] = '\0';
-    if (strcmp(kz, "01") == 0 && leitadresseKennzeichen >= 2 && leitadresseKennzeichen <= 9) {
-        absprAnzahl0209++;                             // K1=02..09 (Pragma LEITADRESSE): wird nicht umgesetzt
+    int eff = zeilenLeitKz ? zeilenLeitKz : leitadresseKennzeichen;   // Vorsatz x§ der Zeile geht vor dem Pragma (Doku 3.3.22)
+    if (strcmp(kz, "01") == 0 && eff >= 2 && eff <= 9) {
+        absprAnzahl0209++;                             // K1=02..09 (Pragma LEITADRESSE; Vorsatz x§ ist mit --ABSPR ein Fehler): wird nicht umgesetzt
         return;
     }
     if (strcmp(kz, "21") == 0) return;                 // Hauptleitadresse: entfaellt
     if (strcmp(kz, "20") == 0) {
         absprBasis = strtoul(rest, NULL, 8);
         absprLeitbefehl(f, absprBasis);
-    } else if (strcmp(kz, "01") == 0 && leitadresseKennzeichen == 1) {   // Pragma LEITADRESSE hat Vorrang: nur noch echte 01
+    } else if (strcmp(kz, "01") == 0 && eff == 1) {   // Pragma LEITADRESSE und Vorsatz x§ haben Vorrang: nur noch echte 01
         absprAnzahl01++;
         absprWortGezaehlt();
         unsigned long z = strtoul(rest, NULL, 8);       // aaaa ooo
@@ -291,10 +294,29 @@ void schreibeLochbilder(FILE *f, const char *text) {
     for (; *text; text++) schreibeLochbild(f, *text);
 }
 
+// Doppelte Adressmarken (Kennzeichen 20) hintereinander ohne Wort dazwischen sind ueberfluessig (zum Beispiel a: equ * und b: equ *):
+// Die erste wird geschrieben, jede weitere mit derselben Adresse entfaellt im Objektcode (Listing und .dmp bleiben unveraendert).
+static int letzteMarkeAdr = -1;       // Adresse der zuletzt geschriebenen Adressmarke, -1 = die letzte Objektzeile war keine Adressmarke
+
+void objMarkeRuecksetzen(void) { letzteMarkeAdr = -1; }
+
 void schreibeObjZeile(FILE *objFile, const char *zeile) {
     const char *p = zeile;
-    objWortAnzahl++;
     while (*p == ' ') p++;
+    if (!absprAktiv) {
+        if (p[0] == '2' && p[1] == '0' && p[2] == ' ') {
+            const char *a = p + 2;
+            while (*a == ' ') a++;
+            while (*a >= '0' && *a <= '7') a++;  // erstes Feld "0000" überspringen
+            while (*a == ' ') a++;
+            long adr = strtol(a, NULL, 8);       // zweites Feld: die Adresse
+            if (adr == letzteMarkeAdr) return;   // gleiche Marke direkt nach der vorigen: entfaellt
+            letzteMarkeAdr = (int)adr;
+        } else {
+            letzteMarkeAdr = -1;
+        }
+    }
+    objWortAnzahl++;
 
     // Adreßspalte "<oktalzahl>:" samt folgenden Leerzeichen ueberspringen
     const char *q = p;
@@ -304,6 +326,8 @@ void schreibeObjZeile(FILE *objFile, const char *zeile) {
         while (*p == ' ') p++;
     }
 
+    if (zeilenLeitKz && p[0] == '0' && p[1] == '1' && (p[2] == ' ' || p[2] == '\0')) zeilenLeitKzGenutzt = 1;   // Vorsatz x§ der Zeile hat ein 01-Wort getroffen
+
     if (absprAktiv) { absprZeile(objFile, p); return; }
 
     // Objektzeile ohne Leerzeichen (danach binaer codiert): ein Zwischenraum (ZR) wuerde beim Lesen durch die Eingabe mit Kennzeichen das gerade
@@ -311,7 +335,7 @@ void schreibeObjZeile(FILE *objFile, const char *zeile) {
     char kompakt[256];
     size_t n = 0;
     if (p[0] == '0' && p[1] == '1' && (p[2] == ' ' || p[2] == '\0')) {
-        snprintf(kompakt, sizeof(kompakt), "%02d", leitadresseKennzeichen);
+        snprintf(kompakt, sizeof(kompakt), "%02d", zeilenLeitKz ? zeilenLeitKz : leitadresseKennzeichen);   // Vorsatz x§ geht vor dem Pragma
         n = strlen(kompakt);
         p += 2;
     }
@@ -746,19 +770,34 @@ int zaehleKat6(const char operand[]) {
     return (int)((kat6Zerlegen(text, n, NULL, &fehlerPos, &fehlerDollar) + 4) / 5);
 }
 
-void erzeugenKat6(const char operand[], FILE *machineCodeFile, FILE *hilfsFile, const char *line, int iii) {
+// katf (Doku 3.3.21): FIPS-Text mit denselben 6-Bit-Codes wie kat6, aber erstes Zeichen links (z3 bis z8), danach
+// die Schluesselnummer 77 als Ende, Rest 00; bei vollem letzten Wort folgt ein Wort 07700000000. Zellen: n / 5 + 1.
+#define KATF_ENDE 077
+
+int zaehleKatf(const char operand[]) {
+    size_t n;
+    int fehlerPos, fehlerDollar;
+    const char *text = kat4Text(operand, &n);
+    return (int)(kat6Zerlegen(text, n, NULL, &fehlerPos, &fehlerDollar) / 5 + 1);
+}
+
+// Gemeinsamer Teil von kat6 (fips = 0) und katf (fips = 1): Pruefung, Warnung KB/GB, Ausgabe der Woerter.
+static void erzeugenKat6oderF(const char operand[], FILE *machineCodeFile, FILE *hilfsFile, const char *line, int iii, int fips) {
+    const char *name = fips ? "katf" : "kat6";
     size_t n;
     const char *text = kat4Text(operand, &n);
     int codes[1024];
     int fehlerPos, fehlerDollar;
     int ersteAusgabe = 1;
+    char schl0[64];
 
     if (n >= sizeof(codes) / sizeof(codes[0])) n = sizeof(codes) / sizeof(codes[0]) - 1;
 
     if (n == 0) {
         is_error3 = 1;
         printHell = 1;
-        if (fehlerZaehleUndPruefe("kat6 ohne Text")) PRINT_FEHLER("%s", "kat6 ohne Text: der Operand ist leer.");
+        snprintf(schl0, sizeof(schl0), "%s ohne Text", name);
+        if (fehlerZaehleUndPruefe(schl0)) PRINT_FEHLER("%s ohne Text: der Operand ist leer.", name);
         return;
     }
 
@@ -768,11 +807,11 @@ void erzeugenKat6(const char operand[], FILE *machineCodeFile, FILE *hilfsFile, 
         printHell = 1;
         char schl[64];
         if (fehlerDollar) {
-            snprintf(schl, sizeof(schl), "kat6 $ ohne Markenname, Position %i", fehlerPos);
-            if (fehlerZaehleUndPruefe(schl)) PRINT_FEHLER("kat6 Operand enthält $ ohne gültigen Markennamen ($wrzl, $inkb, $ingb) an Position: %i.", fehlerPos);
+            snprintf(schl, sizeof(schl), "%s $ ohne Markenname, Position %i", name, fehlerPos);
+            if (fehlerZaehleUndPruefe(schl)) PRINT_FEHLER("%s Operand enthält $ ohne gültigen Markennamen ($wrzl, $inkb, $ingb) an Position: %i.", name, fehlerPos);
         } else {
-            snprintf(schl, sizeof(schl), "kat6 Operand unzulässig, Position %i", fehlerPos);
-            if (fehlerZaehleUndPruefe(schl)) PRINT_FEHLER("kat6 Operand enthält unzulässige Zeichen an Position: %i.", fehlerPos);
+            snprintf(schl, sizeof(schl), "%s Operand unzulässig, Position %i", name, fehlerPos);
+            if (fehlerZaehleUndPruefe(schl)) PRINT_FEHLER("%s Operand enthält unzulässige Zeichen an Position: %i.", name, fehlerPos);
         }
         return;
     }
@@ -795,15 +834,31 @@ void erzeugenKat6(const char operand[], FILE *machineCodeFile, FILE *hilfsFile, 
                 char c = text[i];
                 if (zustand == 1 && (isdigit((unsigned char)c) || c == '.' || c == ',' || c == '-' || c == ':' || c == '+'
                                      || c == '/' || c == '%' || c == '`')) {
-                    snprintf(text_w, sizeof(text_w), "kat6: Zeichen '%c' an Position %i erscheint im Zustand GB (nach $ingb) als anderes Zeichen.", c, (int)i);
+                    snprintf(text_w, sizeof(text_w), "%s: Zeichen '%c' an Position %i erscheint im Zustand GB (nach $ingb) als anderes Zeichen.", name, c, (int)i);
                     meldeWarnungOrt(lineAsmAufgeloest[iii].srcLine, text_w);
                 } else if (zustand == 0 && c == '=') {
-                    snprintf(text_w, sizeof(text_w), "kat6: Zeichen '=' an Position %i erscheint im Zustand KB (nach $inkb) als '+'.", (int)i);
+                    snprintf(text_w, sizeof(text_w), "%s: Zeichen '=' an Position %i erscheint im Zustand KB (nach $inkb) als '+'.", name, (int)i);
                     meldeWarnungOrt(lineAsmAufgeloest[iii].srcLine, text_w);
                 }
             }
             i += laenge;
         }
+    }
+
+    if (fips) {
+        size_t woerter = zeichen / 5 + 1;                     // letztes Wort enthaelt 77; voll belegtes letztes Wort: zusaetzliches Wort
+        for (size_t w = 0; w < woerter; w++) {
+            unsigned long long wert = 0;
+            for (size_t k = 0; k < 5; k++) {                  // k = 0 links (z3 bis z8) ... k = 4 rechts (z27 bis z32)
+                size_t pos = w * 5 + k;
+                int code = (pos < zeichen) ? codes[pos] : (pos == zeichen ? KATF_ENDE : 0);
+                wert |= (unsigned long long)code << (6 * (4 - k));
+            }
+            char buffer[40];
+            snprintf(buffer, sizeof(buffer), "      00 %011llo", wert);
+            katAusgabeWort(machineCodeFile, hilfsFile, line, iii, buffer, &ersteAusgabe);
+        }
+        return;
     }
 
     size_t woerter = (zeichen + 4) / 5;
@@ -820,6 +875,15 @@ void erzeugenKat6(const char operand[], FILE *machineCodeFile, FILE *hilfsFile, 
         snprintf(buffer, sizeof(buffer), "      00 %011llo", wert);
         katAusgabeWort(machineCodeFile, hilfsFile, line, iii, buffer, &ersteAusgabe);
     }
+}
+
+
+void erzeugenKat6(const char operand[], FILE *machineCodeFile, FILE *hilfsFile, const char *line, int iii) {
+    erzeugenKat6oderF(operand, machineCodeFile, hilfsFile, line, iii, 0);
+}
+
+void erzeugenKatf(const char operand[], FILE *machineCodeFile, FILE *hilfsFile, const char *line, int iii) {
+    erzeugenKat6oderF(operand, machineCodeFile, hilfsFile, line, iii, 1);
 }
 
 // ---------

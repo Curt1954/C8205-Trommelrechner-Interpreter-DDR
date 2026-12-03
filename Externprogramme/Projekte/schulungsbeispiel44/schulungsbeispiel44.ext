@@ -1,0 +1,32 @@
+; C 8205   Schulungsbeispiel 44   Blatt 1
+; Befehlsliste
+; Betrag eines Vektors (UP)  |K| = Wurzel aus Summe k_i^2, i = 1 bis n
+; Bereitzustellen vom Hauptprogramm: Zelle 0001 = a° (Adresse der ersten Komponente k_i), Zelle 0002 = n° - 1°
+; (Anzahl der Komponenten, oktal). Ergebnis im Akkumulator. Das UP ist relativ zu adressieren.
+; Benoetigt die Bausteine B 5.1 (Gleitkommaaddition/-subtraktion) und B 5.2 (Gleitkommamultiplikation)
+; sowie das UP Quadratwurzel (Aufruf in 0022; das Quadrat des Betrages steht dabei in R1).
+;
+;                                    ; <AC>      Bemerkungen
+;
+0000  01 3 000.
+0001  0.                             ;           Parameterzellen (werden vom HP gefüllt)
+0002  0.
+0003  01 23 240.                     ;           Sicherung Rücksprung
+0004  00 7776 241.                   ; 0         Σ := 0; i := 0
+0005  01 1 210.
+0006  01 24 240.                     ;           i := i + 1
+0007  00 0 251.                      ; k_i       Lesebef. f. d. Komp. k_i
+0010  00 7773 240.                   ;           <R1> := k_i
+0011  00 7774 240.                   ;           <R3> := k_i
+0012  00 7547 025.                   ;           <R1> := k_i^2
+0013  00 7553 025.                   ;           <R1> := Σ + k_i^2
+0014  00 7776 240.                   ;           <R2> := Σ + k_i^2
+0015  01 24 211.
+0016  01 25 210.
+0017  01 1 220.
+0020  01 2 330.
+0021  01 5 140.                      ;           P (i <= n)
+0022  02 0 025.                      ; |K|       UP Quadratwurzel
+0023  0.                             ;           Rücksprung
+0024  0.
+0025  00 1 000.

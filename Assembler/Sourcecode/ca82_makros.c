@@ -1,4 +1,4 @@
-// ca82_makros.c - Version 1.03-009 (siehe ca82_version.h)
+// ca82_makros.c - Version 1.04-019 (siehe ca82_version.h)
 // Makrodatei und Quelltextmakros einlesen, Makros aufloesen ($IF/$PR/$WDHL/$SPRUNG).
 #include "ca82_typen.h"
 #include "ca82_makros.h"
@@ -912,7 +912,7 @@ static int makroSymbolZellen(const char *name, int tiefe, long *zellen, char *gr
         snprintf(grund, gg, "Symbol \"%.32s\": %.4s belegt eine Zellenzahl, die vom Zustand KB/GB abhängt", name, op);
         return 1;
     }
-    if (strcmp(op, "kat4") == 0 || strcmp(op, "kat6") == 0) {
+    if (strcmp(op, "kat4") == 0 || strcmp(op, "kat6") == 0 || strcmp(op, "katf") == 0) {
         snprintf(grund, gg, "Symbol \"%.32s\": %.4s belegt eine Zellenzahl, die vom Text abhängt", name, op);
         return 1;
     }
@@ -991,7 +991,7 @@ static int makroBlockZellen(const char *von, const char *bis, long *zellen, char
         else if (strlen(op) == 3 && op[0] >= '0' && op[0] <= '7' && op[1] >= '0' && op[1] <= '7' && op[2] >= '0' && op[2] <= '7') n = 1;
         else if (op[0] == '.') n = 1;   // markierter Name fuer einen Operationscode (3.3.17)
         else if (strcmp(op, "dt") == 0 || strcmp(op, "dto") == 0 || strcmp(op, "dtm") == 0) warum = "belegt eine Zellenzahl, die vom Zustand KB/GB abhängt";
-        else if (strcmp(op, "kat4") == 0 || strcmp(op, "kat6") == 0) warum = "belegt eine Zellenzahl, die vom Text abhängt";
+        else if (strcmp(op, "kat4") == 0 || strcmp(op, "kat6") == 0 || strcmp(op, "katf") == 0) warum = "belegt eine Zellenzahl, die vom Text abhängt";
         else if (strcmp(op, "equ") == 0 || strcmp(op, "equ10") == 0 || strcmp(op, "equ40") == 0 || strcmp(op, "equ100") == 0 || strcmp(op, "spa") == 0 ||
                  strcmp(op, "start") == 0 || strcmp(op, "end") == 0 || strcmp(op, "begin") == 0 || strcmp(op, "bend") == 0) warum = "setzt oder verschiebt den Befehlszähler, ein Abstand ist so nicht bestimmbar";
         else if (macroSuche(op) >= 0) warum = "ist ein Makroaufruf, die Zellenzahl steht erst nach dem Auflösen fest";
@@ -4418,7 +4418,7 @@ static lineElements *makroFehlerAnhaengen(lineElements *result, int *lineCount, 
     return result;
 }
 
-// !$wdhl und !$wdhl_adr_e: jede Wiederholungsanweisung des Makros wird in eine Befehlszeile aufgeloest (Doku 4.16).
+// !$wdhl und !$wdhl_adr_e: jede Wiederholungsanweisung des Makros wird in eine Befehlszeile aufgeloest.
 //   !$wdhl <Loeschen> <Resultat> <Operation> <Anzahl> <Adresse>   fuenf Operanden auf der Zeile (c82ass ab 1.00-059)
 //   !$wdhl <Adresse>                                               alte Form: Loeschen, Resultat, Operation und Anzahl kommen aus $1 bis $4 des Makros
 //   !$wdhl_adr_e <Anzahl> <Nullspur>                               Linksverschiebung ueber die Nullspur (Befehl 644)
@@ -6186,6 +6186,62 @@ int ladeMakroLokalSchalter(void) {
     return fehler;
 }
 
+// Anweisung ;#VERSCHIEBEGRENZE=<oktal> im Quelltext (ab c82ass 1.04-018, Doku 3.3.16): obere Grenze (exklusiv), unter der der Optimierer die
+// Bloecke mit begin RELOC-EQU / RELOC-ALL stapelt (Vorgabe 07600). Beispiel ;#VERSCHIEBEGRENZE=07540: der oberste Block endet spaetestens bei 07537.
+// Gilt auch fuer Literale und die Makro-Umordnung (ab 1.04-019). Wert: Oktalziffern, 0100 bis 07600. Darf nur einmal vorkommen (Hauptdatei und $INCLUDE-Dateien). Ohne RELOC-Bloecke und mit --no-opt ohne Wirkung.
+// Muss vor dem Optimierer laufen (Pass 0). Rueckgabe: Anzahl der Fehler (Meldungen sind schon ausgegeben).
+unsigned int optVerschiebegrenze = VERSCHIEBEGRENZE_VORGABE;
+int ladeVerschiebegrenze(void) {
+    static const char marke[] = "#VERSCHIEBEGRENZE";
+    int fehler = 0;
+    int gesehenZeile = 0;
+    optVerschiebegrenze = VERSCHIEBEGRENZE_VORGABE;
+    for (int i = 0; i < lineCountAsm; i++) {
+        const char *p = linesAsm[i].sp1;
+        if (*p != ';') continue;
+        p++;
+        while (*p == ' ' || *p == '\t') p++;
+        if (strncmp(p, marke, sizeof(marke) - 1) != 0) continue;
+        p += sizeof(marke) - 1;
+        if (*p != '=' && *p != ' ' && *p != '\t' && *p != '\0' && *p != '\r') continue;   // ;#VERSCHIEBEGRENZEX: kein Pragma
+        if (gesehenZeile != 0) {
+            PRINT_FEHLER("Zeile %s: ;#VERSCHIEBEGRENZE steht schon in Zeile %s (die Anweisung darf nur einmal vorkommen).", qOrt(linesAsm[i].srcLine), qOrt(gesehenZeile));
+            fehler++;
+            continue;
+        }
+        gesehenZeile = linesAsm[i].srcLine;
+        while (*p == ' ' || *p == '\t') p++;
+        if (*p != '=') {
+            PRINT_FEHLER("Zeile %s: ;#VERSCHIEBEGRENZE ohne '=' (Syntax ;#VERSCHIEBEGRENZE=07540).", qOrt(linesAsm[i].srcLine));
+            fehler++;
+            continue;
+        }
+        p++;
+        while (*p == ' ' || *p == '\t') p++;
+        size_t l = 0;
+        unsigned long w = 0;
+        while (p[l] >= '0' && p[l] <= '7' && l < 8) { w = w * 8 + (unsigned long)(p[l] - '0'); l++; }
+        const char *q = p + l;
+        while (*q == ' ' || *q == '\t' || *q == '\r') q++;
+        if (l == 0 || l >= 8 || (*q != '\0' && *q != ';')) {
+            char rest[80];
+            snprintf(rest, sizeof(rest), "%.60s", p);
+            size_t r = strlen(rest);
+            while (r > 0 && (rest[r - 1] == ' ' || rest[r - 1] == '\t' || rest[r - 1] == '\r')) rest[--r] = '\0';
+            PRINT_FEHLER("Zeile %s: ;#VERSCHIEBEGRENZE=%s ist ungueltig (erwartet wird eine Oktalzahl, z. B. ;#VERSCHIEBEGRENZE=07540).", qOrt(linesAsm[i].srcLine), rest);
+            fehler++;
+            continue;
+        }
+        if (w < 0100ul || w > VERSCHIEBEGRENZE_VORGABE) {
+            PRINT_FEHLER("Zeile %s: ;#VERSCHIEBEGRENZE=0%lo liegt ausserhalb von 0100 bis 07600.", qOrt(linesAsm[i].srcLine), w);
+            fehler++;
+            continue;
+        }
+        optVerschiebegrenze = (unsigned int)w;
+    }
+    return fehler;
+}
+
 // Schalter ;#MAKROUMORDNEN=YES oder =NO im Quelltext (ab c82ass 1.03-007, Doku 5.6): YES = der Optimierer verlegt die Rumpfbloecke von
 // Makros mit $SPEC TYP=M hinter end; NO = nicht. Ohne die Zeile gilt MAKRO_UMORDNEN_VORGABE. Die Zeile darf nur einmal vorkommen, in der
 // Hauptdatei und in $INCLUDE-Dateien; Gross-/Kleinschreibung des Werts ist gleich. Mit --no-opt gibt es ohnehin keine Umordnung.
@@ -6241,15 +6297,119 @@ int ladeMakroUmordnenSchalter(void) {
 // Anweisungen ;#PRECOMMAND=<Wert> und ;#POSTCOMMAND=<Wert> im Quelltext (ab c82ass 1.03-009, Doku 3.1e): Befehlsworte fuer den .obj-Lochstreifen.
 // <Wert> besteht aus den Ziffern 0 bis 9 und Punkten und endet mit einem Punkt (z. B. 212000.). Er wird unveraendert als Lochbilder geschrieben:
 // alle PRECOMMAND in der Reihenfolge des Quelltexts vor das erste Wort, alle POSTCOMMAND hinter das letzte Wort, noch vor das Endekennzeichen "/".
-// Beide duerfen mehrfach vorkommen, in der Hauptdatei und in $INCLUDE-Dateien. Bei --ABSPR (.kep statt .obj) werden sie nicht ausgegeben.
-#define OBJBEF_MAX 64          // hoechstens so viele Anweisungen je Art
+// Beide duerfen mehrfach vorkommen, in der Hauptdatei und in $INCLUDE-Dateien. Mit --ABSPR (.kep statt .obj) nicht erlaubt: Fehler (ab 1.04-005).
+// Dateiform (ab c82ass 1.03-021): ;#PRECOMMAND <Dateiname> (ohne '=') nimmt statt eines Wertes alle Zeilen der Datei, jede Zeile ein <Wert>
+// (leere Zeilen und Zeilen mit ';' am Anfang sind Kommentar, hinter dem Wert darf ein Kommentar mit ';' stehen).
+#define OBJBEF_MAX 1024        // hoechstens so viele Werte je Art (Zeilen der Anweisung und der Dateien zusammen)
 #define OBJBEF_LEN 80          // hoechstens so viele Zeichen je Wert
 static char objPre[OBJBEF_MAX][OBJBEF_LEN + 1];
 static char objPost[OBJBEF_MAX][OBJBEF_LEN + 1];
 static int objPreAnz = 0, objPostAnz = 0;
+static int objPreZeile[OBJBEF_MAX], objPostZeile[OBJBEF_MAX];   // Quelltextzeile der Anweisung (fuer Meldungen bei der Symbolaufloesung)
+static char objPreAus[OBJBEF_MAX][OBJBEF_LEN + 1];              // Wert, wie er in den Streifen kommt (Symbol "..." durch 4 Oktalziffern ersetzt)
+static char objPostAus[OBJBEF_MAX][OBJBEF_LEN + 1];
+
+// Ist der Text (bis Leerraum, ';' oder Zeilenende) ein <Wert>: nur Ziffern und Punkte? (Entscheidet bei ;#PRECOMMAND ohne '=' zwischen Wert und Dateiname.)
+static int nurZiffernPunkte(const char *p) {
+    size_t l = 0;
+    while (p[l] != '\0' && p[l] != ' ' && p[l] != '\t' && p[l] != ';' && p[l] != '\r' && p[l] != '\n') {
+        if (!((p[l] >= '0' && p[l] <= '9') || p[l] == '.')) return 0;
+        l++;
+    }
+    return l > 0;
+}
+
+// Symbolform eines Wertes (ab c82ass 1.04-005): <KZ1><KZ2>"Symbol"<Operationsteil>.  Genau zwei Ziffern (Kennzeichen), dann das Symbol in
+// Anfuehrungszeichen (nur ein Symbolname aus Buchstaben, Ziffern und _, kein Ausdruck), dahinter nur Ziffern (Operationsteil, auch keine) und der
+// abschliessende Punkt. Rueckgabe: 1 = gueltig, 0 = ungueltig. Der Wert hat l Zeichen ab p.
+static int objWertSymbolform(const char *p, size_t l) {
+    if (l < 6 || !(p[0] >= '0' && p[0] <= '9') || !(p[1] >= '0' && p[1] <= '9') || p[2] != '"') return 0;
+    size_t k = 3;
+    while (k < l && (isalnum((unsigned char)p[k]) || p[k] == '_')) k++;
+    if (k == 3 || k - 3 >= MAX_SYMBOL_LENGTH || k >= l || p[k] != '"') return 0;
+    for (k++; k + 1 < l; k++) if (!(p[k] >= '0' && p[k] <= '9')) return 0;
+    return p[l - 1] == '.';
+}
+
+// Oeffnet eine Befehlsdatei: relativer Pfad zuerst im Verzeichnis der Quelldatei, dann wie angegeben (Arbeitsverzeichnis oder absolut), wie bei ;#MACRODATEIn.
+static FILE *oeffneObjBefehlDatei(const char *pfad, char *voll, size_t vollGroesse) {
+    extern char inputFileName[1024];
+    FILE *f = NULL;
+    int absolut = (pfad[0] == '/' || pfad[0] == '\\' || (isalpha((unsigned char)pfad[0]) && pfad[1] == ':'));
+    if (!absolut) {
+        snprintf(voll, vollGroesse, "%s", inputFileName);
+        char *slash = strrchr(voll, '/');
+        char *bslash = strrchr(voll, '\\');
+        if (bslash && (!slash || bslash > slash)) slash = bslash;
+        if (slash) {
+            slash[1] = '\0';
+            strncat(voll, pfad, vollGroesse - strlen(voll) - 1);
+            f = fopen(voll, "r");
+        }
+    }
+    if (!f) {
+        snprintf(voll, vollGroesse, "%s", pfad);
+        f = fopen(voll, "r");
+    }
+    return f;
+}
+
+// Liest alle Werte einer Befehlsdatei (Anweisung ;#<marke> <Dateiname> in Quelltextzeile srcLine) nach arr; Rueckgabe: Anzahl Fehler.
+static int ladeObjBefehlDatei(const char *marke, const char *pfad, int srcLine, char arr[][OBJBEF_LEN + 1], int *zl, int *anz) {
+    char voll[2048] = "";
+    int fehler = 0;
+    FILE *f = oeffneObjBefehlDatei(pfad, voll, sizeof(voll));
+    if (!f) {
+        PRINT_FEHLER("Zeile %s: ;%s: Datei '%s' konnte nicht geoeffnet werden (gesucht im Verzeichnis der Quelldatei und im Arbeitsverzeichnis): %s",
+                     qOrt(srcLine), marke, pfad, strerror(errno));
+        return 1;
+    }
+    char zeile[1024];
+    int nr = 0, werte = 0;
+    while (fgets(zeile, sizeof(zeile), f)) {
+        nr++;
+        zeile[strcspn(zeile, "\r\n")] = '\0';   // Zeilenende abschneiden (auch fuer die Meldungen)
+        const char *p = zeile;
+        if (nr == 1 && (unsigned char)p[0] == 0xEF && (unsigned char)p[1] == 0xBB && (unsigned char)p[2] == 0xBF) p += 3;   // UTF-8-Kennung
+        while (*p == ' ' || *p == '\t') p++;
+        if (*p == '\0' || *p == '\r' || *p == '\n' || *p == ';') continue;
+        size_t l = 0;
+        while (p[l] != '\0' && p[l] != ' ' && p[l] != '\t' && p[l] != ';' && p[l] != '\r' && p[l] != '\n') l++;
+        const char *q = p + l;
+        while (*q == ' ' || *q == '\t' || *q == '\r' || *q == '\n') q++;
+        int ok = (*q == '\0' || *q == ';');
+        if (ok && memchr(p, '"', l) != NULL) ok = objWertSymbolform(p, l);   // Symbolform (ab 1.04-005)
+        else for (size_t k = 0; ok && k < l; k++) if (!((p[k] >= '0' && p[k] <= '9') || p[k] == '.')) ok = 0;
+        if (!ok || p[l - 1] != '.') {
+            PRINT_FEHLER("Zeile %s: ;%s %s, Dateizeile %d: '%.60s' ist ungueltig (erlaubt sind Ziffern 0 bis 9 und Punkte, ein Wert je Zeile; der Wert muss mit einem Punkt enden, z. B. 212000.; oder die Symbolform 10\"symbol\"000.).",
+                         qOrt(srcLine), marke, pfad, nr, p);
+            fehler++;
+            continue;
+        }
+        if (l > OBJBEF_LEN) {
+            PRINT_FEHLER("Zeile %s: ;%s %s, Dateizeile %d: der Wert hat %d Zeichen, erlaubt sind hoechstens %d.", qOrt(srcLine), marke, pfad, nr, (int)l, OBJBEF_LEN);
+            fehler++;
+            continue;
+        }
+        if (*anz >= OBJBEF_MAX) {
+            PRINT_FEHLER("Zeile %s: ;%s %s, Dateizeile %d: zu viele Werte (hoechstens %d je Art).", qOrt(srcLine), marke, pfad, nr, OBJBEF_MAX);
+            fehler++;
+            break;
+        }
+        memcpy(arr[*anz], p, l);
+        arr[*anz][l] = '\0';
+        zl[*anz] = srcLine;
+        (*anz)++;
+        werte++;
+    }
+    fclose(f);
+    if (werte == 0 && fehler == 0)
+        PRINT_WARNUNG("Zeile %s: ;%s %s: die Datei enthaelt keinen Wert.", qOrt(srcLine), marke, pfad);
+    return fehler;
+}
 
 // Liest alle Zeilen ;#<name>=<Wert> nach arr; Rueckgabe: Anzahl Fehler.
-static int ladeObjBefehlArt(const char *marke, char arr[][OBJBEF_LEN + 1], int *anz) {
+static int ladeObjBefehlArt(const char *marke, char arr[][OBJBEF_LEN + 1], int *zl, int *anz) {
     const size_t ml = strlen(marke);
     int fehler = 0;
     *anz = 0;
@@ -6261,10 +6421,24 @@ static int ladeObjBefehlArt(const char *marke, char arr[][OBJBEF_LEN + 1], int *
         if (strncmp(p, marke, ml) != 0) continue;
         p += ml;
         if (*p != '=' && *p != ' ' && *p != '\t' && *p != '\0' && *p != '\r') continue;   // ;#PRECOMMANDX: kein Pragma
+        if (absprAktiv) {   // ab 1.04-004: mit --ABSPR gibt es keinen .obj-Streifen, die Anweisung ist ein Fehler (Doku 3.1e)
+            PRINT_FEHLER("Zeile %s: ;%s ist mit --ABSPR nicht erlaubt (die .kep-Datei nimmt keine Befehlsworte auf).", qOrt(linesAsm[i].srcLine), marke);
+            fehler++;
+            continue;
+        }
         while (*p == ' ' || *p == '\t') p++;
         if (*p != '=') {
-            PRINT_FEHLER("Zeile %s: ;%s ohne '=' (Syntax ;%s=<Ziffern und Punkte>, z. B. ;%s=212000.).", qOrt(linesAsm[i].srcLine), marke, marke, marke);
-            fehler++;
+            // ohne '=': ein Dateiname (Dateiform, ab 1.03-021); nur Ziffern und Punkte oder nichts ist der alte Fehler "ohne '='"
+            char dat[1024];
+            snprintf(dat, sizeof(dat), "%s", p);
+            size_t dl = strlen(dat);
+            while (dl > 0 && (dat[dl - 1] == ' ' || dat[dl - 1] == '\t' || dat[dl - 1] == '\r' || dat[dl - 1] == '\n')) dat[--dl] = '\0';
+            if (dat[0] == '\0' || nurZiffernPunkte(dat) || strchr(dat, '"') != NULL) {
+                PRINT_FEHLER("Zeile %s: ;%s ohne '=' (Syntax ;%s=<Ziffern und Punkte>, z. B. ;%s=212000.).", qOrt(linesAsm[i].srcLine), marke, marke, marke);
+                fehler++;
+                continue;
+            }
+            fehler += ladeObjBefehlDatei(marke, dat, linesAsm[i].srcLine, arr, zl, anz);
             continue;
         }
         p++;
@@ -6274,9 +6448,10 @@ static int ladeObjBefehlArt(const char *marke, char arr[][OBJBEF_LEN + 1], int *
         const char *q = p + l;
         while (*q == ' ' || *q == '\t' || *q == '\r') q++;
         int ok = (l > 0 && *q == '\0') || (l > 0 && *q == ';');
-        for (size_t k = 0; ok && k < l; k++) if (!((p[k] >= '0' && p[k] <= '9') || p[k] == '.')) ok = 0;
+        if (ok && memchr(p, '"', l) != NULL) ok = objWertSymbolform(p, l);   // Symbolform (ab 1.04-005)
+        else for (size_t k = 0; ok && k < l; k++) if (!((p[k] >= '0' && p[k] <= '9') || p[k] == '.')) ok = 0;
         if (!ok || p[l - 1] != '.') {
-            PRINT_FEHLER("Zeile %s: ;%s=%.60s ist ungueltig (erlaubt sind Ziffern 0 bis 9 und Punkte; der Wert muss mit einem Punkt enden, z. B. ;%s=212000.).",
+            PRINT_FEHLER("Zeile %s: ;%s=%.60s ist ungueltig (erlaubt sind Ziffern 0 bis 9 und Punkte; der Wert muss mit einem Punkt enden, z. B. ;%s=212000.; oder die Symbolform 10\"symbol\"000.).",
                          qOrt(linesAsm[i].srcLine), marke, l > 0 ? p : "", marke);
             fehler++;
             continue;
@@ -6287,27 +6462,69 @@ static int ladeObjBefehlArt(const char *marke, char arr[][OBJBEF_LEN + 1], int *
             continue;
         }
         if (*anz >= OBJBEF_MAX) {
-            PRINT_FEHLER("Zeile %s: ;%s kommt zu oft vor (hoechstens %d Zeilen).", qOrt(linesAsm[i].srcLine), marke, OBJBEF_MAX);
+            PRINT_FEHLER("Zeile %s: ;%s kommt zu oft vor (hoechstens %d Werte).", qOrt(linesAsm[i].srcLine), marke, OBJBEF_MAX);
             fehler++;
             continue;
         }
         memcpy(arr[*anz], p, l);
         arr[*anz][l] = '\0';
+        zl[*anz] = linesAsm[i].srcLine;
         (*anz)++;
     }
     return fehler;
 }
 
 int ladeObjBefehle(void) {
-    int fehler = ladeObjBefehlArt("#PRECOMMAND", objPre, &objPreAnz);
-    fehler += ladeObjBefehlArt("#POSTCOMMAND", objPost, &objPostAnz);
-    if (absprAktiv && (objPreAnz > 0 || objPostAnz > 0))
-        PRINT_WARNUNG("%s", "Bei --ABSPR werden ;#PRECOMMAND und ;#POSTCOMMAND nicht ausgegeben (es gibt keinen .obj-Streifen, nur .kep).");
+    int fehler = ladeObjBefehlArt("#PRECOMMAND", objPre, objPreZeile, &objPreAnz);
+    fehler += ladeObjBefehlArt("#POSTCOMMAND", objPost, objPostZeile, &objPostAnz);
+    for (int i = 0; i < objPreAnz; i++)  memcpy(objPreAus[i], objPre[i], sizeof(objPre[i]));
+    for (int i = 0; i < objPostAnz; i++) memcpy(objPostAus[i], objPost[i], sizeof(objPost[i]));
     return fehler;
 }
 
-void schreibeObjPre(FILE *f)  { for (int i = 0; i < objPreAnz; i++)  schreibeLochbilder(f, objPre[i]); }
-void schreibeObjPost(FILE *f) { for (int i = 0; i < objPostAnz; i++) schreibeLochbilder(f, objPost[i]); }
+// Ersetzt in den Werten der Symbolform <KZ1><KZ2>"Symbol"<Operationsteil>. das Symbol samt Anfuehrungszeichen durch die 4 Oktalziffern seiner Adresse
+// (ab c82ass 1.04-005, Doku 3.1e). Aufgerufen zu Beginn von Pass 3, also mit der endgueltigen Symboltabelle (nach Optimierer und Literalumordnung):
+// dieselben Werte, die auch in den Woertern des Streifens stehen. Rueckgabe: Anzahl Fehler (Meldungen sind schon ausgegeben).
+static int loeseObjBefehlArt(const char *marke, char arr[][OBJBEF_LEN + 1], char aus[][OBJBEF_LEN + 1], const int *zl, int anz) {
+    int fehler = 0;
+    for (int i = 0; i < anz; i++) {
+        const char *q1 = strchr(arr[i], '"');
+        if (q1 == NULL) continue;
+        const char *q2 = strchr(q1 + 1, '"');
+        char name[MAX_SYMBOL_LENGTH + 1];
+        size_t nl = (size_t)(q2 - q1 - 1);
+        memcpy(name, q1 + 1, nl);
+        name[nl] = '\0';
+        int adr = getSymbolAddress(name);
+        if (adr < 0) {
+            PRINT_FEHLER("Zeile %s: ;%s=%s: das Symbol '%s' ist nicht definiert.", qOrt(zl[i]), marke, arr[i], name);
+            fehler++;
+            continue;
+        }
+        if (adr > 07777) {
+            PRINT_FEHLER("Zeile %s: ;%s=%s: die Adresse %o des Symbols '%s' passt nicht in 4 Oktalziffern.", qOrt(zl[i]), marke, arr[i], adr, name);
+            fehler++;
+            continue;
+        }
+        snprintf(aus[i], OBJBEF_LEN + 1, "%.*s%04o%s", (int)(q1 - arr[i]), arr[i], adr, q2 + 1);
+    }
+    return fehler;
+}
+
+int loeseObjBefehlSymbole(void) {
+    return loeseObjBefehlArt("#PRECOMMAND", objPre, objPreAus, objPreZeile, objPreAnz)
+         + loeseObjBefehlArt("#POSTCOMMAND", objPost, objPostAus, objPostZeile, objPostAnz);
+}
+
+void schreibeObjPre(FILE *f)  { for (int i = 0; i < objPreAnz; i++)  schreibeLochbilder(f, objPreAus[i]); }
+void schreibeObjPost(FILE *f) { for (int i = 0; i < objPostAnz; i++) schreibeLochbilder(f, objPostAus[i]); }
+
+// Die Anweisungen ;#PRECOMMAND= und ;#POSTCOMMAND= als Kommentarzeilen in die Quellliste (ab 1.03-019), damit die .obj der neu assemblierten .qlst
+// dieselben Befehlsworte traegt wie die des Originals.
+void schreibeObjBefehlPragmas(FILE *f) {
+    for (int i = 0; i < objPreAnz; i++)  fprintf(f, ";#PRECOMMAND=%s\n", objPre[i]);
+    for (int i = 0; i < objPostAnz; i++) fprintf(f, ";#POSTCOMMAND=%s\n", objPost[i]);
+}
 
 // Anweisungen ;#MACRODATEI1=<pfad> bis ;#MACRODATEI9=<pfad> im Quelltext (Kommentarzeile): projektspezifische Makrodateien.
 // Der Pfad ist der Rest der Zeile (ohne Randleerraum). Ein relativer Pfad wird zuerst im Verzeichnis der Quelldatei,
@@ -6406,6 +6623,27 @@ static int istMacroEnde(const char *sp2) {
     return strcmp(sp2, "MEND") == 0 || strcmp(sp2, "MACROENDE") == 0 || strcmp(sp2, "macroende") == 0;
 }
 
+// Eingerueckte Makromarke (ab c82ass 1.04-007, Doku 3.3.10 und 4.9): Steht vor "NAME:  MACRO" Leerraum, ordnet der Zeilenparser
+// "NAME:" dem Operationscodefeld und "MACRO ..." dem Operandenfeld zu (eine Marke gilt nur ab Spalte 1). Fuer die Makrodefinition im
+// Quelltext wird die Zeile hier neu zerlegt, als stuende die Marke in Spalte 1; alle anderen eingerueckten Marken bleiben unveraendert.
+static void makroMarkeEingerueckt(lineElements *z) {
+    if (z->sp1[0] != '\0') return;                                   // Marke steht schon in Spalte 1
+    size_t n = strlen(z->sp2);
+    if (n < 2 || z->sp2[n - 1] != ':') return;                       // Operationscodefeld ist keine Marke
+    if (strncmp(z->sp3, "MACRO", 5) != 0) return;                    // kein MACRO dahinter
+    if (z->sp3[5] != '\0' && z->sp3[5] != ' ' && z->sp3[5] != '\t') return;   // MACRO muss ein ganzes Wort sein
+    char neu[3 * MACRO_PARAMETER_LAENGE + 4];
+    snprintf(neu, sizeof(neu), "%.*s %.*s %.*s", MACRO_PARAMETER_LAENGE - 1, z->sp2, MACRO_PARAMETER_LAENGE - 1, z->sp3, MACRO_PARAMETER_LAENGE - 1, z->sp4);   // Marke, MACRO, Parameter, Kommentar wie geschrieben
+    lineElements tmp[1];
+    int anzahl = 0;
+    memset(tmp, 0, sizeof(tmp));
+    processLine(neu, tmp, &anzahl);
+    memcpy(z->sp1, tmp[0].sp1, sizeof(z->sp1));
+    memcpy(z->sp2, tmp[0].sp2, sizeof(z->sp2));
+    memcpy(z->sp3, tmp[0].sp3, sizeof(z->sp3));
+    memcpy(z->sp4, tmp[0].sp4, sizeof(z->sp4));
+}
+
 // Sucht im bereits geparsten Quelltext (linesAsm) nach Makrodefinitionen
 //     NAME:  MACRO [n]  ...  MEND
 // legt sie im Array `macros` an (wie die Makros der Makrodatei) und ersetzt die Definition im Quelltext
@@ -6417,6 +6655,8 @@ int sammleQuelltextMakros(void) {
     int fehler = 0;
     int aus = 0;   // Schreibindex des bereinigten Quelltextes
     int i = 0;
+
+    for (int k = 0; k < lineCountAsm; k++) makroMarkeEingerueckt(&linesAsm[k]);   // eingerueckte Makromarke wie Spalte 1 lesen (ab 1.04-007)
 
     while (i < lineCountAsm) {
         if (istMacroEnde(linesAsm[i].sp2)) {
@@ -6496,7 +6736,9 @@ int sammleQuelltextMakros(void) {
                     char ort[64];
                     snprintf(ort, sizeof(ort), "Zeile %s", qOrt(z->srcLine));
                     fehler += makroSpecAuswerten(&macros[idx], rest, ort, begonnen);
-                    snprintf(z->sp1, sizeof(z->sp1), ";$SPEC (Spezifikationszeile, Doku 4.32)");
+                    // Der Kommentartext enthaelt bewusst kein "$": sonst haelt makroNamenUebersetzen "$SPEC" bei benannten Parametern
+                    // (Doku 4.26) fuer einen Parameternamen und meldet "Unbekannter Parametername $SPEC" (behoben in 1.04-007).
+                    snprintf(z->sp1, sizeof(z->sp1), ";SPEC (Spezifikationszeile, Doku 4.32)");
                     z->sp2[0] = z->sp3[0] = z->sp4[0] = '\0';
                     begonnen = 1;
                 } else if (!makroZeileIstKommentarOderLeer(z)) {

@@ -1,0 +1,21 @@
+Externbefehlspruefung 0.01-010 · Quelle: schulungsbeispiel1.ext
+
+Zeile  Rel.  Band                          Quelltext
+    1                                      ; C 8205   Schulungsbeispiel 1   Seite 1   Blatt 1
+    2                                      ; Befehlsliste
+    3                                      ; Ermittlung des Maximums von drei Zahlen
+    4                                      ;
+    5                                      ;                                    ; <AC>      Bemerkungen
+    6                                      ;
+    7  0000  020000211.                    0000  02 0 211.                      ; a           M := a
+    8  0001  020001330.                    0001  02 1 330.                      ; "           M >= b ?
+    9  0002  010004150.                    0002  01 4 150.                      ; "
+   10  0003  020001211.                    0003  02 1 211.                      ; b           M := b
+   11  0004  020002330.                    0004  02 2 330.                      ; M           M >= c ?
+   12  0005  010007150.                    0005  01 7 150.                      ; "
+   13  0006  020002211.                    0006  02 2 211.                      ; c           M := c
+   14  0007  007776240.                    0007  00 7776 240.                   ; M           M -> R2
+   15  0010  001111021.                    0010  00 1111 021.                   ; 0           Stopp
+
+0 Fehler, 0 Warnungen, Rueckgabecode 0
+Band: 020000211.020001330.010004150.020001211.020002330.010007150.020002211.007776240.001111021./

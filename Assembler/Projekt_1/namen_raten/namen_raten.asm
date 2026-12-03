@@ -2,7 +2,7 @@
 ; #SPEI-0001 0000-0000
 ; #PROT STUFE=2
 ; #TROMMEL=KEEP                # Trommel unveraendert (Stand des vorigen Laufs), ausdruecklich
-;#; LEITADRESSE 00   ; absolut geschrieben: zum Laden ueber das KEP (--ABSPR) werden keine Adressen umgerechnet
+;; nur für KEP ;#; LEITADRESSE 00   ; absolut geschrieben: zum Laden ueber das KEP (--ABSPR) werden keine Adressen umgerechnet
          start
 ; namen_raten.asm  --  Ratespiel "Rate mal, welchen Namen ich mir gemerkt habe" ueber das Schreibwerk (SW)
 ;
@@ -35,9 +35,10 @@
 ; 1. Buchstabe: atab liefert zur Eingabeadresse den Ausgabebefehl (030 <Ausgabeadresse>); er wird in die Zelle "aus"
 ;          gespeichert und dort als Befehl ausgefuehrt, in Grossschreibung (Um. GB davor).
 
-beginn:  000    anfang            ; Zelle 0000: Sprung nach 02000
-         equ    02000
-
+;; nur für KEP beginn:  000    anfang            ; Zelle 0000: Sprung nach 02000
+;; nur für KEP          equ    02000
+;#PRECOMMAND=212000.
+;#POSTCOMMAND=11.
 ; ---------------------------------------------------------------------- Aufforderung (bei jedem Spiel)
 anfang:  ANWAHL 4500              ; K2 = Schreibwerk-Ausgabe
          dtm    \Rate mal, welchen Namen ich mir gemerkt habe.\

@@ -1,0 +1,51 @@
+; C 8205   Schulungsbeispiel 22   Seite 29   Blatt 1
+; Befehlsliste
+; Eingabe einer Dezimalzahl (Umwandlung in Festkommazahl)
+; im SER-Code
+;
+;                                    ; <AC>      Bemerkungen
+;
+0000  00 0 001.                      ;           "1"
+0001  0.                             ;           "0"
+0002  00 0 010.                      ;           "8"
+0003  00 0 011.                      ;           "9"
+0004  00 0 004.                      ;           "4"
+0005  00 0 005.                      ;           "5"
+0006  00 0 006.                      ;           "6"
+0007  00 6000 0000 000.              ;           "-"   Eingabekonst.
+0010  00 0 002.                      ;           "2"
+0011  00 0 003.                      ;           "3"
+0012  01 22 000.                     ;           ","
+0013  00 4000 0000 000.              ;           "WM"
+0014  00 0 007.                      ;           "7"
+0015  01 30 000.                     ;           "6"
+0016  0.                             ;
+0017  00 7000 0000 000.              ;           "P7"
+0020  01 35 240.                     ; RS        RS-Sicherung, Beginn
+0021  01 16 341.                     ; 0         y:= 0 / v:= 0 / W:= 0
+0022  01 0 010.                      ; y         E (Z)
+0023  01 32 044.                     ; "         Z # Ziffer ?
+0024  01 16 244.                     ; 2y        W:= W + Z
+0025  01 26 004.                     ; 4y
+0026  01 16 214.                     ; 10y       y:= 10W
+0027  01 22 000.                     ; "
+0030  01 6 210.                      ; y
+0031  01 24 000.                     ; "
+0032  01 40 044.                     ; y         Z= "P4", "P7" ?
+0033  01 36 170.                     ; y
+0034  01 16 225.                     ; -W        W:= -W
+0035  0.                             ;           RS
+0036  01 16 215.                     ; W         W:= W
+
+; C 8205   Schulungsbeispiel 22   Seite 29a   Blatt 2
+; Befehlsliste
+; Eingabe einer Dezimalzahl (Umwandlung in Festkommazahl)
+; im SER-Code
+;
+;                                    ; <AC>      Bemerkungen
+;
+0037  01 35 000.                     ; W
+0040  01 21 040.                     ; y         Z = "P7" ?
+0041  01 13 330.                     ; "         v:= 1
+0042  01 16 215.                     ; W
+0043  01 26 004.                     ; "

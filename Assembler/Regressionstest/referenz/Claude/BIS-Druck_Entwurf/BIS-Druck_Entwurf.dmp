@@ -1,0 +1,75 @@
+      20 0000 0053                 equ   00053        
+0053: 00 7741 240    az_befdruck:  240   pr           ; 0053: Rückkehrwort sichern
+0054: 01 0313 211                  211   pat_b        ; 0054: Muster 4, Blank, 3
+0055: 01 0102 000                  000   ab           ; 0055
+      20 0000 0100                 equ   00100        
+0100: 00 7741 240    az_adr_druck: 240   pr           ; 0100: Rückkehrwort sichern
+0101: 01 0312 211                  211   pat_a        ; 0101: Muster 4
+0102: 00 7743 240    ab:           240   pm           ; 0102: Muster merken
+0103: 00 7640 441                  441   nullspur     ; 0103: Nullspur := 0, AC := 0
+0104: 00 7773 211                  211   R1           ; 0104: Wort
+0105: 00 7644 616                  616   nz_12        ; 0105: Ziffern 5.. nach vorn
+0106: 00 7742 240    pws:          240   pw           ; 0106
+0107: 01 0311 211                  211   c_jst        ; 0107: ex1 := Sprung zur Schleife
+0110: 00 7745 240                  240   ex1          ; 0110
+0111: 00 7743 211    step:         211   pm           ; 0111: Muster
+0112: 00 0021 330                  330   k_end        ; 0112: Ende?
+0113: 01 0140 170                  170   done         ; 0113
+0114: 01 0132 040                  040   blank        ; 0114: Bit 32 gesetzt: Blank
+0115: 01 0116 004                  004   s1           ; 0115: Muster links schieben
+0116: 00 7743 240    s1:           240   pm           ; 0116
+0117: 00 7742 217                  217   pw           ; 0117: Wort 1 Bit zyklisch links
+0120: 01 0121 006                  006   g2           ; 0120: 2. Bit
+0121: 01 0122 006    g2:           006   g3           ; 0121: 3. Bit
+0122: 00 7742 240    g3:           240   pw           ; 0122: Wort gedreht zurück
+0123: 01 0305 200                  200   c7           ; 0123: Ziffer d
+0124: 00 0020 330                  330   k_null       ; 0124: d = 0?
+0125: 01 0136 170                  170   zf           ; 0125
+0126: 00 7644 616                  616   nz_12        ; 0126: d * 010000
+0127: 01 0306 210                  210   c030         ; 0127: plus 030
+0130: 00 7744 240    put:          240   ex           ; 0130: Ausgabebefehl
+0131: 00 7744 000                  000   ex           ; 0131: ausführen, ex1 springt nach step
+0132: 01 0133 004    blank:        004   b1           ; 0132: Muster links schieben
+0133: 00 7743 240    b1:           240   pm           ; 0133
+0134: 01 0310 211                  211   c_blank      ; 0134: Blank-Ausgabebefehl
+0135: 01 0130 000                  000   put          ; 0135
+0136: 01 0307 211    zf:           211   c_z          ; 0136: Ausgabebefehl für die Ziffer 0
+0137: 01 0130 000                  000   put          ; 0137
+0140: 00 7741 000    done:         000   pr           ; 0140: Rückkehr
+      20 0000 0276                 equ   00276        
+0276: 01 0277 000    az_triadendr: 000   et           ; 0276: Anschlusszelle Triadendruck
+0277: 00 7741 240    et:           240   pr           ; Rückkehrwort sichern
+0300: 01 0314 211                  211   pat_t        ; Muster 4, Blank, 4, Blank, 3
+0301: 00 7743 240                  240   pm           
+0302: 00 7640 441                  441   nullspur     
+0303: 00 7773 211                  211   R1           ; Wort ohne Drehung
+0304: 01 0106 000                  000   pws          
+0305: 00 00000000007 c7:           dw    07           
+0306: 00 00000000030 c030:         dw    030          
+0307: 00 00000200030 c_z:          dw    0200030      ; 030 mit Code 020 (Ziffer 0)
+      00 0320 030    c_blank:      dz    $zr          ; Blank-Ausgabebefehl
+0311: 01 0111 000    c_jst:        000   step         ; Sprung zur Schleife (kopiert nach ex1)
+0312: 00 02000000000 pat_a:        dw    02000000000  ; D D D D Ende
+0313: 00 02100000000 pat_b:        dw    02100000000  ; D D D D B D D D Ende
+0314: 00 02042000000 pat_t:        dw    02042000000  ; D D D D B D D D D B D D D Ende
+      20 0000 0021                 equ   00021        
+0021: 00 40000000000               dw    040000000000 ; KEP 0021
+      20 0000 2000                 equ   02000        
+2000: 00 4500 030    haupt:        030   04500        ; 2000: Kanal K2 (Schreibwerk)
+      00 1170 030                  dz    $inkb        ; 2001: Kleinbuchstaben
+2002: 01 2017 211                  211   k_adr        ; AC := Wort für den Adreßdruck
+2003: 00 7773 240                  240   R1           
+2004: 01 0100 025                  025   az_adr_druck 
+      00 2720 030                  dz    $wrzl        
+2006: 01 2020 211                  211   k_bef        
+2007: 00 7773 240                  240   R1           
+2010: 01 0053 025                  025   az_befdruck  
+      00 2720 030                  dz    $wrzl        
+2012: 01 2021 211                  211   k_tri        
+2013: 00 7773 240                  240   R1           
+2014: 01 0276 025                  025   az_triadendr 
+      00 2720 030                  dz    $wrzl        
+2016: 01 0000 020                  .STOP 0            
+2017: 00 01234567012 k_adr:        dw    01234567012  ; Ziffern 5..8 = 4567
+2020: 00 03210765432 k_bef:        dw    03210765432  ; Ziffern 5..11 = 0765 432
+2021: 00 07654321065 k_tri:        dw    07654321065  ; 0765 4321 065

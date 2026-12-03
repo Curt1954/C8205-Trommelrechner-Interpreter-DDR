@@ -120,6 +120,19 @@ class GeraetefehlerHalten(Hilfe):
         self.pruefe_gehalten_mit_meldung(t, erg, r)
         self.assertTrue(os.path.isfile(os.path.join(d, 'kaputt.txt')), 'fehlerhafte Datei bleibt liegen')
 
+    def test_datei_kein_utf8_im_leserordner(self):
+        # G4-006: eine Datei, die kein UTF-8-Text ist (unter Windows z. B. desktop.ini als UTF-16), endete bisher als nicht abgefangene
+        # Ausnahme ohne Meldung; jetzt haelt der Rechner mit Meldung (KonfigFehler), die Datei bleibt liegen.
+        d = os.path.join(self.verz, 'Leser1')
+        os.makedirs(d)
+        with open(os.path.join(d, 'desktop.ini'), 'wb') as fh:
+            fh.write(b'\xff\xfe[\x00.\x00S\x00h\x00]\x00')
+        r = self.rechner(LB002)
+        G.richte_geraete_ein(r, leser1=d)
+        t, erg = self.lauf_thread(r)
+        self.pruefe_gehalten_mit_meldung(t, erg, r)
+        self.assertTrue(os.path.isfile(os.path.join(d, 'desktop.ini')), 'die Datei bleibt liegen')
+
     def test_stanzerpfad_ist_eine_datei(self):
         datei = GT.schreibe(self.verz, 'stanzer_datei.txt', ['x'])
         r = self.rechner(STANZER_PROGRAMM)
@@ -212,10 +225,12 @@ class SelektorSW(Hilfe):
         r.sw.schreibwerk = Schreibwerk(None, None)                         # echte Schreibwerkzeit (75 bis 90 ms), kein Ton
         s = PultSteuerung(os.path.join(PROJEKT, 'pult'), r, hochlauf_s=0.01, auslauf_s=0.01, tastenzeit_s=0.05)
         stop = threading.Event()
+        faeden = []
 
         def betrieb():
             r.taste('H'); r.taste('SW=0'); r.thread_modus = True
-            threading.Thread(target=G.rechner_schleife, args=(r, stop), daemon=True).start()
+            faeden.append(threading.Thread(target=G.rechner_schleife, args=(r, stop), daemon=True))
+            faeden[0].start()
         s.bei_betrieb = betrieb
         s.bei_ende = lambda: (stop.set(), r.abbrechen())
         s.netz_klick(time.monotonic()); s.tick(time.monotonic() + 1)
@@ -237,7 +252,11 @@ class SelektorSW(Hilfe):
             self.assertTrue(self.warte_bis(lambda: len(r.sw.alles()) >= n1 + 5), 'nach dem Loesen muss die Ausgabe wieder beginnen')
             self.assertTrue(r.laeuft, 'der Rechner darf waehrend der Sperre nicht stehengeblieben sein')
         finally:
-            stop.set(); r.abbrechen()
+            # Rechner-Thread sicher beenden: sonst laeuft er in den naechsten Test hinein (gemeinsamer Graph) und stoert dort
+            stop.set(); r.unterbrechen(); r.abbrechen()
+            for f in faeden:
+                f.join(10)
+                self.assertFalse(f.is_alive(), 'Rechner-Thread muss enden')
 
 
 if __name__ == '__main__':

@@ -12,4 +12,6 @@ f3:            da    k
 f4:            da    k+2
 f5:            da    a*2
 f6:            da    b-a+k
+f7:            da    a+b
+f8:            da    a+b-c+b
 ende:          end

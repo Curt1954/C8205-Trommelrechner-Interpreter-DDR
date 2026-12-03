@@ -1,0 +1,2 @@
+; Sperrzelle im absolut adressierten Bereich
+0017 testzelle

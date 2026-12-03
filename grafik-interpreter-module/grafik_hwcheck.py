@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """
 grafik_hwcheck.py - Hardware-Check-Fenster des Modus GRAFIK (Schalter --HWCHECK). Nur Standardbibliothek (Tkinter).
-Aenderungen (28.10.2026: Beschriftung der Zusatztrommeln ZT0 bis ZT3 statt ZT1 bis ZT4, passend zur Anwahl 5100 030 bis 5400 030; HW-005: Zusatztrommeln)
+Aenderungen (HW-011: Fenstertitel zeigt die Version und warnt bei altem c8205_grafik.py; bei gedrueckter Taste E (vor Phase II) bleibt der letzte Satz stehen; HW-010: BZ, BR, AR, AC kommen als ein zusammengehoeriger Satz (Puffer m.hw_stand aus c8205_grafik.py), Stand nach dem Befehl, nie gemischt aus verschiedenen Zeitpunkten; HW-009: Zeile AC zeigt den AC nach dem Befehl in BR (Phase IV vorausgerechnet, m.ac_vorschau aus c8205_grafik.py; ohne Vorschau der Registerinhalt m.AC); HW-008: Zeile BZ zeigt die Adresse des Befehls, dessen Adressteil/OR in BR und AR stehen (BZ-1 an der Befehlsgrenze), nicht mehr den BZ des naechsten Befehls; 28.10.2026: Beschriftung der Zusatztrommeln ZT0 bis ZT3 statt ZT1 bis ZT4, passend zur Anwahl 5100 030 bis 5400 030; HW-005: Zusatztrommeln)
 
 Ein zweites, nur so grosses wie noetig, verschiebbares Fenster mit sechs Zeilen untereinander (alles oktal, ausser der letzten):
     BZ         4 Stellen
@@ -20,7 +20,7 @@ Das Fenster bleibt aufgeblendet, solange der Grafik-Interpreter laeuft: es laess
 Pult-Fenster. Es veraendert nichts: der Speicherinhalt wird ohne Koinzidenz direkt gelesen (keine Wartezeit, keine Statistik).
 Vierergruppen werden von LINKS gebildet (11 Stellen = 4 + 4 + 3; HW-003, Auftraggeber 17.10.2026; vorher von rechts). Die Formatierung (hwcheck_zeilen) braucht kein Tkinter und ist pruefbar.
 """
-VERSION_HWCHECK = 'HW-007'
+VERSION_HWCHECK = 'HW-011'
 MASK12, MASK33 = 0o7777, (1 << 33) - 1
 from grafik_haltzeit import zeile as haltzeit_zeile
 
@@ -68,15 +68,53 @@ def haltzeit_text(m):
         return haltzeit_zeile(None)
 
 
+def bz_anzeige(m):
+    """BZ-Wert fuer die Zeile BZ: passend zu BR/AR. Nach Phase IV steht BZ = b+1 (b = Adresse des ausgefuehrten Befehls, BR/AR gehoeren zu b);
+    angezeigt wird b (BZ-1); das gilt auch nach E (Halt vor Knoten 019, br_aufgestellt ist dann True). Unveraendert (m.BZ) bleibt der Wert
+    nach G (bz_g: BR=0000 000 aufgestellt, noch nichts ausgefuehrt), vor Phase II (E gehalten) und im Anfangszustand (BZ=0, BR leer).
+    Nur Anzeige: m.BZ wird nicht veraendert."""
+    bz = m.BZ & MASK12
+    if getattr(m, 'vor_phase2', False) or getattr(m, 'bz_g', False):
+        return bz
+    if bz == 0 and not (m.adr or m.OR):
+        return bz
+    return (bz - 1) & MASK12
+
+
+def ac_anzeige(m):
+    """AC fuer die Zeile AC: nach einem E-Schritt steht der Befehl in BR, seine Phase IV laeuft aber erst beim naechsten E (m.AC ist daher das Ergebnis des
+    Vorgaengers). Gezeigt wird das Ergebnis des Befehls in BR, wenn der Rechner es vorausrechnen kann (m.ac_vorschau); sonst der Registerinhalt m.AC."""
+    f = getattr(m, 'ac_vorschau', None)
+    if f is not None:
+        try:
+            v = f()
+            if v is not None:
+                return v & MASK33
+        except Exception:
+            pass
+    return m.AC & MASK33
+
+
 def hwcheck_zeilen(m):
-    """Sechs Zeilen (Name, Wert) fuer die Anzeige. m: c8205_interp.Machine."""
-    ar = m.AR & MASK12
+    """Sechs Zeilen (Name, Wert) fuer die Anzeige. m: c8205_interp.Machine. Mit m.hw_stand (GRAFIK) kommen BZ, BR, AR und AC aus einem
+    zusammengehoerigen Satz (Stand nach der Abarbeitung eines Befehls); ohne (Pruefungen) werden die Register direkt gelesen."""
+    satz = None
+    f = getattr(m, 'hw_stand', None)
+    if f is not None:
+        try:
+            satz = f()
+        except Exception:
+            satz = None
+    if satz is not None:
+        bz, adr, or_, ar, ac = satz
+    else:
+        bz, adr, or_, ar, ac = bz_anzeige(m), m.adr & MASK12, m.OR & 0o777, m.AR & MASK12, ac_anzeige(m)
     inhalt = einblick_lesen(m.trommel, ar)
     return [
-        ('BZ', f'{m.BZ & MASK12:04o}'),
-        ('BR', f'{m.adr & MASK12:04o} {m.OR & 0o777:03o}'),
+        ('BZ', f'{bz:04o}'),
+        ('BR', f'{adr:04o} {or_:03o}'),
         ('Spur Sektor', f'{(ar >> 5) & 0o177:03o} {ar & 0o37:02o}'),
-        ('AC', gruppen4(m.AC & MASK33, 11)),
+        ('AC', gruppen4(ac, 11)),
         (f'<<AR>>  AR={ar:04o}', gruppen4(inhalt & MASK33, 11) if inhalt is not None else '---- ---- ---'),
         ('Haltzeit', haltzeit_text(m)),
     ]
@@ -108,7 +146,7 @@ class HwCheckFenster:
             import tkinter as tk
         self.m = maschine
         self.win = tk.Toplevel(root)
-        self.win.title('C 8205 HW-Check')
+        self.win.title('C 8205 HW-Check ' + VERSION_HWCHECK + ('' if getattr(maschine, 'hw_stand', None) is not None else ' (c8205_grafik.py zu alt: ohne zusammengehoerigen Stand)'))
         self.win.resizable(False, False)
         self.win.protocol('WM_DELETE_WINDOW', lambda: None)       # bleibt aufgeblendet (Projektinhaber 17.10.2026)
         try:

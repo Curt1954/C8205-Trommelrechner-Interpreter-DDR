@@ -1,0 +1,38 @@
+                 000              haupt            ; Zelle 0000: Sprung zum Hauptprogramm
+erg:             dw               0                ; Zelle 0001: Ergebnis
+haupt            211              l0001            ; Zelle 0002: AC := 1 (Literal)
+                 210              l0002            ; Zelle 0003: AC := AC + 2 (Literal)
+                 210              l0003            ; Zelle 0004: AC := AC + 3 (Literal)
+                 210              l0004            ; Zelle 0005: AC := AC + 4 (Literal)
+                 210              l0005            ; Zelle 0006: AC := AC + 5 (Literal)
+                 210              l0006            ; Zelle 0007: AC := AC + 6 (Literal)
+                 210              l0007            ; Zelle 0010: AC := AC + 7 (Literal)
+                 210              l0008            ; Zelle 0011: AC := AC + 8 (Literal)
+                 210              l0009            ; Zelle 0012: AC := AC + 9 (Literal)
+                 210              l0010            ; Zelle 0013: AC := AC + 10 (Literal)
+                 210              l0011            ; Zelle 0014: AC := AC + 11 (Literal)
+                 210              l0012            ; Zelle 0015: AC := AC + 12 (Literal)
+                 210              l0013            ; Zelle 0016: AC := AC + 13 (Literal)
+                 210              l0014            ; Zelle 0017: AC := AC + 14 (Literal)
+                 210              l0015            ; Zelle 0020: AC := AC + 15 (Literal)
+                 210              l0016            ; Zelle 0021: AC := AC + 16 (Literal)
+                 240              erg              ; Zelle 0022: (erg) := AC
+                 020              0                ; Zelle 0023: Halt
+l0016            dw               16               
+blkA:            equ              07500            ; vorher equ40 *    Ausrichtung auf 040
+a1:              dw               0                ; einzige Zelle von Block A
+l0001            dw               1                
+l0002            dw               2                
+l0003            dw               3                
+l0004            dw               4                
+l0005            dw               5                
+l0006            dw               6                
+l0007            dw               7                
+l0008            dw               8                
+l0009            dw               9                
+l0010            dw               10               
+l0011            dw               11               
+l0012            dw               12               
+l0013            dw               13               
+l0014            dw               14               
+l0015            dw               15               

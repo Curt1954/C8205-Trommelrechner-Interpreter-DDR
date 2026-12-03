@@ -1,0 +1,118 @@
+Trommeldatei:
+#DOK-0001 Test $P/$LEN mit $V(name), $V(feld(index)), $V(#name), $DEFINED, $MDEFINED: Operand, Kommentar, $CALC, $IF, $ELIF, $WHILE, $REPT, $SET, $INC, Makro mit Namen, ab dem zehnten Parameter, Zeitpunkt
+#PROT STUFE=2
+0000: 00000067000 # 000 haupt ; Zelle 0000: Sprung zum Hauptprogramm
+0001: 00000000102 # dw 66 ; 66
+0002: 00000001411 # dw 777 ; 777
+0003: 00000000102 # dw 66 ; Laenge des Textes ab = 2, also Parameter 2: 66
+0004: 00000000102 # dw 66 ; Text 2 gilt als Zahl 2: 66
+0005: 00000000102 # dw 66 ; Feldelement a(1) = 2: 66
+0006: 00000000102 # dw 66 ; Feldindex aus der Variablen i: a(1) = 2: 66
+0007: 00000000005 # dw 5 ; DEFINED(i) = 1: 5
+0010: 00000000102 # dw 66 ; 66
+0011: 00000001411 # dw 777 ; MDEFINED(OP) = 1 (OP ist das aufgerufene Makro): Parameter 3: 777
+0012: 00000000002 # dw 2 ; Parameter 2 = 66: 2 Zeichen
+0013: 00000000003 # dw 3 ; Parameter 3 = 777: 3 Zeichen
+0014: 00000000002 # dw 2 ; Text 2: Parameter 2: 2 Zeichen
+0015: 00000000002 # dw 2 ; Laenge 2: Parameter 2: 2 Zeichen
+0016: 00000000002 # dw 2 ; a(1) = 2: Parameter 2: 2 Zeichen
+0017: 00000000005 # dw 5 ; Kommentar mit 66 und 3; Wert 5
+0020: 00000000103 # dw 67 ; 66 + 1 = 67
+0021: 00000000004 # dw 4 ; 3 + 1 = 4
+0022: 00000000002 # dw 2 ; ELIF mit P: wahr
+0023: 00000000003 # dw 3 ; IF mit LEN: wahr
+0024: 00000000004 # dw 4 ; ELIF mit LEN: wahr
+0025: 00000000001 # dw 1 ; 1 und 2
+0026: 00000000002 # dw 2 ; 1 und 2
+0027: 00000000001 # dw 1 ; 1 und 2
+0030: 00000000002 # dw 2 ; 1 und 2
+0031: 00000000007 # dw 7
+0032: 00000000007 # dw 7
+0033: 00000000007 # dw 7
+0034: 00000000007 # dw 7
+0035: 00000000007 # dw 7
+0036: 00000000010 # dw 8
+0037: 00000000010 # dw 8
+0040: 00000000010 # dw 8
+0041: 00000000102 # dw 66 ; 66
+0042: 00000000005 # dw 5 ; 5
+0043: 00000000005 # dw 5 ; Parameter 1: 5
+0044: 00000000102 # dw 66 ; Parametername zwei: 66
+0045: 00000000012 # dw 10 ; zehnter Parameter: 10
+0046: 00000000002 # dw 2 ; Zeichenzahl des zehnten Parameters: 2
+0047: 00000000013 # dw 11 ; elfter Parameter: 11
+0050: 00000000006 # dw 6 ; Operand: Stand an der Stelle, i = 2: Parameter 2 = 6
+0051: 00000000004 # dw 4
+0052: 00000000004 # dw 4
+0053: 00000000004 # dw 4
+0054: 00000000004 # dw 4
+0055: 00000000004 # dw 4
+0056: 00000000002 # dw 2 ; LEN(1): 2
+0057: 00000000003 # dw 3 ; LEN(2): 3
+0060: 00000000002 # dw 2 ; ein Name, den es nicht gibt, ergibt 0: LEN(1): 2
+0061: 00000000002 # dw 2 ; MDEFINED(DEFIN) = 1: LEN(1): 2
+0062: 00000000017 # dw 15 ; LEN(3) = 5, plus 10: 15
+0063: 00000000006 # dw 6 ; ELIF mit LEN(DEFINED): wahr
+0064: 00000000005 # dw 5 ; IF mit LEN(DEFINED): wahr
+0065: 00000000007 # dw 7
+0066: 00000000007 # dw 7
+0067: 00000001164 # haupt: 164 0001 ; Zelle 0067: Diagnoseausgabe (nur im Test)
+0070: 00000000020 # 020 0 ; Zelle 0070: Halt
+Tastenfolge:
+H G R
+Prüfungen:
+BZ=0071 US=1
+0001: 00000000102   # OP P(i+1)
+0002: 00000001411   # OP P(i*2+1)
+0003: 00000000102   # OP P(V(#tt))
+0004: 00000000102   # OP P(V(t)) Text 2
+0005: 00000000102   # OP P(V(a(1)))
+0006: 00000000102   # OP P(V(a(V(i))))
+0007: 00000000005   # OP P(DEFINED(i))
+0010: 00000000102   # OP P(DEFINED(i)+1)
+0011: 00000001411   # OP P(MDEFINED(OP)+2)
+0012: 00000000002   # OP LEN(i+1)
+0013: 00000000003   # OP LEN(i+2)
+0014: 00000000002   # OP LEN(V(t))
+0015: 00000000002   # OP LEN(V(#tt))
+0016: 00000000002   # OP LEN(V(a(1)))
+0017: 00000000005   # CTX Kommentar ersetzt, Wert P(1)
+0020: 00000000103   # CTX CALC(P(i+1)+1)
+0021: 00000000004   # CTX CALC(LEN(i+2)+1)
+0022: 00000000002   # CTX ELIF mit P
+0023: 00000000003   # CTX IF mit LEN
+0024: 00000000004   # CTX ELIF mit LEN
+0025: 00000000001   # CTX WHILE mit P: j=1
+0026: 00000000002   # CTX WHILE mit P: j=2
+0027: 00000000001   # CTX WHILE mit LEN: k=1
+0030: 00000000002   # CTX WHILE mit LEN: k=2
+0031: 00000000007   # CTX REPT P: Zeile 1 von 5
+0032: 00000000007   # CTX REPT P: Zeile 2 von 5
+0033: 00000000007   # CTX REPT P: Zeile 3 von 5
+0034: 00000000007   # CTX REPT P: Zeile 4 von 5
+0035: 00000000007   # CTX REPT P: Zeile 5 von 5
+0036: 00000000010   # CTX REPT LEN: Zeile 1 von 3
+0037: 00000000010   # CTX REPT LEN: Zeile 2 von 3
+0040: 00000000010   # CTX REPT LEN: Zeile 3 von 3
+0041: 00000000102   # CTX SET mit P
+0042: 00000000005   # CTX INC mit P
+0043: 00000000005   # NAMEN P(V(i))
+0044: 00000000102   # NAMEN P(zwei)
+0045: 00000000012   # ZEHN P(V(i)) mit i=10
+0046: 00000000002   # ZEHN LEN(V(i))
+0047: 00000000013   # ZEHN P(V(i)+1)
+0050: 00000000006   # ZEIT Operand: Stand i=2
+0051: 00000000004   # ZEIT REPT: Stand zu Beginn, Zeile 1 von 5
+0052: 00000000004   # ZEIT REPT: Stand zu Beginn, Zeile 2 von 5
+0053: 00000000004   # ZEIT REPT: Stand zu Beginn, Zeile 3 von 5
+0054: 00000000004   # ZEIT REPT: Stand zu Beginn, Zeile 4 von 5
+0055: 00000000004   # ZEIT REPT: Stand zu Beginn, Zeile 5 von 5
+0056: 00000000002   # DEFIN LEN(DEFINED(i))
+0057: 00000000003   # DEFIN LEN(DEFINED(i)+1)
+0060: 00000000002   # DEFIN LEN(DEFINED(nix)+1)
+0061: 00000000002   # DEFIN LEN(MDEFINED(DEFIN))
+0062: 00000000017   # DEFIN CALC(LEN(DEFINED(i)+2)+10)
+0063: 00000000006   # DEFIN ELIF mit LEN(DEFINED)
+0064: 00000000005   # DEFIN IF mit LEN(DEFINED)
+0065: 00000000007   # DEFIN REPT LEN(DEFINED(i)): Zeile 1
+0066: 00000000007   # DEFIN REPT LEN(DEFINED(i)): Zeile 2

@@ -289,7 +289,19 @@ unsigned int evaluateAddress(char *operand, char *line, int *errorFlag, int *raA
 
         if (tokenLength > 0) {
             unsigned int value = 0;
-            if (isSymbol(tempToken)) {
+            if (symNsAktiv && (isalpha((unsigned char)tempToken[0]) || tempToken[0] == '_')) {
+                // Zeile mit Vorsatz x§ (Namespace ungleich Standard): das Symbol steht in der Symboldatei ;#SYMFILEx= (Doku 3.3.22)
+                int nsAdr = 0;
+                if (!symNsSuche(symNsAktiv, tempToken, &nsAdr)) {
+                    char grund[MAX_LINE_LENGTH + 128];
+                    snprintf(grund, sizeof(grund), " Symbol '%s' fehlt in der Symboldatei ;#SYMFILE%d", tempToken, symNsAktiv);
+                    printAdressError(operand, "Operand", grund, line);
+                    *errorFlag = -1;
+                    return 0;
+                }
+                symbolCount_p++;
+                value = (unsigned int)nsAdr;
+            } else if (isSymbol(tempToken)) {
                 symbolCount_p++;
 
                 //testeAdress(tempToken, line);

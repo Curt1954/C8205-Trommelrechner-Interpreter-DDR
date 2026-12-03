@@ -1,6 +1,12 @@
-; equ40_zahl.asm - Negativtest: equ40 mit Zahl als Operand ist unzulaessig (Doku 3.3.8, 5.1), erlaubt ist nur equ40 *
+; equ40_zahl.asm - Test: equ100, equ40 und equ10 mit Wertausdruck als Operand (c82ass ab 1.04-015, Doku 3.3.12a bis 3.3.12c): der Wert wird aufgerundet
                 start                ; Zaehlung beginnt bei 0000
-                020     0            ; Zelle 0000: Halt
-                equ40   0200         ; Fehler: Operand muss * sein
-                dw      9            ; Zelle 0200: Fueller
+                dw      1            ; Zelle 0000
+l1:             equ100  0150         ; 0150 -> 0200
+                dw      2            ; Zelle 0200
+l2:             equ40   0245         ; 0245 -> 0300
+                dw      3            ; Zelle 0300
+l3:             equ10   0301         ; 0301 -> 0310
+                dw      4            ; Zelle 0310
+l4:             equ40   0400         ; schon ausgerichtet, bleibt 0400
+                da      l1           ; Zelle 0400: Adresse der Marke l1 (0200)
                 end

@@ -229,13 +229,6 @@ static void pass2Start(Pass2Zustand *z) {
 static void pass2Equ(Pass2Zustand *z) {
     unsigned int address = 0;
     z->raAdr = z->relativ;
-    if ((strcmp(z->operation, "equ10") == 0 || strcmp(z->operation, "equ40") == 0 || strcmp(z->operation, "equ100") == 0) && z->operand[0] != '*') {
-        char meldung[1024];
-        is_error2 = 1;
-        snprintf(meldung, sizeof(meldung), "%s erwartet den Operanden * (Aufrunden des Befehlszählers); \"%s\" ist unzulässig, für einen bestimmten Wert gilt equ.", z->operation, z->operand);
-        MELDE_FEHLER_P2(z->i, meldung);
-        return;
-    }
     if (z->operand[0] == '*') {
         address = sternadresseBearbeiten(z->operand, z->line, &z->fehlerP, z->pc) ;
         if (strcmp(z->operation, "equ100") == 0) {
@@ -248,6 +241,14 @@ static void pass2Equ(Pass2Zustand *z) {
     } else {
         address = evaluateAddress(z->operand, "", &z->fehlerP, &z->raAdr, z->label, z->pc, &absolutadresse);
         if ( z->fehlerP != 0) { is_error2 = 1; printHell = 1; }
+        // equ100/equ40/equ10 mit Wertausdruck (ab 1.04-015): der Wert wird wie bei * aufgerundet
+        if (strcmp(z->operation, "equ100") == 0) {
+            address = (address + 0100 - 1) & ~(0100 - 1);
+        } else if (strcmp(z->operation, "equ40") == 0) {
+            address = (address + 0040 - 1) & ~(0040 - 1);
+        } else if (strcmp(z->operation, "equ10") == 0) {
+            address = (address + 0010 - 1) & ~(0010 - 1);
+        }
     }
     z->pc = address;
     if ( isValidLabel(z->label) ) {
@@ -353,6 +354,18 @@ static void pass2Kat6(Pass2Zustand *z) {
     }
 }
 
+// katf: FIPS-Text, 5 Zeichen je Wort, erstes Zeichen links, Ende 77 (Doku 3.3.21)
+static void pass2Katf(Pass2Zustand *z) {
+    if ( isValidLabel(z->label) ) {
+        addSymbol(z->label, z->pc, z->relativ, z->operation, z->operand, 15, z->i);
+    }
+    if (z->textkonst[0] != '\0') {
+        z->pc += zaehleKatf(z->textkonst);
+    } else {
+        z->pc += zaehleKatf(z->operand);
+    }
+}
+
 // Ist die erste Anweisung hinter dem begin in Zeile bi ein equ100 *, equ40 * oder ein von c82ass verschobenes equ <Adresse> (verlegt 1 oder 2)?
 // *markeVor = 1, wenn davor eine Marke allein auf einer Zeile steht (sie bekaeme nicht die Blockadresse).
 static int blockBeginntMitEqu(int bi, int *markeVor) {
@@ -369,7 +382,7 @@ static int blockBeginntMitEqu(int bi, int *markeVor) {
 // Zwischen begin und bend erlaubt (Doku 3.3.12): alle Anweisungen, die Speicher belegen, und Befehle; nicht erlaubt sind Anweisungen, die nur
 // Adressen oder den Befehlszaehler festlegen (equ-Arten, abs, spa, start, end, opsym) und ein weiteres begin.
 static int pass2ErlaubtImBlock(const char *op) {
-    static const char *const ok[] = { "db", "dbn", "dw", "dwb", "dwh", "dwf", "dwg", "da", "dt", "dto", "dtm", "dz", "kat4", "kat5", "kat6" };
+    static const char *const ok[] = { "db", "dbn", "dw", "dwb", "dwh", "dwf", "dwg", "da", "dt", "dto", "dtm", "dz", "kat4", "kat5", "kat6", "katf" };
     for (size_t k = 0; k < sizeof(ok) / sizeof(ok[0]); k++) if (strcmp(op, ok[k]) == 0) return 1;
     return isKeywordMatch(op) == 1;   // Maschinenbefehl
 }
@@ -436,7 +449,7 @@ static void pass2BeginBend(Pass2Zustand *z) {
             // vom Optimierer verschobener Block: equ <Adresse> an der Stelle des equ100 * bzw. equ40 *
         } else if (!pass2ErlaubtImBlock(op)) {
             is_error2 = 1;
-            snprintf(message, sizeof(message), "%s zwischen begin und bend nicht zulässig: erlaubt sind Befehle und speicherbelegende Anweisungen (db, dbn, dw, dwb, dwh, dwf, dwg, da, dt, dto, dtm, dz, kat4 bis kat6; bei RELOC-EQU und RELOC-ALL als erste auch equ100 * und equ40 *).", op);
+            snprintf(message, sizeof(message), "%s zwischen begin und bend nicht zulässig: erlaubt sind Befehle und speicherbelegende Anweisungen (db, dbn, dw, dwb, dwh, dwf, dwg, da, dt, dto, dtm, dz, kat4 bis kat6, katf; bei RELOC-EQU und RELOC-ALL als erste auch equ100 * und equ40 *).", op);
             MELDE_FEHLER_P2(z->i, message);
         }
     }
@@ -456,9 +469,10 @@ static void pass2Dz(Pass2Zustand *z) {
 // Zahl ersetzt haette (ohne Pruefung auf relative Adressen, und nur bei dw-Zeilen mit Marke).
 // Verschiebungsgrad eines <adressausdruck> von da (und von @-Literalen): Zahlen und abs-Symbole haben den Grad 0,
 // relative Symbole (Marken, equ-Symbole, Literalsymbole) +1; bei + addieren, bei - subtrahieren sich die Grade.
-// Regel fuer da: Das Ergebnis muss eine relative Adresse sein (Grad >= 1). Konstante Ausdruecke (Grad 0, z. B. "5"
-// oder "absx") und paarweise Differenzen relativer Adressen (z. B. "a-b") sind unzulaessig; es muss mindestens
-// ein relativer Adressanteil uebrig bleiben, z. B. "(a-b)+c" geschrieben als "a-b+c". Die Pruefung arbeitet auf dem
+// Regel fuer da (verschaerft ab 1.03-020, Festlegung des Inhabers 14.11.2026): Das Ergebnis muss eine relative Adresse
+// sein, und es muss GENAU EIN relativer Adressanteil uebrig bleiben (Grad == 1). Konstante Ausdruecke (Grad 0, z. B. "5"
+// oder "absx"), paarweise Differenzen relativer Adressen (z. B. "a-b", Grad 0) und Summen von Adressen (z. B. "a+b",
+// Grad 2) sind unzulaessig; richtig sind z. B. "a", "a+1" und "a-b+c". Die Pruefung arbeitet auf dem
 // Quelltext des Operanden (Pass 2); ob ein Symbol definiert ist, prueft evaluateAddress/Pass 3. abs-Symbole sind
 // nach Pass 1 bekannt, auch bei Vorwaertsreferenzen.
 // Rueckgabe: 0 = Grad in *grad gesetzt, -1 = relatives Symbol in * oder / (kein Adressanteil mehr bestimmbar).
@@ -523,14 +537,14 @@ static void pass2DwDa(Pass2Zustand *z, int istDa) {
                 addSymbol(z->label, z->pc, z->relativ, z->operation, z->operand, istDa ? 13 : 11, z->i);
             }
         }
-        // da muss eine relative Adresse ergeben (Doku 3.3.4): keine Konstante, keine reine Differenz (a-b).
+        // da muss genau eine relative Adresse ergeben (Doku 3.3.8): keine Konstante, keine reine Differenz (a-b), keine Summe (a+b).
         if (istDa && z->operand[0] != '*' && z->fehlerP != -1) {
             int grad = 0;
             int rc = adressausdruckGrad(z->operand, &grad);
-            if (rc != 0 || grad < 1) {
+            if (rc != 0 || grad != 1) {
                 snprintf(message, sizeof(message), rc != 0
                     ? "Operand: \"%s\" ist bei da nicht zulässig: eine Adresse darf nicht multipliziert oder dividiert werden."
-                    : "Operand: \"%s\" ist bei da nicht zulässig: da verlangt eine relative Adresse; Konstanten und paarweise Differenzen von Adressen (a-b) sind unzulässig, mindestens ein Adressanteil muss übrig bleiben.",
+                    : "Operand: \"%s\" ist bei da nicht zulässig: da verlangt eine relative Adresse; Konstanten, paarweise Differenzen von Adressen (a-b) und Summen von Adressen (a+b) sind unzulässig, es muss genau ein Adressanteil übrig bleiben.",
                     z->operand);
                 is_error2 = 1;
                 MELDE_FEHLER_P2(z->i, message);
@@ -778,6 +792,7 @@ void pass2(char *symbolLogFile, char *symFileName) {
 
     for (z.i = 0; z.i < lineCountAsmAufgeloestTemp; z.i++) {
 
+        symNsAktiv = symNsFuerQuellzeile(lineAsmAufgeloestTemp[z.i].srcLine);   // Vorsatz x§: Operandsymbole aus der Symboldatei
         if (optAdrVor) optAdrVor[z.i] = z.pc;
         if ( pass2IstKommentarOderLeer(&lineAsmAufgeloestTemp[z.i]) ) {
             pass2KopiereZeile(z.i);
@@ -816,6 +831,7 @@ void pass2(char *symbolLogFile, char *symFileName) {
         if (strcmp(z.operation, "kat4") == 0)   pass2Kat4(&z);
         if (strcmp(z.operation, "kat5") == 0)   pass2Kat5(&z);
         if (strcmp(z.operation, "kat6") == 0)   pass2Kat6(&z);
+        if (strcmp(z.operation, "katf") == 0)   pass2Katf(&z);
 
         line_ausgegeben = 0;
         pass2PruefeUeberlauf(&z);

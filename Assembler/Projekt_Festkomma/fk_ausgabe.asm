@@ -1,4 +1,4 @@
-; fk_ausgabe.asm  --  Projekt_Festkomma: gebrochene Festkommazahl (dwf-Format) zur Basis 10 ausgeben (fk_ausgabe) und einlesen (fk_eingabe)
+; fk_ausgabe.asm -- Projekt_Festkomma: Festkommazahl zur Basis 10 ausgeben/einlesen. STAND 17.11.2026: NICHT auf das ganze FIPS-Format (dwf ab 1.04-003) umgestellt, Text unten = fruehere gebrochene Fassung; Makro FK_AUSGABE fehlt (siehe aufgabe)
 ; STAND 08.11.2026: fk_ausgabe und fk_eingabe in einer Datei, gemeinsame Zeichentabelle, analog zu gk_ausgabe.asm (Projekt_Gleitkomma). Siehe Datei aufgabe.
 ; Die UP selbst stehen seit 08.11.2026 als Makro FK_AUSGABE in Assembler/Sourcecode/c82ass.makros (Parameter = Anfangswert der Stellenzahl, immer beide UP und die Tabelle, nur einmal erzeugt). Diese Datei ist das Testprogramm dazu:
 ; sie ruft FK_AUSGABE auf und enthaelt das Testhauptprogramm. Der erzeugte Code ist mit dem frueheren Quelltext Zelle fuer Zelle gleich (Vergleich .obj).

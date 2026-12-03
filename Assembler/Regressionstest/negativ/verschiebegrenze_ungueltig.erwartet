@@ -1,0 +1,3 @@
+rc 16
+stderr ;#VERSCHIEBEGRENZE=07x40 ist ungueltig
+datei-weg obj mqo test

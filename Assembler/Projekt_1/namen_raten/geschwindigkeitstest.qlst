@@ -1,0 +1,301 @@
+; Quellliste (--QLISTE) von geschwindigkeitstest.asm, c82ass 1.04-021: nach Adressen sortiert, Textzeilen als dt/dto/dtm/dz (Rueckfall dw)
+; Wieder assemblierbar mit --no-opt (Speicherbild gleich dem des Originals; die .obj hat die Wortfolge nach Adressen)
+;#PRECOMMAND=212000.
+;#POSTCOMMAND=11.
+                 start  
+;+++ anfang:              ANWAHL               4500                 ; K2 = Schreibwerk-Ausgabe
+anfang:          030     04500          ; 0000 00004500030 ; 4500 oder K2 oder LSL2 oder SW1 Output
+                 dtm     \Rate mal, welchen Namen ich mir gemerkt habe.\ ; 0001 (49 Zellen)
+                 dz      $wrzl          ; 0062
+                 dtm     \Mit der Eingabe eines Punktes beendest du das Programm.\ ; 0063 (63 Zellen)
+                 dz      $wrzl          ; 0162
+lzuf:            211     zufall         ; 0163 00000607211 ; AC := Eintrag der Zufallsliste (Namensnummer * 8 Zellen, << 9); Befehl wird weitergeschaltet
+                 040     wrap           ; 0164 00000524040 ; Eintrag < 0: Endmarke, Liste von vorn
+                 210     nbasis         ; 0165 00000534210 ; AC := "211 namen" + Eintrag = Befehl auf den 1. Buchstaben des gewaehlten Namens
+                 240     l1             ; 0166 00000174240
+                 210     eins           ; 0167 00000527210 ; Adresse + 1: 2. Buchstabe
+                 240     lnam           ; 0170 00000234240
+                 211     lzuf           ; 0171 00000163211 ; Zeiger der Zufallsliste um 1 weiter
+                 210     eins           ; 0172 00000527210
+                 240     lzuf           ; 0173 00000163240
+l1:              211     namen          ; 0174 00000537211 ; AC := Eingabeadresse des 1. Buchstabens (Befehl wird je Spiel gesetzt)
+                 210     abef           ; 0175 00000536210 ; AC := "211 atab" + Eingabeadresse = Befehl "211 atab+Eingabeadresse"
+                 240     ba             ; 0176 00000177240
+ba:              dw      0              ; 0177 00000000000 ; wird ausgefuehrt: AC := Ausgabebefehl "030 <Ausgabeadresse>" des Buchstabens
+                 240     aus            ; 0200 00000231240
+;+++                      ANWAHL               4500
+                 030     04500          ; 0201 00004500030 ; 4500 oder K2 oder LSL2 oder SW1 Output
+                 dtm     \1. Buchstabe ist:  \ ; 0202 (22 Zellen)
+                 dz      $ingb          ; 0230 ; Grossbuchstabe
+aus:             dw      0              ; 0231 00000000000 ; wird zum Ausgabebefehl des 1. Buchstabens
+;+++                      WRZL                                      ; Zeilenschaltung, danach K0 (Eingabe) angewaehlt
+                 dz      $wrzl          ; 0232 ; Zeilenschaltung
+;+++                      ANWAHL               4700
+                 030     04700          ; 0233 00004700030 ; 4700 oder K0 oder SW1 Input oder KON Input
+lnam:            211     namen          ; 0234 00000537211 ; AC := erwarteter Buchstabe (Eingabeadresse << 9); 0 = Namensende (Befehl wird weitergeschaltet)
+                 240     erw            ; 0235 00000532240
+                 320     null           ; 0236 00000530320 ; Vergleich mit 0 (markierter Einzelbefehl, Vgl 3 bei Gleichheit)
+                 170     gewonnen       ; 0237 00000426170 ; Vgl 3: Namensende erreicht, alle Buchstaben erraten
+                 211     lnam           ; 0240 00000234211
+                 210     eins           ; 0241 00000527210
+                 240     lnam           ; 0242 00000234240 ; Zeiger auf den uebernaechsten Buchstaben
+                 211     minus1         ; 0243 00000531211
+                 240     vers           ; 0244 00000533240 ; vers := -1: 1. Versuch
+lesen:           011     ztab           ; 0245 00001000011 ; Eingabe-Halt mit Loeschen: AC := ztab + Eingabeadresse (Sprung-Zeichen springen)
+                 320     erw            ; 0246 00000532320 ; getippten Buchstaben mit dem erwarteten vergleichen
+                 170     richtig        ; 0247 00000405170 ; Vgl 3: gleich
+falsch:          211     vers           ; 0250 00000533211 ; Fehlversuch (auch Sprungziel der Sonderzeichen in ztab)
+                 040     nochmal        ; 0251 00000340040 ; vers < 0: das war der 1. Versuch
+;+++                      ANWAHL               4500                 ; 2. Fehlversuch
+                 030     04500          ; 0252 00004500030 ; 4500 oder K2 oder LSL2 oder SW1 Output
+                 dtm     \  Du musst deine Fantasie viel mehr schulen.\ ; 0253 (48 Zellen)
+                 dz      $wrzl          ; 0333 ; Zeilenende
+                 dz      $wrzl          ; 0334 ; Leerzeile 1
+                 dz      $wrzl          ; 0335 ; Leerzeile 2
+                 dz      $wrzl          ; 0336 ; Leerzeile 3
+                 000     anfang         ; 0337 00000000000 ; von vorn
+nochmal:         211     null           ; 0340 00000530211
+                 240     vers           ; 0341 00000533240 ; vers := 0: 2. Versuch
+;+++                      ANWAHL               4500
+                 030     04500          ; 0342 00004500030 ; 4500 oder K2 oder LSL2 oder SW1 Output
+                 dtm     \  Falsch, noch ein Versuch.\ ; 0343 (31 Zellen)
+;+++                      WRZL
+                 dz      $wrzl          ; 0402 ; Zeilenschaltung
+;+++                      ANWAHL               4700
+                 030     04700          ; 0403 00004700030 ; 4700 oder K0 oder SW1 Input oder KON Input
+                 000     lesen          ; 0404 00000245000
+;+++ richtig:             ANWAHL               4500
+richtig:         030     04500          ; 0405 00004500030 ; 4500 oder K2 oder LSL2 oder SW1 Output
+                 dtm     \  Richtig!\   ; 0406 (13 Zellen)
+;+++                      WRZL
+                 dz      $wrzl          ; 0423 ; Zeilenschaltung
+;+++                      ANWAHL               4700
+                 030     04700          ; 0424 00004700030 ; 4700 oder K0 oder SW1 Input oder KON Input
+                 000     lnam           ; 0425 00000234000
+;+++ gewonnen:            ANWAHL               4500
+gewonnen:        030     04500          ; 0426 00004500030 ; 4500 oder K2 oder LSL2 oder SW1 Output
+                 dtm     \  Toll, du bist fantasiebegabt.\ ; 0427 (32 Zellen)
+                 dz      $wrzl          ; 0467 ; Zeilenende
+                 dz      $wrzl          ; 0470 ; Leerzeile 1
+                 dz      $wrzl          ; 0471 ; Leerzeile 2
+                 dz      $wrzl          ; 0472 ; Leerzeile 3
+                 000     anfang         ; 0473 00000000000 ; von vorn
+;+++ ende:                ANWAHL               4500                 ; Punkt eingegeben
+ende:            030     04500          ; 0474 00004500030 ; 4500 oder K2 oder LSL2 oder SW1 Output
+                 dtm     \  Programm beendet.\ ; 0475 (21 Zellen)
+                 dz      $wrzl          ; 0522
+                 020     0              ; 0523 00000000020 ; Stopp
+wrap:            211     zanf           ; 0524 00000535211 ; Endmarke der Zufallsliste: Zeiger wieder auf den Anfang ...
+                 240     lzuf           ; 0525 00000163240
+                 000     lzuf           ; 0526 00000163000 ; ... und den Eintrag erneut holen
+eins:            dw      01000          ; 0527 00000001000 ; 1 in den Adressstellen (Adresse << 9)
+null:            dw      0              ; 0530 00000000000
+minus1:          dw      -1             ; 0531 77777777777
+erw:             dw      0              ; 0532 00000000000 ; erwarteter Buchstabe
+vers:            dw      0              ; 0533 00000000000 ; -1 = 1. Versuch, 0 = 2. Versuch
+nbasis:          211     namen          ; 0534 00000537211 ; Vorlage: Befehl auf den 1. Buchstaben des 1. Namens
+zanf:            211     zufall         ; 0535 00000607211 ; Vorlage: Anfangswert des Zeigers lzuf
+abef:            211     atab           ; 0536 00000650211 ; Vorlage: Befehl auf den Anfang der Ausgabetabelle atab
+namen:           dw      044*01000      ; 0537 00000044000 ; Name 0, Buchstabe 1: m  (Eingabeadresse 044)
+                 dw      031*01000      ; 0540 00000031000 ; Name 0, Buchstabe 2: i  (Eingabeadresse 031)
+                 dw      023*01000      ; 0541 00000023000 ; Name 0, Buchstabe 3: c  (Eingabeadresse 023)
+                 dw      030*01000      ; 0542 00000030000 ; Name 0, Buchstabe 4: h  (Eingabeadresse 030)
+                 dw      021*01000      ; 0543 00000021000 ; Name 0, Buchstabe 5: a  (Eingabeadresse 021)
+                 dw      025*01000      ; 0544 00000025000 ; Name 0, Buchstabe 6: e  (Eingabeadresse 025)
+                 dw      043*01000      ; 0545 00000043000 ; Name 0, Buchstabe 7: l  (Eingabeadresse 043)
+                 dw      0              ; 0546 00000000000 ; Name 0 (Michael): Endwort
+                 dw      022*01000      ; 0547 00000022000 ; Name 1, Buchstabe 1: b  (Eingabeadresse 022)
+                 dw      021*01000      ; 0550 00000021000 ; Name 1, Buchstabe 2: a  (Eingabeadresse 021)
+                 dw      051*01000      ; 0551 00000051000 ; Name 1, Buchstabe 3: r  (Eingabeadresse 051)
+                 dw      022*01000      ; 0552 00000022000 ; Name 1, Buchstabe 4: b  (Eingabeadresse 022)
+                 dw      021*01000      ; 0553 00000021000 ; Name 1, Buchstabe 5: a  (Eingabeadresse 021)
+                 dw      051*01000      ; 0554 00000051000 ; Name 1, Buchstabe 6: r  (Eingabeadresse 051)
+                 dw      021*01000      ; 0555 00000021000 ; Name 1, Buchstabe 7: a  (Eingabeadresse 021)
+                 dw      0              ; 0556 00000000000 ; Name 1 (Barbara): Endwort
+                 dw      062*01000      ; 0557 00000062000 ; Name 2, Buchstabe 1: s  (Eingabeadresse 062)
+                 dw      064*01000      ; 0560 00000064000 ; Name 2, Buchstabe 2: u  (Eingabeadresse 064)
+                 dw      062*01000      ; 0561 00000062000 ; Name 2, Buchstabe 3: s  (Eingabeadresse 062)
+                 dw      021*01000      ; 0562 00000021000 ; Name 2, Buchstabe 4: a  (Eingabeadresse 021)
+                 dw      045*01000      ; 0563 00000045000 ; Name 2, Buchstabe 5: n  (Eingabeadresse 045)
+                 dw      045*01000      ; 0564 00000045000 ; Name 2, Buchstabe 6: n  (Eingabeadresse 045)
+                 dw      025*01000      ; 0565 00000025000 ; Name 2, Buchstabe 7: e  (Eingabeadresse 025)
+                 dw      0              ; 0566 00000000000 ; Name 2 (Susanne): Endwort
+                 dw      021*01000      ; 0567 00000021000 ; Name 3, Buchstabe 1: a  (Eingabeadresse 021)
+                 dw      045*01000      ; 0570 00000045000 ; Name 3, Buchstabe 2: n  (Eingabeadresse 045)
+                 dw      024*01000      ; 0571 00000024000 ; Name 3, Buchstabe 3: d  (Eingabeadresse 024)
+                 dw      051*01000      ; 0572 00000051000 ; Name 3, Buchstabe 4: r  (Eingabeadresse 051)
+                 dw      025*01000      ; 0573 00000025000 ; Name 3, Buchstabe 5: e  (Eingabeadresse 025)
+                 dw      021*01000      ; 0574 00000021000 ; Name 3, Buchstabe 6: a  (Eingabeadresse 021)
+                 dw      062*01000      ; 0575 00000062000 ; Name 3, Buchstabe 7: s  (Eingabeadresse 062)
+                 dw      0              ; 0576 00000000000 ; Name 3 (Andreas): Endwort
+                 dw      023*01000      ; 0577 00000023000 ; Name 4, Buchstabe 1: c  (Eingabeadresse 023)
+                 dw      043*01000      ; 0600 00000043000 ; Name 4, Buchstabe 2: l  (Eingabeadresse 043)
+                 dw      021*01000      ; 0601 00000021000 ; Name 4, Buchstabe 3: a  (Eingabeadresse 021)
+                 dw      064*01000      ; 0602 00000064000 ; Name 4, Buchstabe 4: u  (Eingabeadresse 064)
+                 dw      024*01000      ; 0603 00000024000 ; Name 4, Buchstabe 5: d  (Eingabeadresse 024)
+                 dw      031*01000      ; 0604 00000031000 ; Name 4, Buchstabe 6: i  (Eingabeadresse 031)
+                 dw      021*01000      ; 0605 00000021000 ; Name 4, Buchstabe 7: a  (Eingabeadresse 021)
+                 dw      0              ; 0606 00000000000 ; Name 4 (Claudia): Endwort
+zufall:          dw      2*010000       ; 0607 00000020000 ; 0: Name 2 (Susanne)
+                 dw      0*010000       ; 0610 00000000000 ; 1: Name 0 (Michael)
+                 dw      1*010000       ; 0611 00000010000 ; 2: Name 1 (Barbara)
+                 dw      0*010000       ; 0612 00000000000 ; 3: Name 0 (Rudolph)
+                 dw      1*010000       ; 0613 00000010000 ; 4: Name 1 (Herbert)
+                 dw      3*010000       ; 0614 00000030000 ; 5: Name 3 (Andreas)
+                 dw      1*010000       ; 0615 00000010000 ; 6: Name 1 (Barbara)
+                 dw      0*010000       ; 0616 00000000000 ; 7: Name 0 (Michael)
+                 dw      2*010000       ; 0617 00000020000 ; 8: Name 2 (Susanne)
+                 dw      4*010000       ; 0620 00000040000 ; 9: Name 4 (Claudia)
+                 dw      0*010000       ; 0621 00000000000 ; 10: Name 0 (Michael)
+                 dw      2*010000       ; 0622 00000020000 ; 11: Name 2 (Susanne)
+                 dw      4*010000       ; 0623 00000040000 ; 12: Name 4 (Claudia)
+                 dw      3*010000       ; 0624 00000030000 ; 13: Name 3 (Andreas)
+                 dw      4*010000       ; 0625 00000040000 ; 14: Name 4 (Barbara)
+                 dw      3*010000       ; 0626 00000030000 ; 15: Name 3 (Marlies)
+                 dw      4*010000       ; 0627 00000040000 ; 16: Name 4 (Claudia)
+                 dw      0*010000       ; 0630 00000000000 ; 17: Name 0 (Michael)
+                 dw      4*010000       ; 0631 00000040000 ; 18: Name 4 (Claudia)
+                 dw      2*010000       ; 0632 00000020000 ; 19: Name 2 (Susanne)
+                 dw      1*010000       ; 0633 00000010000 ; 20: Name 1 (Barbara)
+                 dw      3*010000       ; 0634 00000030000 ; 21: Name 3 (Andreas)
+                 dw      4*010000       ; 0635 00000040000 ; 22: Name 4 (Claudia)
+                 dw      2*010000       ; 0636 00000020000 ; 23: Name 2 (Susanne)
+                 dw      3*010000       ; 0637 00000030000 ; 24: Name 3 (Andreas)
+                 dw      1*010000       ; 0640 00000010000 ; 25: Name 1 (Barbara)
+                 dw      4*010000       ; 0641 00000040000 ; 26: Name 4 (Claudia)
+                 dw      0*010000       ; 0642 00000000000 ; 27: Name 0 (Michael)
+                 dw      3*010000       ; 0643 00000030000 ; 28: Name 3 (Andreas)
+                 dw      2*010000       ; 0644 00000020000 ; 29: Name 2 (Susanne)
+                 dw      1*010000       ; 0645 00000010000 ; 30: Name 1 (Barbara)
+                 dw      0*010000       ; 0646 00000000000 ; 31: Name 0 (Michael)
+                 dw      -1             ; 0647 77777777777 ; Endmarke
+atab:            dw      0              ; 0650 00000000000 ; 00
+                 dw      0              ; 0651 00000000000 ; 01
+                 dw      0              ; 0652 00000000000 ; 02
+                 dw      0              ; 0653 00000000000 ; 03
+                 dw      0              ; 0654 00000000000 ; 04
+                 dw      0              ; 0655 00000000000 ; 05
+                 dw      0              ; 0656 00000000000 ; 06
+                 dw      0              ; 0657 00000000000 ; 07
+                 dw      0              ; 0660 00000000000 ; 10
+                 dw      0              ; 0661 00000000000 ; 11
+                 dw      0              ; 0662 00000000000 ; 12
+                 dw      0              ; 0663 00000000000 ; 13
+                 dw      0              ; 0664 00000000000 ; 14
+                 dw      0              ; 0665 00000000000 ; 15
+                 dw      0              ; 0666 00000000000 ; 16
+                 dw      0              ; 0667 00000000000 ; 17
+                 dw      0              ; 0670 00000000000 ; 20
+                 dw      0610030        ; 0671 00000610030 ; 21: a
+                 dw      0620030        ; 0672 00000620030 ; 22: b
+                 dw      0430030        ; 0673 00000430030 ; 23: c
+                 dw      0640030        ; 0674 00000640030 ; 24: d
+                 dw      0450030        ; 0675 00000450030 ; 25: e
+                 dw      0460030        ; 0676 00000460030 ; 26: f
+                 dw      0670030        ; 0677 00000670030 ; 27: g
+                 dw      0700030        ; 0700 00000700030 ; 30: h
+                 dw      0510030        ; 0701 00000510030 ; 31: i
+                 dw      0              ; 0702 00000000000 ; 32
+                 dw      0              ; 0703 00000000000 ; 33
+                 dw      0              ; 0704 00000000000 ; 34
+                 dw      0              ; 0705 00000000000 ; 35
+                 dw      0              ; 0706 00000000000 ; 36
+                 dw      0              ; 0707 00000000000 ; 37
+                 dw      0              ; 0710 00000000000 ; 40
+                 dw      01210030       ; 0711 00001210030 ; 41: j
+                 dw      01220030       ; 0712 00001220030 ; 42: k
+                 dw      01030030       ; 0713 00001030030 ; 43: l
+                 dw      01240030       ; 0714 00001240030 ; 44: m
+                 dw      01050030       ; 0715 00001050030 ; 45: n
+                 dw      01060030       ; 0716 00001060030 ; 46: o
+                 dw      01270030       ; 0717 00001270030 ; 47: p
+                 dw      01300030       ; 0720 00001300030 ; 50: q
+                 dw      01110030       ; 0721 00001110030 ; 51: r
+                 dw      0              ; 0722 00000000000 ; 52
+                 dw      0              ; 0723 00000000000 ; 53
+                 dw      0              ; 0724 00000000000 ; 54
+                 dw      0              ; 0725 00000000000 ; 55
+                 dw      0              ; 0726 00000000000 ; 56
+                 dw      0              ; 0727 00000000000 ; 57
+                 dw      0              ; 0730 00000000000 ; 60
+                 dw      0              ; 0731 00000000000 ; 61
+                 dw      01420030       ; 0732 00001420030 ; 62: s
+                 dw      01630030       ; 0733 00001630030 ; 63: t
+                 dw      01440030       ; 0734 00001440030 ; 64: u
+                 dw      01650030       ; 0735 00001650030 ; 65: v
+                 dw      01660030       ; 0736 00001660030 ; 66: w
+                 dw      01470030       ; 0737 00001470030 ; 67: x
+                 dw      01500030       ; 0740 00001500030 ; 70: y
+                 dw      01710030       ; 0741 00001710030 ; 71: z
+                 dw      0              ; 0742 00000000000 ; 72
+                 dw      0              ; 0743 00000000000 ; 73
+                 dw      0              ; 0744 00000000000 ; 74
+                 dw      0              ; 0745 00000000000 ; 75
+                 dw      0              ; 0746 00000000000 ; 76
+                 dw      0              ; 0747 00000000000 ; 77
+                 equ     01000          ; Luecke
+ztab:            dw      0              ; 1000 00000000000 ; 00: kein Buchstabe (Fehlversuch)
+                 dw      0              ; 1001 00000000000 ; 01: kein Buchstabe (Fehlversuch)
+                 dw      0              ; 1002 00000000000 ; 02: kein Buchstabe (Fehlversuch)
+                 dw      0              ; 1003 00000000000 ; 03: kein Buchstabe (Fehlversuch)
+                 dw      0              ; 1004 00000000000 ; 04: kein Buchstabe (Fehlversuch)
+                 dw      0              ; 1005 00000000000 ; 05: kein Buchstabe (Fehlversuch)
+                 dw      0              ; 1006 00000000000 ; 06: kein Buchstabe (Fehlversuch)
+                 dw      0              ; 1007 00000000000 ; 07: kein Buchstabe (Fehlversuch)
+                 dw      0              ; 1010 00000000000 ; 10: kein Buchstabe (Fehlversuch)
+                 dw      0              ; 1011 00000000000 ; 11: kein Buchstabe (Fehlversuch)
+                 000     falsch         ; 1012 00000250000 ; 12: Leertaste / ZWR: zaehlt als Fehlversuch
+                 dw      0              ; 1013 00000000000 ; 13: kein Buchstabe (Fehlversuch)
+                 dw      0              ; 1014 00000000000 ; 14: kein Buchstabe (Fehlversuch)
+                 000     falsch         ; 1015 00000250000 ; 15: : / (          : zaehlt als Fehlversuch
+                 000     falsch         ; 1016 00000250000 ; 16: Irrung Satz: zaehlt als Fehlversuch
+                 dw      0              ; 1017 00000000000 ; 17: kein Buchstabe (Fehlversuch)
+                 dw      0              ; 1020 00000000000 ; 20: kein Buchstabe (Fehlversuch)
+                 dw      021*01000      ; 1021 00000021000 ; 21: a
+                 dw      022*01000      ; 1022 00000022000 ; 22: b
+                 dw      023*01000      ; 1023 00000023000 ; 23: c
+                 dw      024*01000      ; 1024 00000024000 ; 24: d
+                 dw      025*01000      ; 1025 00000025000 ; 25: e
+                 dw      026*01000      ; 1026 00000026000 ; 26: f
+                 dw      027*01000      ; 1027 00000027000 ; 27: g
+                 dw      030*01000      ; 1030 00000030000 ; 30: h
+                 dw      031*01000      ; 1031 00000031000 ; 31: i
+                 000     falsch         ; 1032 00000250000 ; 32: SatzMarke / WRZL: zaehlt als Fehlversuch
+                 000     ende           ; 1033 00000474000 ; 33: . / !          : Punkt beendet das Programm
+                 dw      0              ; 1034 00000000000 ; 34: kein Buchstabe (Fehlversuch)
+                 dw      0              ; 1035 00000000000 ; 35: kein Buchstabe (Fehlversuch)
+                 dw      0              ; 1036 00000000000 ; 36: kein Buchstabe (Fehlversuch)
+                 000     lesen          ; 1037 00000245000 ; 37: Um. GB: ueberlesen, weiter warten
+                 000     falsch         ; 1040 00000250000 ; 40: - / Dreieck: zaehlt als Fehlversuch
+                 dw      041*01000      ; 1041 00000041000 ; 41: j
+                 dw      042*01000      ; 1042 00000042000 ; 42: k
+                 dw      043*01000      ; 1043 00000043000 ; 43: l
+                 dw      044*01000      ; 1044 00000044000 ; 44: m
+                 dw      045*01000      ; 1045 00000045000 ; 45: n
+                 dw      046*01000      ; 1046 00000046000 ; 46: o
+                 dw      047*01000      ; 1047 00000047000 ; 47: p
+                 dw      050*01000      ; 1050 00000050000 ; 50: q
+                 dw      051*01000      ; 1051 00000051000 ; 51: r
+                 dw      0              ; 1052 00000000000 ; 52: kein Buchstabe (Fehlversuch)
+                 dw      0              ; 1053 00000000000 ; 53: kein Buchstabe (Fehlversuch)
+                 dw      0              ; 1054 00000000000 ; 54: kein Buchstabe (Fehlversuch)
+                 dw      0              ; 1055 00000000000 ; 55: kein Buchstabe (Fehlversuch)
+                 dw      0              ; 1056 00000000000 ; 56: kein Buchstabe (Fehlversuch)
+                 000     lesen          ; 1057 00000245000 ; 57: Um. KB: ueberlesen, weiter warten
+                 000     falsch         ; 1060 00000250000 ; 60: ` / ;          : zaehlt als Fehlversuch
+                 dw      0              ; 1061 00000000000 ; 61: kein Buchstabe (Fehlversuch)
+                 dw      062*01000      ; 1062 00000062000 ; 62: s
+                 dw      063*01000      ; 1063 00000063000 ; 63: t
+                 dw      064*01000      ; 1064 00000064000 ; 64: u
+                 dw      065*01000      ; 1065 00000065000 ; 65: v
+                 dw      066*01000      ; 1066 00000066000 ; 66: w
+                 dw      067*01000      ; 1067 00000067000 ; 67: x
+                 dw      070*01000      ; 1070 00000070000 ; 70: y
+                 dw      071*01000      ; 1071 00000071000 ; 71: z
+                 000     falsch         ; 1072 00000250000 ; 72: BM (ZV hat dieselbe Adresse, aber keine Sprung-Umstellung): Fehlversuch
+                 000     falsch         ; 1073 00000250000 ; 73: , / ?          : zaehlt als Fehlversuch
+                 dw      0              ; 1074 00000000000 ; 74: kein Buchstabe (Fehlversuch)
+                 000     falsch         ; 1075 00000250000 ; 75: Tabulator: zaehlt als Fehlversuch
+                 dw      0              ; 1076 00000000000 ; 76: kein Buchstabe (Fehlversuch)
+                 dw      0              ; 1077 00000000000 ; 77: kein Buchstabe (Fehlversuch)
+                 end

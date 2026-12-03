@@ -1,0 +1,47 @@
+Externbefehlseingabe 0.01-009 · Quelle: schulungsbeispiel43.ext
+
+Zeile  Rel.  Band                          Quelltext
+    1                                      ; C 8205   Schulungsbeispiel 43   Seite 69   Blatt 1
+    2                                      ; Befehlsliste
+    3                                      ; Ausgabe eines Lochbandes zur wahlweisen Weiterverarbeitung auf Optima 528 bzw. C 8205
+    4                                      ;
+    5                                      ;                                    ; <AC>      Bemerkungen
+    6                                      ;
+    7  0000  010020000.                    0000  01 20 000.                     ;           0
+    8  0001  010020000.                    0001  01 20 000.                     ;           1
+    9  0002  010020000.                    0002  01 20 000.                     ;           2
+   10  0003  010020000.                    0003  01 20 000.                     ;           3
+   11  0004  010020000.                    0004  01 20 000.                     ;           4
+   12  0005  010020000.                    0005  01 20 000.                     ;           5
+   13  0006  010020000.                    0006  01 20 000.                     ;           6
+   14  0007  010020000.                    0007  01 20 000.                     ;           7
+   15  0010  010020000.                    0010  01 20 000.                     ;           8
+   16  0011  010020000.                    0011  01 20 000.                     ;           9
+   17  0012  010020000.                    0012  01 20 000.                     ;           ZR
+   18  0013  020000240.                    0013  02 0 240.                      ;           Speicherbefehl
+   19  0014  010023000.                    0014  01 23 000.                     ;           NS
+   20  0015  010024240.                    0015  01 24 240.                     ;           Sicherung RS
+   21  0016  010013211.                    0016  01 13 211.                     ;           Speicherbefehl stellen
+   22  0017  007745240.                    0017  00 7745 240.                   ;
+   23  0020  010000011.                    0020  01 0 011.                      ;           E(Zeichen Z)
+   24  0021  010022240.                    0021  01 22 240.                     ;
+   25  0022  0.                            0022  0.                             ;
+   26  0023  +65.                          0023  + 65.                          ;           E ( Satz)
+   27  0024  0.                            0024  0.                             ;           RS
+   28  0025  0.                            0025  0.                             ;
+   29  0026  0.                            0026  0.                             ;
+   30  0027  0.                            0027  0.                             ;
+   31  0030  0.                            0030  0.                             ;
+   32  0031  0.                            0031  0.                             ;
+   33  0032  010020000.                    0032  01 20 000.                     ;           WRZL
+   34  0033  010020000.                    0034  01 20 000.                     ;           WS
+   35  0034  010020000.                    0040  01 20 000.                     ;           -
+   36  0035  010020000.                    0073  01 20 000.                     ;
+   37  0036  010020000.                    0075  01 20 000.                     ;           Tab
+
+Zeile 34: Warnung: Zeilennummer 0034 weicht von der laufenden Relativadresse 0033 ab
+Zeile 35: Warnung: Zeilennummer 0040 weicht von der laufenden Relativadresse 0034 ab
+Zeile 36: Warnung: Zeilennummer 0073 weicht von der laufenden Relativadresse 0035 ab
+Zeile 37: Warnung: Zeilennummer 0075 weicht von der laufenden Relativadresse 0036 ab
+0 Fehler, 4 Warnungen, Rueckgabecode 0
+Band: 010020000.010020000.010020000.010020000.010020000.010020000.010020000.010020000.010020000.010020000.010020000.020000240.010023000.010024240.010013211.007745240.010000011.010022240.0.+65.0.0.0.0.0.0.010020000.010020000.010020000.010020000.010020000./

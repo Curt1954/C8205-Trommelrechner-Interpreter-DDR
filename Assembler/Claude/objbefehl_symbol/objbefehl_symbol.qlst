@@ -1,0 +1,28 @@
+; Quellliste (--QLISTE) von objbefehl_symbol.asm, c82ass 1.04-005: nach Adressen sortiert, Textzeilen als dt/dto/dtm/dz (Rueckfall dw)
+; Wieder assemblierbar mit --no-opt (Speicherbild gleich dem des Originals; die .obj hat die Wortfolge nach Adressen)
+;#PRECOMMAND=212000.
+;#PRECOMMAND=77.
+;#PRECOMMAND=01"ende"000.
+;#PRECOMMAND=01"t1"007.
+;#POSTCOMMAND=10"t1"007.
+;#POSTCOMMAND=1.
+                 start  
+                 000     haupt          ; 0000 00000001000 ; Zelle 0000: Sprung zum Hauptprogramm
+haupt:           020     0              ; 0001 00000000020 ; Zelle 0001: Halt (das UP wird nicht aufgerufen, nur erzeugt)
+am:              da      ende           ; 0002 00000007000 ; Zelle 0002: Adresse der Marke am Aufruf (Wert der Marke mal 01000)
+;+++ Makrodefinition G1UP im Quelltext (12 Zeilen)
+t1:              dw      0111           ; 0003 00000000111 ; Programmrest, Zelle 1
+t2:              dw      0222           ; 0004 00000000222 ; Programmrest, Zelle 2
+t3:              dw      0333           ; 0005 00000000333 ; Programmrest, Zelle 3
+t4:              dw      0444           ; 0006 00000000444 ; Programmrest, Zelle 4
+;+++ g1:                  G1UP                                      ; Aufruf mit Marke: erzeugt den Rumpf (Gruppe 1, 6 Zellen)
+g1:              equ     *              ; 0007
+ende:                                   ; 0007
+                 equ     00100          ; Luecke
+                 dw      0701           ; 0100 00000000701 ; Rumpfzelle 1
+                 dw      0702           ; 0101 00000000702 ; Rumpfzelle 2
+                 dw      0703           ; 0102 00000000703 ; Rumpfzelle 3
+                 dw      0704           ; 0103 00000000704 ; Rumpfzelle 4
+                 dw      0705           ; 0104 00000000705 ; Rumpfzelle 5
+                 dw      0706           ; 0105 00000000706 ; Rumpfzelle 6
+                 end

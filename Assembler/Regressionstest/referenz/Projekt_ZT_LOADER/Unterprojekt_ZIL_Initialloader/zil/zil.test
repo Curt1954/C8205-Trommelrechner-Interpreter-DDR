@@ -626,7 +626,7 @@ Trommeldatei:
 1245: 04531044527 # dw 004531044527 ; Fortsetzung
 1246: 40021222446 # dw 040021222446 ; Fortsetzung
 Tastenfolge:
-H G R
+H SW=1 G R
 Prüfungen:
 0001: 00000000003   # status: Weg 3 (Ja)
 7775: 00000000000   # KBGB: letzte Ausschrift endet in KB

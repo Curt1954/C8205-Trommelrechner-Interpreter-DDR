@@ -1,0 +1,2 @@
+; Sperrdatei: ersetzt die eingebaute Liste (Oktaladresse, Name)
+7731 frei_gesperrt

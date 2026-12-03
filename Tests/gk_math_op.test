@@ -384,7 +384,7 @@ Trommeldatei:
 3236: 00002504000 # l0023 da fallend
 3237: 00002304000 # l0024 da optabend
 Tastenfolge:
-H G R
+H M+ E M- R
 Prüfungen:
 BZ=0201 AC=40000000000 FUE=1 US=0   # Halt im kuenstlichen Ueberlauf von gk_div (Fall 5/0), BZ = Adresse des Befehls hinter dem 210 in gk_fue + 1
 3000: 21200000000   # add Fall 1

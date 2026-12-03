@@ -1,0 +1,7 @@
+Trommeldatei:
+#DOK-0001
+#SPEI-0001 0000-0000
+#PROT STUFE=2
+0002: 00000000017 # wert: dw 017 ; Zelle 0002: Konstante
+Tastenfolge:
+H G R

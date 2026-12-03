@@ -1,0 +1,112 @@
+Trommeldatei:
+#DOK-0001 B 2.3 Rumpf: acht Zahlen eingelesen, Ergebnisse auf 0500 bis 0507
+#SPEI-0001 0500-0507
+#PROT STUFE=2
+#TROMMEL=LEER
+--leser1 Test-virtuelleGeraete/Leser1/bis_b23.txt
+0000: 00000400000 # 000 haupt ; Zelle 0000: Sprung zum Testhauptprogramm (nicht Teil des Bausteins)
+0001: 00000041240 # einspr62: 240 rs ; +62: Rückkehrwort sichern
+0002: 00000006001 # 001 tet ; AC löschen, zur Ziffernschleife
+0003: 00000041240 # einspr_k6: 240 rs ; K1 = 6: Rückkehrwort sichern
+0004: 00000006001 # 001 tet ; AC löschen, zur Ziffernschleife
+0005: 00000006006 # t4: 006 tet ; 0005: 4 von 4, nächstes Zeichen
+0006: 00000100010 # tet: 010 tabT ; 0006: Zeichen lesen: Ziffer * 2^29 zum AC addieren; Punkt springt nach rs (Wert im AC)
+0007: 00000010006 # 006 t2 ; 0007: zyklisch links 1 von 4
+0010: 00000011006 # t2: 006 t3 ; 0010: 2 von 4
+0011: 00000005006 # t3: 006 t4 ; 0011: 3 von 4
+0012: 00000041240 # einspr63: 240 rs ; +63: Rückkehrwort sichern
+0013: 00000015000 # 000 fk8 ; zur gemeinsamen Eingabe
+0014: 00000041240 # einspr_k7: 240 rs ; K1 = 7: Rückkehrwort sichern, weiter mit fk8
+0015: 00000043241 # fk8: 241 neg ; neg := 0, AC := 0
+0016: 00000300011 # fk_e: 011 tabF ; 1. Zeichen: Ziffer (AC := Wert), - springt nach minus, Punkt nach fk_vz
+0017: 00000042240 # f1: 240 t ; t := AC (Wert vor dem Malnehmen)
+0020: 00000021006 # 006 f2 ; AC * 2
+0021: 00000022006 # f2: 006 f3 ; AC * 4
+0022: 00000042210 # f3: 210 t ; AC * 5
+0023: 00000024006 # 006 f5 ; AC * 10
+0024: 00000200010 # f5: 010 tabD ; plus nächste Ziffer; Punkt springt nach pkt
+0025: 00000017000 # 000 f1 ; weiter mit der nächsten Ziffer
+0026: 00000044211 # minus: 211 c_eins ; Minuszeichen: AC := 1
+0027: 00000043240 # 240 neg ; neg := 1
+0030: 00000016000 # 000 fk_e ; weiter mit dem 1. Zeichen der Zahl
+0031: 00000042211 # pkt: 211 t ; Punkt nach Ziffern: AC := Wert vor dem letzten Malnehmen
+0032: 00000042240 # fk_vz: 240 t ; t := AC (bei Punkt als 1. Zeichen: 0)
+0033: 00000043311 # 311 neg ; AC := neg, V3 bei neg = 0
+0034: 00000037170 # 170 pos ; positiv
+0035: 00000042221 # 221 t ; AC := -t
+0036: 00000041000 # 000 rs ; Rücksprung
+0037: 00000042211 # pos: 211 t ; AC := t
+0040: 00000041000 # 000 rs ; Rücksprung
+0044: 00000000001 # c_eins: dw 1 ; Konstante 1
+0100: 00000000000 # tabT: dw 0 ; 0100: Ziffer 0 (Wert * 2^29)
+0101: 04000000000 # dw 04000000000 ; 0101: Ziffer 1
+0102: 10000000000 # dw 010000000000 ; 0102: Ziffer 2
+0103: 14000000000 # dw 014000000000 ; 0103: Ziffer 3
+0104: 20000000000 # dw 020000000000 ; 0104: Ziffer 4
+0105: 24000000000 # dw 024000000000 ; 0105: Ziffer 5
+0106: 30000000000 # dw 030000000000 ; 0106: Ziffer 6
+0107: 34000000000 # dw 034000000000 ; 0107: Ziffer 7
+0110: 40000000000 # dw 040000000000 ; 0110: Ziffer 8
+0111: 44000000000 # dw 044000000000 ; 0111: Ziffer 9
+0133: 00000041000 # 000 rs ; 0133: Punkt: Ende, Wert im AC
+0200: 00000000000 # tabD: dw 0 ; 0200: Ziffer 0
+0201: 00000000001 # dw 1 ; 0201: Ziffer 1
+0202: 00000000002 # dw 2 ; 0202: Ziffer 2
+0203: 00000000003 # dw 3 ; 0203: Ziffer 3
+0204: 00000000004 # dw 4 ; 0204: Ziffer 4
+0205: 00000000005 # dw 5 ; 0205: Ziffer 5
+0206: 00000000006 # dw 6 ; 0206: Ziffer 6
+0207: 00000000007 # dw 7 ; 0207: Ziffer 7
+0210: 00000000010 # dw 010 ; 0210: Ziffer 8
+0211: 00000000011 # dw 011 ; 0211: Ziffer 9
+0233: 00000031000 # 000 pkt ; 0233: Punkt nach mindestens einer Ziffer
+0300: 00000000000 # tabF: dw 0 ; 0300: Ziffer 0
+0301: 00000000001 # dw 1 ; 0301: Ziffer 1
+0302: 00000000002 # dw 2 ; 0302: Ziffer 2
+0303: 00000000003 # dw 3 ; 0303: Ziffer 3
+0304: 00000000004 # dw 4 ; 0304: Ziffer 4
+0305: 00000000005 # dw 5 ; 0305: Ziffer 5
+0306: 00000000006 # dw 6 ; 0306: Ziffer 6
+0307: 00000000007 # dw 7 ; 0307: Ziffer 7
+0310: 00000000010 # dw 010 ; 0310: Ziffer 8
+0311: 00000000011 # dw 011 ; 0311: Ziffer 9
+0333: 00000032000 # 000 fk_vz ; 0333: Punkt als 1. Zeichen: Wert 0
+0340: 00000026000 # 000 minus ; 0340: Minuszeichen
+0400: 00004600030 # haupt: 030 04600 ; 4600 oder K1 oder LSL1 oder LSS1
+0401: 00000001025 # 025 einspr62 ; 0401: 65437100. als Tetraden
+0402: 00000500240 # 240 r1 ; 0402
+0403: 00000003025 # 025 einspr_k6 ; 0403: 12345678. als Tetraden (K1 = 6)
+0404: 00000501240 # 240 r2 ; 0404
+0405: 00000001025 # 025 einspr62 ; 0405: 7. als Tetraden
+0406: 00000502240 # 240 r3 ; 0406
+0407: 00000012025 # 025 einspr63 ; 0407: 355. als Fk8
+0410: 00000503240 # 240 r4 ; 0410
+0411: 00000014025 # 025 einspr_k7 ; 0411: -12345678. als Fk8 (K1 = 7)
+0412: 00000504240 # 240 r5 ; 0412
+0413: 00000012025 # 025 einspr63 ; 0413: 99999999. als Fk8
+0414: 00000505240 # 240 r6 ; 0414
+0415: 00000014025 # 025 einspr_k7 ; 0415: Punkt allein, Wert 0
+0416: 00000506240 # 240 r7 ; 0416
+0417: 00000012025 # 025 einspr63 ; 0417: -5. als Fk8
+0420: 00000507240 # 240 r8 ; 0420
+0421: 00000000020 # .STOP 0 ; 0421: Halt, BZ = 0422
+0500: 00000000777 # r1: dw 0777 ; 0500: Ergebnis 1 (vorbelegt, damit der Wert 0 in r7 etwas beweist)
+0501: 00000000777 # r2: dw 0777 ; 0501
+0502: 00000000777 # r3: dw 0777 ; 0502
+0503: 00000000777 # r4: dw 0777 ; 0503
+0504: 00000000777 # r5: dw 0777 ; 0504
+0505: 00000000777 # r6: dw 0777 ; 0505
+0506: 00000000777 # r7: dw 0777 ; 0506
+0507: 00000000777 # r8: dw 0777 ; 0507
+Tastenfolge:
+H G R
+Prüfungen:
+BZ=0422 US=1
+0500: 14520670400   # +62: 65437100.
+0501: 02215053170   # K1 = 6: 12345678.
+0502: 00000000007   # +62: 7.
+0503: 00000000543   # +63: 355
+0504: 77720717262   # K1 = 7: -12345678
+0505: 00575360377   # +63: 99999999
+0506: 00000000000   # K1 = 7: nur Punkt
+0507: 77777777773   # +63: -5

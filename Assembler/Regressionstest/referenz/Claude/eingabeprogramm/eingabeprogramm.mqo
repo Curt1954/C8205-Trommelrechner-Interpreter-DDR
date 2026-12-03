@@ -1,0 +1,23 @@
+              030           04600         ; 4600 oder K1 oder LSL1 oder LSS1
+              000           zwr           ; Zelle 0001: Sprung nach 3052, dort AC löschen und weiter nach 3000
+              equ           03000         
+eing:         014           ztab          ; 3000: ein Zeichen lesen (Tabellenzelle ztab ODER Zeichencode), zum AC addieren, Linksverschiebung
+              004           schieb        ; 3001: Linksverschiebung
+schieb:       004           eing          ; 3002: Linksverschiebung, zurück zum Lesen des nächsten Zeichens
+fortsetzung:  240           adr_erg       ; 3003: eingegebene Adresse nach adr_erg speichern
+              164           0001          ; 3004: Diagnoseausgabe (nur im Test)
+              020           0             ; 3005: unbedingter Stopp
+adr_erg:      db            1             ; 3006: Ergebnis 0000 aaaa 000 (wird beschrieben, kein Anfangswert nötig)
+              equ           03040         
+ztab:         dw            0             ; 3040: Ziffer 0
+              dw            0100          ; 3041: Ziffer 1
+              dw            0200          ; 3042: Ziffer 2
+              dw            0300          ; 3043: Ziffer 3
+              dw            0400          ; 3044: Ziffer 4
+              dw            0500          ; 3045: Ziffer 5
+              dw            0600          ; 3046: Ziffer 6
+              dw            0700          ; 3047: Ziffer 7
+              equ           03052         
+zwr:          001           eing          ; 3052: AC löschen, Sprung zum Programmanfang 3000
+              equ           03073         
+              002           fortsetzung   ; 3073: Rechtsverschiebung (macht die Linksverschiebung der Eingabe rückgängig), weiter nach 3003

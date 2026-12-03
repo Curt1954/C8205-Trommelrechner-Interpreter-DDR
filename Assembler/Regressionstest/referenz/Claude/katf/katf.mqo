@@ -1,0 +1,14 @@
+                     000                  haupt                ; Zelle 0000: Sprung zum Hauptprogramm
+t1:                  katf                 $ingbd$inkb4a        ; Zellen 0001, 0002: Beispiel D4a der FIPS-Quelle, Ende in neuem Wort
+; 
+t2:                  katf                 ab                   ; Zelle 0003: zwei Zeichen, Rest 77 und 00
+t3:                  katf                 a                    ; Zelle 0004: ein Zeichen
+t4:                  katf                 abcd                 ; Zelle 0005: vier Zeichen, 77 in der letzten Stelle
+t5:                  katf                 hallo                ; Zellen 0006, 0007: volles Wort, danach 77-Wort
+; 
+t6:                  katf                 hallo welt           ; Zellen 0010 bis 0012: drei Wörter
+; 
+; 
+t7:                  katf                 x$ingb=$inkb1$wrzl   ; Zellen 0013, 0014: Marken und Gleichheitszeichen
+; 
+haupt:               020                  0                    ; Zelle 0015: Halt

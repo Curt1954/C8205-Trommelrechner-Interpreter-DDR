@@ -1,0 +1,5 @@
+args --ABSPR
+rc 16
+stderr Zeile 2: ;#POSTCOMMAND ist mit --ABSPR nicht erlaubt
+datei-weg kep obj mqo test
+escape-weg

@@ -11,7 +11,7 @@ for g in $(find "$stamm/Assembler" -path '*/gen/*_gen.py' | sort); do
     n=$(basename "$g" _gen.py)
     ordner=$(dirname "$(dirname "$g")")
     anzahl=$((anzahl + 1))
-    if [ -f "$(dirname "$g")/${n}_test.sh" ]; then   # Programm mit eigenem Test (z. B. ZTD: laeuft nur ueber ZTL, nicht allein)
+    if [ -f "$(dirname "$g")/${n}_test.sh" ]; then   # Programm mit eigenem Test (laeuft nur ueber einen Lader, nicht allein)
         ausgabe=$(bash "$(dirname "$g")/${n}_test.sh" 2>&1); rc=$?
     else
         ausgabe=$(bash "$stamm/Assembler/asm_und_test.sh" "$ordner" "$n" 2>&1); rc=$?

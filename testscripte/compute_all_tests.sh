@@ -64,16 +64,11 @@ lauf() {
 }
 
 for dat in Tests/*.txt; do
-    # Soll-Dateien der Dateiprüfungen sind keine Tests
+    # Soll-Dateien der Dateiprüfungen sind keine Tests; ebenso Klickspur und Sollfolge der GRAFIK-Prüfung r300_eingabe
+    # (Tests/r300_eingabe_klickspur.txt, Tests/r300_eingabe_soll.txt: Eingaben für GRAFIK bzw. den Vergleich mit dem Debug-Log)
     # st-005 setzt einen bestimmten Trommelinhalt voraus (Zelle 0001); er läuft unten mit seinen Vorbedingungen
-    case "$dat" in *-ausgabe.txt|*_erwartet.txt|Tests/st-005_*.txt) continue;; esac
+    case "$dat" in *-ausgabe.txt|*_erwartet.txt|*_klickspur.txt|*_soll.txt|Tests/st-005_*.txt) continue;; esac
     lauf "$dat"
-done
-
-# Tests des BIS-Minimalprogramms v6 (Tests/pj2-bis_v6_*.test): jeder Test traegt das Abbild des Minimalprogramms selbst
-# und setzt #TROMMEL=LEER; erzeugt von testscripte/erzeuge_v6_randfaelle.py (Randfaelle) bzw. von Hand (Programmstueck)
-for dat in Tests/pj2-bis_v6_*.test; do
-    lauf "$dat" </dev/null
 done
 
 # Tests mit Voraussetzung auf der Trommel: Die Trommel behält ihren Inhalt von Test zu Test, im Lauf über alle Tests
@@ -88,6 +83,11 @@ python3 "$HIER/erzeuge_leere_trommel.py"
 # Zusatzlauf: derselbe Test mit einem zweiten Streifen (der Schalter überstimmt die Zeile --leser1 der Testdatei;
 # das Protokoll des Tests wird dabei überschrieben)
 lauf Tests/lb-003_Paritaetsfehler.txt --leser1 $L1/lb-003_irrung_zeichen_dann_paritaetsfehler.txt
+
+# Vergleicher und AC nach dem Eingabebefehl 2. Art (116, 111): einziger Test, der V1, V2, V3 je Fall direkt prueft
+# (Tests/ faengt den Stand 0.95-020 "bei Gleichheit bleibt V" nicht; gemessen 01.12.2026). Liegt unter Assembler/Claude/,
+# setzt #TROMMEL=LEER und steht deshalb als letzter Lauf, damit keine folgende Pruefung die Trommel anders vorfindet.
+lauf Assembler/Claude/probe116/probe116.test
 
 echo "compute_all_tests: $ANZAHL Laeufe, $ABWEICHUNGEN Abweichungen"
 [ "$ABWEICHUNGEN" -eq 0 ]

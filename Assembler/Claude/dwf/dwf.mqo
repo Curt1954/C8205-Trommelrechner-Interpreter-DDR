@@ -1,0 +1,25 @@
+                                              000                                           haupt                                         ; Zelle 0000: Sprung zum Hauptprogramm
+f302:                                         dwf                                           302                                           ; Zelle 0001: Wort 604 = 00000001134
+fm14:                                         dwf                                           -14                                           ; Zelle 0002: 2^33 - 28, Zweierkomplement, z0 = 1
+f1:                                           dwf                                           1                                             ; Zelle 0003: kleinste positive Zahl, Wort 2
+fm1:                                          dwf                                           -1                                            ; Zelle 0004: Wort 2^33 - 2
+f0302:                                        dwf                                           0302                                          ; Zelle 0005: fuehrende 0 ist dezimal, wie 302
+f0:                                           dwf                                           0                                             ; Zelle 0006: Wort 0
+fm0:                                          dwf                                           -0                                            ; Zelle 0007: keine negative Null: Wort 0
+fmax:                                         dwf                                           2147483647                                    ; Zelle 0010: 2^31 - 1, groesster Wert, Wort 2^32 - 2
+fmin:                                         dwf                                           -2147483647                                   ; Zelle 0011: kleinster Wert, Wort 2^32 + 2
+flang:                                        dwf                                           0000000000000000000000000000000000000000302   ; Zelle 0012: lange Ziffernfolge mit fuehrenden Nullen, wie 302
+f1000:                                        dwf                                           1000                                          ; Zelle 0013: Wort 2000 = 3720 oktal
+f65536:                                       dwf                                           65536                                         ; Zelle 0014: 2^16, Wort 2^17 = 400000 oktal
+bl1:                                          dwf                                           5                                             ; Zelle 0015: Wort 10 = 12 oktal
+bl2:                                          dwf                                           -5                                            ; Zelle 0016: Wort 2^33 - 10
+bl3:                                          dwf                                           100                                           ; Zelle 0017: Wort 200 = 310 oktal
+erg:                                          dw                                            0                                             ; Zelle 0020: Ergebnis 1
+erg2:                                         dw                                            0                                             ; Zelle 0021: Ergebnis 2
+haupt:                                        211                                           fmax                                          ; Zelle 0022: AC := (fmax)
+                                              240                                           erg                                           ; Zelle 0023: (erg) := AC
+                                              211                                           dspaet                                        ; Zelle 0024: AC := (dspaet), Vorwaertsreferenz auf eine dwf-Marke
+                                              240                                           erg2                                          ; Zelle 0025: (erg2) := AC
+                                              164                                           0001                                          ; Zelle 0026: Diagnoseausgabe (nur im Test)
+                                              020                                           0                                             ; Zelle 0027: Halt
+dspaet:                                       dwf                                           7                                             ; Zelle 0030: nach dem Code, Wort 14 = 16 oktal

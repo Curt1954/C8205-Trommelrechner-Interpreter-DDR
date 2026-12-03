@@ -1,0 +1,7 @@
+rc 0
+stderr arbeitsbereich_vgrenze.asm:7: Warnung: Die Zeile belegt die Zelle 7540 oberhalb der Verschiebegrenze ab 07540 (Arbeitsbereich ab 07600: Arbeitsspur und Nullspur).
+stderr arbeitsbereich_vgrenze.asm:9: Warnung: Die Zeile belegt die Zellen 7575 bis 7600 oberhalb der Verschiebegrenze ab 07540 (Arbeitsbereich ab 07600: Arbeitsspur und Nullspur).
+anzahl-stderr 2 oberhalb der Verschiebegrenze ab 07540
+nicht-stderr im Arbeitsbereich ab 07600 (Arbeitsspur
+nicht-stderr Fehler:
+datei-da obj mqo test

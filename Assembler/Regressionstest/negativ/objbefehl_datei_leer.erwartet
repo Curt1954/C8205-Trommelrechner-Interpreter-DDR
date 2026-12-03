@@ -1,0 +1,4 @@
+rc 0
+stderr Zeile 2: ;#PRECOMMAND objbefehl_datei_leer_1.inc: die Datei enthaelt keinen Wert
+datei-da obj
+escape-weg

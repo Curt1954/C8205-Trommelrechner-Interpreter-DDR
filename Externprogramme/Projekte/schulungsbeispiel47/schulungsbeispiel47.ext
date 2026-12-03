@@ -1,0 +1,30 @@
+; C 8205   Schulungsbeispiel 47   Blatt 1
+; Befehlsliste
+; Beispiel fuer das Druckbild des Protokollprogramms
+; Ein auf den Speicherplaetzen 3000 bis 3016 stehendes Programm soll protokolliert werden.
+; Das Programm multipliziert zwei Gleitkommazahlen (9 * 4); mit Hilfe des ab Zelle 3040 gespeicherten
+; Unterprogramms "Quadratwurzel" wird die Wurzel des im Register R1 stehenden Produktes bestimmt.
+; Nach der Anwahl von Kanal 2 wird das Ergebnis in Gleitkommaschreibweise ausgegeben. Danach erfolgt ein unbedingter Stopp.
+; Eingabebild des Protokollprogramms: D6  1  3000.  3002.  3015.
+; (Kennzeichen "1": kein Unterprogramm mitprotokolliert; Protokoll von 3000 mit Akkumulatorinhalt zwischen 3002 und 3015.)
+; Benoetigte Bausteine: B 4.2., B 5.2. und B 6.1.; das UP Quadratwurzel muss auf dem Speicher stehen (ab 3040).
+; Die Zeilennummern sind absolute Adressen; die Zeile "20 3000." fehlt in der Vorlage und setzt die Ablage der Zellen.
+;
+;                                    ; <AC>      Bemerkungen
+;
+0000  20 3000.                       ;
+3000  00 3002 000.                   ;           Sprung ueber das Datenwort
+3001  4 9000000. 01.                 ;           erster Faktor 9 (GK)
+3002  00 3001 211.                   ; 9         AC := erster Faktor
+3003  00 7773 240.                   ; 9         R1 := AC
+3004  00 3006 000.                   ;           unbedingter Sprung nach 3006 (Druck: 3006, dann AC)
+3005  4 4000000. 01.                 ;           zweiter Faktor 4 (GK)
+3006  00 3005 211.                   ; 4         AC := zweiter Faktor
+3007  00 7774 240.                   ; 4         R3 := AC
+3010  00 7547 025.                   ;           UP Gleitkommamultiplikation mit Speicherung: R1 := R1 * R3 (Druck: UP 7547)
+3011  00 3040 025.                   ;           UP Quadratwurzel: Wurzel des Produktes in R1 (Druck: UP 3040)
+3012  00 7773 240.                   ;           R1 := AC
+3013  00 4500 030.                   ;           Anwahl Kanal 2 (Leser 2, Schreibmaschinenausgabe), Druck: AW 2
+3014  00 2720 030.                   ;           Wagenruecklauf mit Zeilenvorschub (Leerzeile im Druck)
+3015  00 7562 025.                   ;           UP Gleitkommaausgabe (Druck: UP 7562)
+3016  00 0000 020.                   ;           unbedingter Stopp

@@ -1,0 +1,25 @@
+Externbefehlseingabe 0.01-009 · Quelle: schulungsbeispiel2.ext
+
+Zeile  Rel.  Band                          Quelltext
+    1                                      ; C 8205   Schulungsbeispiel 2   Seite 2   Blatt 1
+    2                                      ; Befehlsliste
+    3                                      ; Bestimmung des groessten gemeinsamen Teilers zweier natuerlicher Zahlen nach dem Euklidschen Algorithmus
+    4                                      ;
+    5                                      ;                                    ; <AC>      Bemerkungen
+    6                                      ;
+    7  0000  020000211.                    0000  02 0 211.                      ; a
+    8  0001  020001330.                    0001  02 1 330.                      ; "         a = b ?
+    9  0002  010013170.                    0002  01 13 170.                     ; "
+   10  0003  010005140.                    0003  01 5 140.                      ; "         a < b ?
+   11  0004  020001220.                    0004  02 1 220.                      ; a-b
+   12  0005  010015240.                    0005  01 15 240.                     ; c         c:=a / c:=a-b
+   13  0006  020001211.                    0006  02 1 211.                      ; b
+   14  0007  020000240.                    0007  02 0 240.                      ; "         a : = b
+   15  0010  010015211.                    0010  01 15 211.                     ; c
+   16  0011  020001240.                    0011  02 1 240.                      ; "         b : = c
+   17  0012  010000000.                    0012  01 0 000.                      ; "
+   18  0013  007774240.                    0013  00 7774 240.                   ; a         t : = a
+   19  0014  001111021.                    0014  00 1111 021.                   ; 0         Stopp
+
+0 Fehler, 0 Warnungen, Rueckgabecode 0
+Band: 020000211.020001330.010013170.010005140.020001220.010015240.020001211.020000240.010015211.020001240.010000000.007774240.001111021./

@@ -1,0 +1,36 @@
+Externbefehlspruefung 0.01-012 · Quelle: schulungsbeispiel47.ext
+
+Zeile  Rel.  Band                          Quelltext
+    1                                      ; C 8205   Schulungsbeispiel 47   Blatt 1
+    2                                      ; Befehlsliste
+    3                                      ; Beispiel fuer das Druckbild des Protokollprogramms
+    4                                      ; Ein auf den Speicherplaetzen 3000 bis 3016 stehendes Programm soll protokolliert werden.
+    5                                      ; Das Programm multipliziert zwei Gleitkommazahlen (9 * 4); mit Hilfe des ab Zelle 3040 gespeicherten
+    6                                      ; Unterprogramms "Quadratwurzel" wird die Wurzel des im Register R1 stehenden Produktes bestimmt.
+    7                                      ; Nach der Anwahl von Kanal 2 wird das Ergebnis in Gleitkommaschreibweise ausgegeben. Danach erfolgt ein unbedingter Stopp.
+    8                                      ; Eingabebild des Protokollprogramms: D6  1  3000.  3002.  3015.
+    9                                      ; (Kennzeichen "1": kein Unterprogramm mitprotokolliert; Protokoll von 3000 mit Akkumulatorinhalt zwischen 3002 und 3015.)
+   10                                      ; Benoetigte Bausteine: B 4.2., B 5.2. und B 6.1.; das UP Quadratwurzel muss auf dem Speicher stehen (ab 3040).
+   11                                      ; Die Zeilennummern sind absolute Adressen; die Zeile "20 3000." fehlt in der Vorlage und setzt die Ablage der Zellen.
+   12                                      ;
+   13                                      ;                                    ; <AC>      Bemerkungen
+   14                                      ;
+   15  3000  203000.                       0000  20 3000.                       ;
+   16  3000  003002000.                    3000  00 3002 000.                   ;           Sprung ueber das Datenwort
+   17  3001  49000000.01.                  3001  4 9000000. 01.                 ;           erster Faktor 9 (GK)
+   18  3002  003001211.                    3002  00 3001 211.                   ; 9         AC := erster Faktor
+   19  3003  007773240.                    3003  00 7773 240.                   ; 9         R1 := AC
+   20  3004  003006000.                    3004  00 3006 000.                   ;           unbedingter Sprung nach 3006 (Druck: 3006, dann AC)
+   21  3005  44000000.01.                  3005  4 4000000. 01.                 ;           zweiter Faktor 4 (GK)
+   22  3006  003005211.                    3006  00 3005 211.                   ; 4         AC := zweiter Faktor
+   23  3007  007774240.                    3007  00 7774 240.                   ; 4         R3 := AC
+   24  3010  007547025.                    3010  00 7547 025.                   ;           UP Gleitkommamultiplikation mit Speicherung: R1 := R1 * R3 (Druck: UP 7547)
+   25  3011  003040025.                    3011  00 3040 025.                   ;           UP Quadratwurzel: Wurzel des Produktes in R1 (Druck: UP 3040)
+   26  3012  007773240.                    3012  00 7773 240.                   ;           R1 := AC
+   27  3013  004500030.                    3013  00 4500 030.                   ;           Anwahl Kanal 2 (Leser 2, Schreibmaschinenausgabe), Druck: AW 2
+   28  3014  002720030.                    3014  00 2720 030.                   ;           Wagenruecklauf mit Zeilenvorschub (Leerzeile im Druck)
+   29  3015  007562025.                    3015  00 7562 025.                   ;           UP Gleitkommaausgabe (Druck: UP 7562)
+   30  3016  000000020.                    3016  00 0000 020.                   ;           unbedingter Stopp
+
+0 Fehler, 0 Warnungen, Rueckgabecode 0
+Band: 203000.003002000.49000000.01.003001211.007773240.003006000.44000000.01.003005211.007774240.007547025.003040025.007773240.004500030.002720030.007562025.000000020./

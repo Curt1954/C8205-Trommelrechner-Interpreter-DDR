@@ -1,0 +1,2 @@
+0000: 20 0002        platz: db 2   ; Zellen 0000 und 0001 ohne Inhalt
+0002: 00 00000000017 wert:  dw 017 ; Zelle 0002: Konstante

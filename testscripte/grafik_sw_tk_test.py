@@ -330,12 +330,12 @@ def lauf(args):
             got = faden.erhalten[vorher:]
             R.pruefe(f'Taste {name}', got == soll, f'erwartet {soll}, bekommen {got}', immer=True)
 
-        # Folge: 2 (erstes Zeichen: Lage unbestimmt, deshalb IMMER Um. KB, 2; G3-008) - A (GB: Um. GB, A) - 3 (KB: Um. KB, 3) - Enter - Tab - Leertaste
-        for name, ks, ch, soll in (('2', '2', '2', ['Um. KB', '2']), ('A', 'A', 'A', ['Um. GB', 'A']), ('3', '3', '3', ['Um. KB', '3']),
+        # Folge: 2 (erstes Zeichen: SW steht nach dem Einschalten auf KB, also nur '2'; Festlegung 29.10.2026, G4-010) - A (GB: Um. GB, A) - 3 (KB: Um. KB, 3) - Enter - Tab - Leertaste
+        for name, ks, ch, soll in (('2', '2', '2', ['2']), ('A', 'A', 'A', ['Um. GB', 'A']), ('3', '3', '3', ['Um. KB', '3']),
                                    ('Enter', 'Return', '\r', ['WRZL']), ('Tab', 'Tab', '\t', ['TAB']), ('Leertaste', 'space', ' ', ['ZR'])):
             tippe(name, ks, ch, soll)
         R.pruefe('Folge 2 A 3 Enter Tab Leertaste: genau die erwarteten K0-Zeichen',
-                 faden.erhalten == ['Um. KB', '2', 'Um. GB', 'A', 'Um. KB', '3', 'WRZL', 'TAB', 'ZR'], f'bekommen {faden.erhalten}', immer=True)
+                 faden.erhalten == ['2', 'Um. GB', 'A', 'Um. KB', '3', 'WRZL', 'TAB', 'ZR'], f'bekommen {faden.erhalten}', immer=True)
         T.pumpe(0.1)
         R.pruefe('Anzeige: jedes angenommene Zeichen steht im Fenster (2 A 3, Enter = neue Zeile, Tab, Leertaste), Umschaltzeichen nie',
                  (f.anzeige.text() if ohne_tk else text_im_fenster()).rstrip() == ('Hallo' + ' ' * 7 + 'x\n2A3'),      # Trockenlauf: Logikschicht (das Ersatz-Textfeld ersetzt Zeilen nur grob)

@@ -1,0 +1,48 @@
+; C 8205   Schulungsbeispiel 4   Seite 4   Blatt 1
+; Befehlsliste
+; Tabellierung der Funktionen f(x)=x², f(x)=√x, f(x)=e^x
+;
+;                                    ; <AC>      Bemerkungen
+;
+0000  + 72.                          ; -         AWK2
+0001  00 1170 030.                   ; -         KB
+0002  01 37 211.                     ; 1         x:=1
+0003  01 42 240.                     ; x
+0004  + 01.                          ; "
+0005  + 03.                          ; "
+0006  + 73.                          ; "         WRZL
+0007  + 34.                          ; -         Gl(x)
+0010  + 75.                          ; -         Tab
+0011  + 23.                          ; x²        y:=x²
+0012  + 34.                          ; -         Gl(y)
+0013  + 75.                          ; -         Tab
+0014  01 42 211.                     ; x
+0015  + 01.                          ; "
+0016  02 0 025.                      ; √x        UP f(x) = √x
+0017  + 01.                          ; "
+0020  + 34.                          ; -         Gl(√x)
+0021  + 75.                          ; -
+0022  01 42 211.                     ; x
+0023  + 01.                          ; "
+0024  03 0 025.                      ; e^x       UP e^x
+0025  + 01.                          ; "
+0026  + 34.                          ; -         Gl(e^x)
+0027  01 42 211.                     ; x
+0030  + 01.                          ; "
+0031  01 41 211.                     ; 0,1       x:=x+0,1
+0032  + 02.                          ; "
+0033  + 11.                          ; x+0,1
+0034  01 40 330.                     ; "         x <= 10 ?
+0035  01 3 140.                      ; "
+0036  00 7777 021.                   ; 0         Stopp
+0037  4 1.1.                         ;           1 (GK)
+
+; C 8205   Schulungsbeispiel 4   Seite 5   Blatt 2
+; Befehlsliste
+; Tabellierung der Funktionen f(x)=x², f(x)=√x, f(x)=e^x
+;
+;                                    ; <AC>      Bemerkungen
+;
+0040  4 1.2.                         ;           10 (GK)
+0041  4 1.0.                         ;           0,1 (GK)
+0042  0.                             ;           Arbeitszelle x

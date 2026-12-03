@@ -1,0 +1,11 @@
+0000: 01 3000 000           000 haupt ; Zelle 0000: Sprung zum Hauptprogramm
+      20 0000 3000          equ 03000 ; Adressmarke 3000 (wird geschrieben)
+      20 0000 3000   haupt: equ 03000 ; gleiche Adresse, keine zweite Marke im Objektcode
+      20 0000 3000   eins:  equ 03000 ; gleiche Adresse, keine Marke
+      20 0000 3000   zwei:  equ 03000 ; gleiche Adresse, keine Marke
+3000: 01 3004 211           211 wert  ; Zelle 3000: AC := (wert)
+3001: 01 3005 240           240 erg   ; Zelle 3001: (erg) := AC
+3002: 01 0001 164           164 0001  ; Zelle 3002: Diagnoseausgabe (nur im Test)
+3003: 01 0000 020           020 0     ; Zelle 3003: Halt
+3004: 00 00000000017 wert:  dw  017   ; Zelle 3004: Konstante
+3005: 0              erg:   dw  0     ; Zelle 3005: Ergebnis

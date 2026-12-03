@@ -626,7 +626,7 @@ Trommeldatei:
 1550: 00000000117 # l0041 dw 000000000117
 1551: 00000000030 # l0042 dw 000000000030
 Tastenfolge:
-H G R
+H SW=1 G R
 Prüfungen:
 0001: 00000000002   # status: Weg 2 (Nein)
 7775: 00000000000   # KBGB: Ausschrift Programmende endet in KB

@@ -1,4 +1,4 @@
-// ca82_makros.h - Version 1.03-009 (siehe ca82_version.h)
+// ca82_makros.h - Version 1.04-019 (siehe ca82_version.h)
 #ifndef CA82_MAKROS_H
 #define CA82_MAKROS_H
 
@@ -34,10 +34,15 @@ int makroSpecFehler(void);                // Zahl der Fehler in $SPEC-Zeilen der
 int ladeMakroLokalSchalter(void);         // Anweisung ;#MAKROLOKAL=1 im Quelltext (ab 1.02-001, Doku 4.31); Rueckgabe: Anzahl Fehler
 extern int optMakroUmordnen;               // 1 = Makro-Umordnung an (Doku 5.6, ca82_opt.c); gesetzt von ladeMakroUmordnenSchalter
 #define MAKRO_UMORDNEN_VORGABE 1           // Vorgabe ohne ;#MAKROUMORDNEN: 1 = an (E4, Doku 5.6), 0 = aus
+extern unsigned int optVerschiebegrenze;   // obere Grenze (exklusiv) fuer die verschobenen RELOC-Bloecke; Vorgabe 07600 (ab 1.04-018, Doku 3.3.16)
+#define VERSCHIEBEGRENZE_VORGABE 07600u
+int ladeVerschiebegrenze(void);            // Anweisung ;#VERSCHIEBEGRENZE=<oktal> im Quelltext (ab 1.04-018); Rueckgabe: Anzahl Fehler
 int ladeMakroUmordnenSchalter(void);       // Anweisung ;#MAKROUMORDNEN=YES/NO im Quelltext (ab 1.03-007, Doku 5.6); Rueckgabe: Anzahl Fehler
 int ladeObjBefehle(void);                 // Anweisungen ;#PRECOMMAND=<Wert> und ;#POSTCOMMAND=<Wert> (ab 1.03-009, Doku 3.1e); Rueckgabe: Anzahl Fehler
+int loeseObjBefehlSymbole(void);          // ersetzt "Symbol" in den Werten der Symbolform durch 4 Oktalziffern (ab 1.04-005); zu Beginn von Pass 3; Rueckgabe: Anzahl Fehler
 void schreibeObjPre(FILE *f);              // alle PRECOMMAND als Lochbilder vor das erste Wort des .obj
 void schreibeObjPost(FILE *f);             // alle POSTCOMMAND hinter das letzte Wort, vor das Endekennzeichen /
+void schreibeObjBefehlPragmas(FILE *f);    // PRECOMMAND und POSTCOMMAND als Kommentarzeilen ;#PRECOMMAND=... fuer die Quellliste (ab 1.03-019)
 
 // Ort des aeussersten Makroaufrufs im Quelltext (fuer $NOTE und $DUMP, Doku 4.24) und Name der Quelldatei
 extern int pass0AeussereZeile;

@@ -89,8 +89,88 @@ class LeserEinheit(unittest.TestCase):
 
     def test_neustart_liest_teilgelesene_von_vorn(self):
         schreibe(self.d, 'band.txt', ['00000001', '00000010'])
-        self.assertEqual(GrafikLeser(self.d).naechste(), '00000001')     # Netz-Aus: Objekt verworfen
+        self.assertEqual(GrafikLeser(self.d).naechste(), '00000001')     # Abbruch (X, Strg+C): Objekt verworfen, nicht Netz-Aus (G4-029)
         self.assertEqual(lies_alle(GrafikLeser(self.d), 2), ['00000001', '00000010'])
+
+    # --- G4-029: Netz-Aus schiebt alle Lochstreifen aus dem Leser in den Korb ------------------------------------------
+    def test_netz_aus_teilgelesene_und_wartende_dateien_in_den_korb(self):
+        schreibe(self.d, 'a.txt', ['00000001', '00000010', '00000100'], mtime=1_000_000_000_000_000_000)
+        schreibe(self.d, 'b.txt', ['00000011'], mtime=2_000_000_000_000_000_000)
+        schreibe(self.d, 'c.txt', ['00000111'], mtime=3_000_000_000_000_000_000)
+        le = GrafikLeser(self.d)
+        lies_alle(le, 2)                                         # a.txt teilgelesen
+        verschoben, fehler = le.alle_in_den_korb()
+        self.assertEqual(verschoben, ['a.txt', 'b.txt', 'c.txt'])
+        self.assertEqual(fehler, [])
+        self.assertEqual(sorted(os.listdir(self.d)), [KORB])
+        self.assertEqual(sorted(os.listdir(os.path.join(self.d, KORB))), ['a.txt', 'b.txt', 'c.txt'])
+        self.assertEqual(inhalt(os.path.join(self.d, KORB, 'a.txt')), '00000001\n00000010\n00000100\n')   # unveraendert
+        with self.assertRaises(GrafikAbbruch):                   # der Leser liest nach Netz-Aus nichts mehr
+            le.naechste()
+
+    def test_netz_aus_ohne_geoeffnete_datei_nur_wartende(self):
+        schreibe(self.d, 'x.txt', ['00000001'])
+        verschoben, fehler = GrafikLeser(self.d).alle_in_den_korb()
+        self.assertEqual((verschoben, fehler), (['x.txt'], []))
+        self.assertTrue(os.path.isfile(os.path.join(self.d, KORB, 'x.txt')))
+
+    def test_netz_aus_leerer_leser_und_fehlender_ordner_sind_still(self):
+        self.assertEqual(GrafikLeser(self.d).alle_in_den_korb(), ([], []))
+        self.assertFalse(os.path.exists(os.path.join(self.d, KORB)), 'kein Korb anlegen, wenn nichts zu verschieben ist')
+        self.assertEqual(GrafikLeser(os.path.join(self.d, 'gibt_es_nicht')).alle_in_den_korb(), ([], []))
+
+    def test_netz_aus_unterordner_punktdateien_und_alter_korbinhalt_bleiben(self):
+        os.makedirs(os.path.join(self.d, KORB))
+        schreibe(os.path.join(self.d, KORB), 'alt.txt', ['11111111'])
+        os.makedirs(os.path.join(self.d, 'unter'))
+        schreibe(self.d, '.versteckt', ['00000010'])
+        schreibe(self.d, 'neu.txt', ['00000001'])
+        verschoben, _ = GrafikLeser(self.d).alle_in_den_korb()
+        self.assertEqual(verschoben, ['neu.txt'])
+        self.assertEqual(sorted(os.listdir(os.path.join(self.d, KORB))), ['alt.txt', 'neu.txt'])
+        self.assertTrue(os.path.isfile(os.path.join(self.d, '.versteckt')))
+        self.assertTrue(os.path.isdir(os.path.join(self.d, 'unter')))
+
+    def test_netz_aus_gleichnamige_datei_im_korb_wird_ueberschrieben(self):
+        os.makedirs(os.path.join(self.d, KORB))
+        schreibe(os.path.join(self.d, KORB), 'band.txt', ['11111111'])
+        schreibe(self.d, 'band.txt', ['00000001'])
+        GrafikLeser(self.d).alle_in_den_korb()
+        self.assertEqual(inhalt(os.path.join(self.d, KORB, 'band.txt')), '00000001\n')
+
+    def test_netz_aus_korb_ist_eine_datei_meldet_fehler_ohne_ausnahme(self):
+        schreibe(self.d, KORB, ['egal'])                         # LOCHSTREIFENKORB als Datei
+        schreibe(self.d, 'band.txt', ['00000001'])
+        verschoben, fehler = GrafikLeser(self.d).alle_in_den_korb()
+        self.assertEqual(verschoben, [])
+        self.assertEqual(len(fehler), 1)
+        self.assertTrue(os.path.isfile(os.path.join(self.d, 'band.txt')), 'bleibt liegen')
+
+    def test_netz_aus_beendet_wartenden_leser(self):
+        le = GrafikLeser(self.d, takt=0.01)
+        threading.Timer(0.1, le.alle_in_den_korb).start()
+        with self.assertRaises(GrafikAbbruch):
+            le.naechste()
+
+    def test_treiber_leser_in_den_korb_beide_leser_und_meldung(self):
+        import types
+        d1, d2 = os.path.join(self.d, 'L1'), os.path.join(self.d, 'L2')
+        os.makedirs(d1); os.makedirs(d2)
+        schreibe(d1, 'eins.txt', ['00000001', '00000010'])
+        schreibe(d2, 'zwei.txt', ['00000011'])
+        schreibe(d2, 'drei.txt', ['00000111'])
+        r = types.SimpleNamespace(m=types.SimpleNamespace(leser={1: GrafikLeser(d1), 2: GrafikLeser(d2), 3: None}))
+        lies_alle_ = r.m.leser[1].naechste()                    # Leser 1: teilgelesen
+        self.assertEqual(lies_alle_, '00000001')
+        meldungen = []
+        self.assertEqual(G.leser_in_den_korb(r, ausgabe=meldungen.append), 3)
+        self.assertEqual(sorted(os.listdir(os.path.join(d1, KORB))), ['eins.txt'])
+        self.assertEqual(sorted(os.listdir(os.path.join(d2, KORB))), ['drei.txt', 'zwei.txt'])
+        self.assertEqual(len(meldungen), 2)
+        self.assertIn('Leser 1', meldungen[0])
+        self.assertIn('LOCHSTREIFENKORB', meldungen[1])
+        self.assertEqual(G.leser_in_den_korb(r, ausgabe=meldungen.append), 0)    # zweites Mal: nichts mehr, keine Meldung
+        self.assertEqual(len(meldungen), 2)
 
     def test_punktdateien_und_unterordner_bleiben_unbeachtet(self):
         os.makedirs(os.path.join(self.d, 'unter'))
@@ -182,6 +262,9 @@ class Start(unittest.TestCase):
 # 0000: Sprung nach 2000; 2000: Anwahl Kanal K1 (Leser 1); 2001: Eingabe-Halt 1. Art; 2002: unbedingter Stopp;
 # Zelle 0001 = 1 (das addiert die Eingabe der Ziffer 1 zum AC). Wie Tests/lb-002_ohne_Irrung_Zeichen.txt.
 LB002 = {0: 0o00002000000, 0o2000: 0o00004600030, 0o2001: 0o010, 0o2002: 0o020, 1: 1}
+# G4-029: 2000: Anwahl K1 (Leser 1); 2001: Eingabe-Halt (liest EIN Zeichen); 2002: Anwahl K2 (Leser 2); 2003: Eingabe-Halt (Leser 2 leer: wartet);
+# 2004: Stopp. Leser 1 behaelt so eine teilgelesene Datei und eine wartende Datei, waehrend der Rechner im Halt auf Leser 2 steht.
+LB_NETZAUS = {0: 0o00002000000, 0o2000: 0o00004600030, 0o2001: 0o010, 0o2002: 0o00004500030, 0o2003: 0o010, 0o2004: 0o020, 1: 1}
 
 
 class MitRechner(Basis):
@@ -230,6 +313,42 @@ class MitRechner(Basis):
         t.join(10)
         self.assertFalse(t.is_alive())
         self.assertEqual((r.m.BZ, r.m.AC), (0o2003, 1))
+
+    def test_netz_aus_waehrend_der_rechner_auf_leser_2_wartet_alle_streifen_in_den_korb(self):
+        """G4-029 mit laufendem Rechner-Thread: Leser 1 hat eine teilgelesene und eine wartende Datei, Leser 2 ist leer und der Rechner
+        wartet dort. Netz-Aus (leser_in_den_korb) schiebt alles in die Koerbe und beendet das Warten (GrafikAbbruch im Rechner-Thread)."""
+        d1 = self.leser_ordner()
+        d2 = os.path.join(self.verz, 'Leser2')
+        os.makedirs(d2)
+        schreibe(d1, 'a_teil.txt', ['00000001', '00000010'], mtime=1_000_000_000_000_000_000)
+        schreibe(d1, 'b_wartet.txt', ['00000100'], mtime=2_000_000_000_000_000_000)
+        r = self.rechner(LB_NETZAUS)
+        G.richte_geraete_ein(r, leser1=d1, leser2=d2)
+        self.tasten(r, 'H', 'G')
+        erg = {}
+
+        def lauf():
+            try:
+                r.taste('R')
+                erg['r'] = r.lauf_wenn_gewuenscht()
+            except GrafikAbbruch as e:
+                erg['abbruch'] = str(e)
+        t = threading.Thread(target=lauf)
+        t.start()
+        le2 = r.m.leser[2]
+        for _ in range(300):
+            if le2.wartet:
+                break
+            time.sleep(0.02)
+        self.assertTrue(le2.wartet, 'der Rechner muss im Eingabe-Halt auf Leser 2 warten')
+        self.assertTrue(os.path.isfile(os.path.join(d1, 'a_teil.txt')), 'vor Netz-Aus liegt die teilgelesene Datei noch im Leser 1')
+        meldungen = []
+        self.assertEqual(G.leser_in_den_korb(r, ausgabe=meldungen.append), 2)
+        t.join(10)
+        self.assertFalse(t.is_alive(), 'Netz-Aus muss das Warten beenden')
+        self.assertEqual(sorted(os.listdir(os.path.join(d1, KORB))), ['a_teil.txt', 'b_wartet.txt'])
+        self.assertEqual([x for x in os.listdir(d1) if x != KORB], [])
+        self.assertEqual(len(meldungen), 1)
 
     def test_h_beendet_das_warten_und_die_datei_bleibt_nutzbar(self):
         d = self.leser_ordner()

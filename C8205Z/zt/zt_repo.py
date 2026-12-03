@@ -3,7 +3,7 @@
 zt_repo.py - Python-Hilfsprogramm zum Schreiben und Pruefen des ZT-Repository-Formats (C 8205Z).
 
 Version: 0.01-002 (Neufassung nach ZT-Repository_Aufgabenstellung.md 0.01-006; die Fassung 0.01-001 ging verloren)
-Python 3.11, nur Standardbibliothek. Kein Teil des Simulators; Gegenprobe fuer ZTC, ZTL, ZTD und ihre Tests.
+Python 3.11, nur Standardbibliothek. Kein Teil des Simulators; Gegenprobe fuer ZTL, ZTD und ihre Tests.
 
 Aufruf (von ueberall):  python3 C8205Z/zt/zt_repo.py VERZ format T | anlegen T | liste | add NAME OBJ | del NAME | pruefen | belegung
   VERZ = Ordner mit zt1.txt .. zt4.txt (Zeilen "aaaa: ttttttttttt", 4096 je Datei; fehlende Dateien gelten als leer),

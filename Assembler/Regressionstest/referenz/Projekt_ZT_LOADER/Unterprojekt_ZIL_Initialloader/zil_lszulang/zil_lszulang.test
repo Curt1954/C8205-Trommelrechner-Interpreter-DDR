@@ -626,7 +626,7 @@ Trommeldatei:
 1245: 04531044527 # dw 004531044527 ; Fortsetzung
 1246: 40021222446 # dw 040021222446 ; Fortsetzung
 Tastenfolge:
-H G R
+H SW=1 G R
 Prüfungen:
 0001: 00000000003   # status: 3 (15b setzt ihn nicht)
 1340: 05244240000   # SPUF-PN Zelle 0: Wort 1 = Name ztd (kat5, PNAME)

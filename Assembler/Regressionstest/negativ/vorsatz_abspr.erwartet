@@ -1,0 +1,5 @@
+args --ABSPR
+rc 16
+stderr Zeile 5: Der Vorsatz 3§ ist mit --ABSPR nicht erlaubt.
+stderr Zeile 6: Der Vorsatz 1§ ist mit --ABSPR nicht erlaubt.
+datei-weg kep obj mqo test

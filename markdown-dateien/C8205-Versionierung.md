@@ -1,6 +1,6 @@
 ** Versionierung (Wurzeldokument für Versionsnummern) **
 
-Version: 0.97-017
+Version: 0.97-020
 
 Dieses Dokument legt fest, wie die Dateien des Projekts C 8205 versioniert werden: wie eine Versionsnummer aufgebaut
 ist, welche Dateien eine tragen, wo sie steht und wann sie sich ändert. Es beschreibt keine Inhalte der Dateien,
@@ -196,17 +196,11 @@ Eine **Gesamtversion** bezeichnet einen Stand des ganzen Projekts bei einem Rele
 
 - Form `V.M.P` (z. B. `0.95.1`), als Git-Tag mit vorangestelltem `v` (`v0.95.1`). `V.M` entspricht Hauptversion und Unterversion der Dateien; `P` zählt die Releases innerhalb dieser Unterversion und beginnt bei 1; bis zum ersten Release einer neuen Unterversion steht `P` auf 0 (so im Zip `0.97.0-001`).
 - Jedes Release erhöht `P` um 1. `V` und `M` ändern sich nur, wenn der Projektinhaber die Haupt- oder Unterversion der Dateien ausdrücklich erhöht; dann beginnt `P` wieder bei 1.
-- Die Gesamtversion steht im Git-Tag, im Titel des Releases, in der Tabelle unten, im Namen des Zips und in der Anzeigezeile `Letzter Build` am Ende dieser Datei (Abschnitt 9), in keiner anderen Datei. Dadurch gibt es nichts zu synchronisieren, und die Dateinummern bleiben unverändert maßgeblich.
-- Mit jedem Release wird hier eine Zeile ergänzt: Tag, Datum und die Nummern der Dateien, die für das Release wichtig sind.
-
-| Gesamtversion | Datum | Enthaltene Stände | Bemerkung |
-|---|---|---|---|
-| `v0.95.1` | 21.10.2026 | Interpreter `c8205_interp.py` 0.95-001; Assembler `c82ass` 1.00-026; Assemblerdokumentation `.md` 1.00-026 (die `.odt` und das PDF sind nicht nachgeführt); `Projektstruktur` 0.95-013; `Versionierung` 0.95-043 | erstes Release mit Gesamtversion; `_Windows/` enthält noch kein Binary |
-| `v0.95.6` | 23.10.2026 | Interpreter `c8205_interp.py` 0.95-002; Assembler `c82ass` 1.00-034; Assemblerdokumentation `.odt` und `.md` 1.00-033 (das PDF ist nicht nachgeführt); `Projektstruktur` 0.95-017; `Regressionstest/LIESMICH.md` 1.00-034; `Versionierung` 0.95-081 | Etikett auf Anweisung des Projektinhabers von 0.95.1 auf 0.95.6 angehoben; die Zwischenstände 0.95.2 bis 0.95.5 stehen nicht in dieser Tabelle |
+- Die Gesamtversion steht im Git-Tag, im Titel des Releases, im Namen des Zips und in der Anzeigezeile `Letzter Build` am Ende dieser Datei (Abschnitt 9), in keiner anderen Datei. Dadurch gibt es nichts zu synchronisieren, und die Dateinummern bleiben unverändert maßgeblich.
 
 ## 9. Zip packen und Programmierhandbuch pflegen
 
-**Zip packen:** `./c8205_zip_packen.sh` im Projektstamm (Schalter und Einzelheiten im Kopfkommentar des Skripts). Gesamtversion `V.M.P` und Build-Nummer `NNN` kommen aus der Zähldatei `.build-nummer` im Projektstamm (eine Zeile `V.M.P-NNN`; nicht aus der Release-Tabelle); daraus entsteht der Name `C8205 Simulator V.M.P-NNN.zip`. Mit Parameter (`./c8205_zip_packen.sh 0.95.5`) gilt die genannte Version; weicht sie von der Zähldatei ab, beginnt die Build-Nummer bei 001. Vor dem Packen trägt das Skript die Nummer in die Zeile `**Letzter Build:**` am Ende dieser Datei ein (nur eine Anzeige); nach einem erfolgreichen Lauf zählt es die Nummer in `.build-nummer` um 1 hoch. Die Zähldatei kommt in kein Zip. Das Skript packt außerdem `Test-Protokolle/` nach `Test-Protokolle.zip` und `Assembler/Regressionstest/` nach `Regressionstest.zip`; beide Ordner selbst kommen nicht ins Gesamt-Zip, die Sub-Zips schon. Mit `--claude` (`./c8205_zip_packen.sh --claude`, auch mit Version) entsteht stattdessen `C8205 Simulator V.M.P-NNN Claude.zip`: ohne PDFs (außer unter `C8205Z/`) und ihre Erzeugungsskripte, ohne die Testtabelle `Testausfuehrungen/test_tabelle*`, `pult/`, `ton/`, `README.en.md`, `Test-Protokolle.zip` und die vom Assembler erzeugten `.log .mqo .obj .sym`; `virtuelle_Geraete/` und `C8205Z/` bleiben dabei. In keinem der beiden Zips liegt `C8205Z/zt_modul/python/build/` (Bau-Zwischenstand). Für Arbeiten am GRAFIK-Fenster oder an den Klängen taugt nur das Gesamt-Zip.
+**Zip packen:** `./c8205_zip_packen.sh` im Projektstamm (Schalter und Einzelheiten im Kopfkommentar des Skripts). Gesamtversion `V.M.P` und Build-Nummer `NNN` kommen aus der Zähldatei `.build-nummer` im Projektstamm (eine Zeile `V.M.P-NNN`); daraus entsteht der Name `C8205 Simulator V.M.P-NNN.zip`. Mit Parameter (`./c8205_zip_packen.sh 0.95.5`) gilt die genannte Version; weicht sie von der Zähldatei ab, beginnt die Build-Nummer bei 001. Vor dem Packen trägt das Skript die Nummer in die Zeile `**Letzter Build:**` am Ende dieser Datei ein (nur eine Anzeige); nach einem erfolgreichen Lauf zählt es die Nummer in `.build-nummer` um 1 hoch. Die Zähldatei kommt nur in die schlanke Variante (`--claude`), dort mit der Nummer dieses Laufs (also der des Zip-Namens), nicht in die Teile des Gesamt-Zips (Festlegung des Inhabers 21.11.2026). Claude zählt `NNN` in `.build-nummer` nur auf ausdrückliche Ansage des Inhabers um 1 hoch (die geänderte Datei kommt in die Lieferung) und ändert `V.M.P` nie. Das Skript packt außerdem `Test-Protokolle/` nach `Test-Protokolle.zip` und `Assembler/Regressionstest/` nach `Regressionstest.zip`; beide Ordner selbst kommen nicht ins Gesamt-Zip, die Sub-Zips schon. Mit `--claude` (`./c8205_zip_packen.sh --claude`, auch mit Version) entsteht stattdessen `C8205 Simulator V.M.P-NNN Claude.zip`: ohne PDFs (außer unter `C8205Z/`) und ihre Erzeugungsskripte, ohne `pult/`, `ton/`, `README.en.md`, `Test-Protokolle.zip` und die vom Assembler erzeugten `.log .mqo .obj .sym`; `virtuelle_Geraete/` und `C8205Z/` bleiben dabei. In keinem der beiden Zips liegt `C8205Z/zt_modul/python/build/` (Bau-Zwischenstand). Für Arbeiten am GRAFIK-Fenster oder an den Klängen taugt nur das Gesamt-Zip.
 
 **Programmierhandbuch pflegen:** `CLAUDE.md` (die Karte), `C8205-Programmierhandbuch_fuer_Claude.md` und die beiden Anhänge in `markdown-dateien/` sind versionierte `.md`-Dateien; jede Änderung erhöht ihren Build. Quellverweise in diesen Texten: Dateiname plus Überschrift, ohne Gliederungsnummern der Quelle. Schnellstart, Rückgabecodes, Fallen und Arbeitsregeln stehen nur in der Karte, Erklärungen nur im Handbuch; die Karte bleibt kurz (Richtwert: höchstens etwa 120 Zeilen). Die Wortzahlen in der Lesetabelle der Karte („Welche Aufgabe, was lesen?“) gelten für die dort genannte Handbuchversion; ändert sich die Länge eines Abschnitts spürbar, nachzählen (Wörter je Abschnitt einschließlich Überschrift): `awk '/^##+ /{if(n)print w,n;n=$0;w=NF;next}{w+=NF}END{print w,n}' C8205-Programmierhandbuch_fuer_Claude.md`.
 
@@ -218,4 +212,4 @@ python3 -I -c "import zipfile,sys;sys.stdout.buffer.write(zipfile.ZipFile(sys.ar
 Alles Weitere (Entpacken, Selbsttest, Lieferung) steht dort.
 ```
 
-**Letzter Build:** 0.98.1-002
+**Letzter Build:** 0.98.4-148

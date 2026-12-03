@@ -625,7 +625,7 @@ Trommeldatei:
 1550: 00000000117 # l0041 dw 000000000117
 1551: 00000000030 # l0042 dw 000000000030
 Tastenfolge:
-H G R
+H SW=1 G R
 Prüfungen:
 0001: 00000000001   # status: Weg 1 (kein Repository)
 7775: 00000000000   # KBGB: unveraendert KB

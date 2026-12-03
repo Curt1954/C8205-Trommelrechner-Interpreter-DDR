@@ -1,0 +1,465 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="535.28pt" height="517.00pt" viewBox="0 0 535.28 517.00">
+<title>FIPS-V: Pseudobefehlssatz, Standardbefehle, Summenbefehle, Sonderbefehle (Auswahl)</title>
+<desc>Befehlsformat V S M I Adresse W T Op; Standardbefehle, Summenbefehle und Sonderbefehle (Auswahl) des FIPS-V</desc>
+<rect width="535.28" height="517.00" fill="#FFFFFF"/>
+<text x="0.00" y="10.50" font-family="DejaVu Sans" font-size="9.5" fill="#1F2937" font-weight="bold" text-anchor="start">FIPS-V: Pseudobefehlssatz</text>
+<text x="0.00" y="21.00" font-family="DejaVu Sans" font-size="6.8" fill="#6B7280" text-anchor="start">Befehlsformat V S M I Adresse W T Op; die Bedeutung der Teile steht in den Tabellen zu den Befehlsteilen</text>
+<text x="0.00" y="38.50" font-family="DejaVu Sans" font-size="8.5" fill="#1F2937" font-weight="bold" text-anchor="start">I. Standardbefehle</text>
+<rect x="0.00" y="44.00" width="24.00" height="13.00" fill="#2B3445" stroke="#2B3445" stroke-width="0.6"/>
+<text x="12.00" y="53.20" font-family="DejaVu Sans" font-size="6.8" fill="#FFFFFF" font-weight="bold" text-anchor="middle">V</text>
+<rect x="24.00" y="44.00" width="30.00" height="13.00" fill="#2B3445" stroke="#2B3445" stroke-width="0.6"/>
+<text x="39.00" y="53.20" font-family="DejaVu Sans" font-size="6.8" fill="#FFFFFF" font-weight="bold" text-anchor="middle">S</text>
+<rect x="54.00" y="44.00" width="24.00" height="13.00" fill="#2B3445" stroke="#2B3445" stroke-width="0.6"/>
+<text x="66.00" y="53.20" font-family="DejaVu Sans" font-size="6.8" fill="#FFFFFF" font-weight="bold" text-anchor="middle">M</text>
+<rect x="78.00" y="44.00" width="24.00" height="13.00" fill="#2B3445" stroke="#2B3445" stroke-width="0.6"/>
+<text x="90.00" y="53.20" font-family="DejaVu Sans" font-size="6.8" fill="#FFFFFF" font-weight="bold" text-anchor="middle">I</text>
+<rect x="102.00" y="44.00" width="66.00" height="13.00" fill="#2B3445" stroke="#2B3445" stroke-width="0.6"/>
+<text x="135.00" y="53.20" font-family="DejaVu Sans" font-size="6.8" fill="#FFFFFF" font-weight="bold" text-anchor="middle">Adresse</text>
+<rect x="168.00" y="44.00" width="24.00" height="13.00" fill="#2B3445" stroke="#2B3445" stroke-width="0.6"/>
+<text x="180.00" y="53.20" font-family="DejaVu Sans" font-size="6.8" fill="#FFFFFF" font-weight="bold" text-anchor="middle">W</text>
+<rect x="192.00" y="44.00" width="24.00" height="13.00" fill="#2B3445" stroke="#2B3445" stroke-width="0.6"/>
+<text x="204.00" y="53.20" font-family="DejaVu Sans" font-size="6.8" fill="#FFFFFF" font-weight="bold" text-anchor="middle">T</text>
+<rect x="216.00" y="44.00" width="24.00" height="13.00" fill="#2B3445" stroke="#2B3445" stroke-width="0.6"/>
+<text x="228.00" y="53.20" font-family="DejaVu Sans" font-size="6.8" fill="#FFFFFF" font-weight="bold" text-anchor="middle">Op</text>
+<rect x="240.00" y="44.00" width="295.28" height="13.00" fill="#2B3445" stroke="#2B3445" stroke-width="0.6"/>
+<text x="387.64" y="53.20" font-family="DejaVu Sans" font-size="6.8" fill="#FFFFFF" font-weight="bold" text-anchor="middle">Befehl</text>
+<rect x="0.00" y="57.00" width="24.00" height="13.00" fill="#FFFFFF" stroke="#9CA3AF" stroke-width="0.6"/>
+<rect x="24.00" y="57.00" width="30.00" height="13.00" fill="#FFFFFF" stroke="#9CA3AF" stroke-width="0.6"/>
+<rect x="54.00" y="57.00" width="24.00" height="13.00" fill="#FFFFFF" stroke="#9CA3AF" stroke-width="0.6"/>
+<rect x="78.00" y="57.00" width="24.00" height="13.00" fill="#FFFFFF" stroke="#9CA3AF" stroke-width="0.6"/>
+<rect x="102.00" y="57.00" width="66.00" height="13.00" fill="#FFFFFF" stroke="#9CA3AF" stroke-width="0.6"/>
+<rect x="168.00" y="57.00" width="24.00" height="13.00" fill="#FFFFFF" stroke="#9CA3AF" stroke-width="0.6"/>
+<rect x="192.00" y="57.00" width="24.00" height="13.00" fill="#FFFFFF" stroke="#9CA3AF" stroke-width="0.6"/>
+<rect x="216.00" y="57.00" width="24.00" height="13.00" fill="#FFFFFF" stroke="#9CA3AF" stroke-width="0.6"/>
+<text x="228.00" y="65.90" font-family="DejaVu Sans" font-size="6.8" fill="#1F2937" text-anchor="middle">0</text>
+<rect x="240.00" y="57.00" width="295.28" height="13.00" fill="#FFFFFF" stroke="#9CA3AF" stroke-width="0.6"/>
+<text x="243.00" y="65.90" font-family="DejaVu Sans" font-size="6.8" fill="#1F2937" text-anchor="start">Leerbefehl</text>
+<rect x="0.00" y="70.00" width="24.00" height="13.00" fill="#F3F4F6" stroke="#9CA3AF" stroke-width="0.6"/>
+<rect x="24.00" y="70.00" width="30.00" height="13.00" fill="#F3F4F6" stroke="#9CA3AF" stroke-width="0.6"/>
+<rect x="54.00" y="70.00" width="24.00" height="13.00" fill="#F3F4F6" stroke="#9CA3AF" stroke-width="0.6"/>
+<rect x="78.00" y="70.00" width="24.00" height="13.00" fill="#F3F4F6" stroke="#9CA3AF" stroke-width="0.6"/>
+<rect x="102.00" y="70.00" width="66.00" height="13.00" fill="#F3F4F6" stroke="#9CA3AF" stroke-width="0.6"/>
+<rect x="168.00" y="70.00" width="24.00" height="13.00" fill="#F3F4F6" stroke="#9CA3AF" stroke-width="0.6"/>
+<rect x="192.00" y="70.00" width="24.00" height="13.00" fill="#F3F4F6" stroke="#9CA3AF" stroke-width="0.6"/>
+<rect x="216.00" y="70.00" width="24.00" height="13.00" fill="#F3F4F6" stroke="#9CA3AF" stroke-width="0.6"/>
+<text x="228.00" y="78.90" font-family="DejaVu Sans" font-size="6.8" fill="#1F2937" text-anchor="middle">1</text>
+<rect x="240.00" y="70.00" width="295.28" height="13.00" fill="#F3F4F6" stroke="#9CA3AF" stroke-width="0.6"/>
+<text x="243.00" y="78.90" font-family="DejaVu Sans" font-size="6.8" fill="#1F2937" text-anchor="start">Addition</text>
+<rect x="0.00" y="83.00" width="24.00" height="13.00" fill="#FFFFFF" stroke="#9CA3AF" stroke-width="0.6"/>
+<rect x="24.00" y="83.00" width="30.00" height="13.00" fill="#FFFFFF" stroke="#9CA3AF" stroke-width="0.6"/>
+<rect x="54.00" y="83.00" width="24.00" height="13.00" fill="#FFFFFF" stroke="#9CA3AF" stroke-width="0.6"/>
+<rect x="78.00" y="83.00" width="24.00" height="13.00" fill="#FFFFFF" stroke="#9CA3AF" stroke-width="0.6"/>
+<rect x="102.00" y="83.00" width="66.00" height="13.00" fill="#FFFFFF" stroke="#9CA3AF" stroke-width="0.6"/>
+<rect x="168.00" y="83.00" width="24.00" height="13.00" fill="#FFFFFF" stroke="#9CA3AF" stroke-width="0.6"/>
+<rect x="192.00" y="83.00" width="24.00" height="13.00" fill="#FFFFFF" stroke="#9CA3AF" stroke-width="0.6"/>
+<rect x="216.00" y="83.00" width="24.00" height="13.00" fill="#FFFFFF" stroke="#9CA3AF" stroke-width="0.6"/>
+<text x="228.00" y="91.90" font-family="DejaVu Sans" font-size="6.8" fill="#1F2937" text-anchor="middle">2</text>
+<rect x="240.00" y="83.00" width="295.28" height="13.00" fill="#FFFFFF" stroke="#9CA3AF" stroke-width="0.6"/>
+<text x="243.00" y="91.90" font-family="DejaVu Sans" font-size="6.8" fill="#1F2937" text-anchor="start">Subtraktion</text>
+<rect x="0.00" y="96.00" width="24.00" height="13.00" fill="#F3F4F6" stroke="#9CA3AF" stroke-width="0.6"/>
+<rect x="24.00" y="96.00" width="30.00" height="13.00" fill="#F3F4F6" stroke="#9CA3AF" stroke-width="0.6"/>
+<rect x="54.00" y="96.00" width="24.00" height="13.00" fill="#F3F4F6" stroke="#9CA3AF" stroke-width="0.6"/>
+<rect x="78.00" y="96.00" width="24.00" height="13.00" fill="#F3F4F6" stroke="#9CA3AF" stroke-width="0.6"/>
+<rect x="102.00" y="96.00" width="66.00" height="13.00" fill="#F3F4F6" stroke="#9CA3AF" stroke-width="0.6"/>
+<rect x="168.00" y="96.00" width="24.00" height="13.00" fill="#F3F4F6" stroke="#9CA3AF" stroke-width="0.6"/>
+<rect x="192.00" y="96.00" width="24.00" height="13.00" fill="#F3F4F6" stroke="#9CA3AF" stroke-width="0.6"/>
+<rect x="216.00" y="96.00" width="24.00" height="13.00" fill="#F3F4F6" stroke="#9CA3AF" stroke-width="0.6"/>
+<text x="228.00" y="104.90" font-family="DejaVu Sans" font-size="6.8" fill="#1F2937" text-anchor="middle">3</text>
+<rect x="240.00" y="96.00" width="295.28" height="13.00" fill="#F3F4F6" stroke="#9CA3AF" stroke-width="0.6"/>
+<text x="243.00" y="104.90" font-family="DejaVu Sans" font-size="6.8" fill="#1F2937" text-anchor="start">Multiplikation</text>
+<rect x="0.00" y="109.00" width="24.00" height="13.00" fill="#FFFFFF" stroke="#9CA3AF" stroke-width="0.6"/>
+<rect x="24.00" y="109.00" width="30.00" height="13.00" fill="#FFFFFF" stroke="#9CA3AF" stroke-width="0.6"/>
+<rect x="54.00" y="109.00" width="24.00" height="13.00" fill="#FFFFFF" stroke="#9CA3AF" stroke-width="0.6"/>
+<rect x="78.00" y="109.00" width="24.00" height="13.00" fill="#FFFFFF" stroke="#9CA3AF" stroke-width="0.6"/>
+<rect x="102.00" y="109.00" width="66.00" height="13.00" fill="#FFFFFF" stroke="#9CA3AF" stroke-width="0.6"/>
+<rect x="168.00" y="109.00" width="24.00" height="13.00" fill="#FFFFFF" stroke="#9CA3AF" stroke-width="0.6"/>
+<rect x="192.00" y="109.00" width="24.00" height="13.00" fill="#FFFFFF" stroke="#9CA3AF" stroke-width="0.6"/>
+<rect x="216.00" y="109.00" width="24.00" height="13.00" fill="#FFFFFF" stroke="#9CA3AF" stroke-width="0.6"/>
+<text x="228.00" y="117.90" font-family="DejaVu Sans" font-size="6.8" fill="#1F2937" text-anchor="middle">4</text>
+<rect x="240.00" y="109.00" width="295.28" height="13.00" fill="#FFFFFF" stroke="#9CA3AF" stroke-width="0.6"/>
+<text x="243.00" y="117.90" font-family="DejaVu Sans" font-size="6.8" fill="#1F2937" text-anchor="start">Division</text>
+<rect x="0.00" y="122.00" width="24.00" height="13.00" fill="#F3F4F6" stroke="#9CA3AF" stroke-width="0.6"/>
+<text x="12.00" y="130.90" font-family="DejaVu Sans" font-size="6.8" fill="#1F2937" text-anchor="middle">0</text>
+<rect x="24.00" y="122.00" width="30.00" height="39.00" fill="#F3F4F6" stroke="#9CA3AF" stroke-width="0.6"/>
+<text x="39.00" y="143.90" font-family="DejaVu Sans" font-size="6.8" fill="#1F2937" text-anchor="middle">AW</text>
+<rect x="54.00" y="122.00" width="24.00" height="13.00" fill="#F3F4F6" stroke="#9CA3AF" stroke-width="0.6"/>
+<rect x="78.00" y="122.00" width="24.00" height="13.00" fill="#F3F4F6" stroke="#9CA3AF" stroke-width="0.6"/>
+<rect x="102.00" y="122.00" width="66.00" height="13.00" fill="#F3F4F6" stroke="#9CA3AF" stroke-width="0.6"/>
+<rect x="168.00" y="122.00" width="24.00" height="13.00" fill="#F3F4F6" stroke="#9CA3AF" stroke-width="0.6"/>
+<rect x="192.00" y="122.00" width="24.00" height="13.00" fill="#F3F4F6" stroke="#9CA3AF" stroke-width="0.6"/>
+<text x="204.00" y="130.90" font-family="DejaVu Sans" font-size="6.8" fill="#1F2937" text-anchor="middle">T⁺</text>
+<rect x="216.00" y="122.00" width="24.00" height="13.00" fill="#F3F4F6" stroke="#9CA3AF" stroke-width="0.6"/>
+<text x="228.00" y="130.90" font-family="DejaVu Sans" font-size="6.8" fill="#1F2937" text-anchor="middle">5</text>
+<rect x="240.00" y="122.00" width="295.28" height="13.00" fill="#F3F4F6" stroke="#9CA3AF" stroke-width="0.6"/>
+<text x="243.00" y="130.90" font-family="DejaVu Sans" font-size="6.8" fill="#1F2937" text-anchor="start">Eingabe Wort</text>
+<rect x="0.00" y="135.00" width="24.00" height="13.00" fill="#FFFFFF" stroke="#9CA3AF" stroke-width="0.6"/>
+<text x="12.00" y="143.90" font-family="DejaVu Sans" font-size="6.8" fill="#1F2937" text-anchor="middle">1</text>
+<rect x="54.00" y="135.00" width="24.00" height="13.00" fill="#FFFFFF" stroke="#9CA3AF" stroke-width="0.6"/>
+<rect x="78.00" y="135.00" width="24.00" height="13.00" fill="#FFFFFF" stroke="#9CA3AF" stroke-width="0.6"/>
+<rect x="102.00" y="135.00" width="66.00" height="13.00" fill="#FFFFFF" stroke="#9CA3AF" stroke-width="0.6"/>
+<rect x="168.00" y="135.00" width="24.00" height="13.00" fill="#FFFFFF" stroke="#9CA3AF" stroke-width="0.6"/>
+<text x="180.00" y="143.90" font-family="DejaVu Sans" font-size="6.8" fill="#1F2937" text-anchor="middle">2</text>
+<rect x="192.00" y="135.00" width="24.00" height="13.00" fill="#FFFFFF" stroke="#9CA3AF" stroke-width="0.6"/>
+<text x="204.00" y="143.90" font-family="DejaVu Sans" font-size="6.8" fill="#1F2937" text-anchor="middle">4</text>
+<rect x="216.00" y="135.00" width="24.00" height="13.00" fill="#FFFFFF" stroke="#9CA3AF" stroke-width="0.6"/>
+<text x="228.00" y="143.90" font-family="DejaVu Sans" font-size="6.8" fill="#1F2937" text-anchor="middle">5</text>
+<rect x="240.00" y="135.00" width="295.28" height="13.00" fill="#FFFFFF" stroke="#9CA3AF" stroke-width="0.6"/>
+<text x="243.00" y="143.90" font-family="DejaVu Sans" font-size="6.8" fill="#1F2937" text-anchor="start">Eingabe Satz 1</text>
+<rect x="0.00" y="148.00" width="24.00" height="13.00" fill="#F3F4F6" stroke="#9CA3AF" stroke-width="0.6"/>
+<text x="12.00" y="156.90" font-family="DejaVu Sans" font-size="6.8" fill="#1F2937" text-anchor="middle">3</text>
+<rect x="54.00" y="148.00" width="24.00" height="13.00" fill="#F3F4F6" stroke="#9CA3AF" stroke-width="0.6"/>
+<rect x="78.00" y="148.00" width="24.00" height="13.00" fill="#F3F4F6" stroke="#9CA3AF" stroke-width="0.6"/>
+<rect x="102.00" y="148.00" width="66.00" height="13.00" fill="#F3F4F6" stroke="#9CA3AF" stroke-width="0.6"/>
+<rect x="168.00" y="148.00" width="24.00" height="13.00" fill="#F3F4F6" stroke="#9CA3AF" stroke-width="0.6"/>
+<text x="180.00" y="156.90" font-family="DejaVu Sans" font-size="6.8" fill="#1F2937" text-anchor="middle">2</text>
+<rect x="192.00" y="148.00" width="24.00" height="13.00" fill="#F3F4F6" stroke="#9CA3AF" stroke-width="0.6"/>
+<text x="204.00" y="156.90" font-family="DejaVu Sans" font-size="6.8" fill="#1F2937" text-anchor="middle">4</text>
+<rect x="216.00" y="148.00" width="24.00" height="13.00" fill="#F3F4F6" stroke="#9CA3AF" stroke-width="0.6"/>
+<text x="228.00" y="156.90" font-family="DejaVu Sans" font-size="6.8" fill="#1F2937" text-anchor="middle">5</text>
+<rect x="240.00" y="148.00" width="295.28" height="13.00" fill="#F3F4F6" stroke="#9CA3AF" stroke-width="0.6"/>
+<text x="243.00" y="156.90" font-family="DejaVu Sans" font-size="6.8" fill="#1F2937" text-anchor="start">Eingabe Satz 3</text>
+<rect x="0.00" y="161.00" width="24.00" height="13.00" fill="#FFFFFF" stroke="#9CA3AF" stroke-width="0.6"/>
+<text x="12.00" y="169.90" font-family="DejaVu Sans" font-size="6.8" fill="#1F2937" text-anchor="middle">0</text>
+<rect x="24.00" y="161.00" width="30.00" height="13.00" fill="#FFFFFF" stroke="#9CA3AF" stroke-width="0.6"/>
+<rect x="54.00" y="161.00" width="24.00" height="13.00" fill="#FFFFFF" stroke="#9CA3AF" stroke-width="0.6"/>
+<rect x="78.00" y="161.00" width="24.00" height="13.00" fill="#FFFFFF" stroke="#9CA3AF" stroke-width="0.6"/>
+<rect x="102.00" y="161.00" width="66.00" height="13.00" fill="#FFFFFF" stroke="#9CA3AF" stroke-width="0.6"/>
+<rect x="168.00" y="161.00" width="24.00" height="13.00" fill="#FFFFFF" stroke="#9CA3AF" stroke-width="0.6"/>
+<text x="180.00" y="169.90" font-family="DejaVu Sans" font-size="6.8" fill="#1F2937" text-anchor="middle">W</text>
+<rect x="192.00" y="161.00" width="24.00" height="13.00" fill="#FFFFFF" stroke="#9CA3AF" stroke-width="0.6"/>
+<text x="204.00" y="169.90" font-family="DejaVu Sans" font-size="6.8" fill="#1F2937" text-anchor="middle">D</text>
+<rect x="216.00" y="161.00" width="24.00" height="13.00" fill="#FFFFFF" stroke="#9CA3AF" stroke-width="0.6"/>
+<text x="228.00" y="169.90" font-family="DejaVu Sans" font-size="6.8" fill="#1F2937" text-anchor="middle">6</text>
+<rect x="240.00" y="161.00" width="295.28" height="13.00" fill="#FFFFFF" stroke="#9CA3AF" stroke-width="0.6"/>
+<text x="243.00" y="169.90" font-family="DejaVu Sans" font-size="6.8" fill="#1F2937" text-anchor="start">Ausgabe Wort</text>
+<rect x="0.00" y="174.00" width="24.00" height="13.00" fill="#F3F4F6" stroke="#9CA3AF" stroke-width="0.6"/>
+<text x="12.00" y="182.90" font-family="DejaVu Sans" font-size="6.8" fill="#1F2937" text-anchor="middle">1</text>
+<rect x="24.00" y="174.00" width="30.00" height="13.00" fill="#F3F4F6" stroke="#9CA3AF" stroke-width="0.6"/>
+<rect x="54.00" y="174.00" width="24.00" height="13.00" fill="#F3F4F6" stroke="#9CA3AF" stroke-width="0.6"/>
+<rect x="78.00" y="174.00" width="24.00" height="13.00" fill="#F3F4F6" stroke="#9CA3AF" stroke-width="0.6"/>
+<rect x="102.00" y="174.00" width="66.00" height="13.00" fill="#F3F4F6" stroke="#9CA3AF" stroke-width="0.6"/>
+<rect x="168.00" y="174.00" width="24.00" height="13.00" fill="#F3F4F6" stroke="#9CA3AF" stroke-width="0.6"/>
+<text x="180.00" y="182.90" font-family="DejaVu Sans" font-size="6.8" fill="#1F2937" text-anchor="middle">2</text>
+<rect x="192.00" y="174.00" width="24.00" height="13.00" fill="#F3F4F6" stroke="#9CA3AF" stroke-width="0.6"/>
+<text x="204.00" y="182.90" font-family="DejaVu Sans" font-size="6.8" fill="#1F2937" text-anchor="middle">D</text>
+<rect x="216.00" y="174.00" width="24.00" height="13.00" fill="#F3F4F6" stroke="#9CA3AF" stroke-width="0.6"/>
+<text x="228.00" y="182.90" font-family="DejaVu Sans" font-size="6.8" fill="#1F2937" text-anchor="middle">6</text>
+<rect x="240.00" y="174.00" width="295.28" height="13.00" fill="#F3F4F6" stroke="#9CA3AF" stroke-width="0.6"/>
+<text x="243.00" y="182.90" font-family="DejaVu Sans" font-size="6.8" fill="#1F2937" text-anchor="start">Ausgabe Satz 1</text>
+<rect x="0.00" y="187.00" width="24.00" height="13.00" fill="#FFFFFF" stroke="#9CA3AF" stroke-width="0.6"/>
+<text x="12.00" y="195.90" font-family="DejaVu Sans" font-size="6.8" fill="#1F2937" text-anchor="middle">3</text>
+<rect x="24.00" y="187.00" width="30.00" height="13.00" fill="#FFFFFF" stroke="#9CA3AF" stroke-width="0.6"/>
+<rect x="54.00" y="187.00" width="24.00" height="13.00" fill="#FFFFFF" stroke="#9CA3AF" stroke-width="0.6"/>
+<rect x="78.00" y="187.00" width="24.00" height="13.00" fill="#FFFFFF" stroke="#9CA3AF" stroke-width="0.6"/>
+<rect x="102.00" y="187.00" width="66.00" height="13.00" fill="#FFFFFF" stroke="#9CA3AF" stroke-width="0.6"/>
+<rect x="168.00" y="187.00" width="24.00" height="13.00" fill="#FFFFFF" stroke="#9CA3AF" stroke-width="0.6"/>
+<text x="180.00" y="195.90" font-family="DejaVu Sans" font-size="6.8" fill="#1F2937" text-anchor="middle">2</text>
+<rect x="192.00" y="187.00" width="24.00" height="13.00" fill="#FFFFFF" stroke="#9CA3AF" stroke-width="0.6"/>
+<text x="204.00" y="195.90" font-family="DejaVu Sans" font-size="6.8" fill="#1F2937" text-anchor="middle">D</text>
+<rect x="216.00" y="187.00" width="24.00" height="13.00" fill="#FFFFFF" stroke="#9CA3AF" stroke-width="0.6"/>
+<text x="228.00" y="195.90" font-family="DejaVu Sans" font-size="6.8" fill="#1F2937" text-anchor="middle">6</text>
+<rect x="240.00" y="187.00" width="295.28" height="13.00" fill="#FFFFFF" stroke="#9CA3AF" stroke-width="0.6"/>
+<text x="243.00" y="195.90" font-family="DejaVu Sans" font-size="6.8" fill="#1F2937" text-anchor="start">Ausgabe Satz 3</text>
+<rect x="0.00" y="200.00" width="24.00" height="13.00" fill="#F3F4F6" stroke="#9CA3AF" stroke-width="0.6"/>
+<text x="12.00" y="208.90" font-family="DejaVu Sans" font-size="6.8" fill="#1F2937" text-anchor="middle">2</text>
+<rect x="24.00" y="200.00" width="30.00" height="13.00" fill="#F3F4F6" stroke="#9CA3AF" stroke-width="0.6"/>
+<rect x="54.00" y="200.00" width="24.00" height="13.00" fill="#F3F4F6" stroke="#9CA3AF" stroke-width="0.6"/>
+<rect x="78.00" y="200.00" width="24.00" height="13.00" fill="#F3F4F6" stroke="#9CA3AF" stroke-width="0.6"/>
+<rect x="102.00" y="200.00" width="66.00" height="13.00" fill="#F3F4F6" stroke="#9CA3AF" stroke-width="0.6"/>
+<rect x="168.00" y="200.00" width="24.00" height="13.00" fill="#F3F4F6" stroke="#9CA3AF" stroke-width="0.6"/>
+<text x="180.00" y="208.90" font-family="DejaVu Sans" font-size="6.8" fill="#1F2937" text-anchor="middle">0</text>
+<rect x="192.00" y="200.00" width="24.00" height="13.00" fill="#F3F4F6" stroke="#9CA3AF" stroke-width="0.6"/>
+<text x="204.00" y="208.90" font-family="DejaVu Sans" font-size="6.8" fill="#1F2937" text-anchor="middle">0</text>
+<rect x="216.00" y="200.00" width="24.00" height="13.00" fill="#F3F4F6" stroke="#9CA3AF" stroke-width="0.6"/>
+<text x="228.00" y="208.90" font-family="DejaVu Sans" font-size="6.8" fill="#1F2937" text-anchor="middle">6</text>
+<rect x="240.00" y="200.00" width="295.28" height="13.00" fill="#F3F4F6" stroke="#9CA3AF" stroke-width="0.6"/>
+<text x="243.00" y="208.90" font-family="DejaVu Sans" font-size="6.8" fill="#1F2937" text-anchor="start">Ausgabe Text</text>
+<rect x="0.00" y="213.00" width="24.00" height="13.00" fill="#FFFFFF" stroke="#9CA3AF" stroke-width="0.6"/>
+<text x="12.00" y="221.90" font-family="DejaVu Sans" font-size="6.8" fill="#1F2937" text-anchor="middle">H</text>
+<rect x="24.00" y="213.00" width="30.00" height="13.00" fill="#FFFFFF" stroke="#9CA3AF" stroke-width="0.6"/>
+<text x="39.00" y="221.90" font-family="DejaVu Sans" font-size="6.8" fill="#1F2937" text-anchor="middle">0</text>
+<rect x="54.00" y="213.00" width="24.00" height="13.00" fill="#FFFFFF" stroke="#9CA3AF" stroke-width="0.6"/>
+<rect x="78.00" y="213.00" width="24.00" height="13.00" fill="#FFFFFF" stroke="#9CA3AF" stroke-width="0.6"/>
+<rect x="102.00" y="213.00" width="66.00" height="13.00" fill="#FFFFFF" stroke="#9CA3AF" stroke-width="0.6"/>
+<rect x="168.00" y="213.00" width="24.00" height="13.00" fill="#FFFFFF" stroke="#9CA3AF" stroke-width="0.6"/>
+<text x="180.00" y="221.90" font-family="DejaVu Sans" font-size="6.8" fill="#1F2937" text-anchor="middle">A</text>
+<rect x="192.00" y="213.00" width="24.00" height="13.00" fill="#FFFFFF" stroke="#9CA3AF" stroke-width="0.6"/>
+<text x="204.00" y="221.90" font-family="DejaVu Sans" font-size="6.8" fill="#1F2937" text-anchor="middle">B</text>
+<rect x="216.00" y="213.00" width="24.00" height="13.00" fill="#FFFFFF" stroke="#9CA3AF" stroke-width="0.6"/>
+<text x="228.00" y="221.90" font-family="DejaVu Sans" font-size="6.8" fill="#1F2937" text-anchor="middle">7</text>
+<rect x="240.00" y="213.00" width="295.28" height="13.00" fill="#FFFFFF" stroke="#9CA3AF" stroke-width="0.6"/>
+<text x="243.00" y="221.90" font-family="DejaVu Sans" font-size="6.8" fill="#1F2937" text-anchor="start">Sprung</text>
+<text x="0.00" y="248.50" font-family="DejaVu Sans" font-size="8.5" fill="#1F2937" font-weight="bold" text-anchor="start">II. Summenbefehle</text>
+<rect x="0.00" y="254.00" width="24.00" height="13.00" fill="#2B3445" stroke="#2B3445" stroke-width="0.6"/>
+<text x="12.00" y="263.20" font-family="DejaVu Sans" font-size="6.8" fill="#FFFFFF" font-weight="bold" text-anchor="middle">V</text>
+<rect x="24.00" y="254.00" width="30.00" height="13.00" fill="#2B3445" stroke="#2B3445" stroke-width="0.6"/>
+<text x="39.00" y="263.20" font-family="DejaVu Sans" font-size="6.8" fill="#FFFFFF" font-weight="bold" text-anchor="middle">S</text>
+<rect x="54.00" y="254.00" width="24.00" height="13.00" fill="#2B3445" stroke="#2B3445" stroke-width="0.6"/>
+<text x="66.00" y="263.20" font-family="DejaVu Sans" font-size="6.8" fill="#FFFFFF" font-weight="bold" text-anchor="middle">M</text>
+<rect x="78.00" y="254.00" width="24.00" height="13.00" fill="#2B3445" stroke="#2B3445" stroke-width="0.6"/>
+<text x="90.00" y="263.20" font-family="DejaVu Sans" font-size="6.8" fill="#FFFFFF" font-weight="bold" text-anchor="middle">I</text>
+<rect x="102.00" y="254.00" width="66.00" height="13.00" fill="#2B3445" stroke="#2B3445" stroke-width="0.6"/>
+<text x="135.00" y="263.20" font-family="DejaVu Sans" font-size="6.8" fill="#FFFFFF" font-weight="bold" text-anchor="middle">Adresse</text>
+<rect x="168.00" y="254.00" width="24.00" height="13.00" fill="#2B3445" stroke="#2B3445" stroke-width="0.6"/>
+<text x="180.00" y="263.20" font-family="DejaVu Sans" font-size="6.8" fill="#FFFFFF" font-weight="bold" text-anchor="middle">W</text>
+<rect x="192.00" y="254.00" width="24.00" height="13.00" fill="#2B3445" stroke="#2B3445" stroke-width="0.6"/>
+<text x="204.00" y="263.20" font-family="DejaVu Sans" font-size="6.8" fill="#FFFFFF" font-weight="bold" text-anchor="middle">T</text>
+<rect x="216.00" y="254.00" width="24.00" height="13.00" fill="#2B3445" stroke="#2B3445" stroke-width="0.6"/>
+<text x="228.00" y="263.20" font-family="DejaVu Sans" font-size="6.8" fill="#FFFFFF" font-weight="bold" text-anchor="middle">Op</text>
+<rect x="240.00" y="254.00" width="295.28" height="13.00" fill="#2B3445" stroke="#2B3445" stroke-width="0.6"/>
+<text x="387.64" y="263.20" font-family="DejaVu Sans" font-size="6.8" fill="#FFFFFF" font-weight="bold" text-anchor="middle">Befehl</text>
+<rect x="0.00" y="267.00" width="24.00" height="13.00" fill="#FFFFFF" stroke="#9CA3AF" stroke-width="0.6"/>
+<text x="12.00" y="275.90" font-family="DejaVu Sans" font-size="6.8" fill="#1F2937" text-anchor="middle">4</text>
+<rect x="24.00" y="267.00" width="30.00" height="13.00" fill="#FFFFFF" stroke="#9CA3AF" stroke-width="0.6"/>
+<text x="39.00" y="275.90" font-family="DejaVu Sans" font-size="6.8" fill="#1F2937" text-anchor="middle">0</text>
+<rect x="54.00" y="267.00" width="24.00" height="13.00" fill="#FFFFFF" stroke="#9CA3AF" stroke-width="0.6"/>
+<text x="66.00" y="275.90" font-family="DejaVu Sans" font-size="6.8" fill="#1F2937" text-anchor="middle">M⁺</text>
+<rect x="78.00" y="267.00" width="24.00" height="13.00" fill="#FFFFFF" stroke="#9CA3AF" stroke-width="0.6"/>
+<text x="90.00" y="275.90" font-family="DejaVu Sans" font-size="6.8" fill="#1F2937" text-anchor="middle">I</text>
+<rect x="102.00" y="267.00" width="66.00" height="13.00" fill="#FFFFFF" stroke="#9CA3AF" stroke-width="0.6"/>
+<text x="135.00" y="275.90" font-family="DejaVu Sans" font-size="6.8" fill="#1F2937" text-anchor="middle">Adresse</text>
+<rect x="168.00" y="267.00" width="24.00" height="13.00" fill="#FFFFFF" stroke="#9CA3AF" stroke-width="0.6"/>
+<text x="180.00" y="275.90" font-family="DejaVu Sans" font-size="6.8" fill="#1F2937" text-anchor="middle">2</text>
+<rect x="192.00" y="267.00" width="24.00" height="13.00" fill="#FFFFFF" stroke="#9CA3AF" stroke-width="0.6"/>
+<text x="204.00" y="275.90" font-family="DejaVu Sans" font-size="6.8" fill="#1F2937" text-anchor="middle">4</text>
+<rect x="216.00" y="267.00" width="24.00" height="13.00" fill="#FFFFFF" stroke="#9CA3AF" stroke-width="0.6"/>
+<text x="228.00" y="275.90" font-family="DejaVu Sans" font-size="6.8" fill="#1F2937" text-anchor="middle">1</text>
+<rect x="240.00" y="267.00" width="295.28" height="13.00" fill="#FFFFFF" stroke="#9CA3AF" stroke-width="0.6"/>
+<text x="243.00" y="275.90" font-family="DejaVu Sans" font-size="6.8" fill="#1F2937" text-anchor="start">Summenbefehl Addition</text>
+<rect x="0.00" y="280.00" width="24.00" height="13.00" fill="#F3F4F6" stroke="#9CA3AF" stroke-width="0.6"/>
+<text x="12.00" y="288.90" font-family="DejaVu Sans" font-size="6.8" fill="#1F2937" text-anchor="middle">4</text>
+<rect x="24.00" y="280.00" width="30.00" height="13.00" fill="#F3F4F6" stroke="#9CA3AF" stroke-width="0.6"/>
+<text x="39.00" y="288.90" font-family="DejaVu Sans" font-size="6.8" fill="#1F2937" text-anchor="middle">0</text>
+<rect x="54.00" y="280.00" width="24.00" height="13.00" fill="#F3F4F6" stroke="#9CA3AF" stroke-width="0.6"/>
+<text x="66.00" y="288.90" font-family="DejaVu Sans" font-size="6.8" fill="#1F2937" text-anchor="middle">M⁺</text>
+<rect x="78.00" y="280.00" width="24.00" height="13.00" fill="#F3F4F6" stroke="#9CA3AF" stroke-width="0.6"/>
+<text x="90.00" y="288.90" font-family="DejaVu Sans" font-size="6.8" fill="#1F2937" text-anchor="middle">I</text>
+<rect x="102.00" y="280.00" width="66.00" height="13.00" fill="#F3F4F6" stroke="#9CA3AF" stroke-width="0.6"/>
+<text x="135.00" y="288.90" font-family="DejaVu Sans" font-size="6.8" fill="#1F2937" text-anchor="middle">Adresse</text>
+<rect x="168.00" y="280.00" width="24.00" height="13.00" fill="#F3F4F6" stroke="#9CA3AF" stroke-width="0.6"/>
+<text x="180.00" y="288.90" font-family="DejaVu Sans" font-size="6.8" fill="#1F2937" text-anchor="middle">2</text>
+<rect x="192.00" y="280.00" width="24.00" height="13.00" fill="#F3F4F6" stroke="#9CA3AF" stroke-width="0.6"/>
+<text x="204.00" y="288.90" font-family="DejaVu Sans" font-size="6.8" fill="#1F2937" text-anchor="middle">4</text>
+<rect x="216.00" y="280.00" width="24.00" height="13.00" fill="#F3F4F6" stroke="#9CA3AF" stroke-width="0.6"/>
+<text x="228.00" y="288.90" font-family="DejaVu Sans" font-size="6.8" fill="#1F2937" text-anchor="middle">2</text>
+<rect x="240.00" y="280.00" width="295.28" height="13.00" fill="#F3F4F6" stroke="#9CA3AF" stroke-width="0.6"/>
+<text x="243.00" y="288.90" font-family="DejaVu Sans" font-size="6.8" fill="#1F2937" text-anchor="start">Summenbefehl Subtraktion</text>
+<text x="0.00" y="315.50" font-family="DejaVu Sans" font-size="8.5" fill="#1F2937" font-weight="bold" text-anchor="start">III. Sonderbefehle (Auswahl)</text>
+<rect x="0.00" y="321.00" width="24.00" height="13.00" fill="#2B3445" stroke="#2B3445" stroke-width="0.6"/>
+<text x="12.00" y="330.20" font-family="DejaVu Sans" font-size="6.8" fill="#FFFFFF" font-weight="bold" text-anchor="middle">V</text>
+<rect x="24.00" y="321.00" width="30.00" height="13.00" fill="#2B3445" stroke="#2B3445" stroke-width="0.6"/>
+<text x="39.00" y="330.20" font-family="DejaVu Sans" font-size="6.8" fill="#FFFFFF" font-weight="bold" text-anchor="middle">S</text>
+<rect x="54.00" y="321.00" width="24.00" height="13.00" fill="#2B3445" stroke="#2B3445" stroke-width="0.6"/>
+<text x="66.00" y="330.20" font-family="DejaVu Sans" font-size="6.8" fill="#FFFFFF" font-weight="bold" text-anchor="middle">M</text>
+<rect x="78.00" y="321.00" width="24.00" height="13.00" fill="#2B3445" stroke="#2B3445" stroke-width="0.6"/>
+<text x="90.00" y="330.20" font-family="DejaVu Sans" font-size="6.8" fill="#FFFFFF" font-weight="bold" text-anchor="middle">I</text>
+<rect x="102.00" y="321.00" width="66.00" height="13.00" fill="#2B3445" stroke="#2B3445" stroke-width="0.6"/>
+<text x="135.00" y="330.20" font-family="DejaVu Sans" font-size="6.8" fill="#FFFFFF" font-weight="bold" text-anchor="middle">Adresse</text>
+<rect x="168.00" y="321.00" width="24.00" height="13.00" fill="#2B3445" stroke="#2B3445" stroke-width="0.6"/>
+<text x="180.00" y="330.20" font-family="DejaVu Sans" font-size="6.8" fill="#FFFFFF" font-weight="bold" text-anchor="middle">W</text>
+<rect x="192.00" y="321.00" width="24.00" height="13.00" fill="#2B3445" stroke="#2B3445" stroke-width="0.6"/>
+<text x="204.00" y="330.20" font-family="DejaVu Sans" font-size="6.8" fill="#FFFFFF" font-weight="bold" text-anchor="middle">T</text>
+<rect x="216.00" y="321.00" width="24.00" height="13.00" fill="#2B3445" stroke="#2B3445" stroke-width="0.6"/>
+<text x="228.00" y="330.20" font-family="DejaVu Sans" font-size="6.8" fill="#FFFFFF" font-weight="bold" text-anchor="middle">Op</text>
+<rect x="240.00" y="321.00" width="295.28" height="13.00" fill="#2B3445" stroke="#2B3445" stroke-width="0.6"/>
+<text x="387.64" y="330.20" font-family="DejaVu Sans" font-size="6.8" fill="#FFFFFF" font-weight="bold" text-anchor="middle">Befehl</text>
+<rect x="0.00" y="334.00" width="24.00" height="13.00" fill="#FFFFFF" stroke="#9CA3AF" stroke-width="0.6"/>
+<text x="12.00" y="342.90" font-family="DejaVu Sans" font-size="6.8" fill="#1F2937" text-anchor="middle">0</text>
+<rect x="24.00" y="334.00" width="30.00" height="13.00" fill="#FFFFFF" stroke="#9CA3AF" stroke-width="0.6"/>
+<text x="39.00" y="342.90" font-family="DejaVu Sans" font-size="6.8" fill="#1F2937" text-anchor="middle">0</text>
+<rect x="54.00" y="334.00" width="24.00" height="13.00" fill="#FFFFFF" stroke="#9CA3AF" stroke-width="0.6"/>
+<text x="66.00" y="342.90" font-family="DejaVu Sans" font-size="6.8" fill="#1F2937" text-anchor="middle">M</text>
+<rect x="78.00" y="334.00" width="24.00" height="13.00" fill="#FFFFFF" stroke="#9CA3AF" stroke-width="0.6"/>
+<text x="90.00" y="342.90" font-family="DejaVu Sans" font-size="6.8" fill="#1F2937" text-anchor="middle">I</text>
+<rect x="102.00" y="334.00" width="66.00" height="13.00" fill="#FFFFFF" stroke="#9CA3AF" stroke-width="0.6"/>
+<text x="135.00" y="342.90" font-family="DejaVu Sans" font-size="6.8" fill="#1F2937" text-anchor="middle">Markierung</text>
+<rect x="168.00" y="334.00" width="24.00" height="13.00" fill="#FFFFFF" stroke="#9CA3AF" stroke-width="0.6"/>
+<text x="180.00" y="342.90" font-family="DejaVu Sans" font-size="6.8" fill="#1F2937" text-anchor="middle">4</text>
+<rect x="192.00" y="334.00" width="24.00" height="13.00" fill="#FFFFFF" stroke="#9CA3AF" stroke-width="0.6"/>
+<text x="204.00" y="342.90" font-family="DejaVu Sans" font-size="6.8" fill="#1F2937" text-anchor="middle">2</text>
+<rect x="216.00" y="334.00" width="24.00" height="13.00" fill="#FFFFFF" stroke="#9CA3AF" stroke-width="0.6"/>
+<text x="228.00" y="342.90" font-family="DejaVu Sans" font-size="6.8" fill="#1F2937" text-anchor="middle">0</text>
+<rect x="240.00" y="334.00" width="295.28" height="13.00" fill="#FFFFFF" stroke="#9CA3AF" stroke-width="0.6"/>
+<text x="243.00" y="342.90" font-family="DejaVu Sans" font-size="6.8" fill="#1F2937" text-anchor="start">Stopp unbedingt</text>
+<rect x="0.00" y="347.00" width="24.00" height="13.00" fill="#F3F4F6" stroke="#9CA3AF" stroke-width="0.6"/>
+<text x="12.00" y="355.90" font-family="DejaVu Sans" font-size="6.8" fill="#1F2937" text-anchor="middle">0</text>
+<rect x="24.00" y="347.00" width="30.00" height="13.00" fill="#F3F4F6" stroke="#9CA3AF" stroke-width="0.6"/>
+<text x="39.00" y="355.90" font-family="DejaVu Sans" font-size="6.8" fill="#1F2937" text-anchor="middle">0</text>
+<rect x="54.00" y="347.00" width="24.00" height="13.00" fill="#F3F4F6" stroke="#9CA3AF" stroke-width="0.6"/>
+<text x="66.00" y="355.90" font-family="DejaVu Sans" font-size="6.8" fill="#1F2937" text-anchor="middle">M</text>
+<rect x="78.00" y="347.00" width="24.00" height="13.00" fill="#F3F4F6" stroke="#9CA3AF" stroke-width="0.6"/>
+<text x="90.00" y="355.90" font-family="DejaVu Sans" font-size="6.8" fill="#1F2937" text-anchor="middle">I</text>
+<rect x="102.00" y="347.00" width="66.00" height="13.00" fill="#F3F4F6" stroke="#9CA3AF" stroke-width="0.6"/>
+<text x="135.00" y="355.90" font-family="DejaVu Sans" font-size="6.8" fill="#1F2937" text-anchor="middle">Markierung</text>
+<rect x="168.00" y="347.00" width="24.00" height="13.00" fill="#F3F4F6" stroke="#9CA3AF" stroke-width="0.6"/>
+<text x="180.00" y="355.90" font-family="DejaVu Sans" font-size="6.8" fill="#1F2937" text-anchor="middle">4</text>
+<rect x="192.00" y="347.00" width="24.00" height="13.00" fill="#F3F4F6" stroke="#9CA3AF" stroke-width="0.6"/>
+<text x="204.00" y="355.90" font-family="DejaVu Sans" font-size="6.8" fill="#1F2937" text-anchor="middle">6</text>
+<rect x="216.00" y="347.00" width="24.00" height="13.00" fill="#F3F4F6" stroke="#9CA3AF" stroke-width="0.6"/>
+<text x="228.00" y="355.90" font-family="DejaVu Sans" font-size="6.8" fill="#1F2937" text-anchor="middle">0</text>
+<rect x="240.00" y="347.00" width="295.28" height="13.00" fill="#F3F4F6" stroke="#9CA3AF" stroke-width="0.6"/>
+<text x="243.00" y="355.90" font-family="DejaVu Sans" font-size="6.8" fill="#1F2937" text-anchor="start">Stopp bedingt</text>
+<rect x="0.00" y="360.00" width="24.00" height="13.00" fill="#FFFFFF" stroke="#9CA3AF" stroke-width="0.6"/>
+<text x="12.00" y="368.90" font-family="DejaVu Sans" font-size="6.8" fill="#1F2937" text-anchor="middle">0</text>
+<rect x="24.00" y="360.00" width="30.00" height="13.00" fill="#FFFFFF" stroke="#9CA3AF" stroke-width="0.6"/>
+<text x="39.00" y="368.90" font-family="DejaVu Sans" font-size="6.8" fill="#1F2937" text-anchor="middle">0</text>
+<rect x="54.00" y="360.00" width="24.00" height="13.00" fill="#FFFFFF" stroke="#9CA3AF" stroke-width="0.6"/>
+<text x="66.00" y="368.90" font-family="DejaVu Sans" font-size="6.8" fill="#1F2937" text-anchor="middle">M</text>
+<rect x="78.00" y="360.00" width="24.00" height="13.00" fill="#FFFFFF" stroke="#9CA3AF" stroke-width="0.6"/>
+<text x="90.00" y="368.90" font-family="DejaVu Sans" font-size="6.8" fill="#1F2937" text-anchor="middle">I</text>
+<rect x="102.00" y="360.00" width="66.00" height="13.00" fill="#FFFFFF" stroke="#9CA3AF" stroke-width="0.6"/>
+<text x="135.00" y="368.90" font-family="DejaVu Sans" font-size="6.8" fill="#1F2937" text-anchor="middle">Adresse</text>
+<rect x="168.00" y="360.00" width="24.00" height="13.00" fill="#FFFFFF" stroke="#9CA3AF" stroke-width="0.6"/>
+<text x="180.00" y="368.90" font-family="DejaVu Sans" font-size="6.8" fill="#1F2937" text-anchor="middle">5</text>
+<rect x="192.00" y="360.00" width="24.00" height="13.00" fill="#FFFFFF" stroke="#9CA3AF" stroke-width="0.6"/>
+<text x="204.00" y="368.90" font-family="DejaVu Sans" font-size="6.8" fill="#1F2937" text-anchor="middle">4</text>
+<rect x="216.00" y="360.00" width="24.00" height="13.00" fill="#FFFFFF" stroke="#9CA3AF" stroke-width="0.6"/>
+<text x="228.00" y="368.90" font-family="DejaVu Sans" font-size="6.8" fill="#1F2937" text-anchor="middle">0</text>
+<rect x="240.00" y="360.00" width="295.28" height="13.00" fill="#FFFFFF" stroke="#9CA3AF" stroke-width="0.6"/>
+<text x="243.00" y="368.90" font-family="DejaVu Sans" font-size="6.8" fill="#1F2937" text-anchor="start">Löschen Zelle</text>
+<rect x="0.00" y="373.00" width="24.00" height="13.00" fill="#F3F4F6" stroke="#9CA3AF" stroke-width="0.6"/>
+<text x="12.00" y="381.90" font-family="DejaVu Sans" font-size="6.8" fill="#1F2937" text-anchor="middle">0</text>
+<rect x="24.00" y="373.00" width="30.00" height="13.00" fill="#F3F4F6" stroke="#9CA3AF" stroke-width="0.6"/>
+<text x="39.00" y="381.90" font-family="DejaVu Sans" font-size="6.8" fill="#1F2937" text-anchor="middle">0</text>
+<rect x="54.00" y="373.00" width="24.00" height="13.00" fill="#F3F4F6" stroke="#9CA3AF" stroke-width="0.6"/>
+<text x="66.00" y="381.90" font-family="DejaVu Sans" font-size="6.8" fill="#1F2937" text-anchor="middle">M</text>
+<rect x="78.00" y="373.00" width="24.00" height="13.00" fill="#F3F4F6" stroke="#9CA3AF" stroke-width="0.6"/>
+<text x="90.00" y="381.90" font-family="DejaVu Sans" font-size="6.8" fill="#1F2937" text-anchor="middle">I</text>
+<rect x="102.00" y="373.00" width="66.00" height="13.00" fill="#F3F4F6" stroke="#9CA3AF" stroke-width="0.6"/>
+<text x="135.00" y="381.90" font-family="DejaVu Sans" font-size="6.8" fill="#1F2937" text-anchor="middle">Adresse</text>
+<rect x="168.00" y="373.00" width="24.00" height="13.00" fill="#F3F4F6" stroke="#9CA3AF" stroke-width="0.6"/>
+<text x="180.00" y="381.90" font-family="DejaVu Sans" font-size="6.8" fill="#1F2937" text-anchor="middle">7</text>
+<rect x="192.00" y="373.00" width="24.00" height="13.00" fill="#F3F4F6" stroke="#9CA3AF" stroke-width="0.6"/>
+<text x="204.00" y="381.90" font-family="DejaVu Sans" font-size="6.8" fill="#1F2937" text-anchor="middle">4</text>
+<rect x="216.00" y="373.00" width="24.00" height="13.00" fill="#F3F4F6" stroke="#9CA3AF" stroke-width="0.6"/>
+<text x="228.00" y="381.90" font-family="DejaVu Sans" font-size="6.8" fill="#1F2937" text-anchor="middle">0</text>
+<rect x="240.00" y="373.00" width="295.28" height="13.00" fill="#F3F4F6" stroke="#9CA3AF" stroke-width="0.6"/>
+<text x="243.00" y="381.90" font-family="DejaVu Sans" font-size="6.8" fill="#1F2937" text-anchor="start">Löschen Spur</text>
+<rect x="0.00" y="386.00" width="24.00" height="13.00" fill="#FFFFFF" stroke="#9CA3AF" stroke-width="0.6"/>
+<text x="12.00" y="394.90" font-family="DejaVu Sans" font-size="6.8" fill="#1F2937" text-anchor="middle">0</text>
+<rect x="24.00" y="386.00" width="30.00" height="13.00" fill="#FFFFFF" stroke="#9CA3AF" stroke-width="0.6"/>
+<text x="39.00" y="394.90" font-family="DejaVu Sans" font-size="6.8" fill="#1F2937" text-anchor="middle">0</text>
+<rect x="54.00" y="386.00" width="24.00" height="13.00" fill="#FFFFFF" stroke="#9CA3AF" stroke-width="0.6"/>
+<text x="66.00" y="394.90" font-family="DejaVu Sans" font-size="6.8" fill="#1F2937" text-anchor="middle">M</text>
+<rect x="78.00" y="386.00" width="24.00" height="13.00" fill="#FFFFFF" stroke="#9CA3AF" stroke-width="0.6"/>
+<text x="90.00" y="394.90" font-family="DejaVu Sans" font-size="6.8" fill="#1F2937" text-anchor="middle">I</text>
+<rect x="102.00" y="386.00" width="66.00" height="13.00" fill="#FFFFFF" stroke="#9CA3AF" stroke-width="0.6"/>
+<text x="135.00" y="394.90" font-family="DejaVu Sans" font-size="6.8" fill="#1F2937" text-anchor="middle">Adresse</text>
+<rect x="168.00" y="386.00" width="24.00" height="13.00" fill="#FFFFFF" stroke="#9CA3AF" stroke-width="0.6"/>
+<text x="180.00" y="394.90" font-family="DejaVu Sans" font-size="6.8" fill="#1F2937" text-anchor="middle">4</text>
+<rect x="192.00" y="386.00" width="24.00" height="13.00" fill="#FFFFFF" stroke="#9CA3AF" stroke-width="0.6"/>
+<text x="204.00" y="394.90" font-family="DejaVu Sans" font-size="6.8" fill="#1F2937" text-anchor="middle">0</text>
+<rect x="216.00" y="386.00" width="24.00" height="13.00" fill="#FFFFFF" stroke="#9CA3AF" stroke-width="0.6"/>
+<text x="228.00" y="394.90" font-family="DejaVu Sans" font-size="6.8" fill="#1F2937" text-anchor="middle">7</text>
+<rect x="240.00" y="386.00" width="295.28" height="13.00" fill="#FFFFFF" stroke="#9CA3AF" stroke-width="0.6"/>
+<text x="243.00" y="394.90" font-family="DejaVu Sans" font-size="6.8" fill="#1F2937" text-anchor="start">Sprung im Maschinenprogramm</text>
+<rect x="0.00" y="399.00" width="24.00" height="13.00" fill="#F3F4F6" stroke="#9CA3AF" stroke-width="0.6"/>
+<text x="12.00" y="407.90" font-family="DejaVu Sans" font-size="6.8" fill="#1F2937" text-anchor="middle">0</text>
+<rect x="24.00" y="399.00" width="30.00" height="13.00" fill="#F3F4F6" stroke="#9CA3AF" stroke-width="0.6"/>
+<text x="39.00" y="407.90" font-family="DejaVu Sans" font-size="6.8" fill="#1F2937" text-anchor="middle">0</text>
+<rect x="54.00" y="399.00" width="24.00" height="13.00" fill="#F3F4F6" stroke="#9CA3AF" stroke-width="0.6"/>
+<text x="66.00" y="407.90" font-family="DejaVu Sans" font-size="6.8" fill="#1F2937" text-anchor="middle">M</text>
+<rect x="78.00" y="399.00" width="24.00" height="13.00" fill="#F3F4F6" stroke="#9CA3AF" stroke-width="0.6"/>
+<text x="90.00" y="407.90" font-family="DejaVu Sans" font-size="6.8" fill="#1F2937" text-anchor="middle">I</text>
+<rect x="102.00" y="399.00" width="66.00" height="13.00" fill="#F3F4F6" stroke="#9CA3AF" stroke-width="0.6"/>
+<text x="135.00" y="407.90" font-family="DejaVu Sans" font-size="6.8" fill="#1F2937" text-anchor="middle">Adresse</text>
+<rect x="168.00" y="399.00" width="24.00" height="13.00" fill="#F3F4F6" stroke="#9CA3AF" stroke-width="0.6"/>
+<text x="180.00" y="407.90" font-family="DejaVu Sans" font-size="6.8" fill="#1F2937" text-anchor="middle">4</text>
+<rect x="192.00" y="399.00" width="24.00" height="13.00" fill="#F3F4F6" stroke="#9CA3AF" stroke-width="0.6"/>
+<text x="204.00" y="407.90" font-family="DejaVu Sans" font-size="6.8" fill="#1F2937" text-anchor="middle">2</text>
+<rect x="216.00" y="399.00" width="24.00" height="13.00" fill="#F3F4F6" stroke="#9CA3AF" stroke-width="0.6"/>
+<text x="228.00" y="407.90" font-family="DejaVu Sans" font-size="6.8" fill="#1F2937" text-anchor="middle">7</text>
+<rect x="240.00" y="399.00" width="295.28" height="13.00" fill="#F3F4F6" stroke="#9CA3AF" stroke-width="0.6"/>
+<text x="243.00" y="407.90" font-family="DejaVu Sans" font-size="6.8" fill="#1F2937" text-anchor="start">UP-Sprung im Maschinenprogramm</text>
+<rect x="0.00" y="412.00" width="24.00" height="13.00" fill="#FFFFFF" stroke="#9CA3AF" stroke-width="0.6"/>
+<text x="12.00" y="420.90" font-family="DejaVu Sans" font-size="6.8" fill="#1F2937" text-anchor="middle">0</text>
+<rect x="24.00" y="412.00" width="30.00" height="13.00" fill="#FFFFFF" stroke="#9CA3AF" stroke-width="0.6"/>
+<text x="39.00" y="420.90" font-family="DejaVu Sans" font-size="6.8" fill="#1F2937" text-anchor="middle">0</text>
+<rect x="54.00" y="412.00" width="24.00" height="13.00" fill="#FFFFFF" stroke="#9CA3AF" stroke-width="0.6"/>
+<text x="66.00" y="420.90" font-family="DejaVu Sans" font-size="6.8" fill="#1F2937" text-anchor="middle">M</text>
+<rect x="78.00" y="412.00" width="24.00" height="13.00" fill="#FFFFFF" stroke="#9CA3AF" stroke-width="0.6"/>
+<text x="90.00" y="420.90" font-family="DejaVu Sans" font-size="6.8" fill="#1F2937" text-anchor="middle">I</text>
+<rect x="102.00" y="412.00" width="66.00" height="13.00" fill="#FFFFFF" stroke="#9CA3AF" stroke-width="0.6"/>
+<text x="135.00" y="420.90" font-family="DejaVu Sans" font-size="6.8" fill="#1F2937" text-anchor="middle">Schl.-Nr.</text>
+<rect x="168.00" y="412.00" width="24.00" height="13.00" fill="#FFFFFF" stroke="#9CA3AF" stroke-width="0.6"/>
+<text x="180.00" y="420.90" font-family="DejaVu Sans" font-size="6.8" fill="#1F2937" text-anchor="middle">4</text>
+<rect x="192.00" y="412.00" width="24.00" height="13.00" fill="#FFFFFF" stroke="#9CA3AF" stroke-width="0.6"/>
+<text x="204.00" y="420.90" font-family="DejaVu Sans" font-size="6.8" fill="#1F2937" text-anchor="middle">3</text>
+<rect x="216.00" y="412.00" width="24.00" height="13.00" fill="#FFFFFF" stroke="#9CA3AF" stroke-width="0.6"/>
+<text x="228.00" y="420.90" font-family="DejaVu Sans" font-size="6.8" fill="#1F2937" text-anchor="middle">6</text>
+<rect x="240.00" y="412.00" width="295.28" height="13.00" fill="#FFFFFF" stroke="#9CA3AF" stroke-width="0.6"/>
+<text x="243.00" y="420.90" font-family="DejaVu Sans" font-size="6.8" fill="#1F2937" text-anchor="start">Ausgabe Zeichen</text>
+<rect x="0.00" y="425.00" width="24.00" height="13.00" fill="#F3F4F6" stroke="#9CA3AF" stroke-width="0.6"/>
+<text x="12.00" y="433.90" font-family="DejaVu Sans" font-size="6.8" fill="#1F2937" text-anchor="middle">2</text>
+<rect x="24.00" y="425.00" width="30.00" height="13.00" fill="#F3F4F6" stroke="#9CA3AF" stroke-width="0.6"/>
+<text x="39.00" y="433.90" font-family="DejaVu Sans" font-size="6.8" fill="#1F2937" text-anchor="middle">I⁺</text>
+<rect x="54.00" y="425.00" width="24.00" height="13.00" fill="#F3F4F6" stroke="#9CA3AF" stroke-width="0.6"/>
+<text x="66.00" y="433.90" font-family="DejaVu Sans" font-size="6.8" fill="#1F2937" text-anchor="middle">M</text>
+<rect x="78.00" y="425.00" width="24.00" height="13.00" fill="#F3F4F6" stroke="#9CA3AF" stroke-width="0.6"/>
+<text x="90.00" y="433.90" font-family="DejaVu Sans" font-size="6.8" fill="#1F2937" text-anchor="middle">I</text>
+<rect x="102.00" y="425.00" width="66.00" height="13.00" fill="#F3F4F6" stroke="#9CA3AF" stroke-width="0.6"/>
+<text x="135.00" y="433.90" font-family="DejaVu Sans" font-size="6.8" fill="#1F2937" text-anchor="middle">Adresse</text>
+<rect x="168.00" y="425.00" width="24.00" height="13.00" fill="#F3F4F6" stroke="#9CA3AF" stroke-width="0.6"/>
+<text x="180.00" y="433.90" font-family="DejaVu Sans" font-size="6.8" fill="#1F2937" text-anchor="middle">5</text>
+<rect x="192.00" y="425.00" width="24.00" height="13.00" fill="#F3F4F6" stroke="#9CA3AF" stroke-width="0.6"/>
+<text x="204.00" y="433.90" font-family="DejaVu Sans" font-size="6.8" fill="#1F2937" text-anchor="middle">1</text>
+<rect x="216.00" y="425.00" width="24.00" height="13.00" fill="#F3F4F6" stroke="#9CA3AF" stroke-width="0.6"/>
+<text x="228.00" y="433.90" font-family="DejaVu Sans" font-size="6.8" fill="#1F2937" text-anchor="middle">1</text>
+<rect x="240.00" y="425.00" width="295.28" height="13.00" fill="#F3F4F6" stroke="#9CA3AF" stroke-width="0.6"/>
+<text x="243.00" y="433.90" font-family="DejaVu Sans" font-size="6.8" fill="#1F2937" text-anchor="start">⟨I⁺⟩ := ⟨a⟩</text>
+<rect x="0.00" y="438.00" width="24.00" height="13.00" fill="#FFFFFF" stroke="#9CA3AF" stroke-width="0.6"/>
+<text x="12.00" y="446.90" font-family="DejaVu Sans" font-size="6.8" fill="#1F2937" text-anchor="middle">2</text>
+<rect x="24.00" y="438.00" width="30.00" height="13.00" fill="#FFFFFF" stroke="#9CA3AF" stroke-width="0.6"/>
+<text x="39.00" y="446.90" font-family="DejaVu Sans" font-size="6.8" fill="#1F2937" text-anchor="middle">I⁺</text>
+<rect x="54.00" y="438.00" width="24.00" height="13.00" fill="#FFFFFF" stroke="#9CA3AF" stroke-width="0.6"/>
+<text x="66.00" y="446.90" font-family="DejaVu Sans" font-size="6.8" fill="#1F2937" text-anchor="middle">M</text>
+<rect x="78.00" y="438.00" width="24.00" height="13.00" fill="#FFFFFF" stroke="#9CA3AF" stroke-width="0.6"/>
+<text x="90.00" y="446.90" font-family="DejaVu Sans" font-size="6.8" fill="#1F2937" text-anchor="middle">I</text>
+<rect x="102.00" y="438.00" width="66.00" height="13.00" fill="#FFFFFF" stroke="#9CA3AF" stroke-width="0.6"/>
+<text x="135.00" y="446.90" font-family="DejaVu Sans" font-size="6.8" fill="#1F2937" text-anchor="middle">Adresse</text>
+<rect x="168.00" y="438.00" width="24.00" height="13.00" fill="#FFFFFF" stroke="#9CA3AF" stroke-width="0.6"/>
+<text x="180.00" y="446.90" font-family="DejaVu Sans" font-size="6.8" fill="#1F2937" text-anchor="middle">5</text>
+<rect x="192.00" y="438.00" width="24.00" height="13.00" fill="#FFFFFF" stroke="#9CA3AF" stroke-width="0.6"/>
+<text x="204.00" y="446.90" font-family="DejaVu Sans" font-size="6.8" fill="#1F2937" text-anchor="middle">4</text>
+<rect x="216.00" y="438.00" width="24.00" height="13.00" fill="#FFFFFF" stroke="#9CA3AF" stroke-width="0.6"/>
+<text x="228.00" y="446.90" font-family="DejaVu Sans" font-size="6.8" fill="#1F2937" text-anchor="middle">0</text>
+<rect x="240.00" y="438.00" width="295.28" height="13.00" fill="#FFFFFF" stroke="#9CA3AF" stroke-width="0.6"/>
+<text x="243.00" y="446.90" font-family="DejaVu Sans" font-size="6.8" fill="#1F2937" text-anchor="start">⟨a⟩ := ⟨I⁺⟩</text>
+<rect x="0.00" y="451.00" width="24.00" height="13.00" fill="#F3F4F6" stroke="#9CA3AF" stroke-width="0.6"/>
+<text x="12.00" y="459.90" font-family="DejaVu Sans" font-size="6.8" fill="#1F2937" text-anchor="middle">2</text>
+<rect x="24.00" y="451.00" width="30.00" height="13.00" fill="#F3F4F6" stroke="#9CA3AF" stroke-width="0.6"/>
+<text x="39.00" y="459.90" font-family="DejaVu Sans" font-size="6.8" fill="#1F2937" text-anchor="middle">I⁺</text>
+<rect x="54.00" y="451.00" width="24.00" height="13.00" fill="#F3F4F6" stroke="#9CA3AF" stroke-width="0.6"/>
+<text x="66.00" y="459.90" font-family="DejaVu Sans" font-size="6.8" fill="#1F2937" text-anchor="middle">M</text>
+<rect x="78.00" y="451.00" width="24.00" height="13.00" fill="#F3F4F6" stroke="#9CA3AF" stroke-width="0.6"/>
+<text x="90.00" y="459.90" font-family="DejaVu Sans" font-size="6.8" fill="#1F2937" text-anchor="middle">I</text>
+<rect x="102.00" y="451.00" width="66.00" height="13.00" fill="#F3F4F6" stroke="#9CA3AF" stroke-width="0.6"/>
+<text x="135.00" y="459.90" font-family="DejaVu Sans" font-size="6.8" fill="#1F2937" text-anchor="middle">Adresse</text>
+<rect x="168.00" y="451.00" width="24.00" height="13.00" fill="#F3F4F6" stroke="#9CA3AF" stroke-width="0.6"/>
+<text x="180.00" y="459.90" font-family="DejaVu Sans" font-size="6.8" fill="#1F2937" text-anchor="middle">7</text>
+<rect x="192.00" y="451.00" width="24.00" height="13.00" fill="#F3F4F6" stroke="#9CA3AF" stroke-width="0.6"/>
+<text x="204.00" y="459.90" font-family="DejaVu Sans" font-size="6.8" fill="#1F2937" text-anchor="middle">1</text>
+<rect x="216.00" y="451.00" width="24.00" height="13.00" fill="#F3F4F6" stroke="#9CA3AF" stroke-width="0.6"/>
+<text x="228.00" y="459.90" font-family="DejaVu Sans" font-size="6.8" fill="#1F2937" text-anchor="middle">1</text>
+<rect x="240.00" y="451.00" width="295.28" height="13.00" fill="#F3F4F6" stroke="#9CA3AF" stroke-width="0.6"/>
+<text x="243.00" y="459.90" font-family="DejaVu Sans" font-size="6.8" fill="#1F2937" text-anchor="start">⟨I⁺⟩ := Summe Spur</text>
+<rect x="0.00" y="464.00" width="24.00" height="13.00" fill="#FFFFFF" stroke="#9CA3AF" stroke-width="0.6"/>
+<text x="12.00" y="472.90" font-family="DejaVu Sans" font-size="6.8" fill="#1F2937" text-anchor="middle">2</text>
+<rect x="24.00" y="464.00" width="30.00" height="13.00" fill="#FFFFFF" stroke="#9CA3AF" stroke-width="0.6"/>
+<text x="39.00" y="472.90" font-family="DejaVu Sans" font-size="6.8" fill="#1F2937" text-anchor="middle">I⁺</text>
+<rect x="54.00" y="464.00" width="24.00" height="13.00" fill="#FFFFFF" stroke="#9CA3AF" stroke-width="0.6"/>
+<text x="66.00" y="472.90" font-family="DejaVu Sans" font-size="6.8" fill="#1F2937" text-anchor="middle">M</text>
+<rect x="78.00" y="464.00" width="24.00" height="13.00" fill="#FFFFFF" stroke="#9CA3AF" stroke-width="0.6"/>
+<text x="90.00" y="472.90" font-family="DejaVu Sans" font-size="6.8" fill="#1F2937" text-anchor="middle">I</text>
+<rect x="102.00" y="464.00" width="66.00" height="13.00" fill="#FFFFFF" stroke="#9CA3AF" stroke-width="0.6"/>
+<text x="135.00" y="472.90" font-family="DejaVu Sans" font-size="6.8" fill="#1F2937" text-anchor="middle">Adresse</text>
+<rect x="168.00" y="464.00" width="24.00" height="13.00" fill="#FFFFFF" stroke="#9CA3AF" stroke-width="0.6"/>
+<text x="180.00" y="472.90" font-family="DejaVu Sans" font-size="6.8" fill="#1F2937" text-anchor="middle">7</text>
+<rect x="192.00" y="464.00" width="24.00" height="13.00" fill="#FFFFFF" stroke="#9CA3AF" stroke-width="0.6"/>
+<text x="204.00" y="472.90" font-family="DejaVu Sans" font-size="6.8" fill="#1F2937" text-anchor="middle">1</text>
+<rect x="216.00" y="464.00" width="24.00" height="13.00" fill="#FFFFFF" stroke="#9CA3AF" stroke-width="0.6"/>
+<text x="228.00" y="472.90" font-family="DejaVu Sans" font-size="6.8" fill="#1F2937" text-anchor="middle">0</text>
+<rect x="240.00" y="464.00" width="295.28" height="13.00" fill="#FFFFFF" stroke="#9CA3AF" stroke-width="0.6"/>
+<text x="243.00" y="472.90" font-family="DejaVu Sans" font-size="6.8" fill="#1F2937" text-anchor="start">⟨I⁺⟩ := Summe Spur + ⟨I⁺⟩</text>
+<text x="0.00" y="493.00" font-family="DejaVu Sans" font-size="6.5" fill="#6B7280" text-anchor="start">Leere Felder: nicht festgelegt bzw. aus den Befehlsteilen zu bilden. AW: Anwahl vor Eingabe und Ausgabe (gilt für die drei Eingabezeilen).</text>
+</svg>

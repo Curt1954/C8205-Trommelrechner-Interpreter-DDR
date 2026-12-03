@@ -1,0 +1,221 @@
+0000: 01 0213 240    einsprung3:     240 rs                                      
+0001: 00 4500 030                    030 a_kanal                                 ; Kanal 2 (Ausgabe SW1) anwählen
+      00 0570 030                    dtm K1 = 3                                  ; Text mit Umschaltzeichen für Kleinbuchstaben/Großbuchstaben
+      00 1220 030    ;    
+      00 1170 030    ;    
+      00 0010 030    ;    
+      00 0320 030    ;    
+      00 0570 030    ;    
+      00 0400 030    ;    
+      00 0320 030    ;    
+      00 1170 030    ;    
+      00 0230 030    ;    
+      00 2720 030                    dz  $wrzl                                   ; Zeilenschaltung
+0015: 01 0212 000                    000 rs-1                                    ; Rückkehr über das gesicherte Rückkehrwort (000 0167 -> lb_neu): nächstes Kennzeichen
+0016: 01 0213 240    einsprung4:     240 rs                                      
+0017: 00 4500 030                    030 a_kanal                                 
+      00 0570 030                    dtm K1 = 4                                  
+      00 1220 030    ;    
+      00 1170 030    ;    
+      00 0010 030    ;    
+      00 0320 030    ;    
+      00 0570 030    ;    
+      00 0400 030    ;    
+      00 0320 030    ;    
+      00 1170 030    ;    
+      00 0040 030    ;    
+      00 2720 030                    dz  $wrzl                                   ; Zeilenschaltung
+0033: 01 0212 000                    000 rs-1                                    ; Rückkehr über das gesicherte Rückkehrwort (000 0167 -> lb_neu): nächstes Kennzeichen
+0034: 01 0213 240    einsprung5:     240 rs                                      
+0035: 00 4500 030                    030 a_kanal                                 
+      00 0570 030                    dtm K1 = 5                                  
+      00 1220 030    ;    
+      00 1170 030    ;    
+      00 0010 030    ;    
+      00 0320 030    ;    
+      00 0570 030    ;    
+      00 0400 030    ;    
+      00 0320 030    ;    
+      00 1170 030    ;    
+      00 0250 030    ;    
+      00 2720 030                    dz  $wrzl                                   
+0051: 01 0212 000                    000 rs-1                                    ; Rückkehr über das gesicherte Rückkehrwort (000 0167 -> lb_neu): nächstes Kennzeichen
+0052: 01 0213 240    einsprung6:     240 rs                                      
+0053: 00 4500 030                    030 a_kanal                                 
+      00 0570 030                    dtm K1 = 6                                  
+      00 1220 030    ;    
+      00 1170 030    ;    
+      00 0010 030    ;    
+      00 0320 030    ;    
+      00 0570 030    ;    
+      00 0400 030    ;    
+      00 0320 030    ;    
+      00 1170 030    ;    
+      00 0260 030    ;    
+      00 2720 030                    dz  $wrzl                                   
+0067: 01 0212 000                    000 rs-1                                    ; Rückkehr über das gesicherte Rückkehrwort (000 0167 -> lb_neu): nächstes Kennzeichen
+0070: 01 0213 240    einsprung7:     240 rs                                      
+0071: 00 4500 030                    030 a_kanal                                 
+      00 0570 030                    dtm K1 = 7                                  
+      00 1220 030    ;    
+      00 1170 030    ;    
+      00 0010 030    ;    
+      00 0320 030    ;    
+      00 0570 030    ;    
+      00 0400 030    ;    
+      00 0320 030    ;    
+      00 1170 030    ;    
+      00 0070 030    ;    
+      00 2720 030                    dz  $wrzl                                   
+0105: 01 0212 000                    000 rs-1                                    ; Rückkehr über das gesicherte Rückkehrwort (000 0167 -> lb_neu): nächstes Kennzeichen
+0106: 01 0213 240    einsprung8:     240 rs                                      
+0107: 00 4500 030                    030 a_kanal                                 
+      00 0570 030                    dtm K1 = 8                                  
+      00 1220 030    ;    
+      00 1170 030    ;    
+      00 0010 030    ;    
+      00 0320 030    ;    
+      00 0570 030    ;    
+      00 0400 030    ;    
+      00 0320 030    ;    
+      00 1170 030    ;    
+      00 0100 030    ;    
+      00 2720 030                    dz  $wrzl                                   
+0123: 01 0212 000                    000 rs-1                                    ; Rückkehr über das gesicherte Rückkehrwort (000 0167 -> lb_neu): nächstes Kennzeichen
+0124: 01 0213 240    einsprung9:     240 rs                                      
+0125: 00 4500 030                    030 a_kanal                                 
+      00 0570 030                    dtm K1 = 9                                  
+      00 1220 030    ;    
+      00 1170 030    ;    
+      00 0010 030    ;    
+      00 0320 030    ;    
+      00 0570 030    ;    
+      00 0400 030    ;    
+      00 0320 030    ;    
+      00 1170 030    ;    
+      00 0310 030    ;    
+      00 2720 030                    dz  $wrzl                                   
+0141: 01 0212 000                    000 rs-1                                    ; Rückkehr über das gesicherte Rückkehrwort (000 0167 -> lb_neu): nächstes Kennzeichen
+0142: 01 0213 240    einsprung_plus: 240 rs                                      
+0143: 00 4500 030                    030 a_kanal                                 
+      00 0570 030                    dtm K1 = +                                  
+      00 1220 030    ;    
+      00 1170 030    ;    
+      00 0010 030    ;    
+      00 0320 030    ;    
+      00 0570 030    ;    
+      00 0400 030    ;    
+      00 0320 030    ;    
+      00 1170 030    ;    
+      00 0400 030    ;    
+      00 2720 030                    dz  $wrzl                                   
+0157: 01 0212 000                    000 rs-1                                    ; Rückkehr über das gesicherte Rückkehrwort (000 0167 -> lb_neu): nächstes Kennzeichen
+0160: 01 0213 240    einsprung_B:    240 rs                                      
+0161: 00 4500 030                    030 a_kanal                                 
+      00 0570 030                    dtm K1 = B                                  
+      00 1220 030    ;    
+      00 1170 030    ;    
+      00 0010 030    ;    
+      00 0320 030    ;    
+      00 0570 030    ;    
+      00 0400 030    ;    
+      00 0320 030    ;    
+      00 0620 030    ;    
+      00 2720 030                    dz  $wrzl                                   
+0174: 01 0212 000                    000 rs-1                                    ; Rückkehr über das gesicherte Rückkehrwort (000 0167 -> lb_neu): nächstes Kennzeichen
+0175: 01 0213 240    einsprung_D:    240 rs                                      
+0176: 00 4500 030                    030 a_kanal                                 
+      00 0570 030                    dtm K1 = D                                  
+      00 1220 030    ;    
+      00 1170 030    ;    
+      00 0010 030    ;    
+      00 0320 030    ;    
+      00 0570 030    ;    
+      00 0400 030    ;    
+      00 0320 030    ;    
+      00 0640 030    ;    
+      00 2720 030                    dz  $wrzl                                   
+0211: 01 0212 000                    000 rs-1                                    ; Rückkehr über das gesicherte Rückkehrwort (000 0167 -> lb_neu): nächstes Kennzeichen
+0212: 00 4500 030                    030 e_kanal                                 ; Kanal 2 (Eingabe Leser 2) wieder anwählen: das nächste Kennzeichen K1 kommt von Leser 2 (bisher K0-SW)
+0213: 20 0214        rs:             db  1                                       ; Rücksprungbefehl aus den Unterrpogrammen
+0214: 01 0213 240    fill_anschl:    240 rs                                      ; Rücksprung sichern
+0215: 01 0322 060                    060 muell                                   ; damit wegen der disjunktivern Verknüpfung nach Taste ST (mit 240 --> 260) mit dem nächsten
+0216: 01 0323 211                    211 bef3                                    
+0217: 00 0203 240                    240 anschl3                                 
+0220: 01 0324 211                    211 bef4                                    
+0221: 00 0204 240                    240 anschl4                                 
+0222: 01 0325 211                    211 bef5                                    
+0223: 00 0205 240                    240 anschl5                                 
+0224: 01 0326 211                    211 bef6                                    
+0225: 00 0206 240                    240 anschl6                                 
+0226: 01 0327 211                    211 bef7                                    
+0227: 00 0207 240                    240 anschl7                                 
+0230: 01 0330 211                    211 bef8                                    
+0231: 00 0210 240                    240 anschl8                                 
+0232: 01 0331 211                    211 bef9                                    
+0233: 00 0211 240                    240 anschl9                                 
+0234: 01 0332 211                    211 befp                                    
+0235: 00 0220 240                    240 anschlp                                 
+0236: 01 0333 211                    211 befb                                    
+0237: 00 0222 240                    240 anschlb                                 
+0240: 01 0334 211                    211 befd                                    
+0241: 00 0224 240                    240 anschld                                 
+0242: 00 4500 030                    030 a_kanal                                 ; Kanal 2 (Ausgabe SW1) anwählen
+      00 2720 030                    dz  $wrzl                                   ; Zeilenschaltung
+      00 0570 030                    dtm Kennzeichen 3 .. 9 oder + B D eintippen ; Hinweis vor dem Halt auf XW1
+      00 1220 030    ;    
+      00 1170 030    ;    
+      00 0450 030    ;    
+      00 1050 030    ;    
+      00 1050 030    ;    
+      00 1710 030    ;    
+      00 0450 030    ;    
+      00 0510 030    ;    
+      00 0430 030    ;    
+      00 0700 030    ;    
+      00 0450 030    ;    
+      00 1050 030    ;    
+      00 0320 030    ;    
+      00 0230 030    ;    
+      00 0320 030    ;    
+      00 0730 030    ;    
+      00 0730 030    ;    
+      00 0320 030    ;    
+      00 0310 030    ;    
+      00 0320 030    ;    
+      00 1060 030    ;    
+      00 0640 030    ;    
+      00 0450 030    ;    
+      00 1110 030    ;    
+      00 0320 030    ;    
+      00 0400 030    ;    
+      00 0320 030    ;    
+      00 0570 030    ;    
+      00 0620 030    ;    
+      00 0320 030    ;    
+      00 0640 030    ;    
+      00 0320 030    ;    
+      00 1170 030    ;    
+      00 0450 030    ;    
+      00 0510 030    ;    
+      00 1050 030    ;    
+      00 1630 030    ;    
+      00 0510 030    ;    
+      00 1270 030    ;    
+      00 1270 030    ;    
+      00 0450 030    ;    
+      00 1050 030    ;    
+      00 2720 030                    dz  $wrzl                                   ; Zeilenschaltung
+0320: 00 4600 030                    030 lb_kanal                                ; Kanal, von dem das Lochbandende gelesen werden kann
+0321: 01 0213 000                    000 rs                                      
+0322: 20 0323        muell:          db  1                                       
+0323: 01 0000 025    bef3:           025 einsprung3                              ; K1 = 3
+0324: 01 0016 025    bef4:           025 einsprung4                              
+0325: 01 0034 025    bef5:           025 einsprung5                              
+0326: 01 0052 025    bef6:           025 einsprung6                              
+0327: 01 0070 025    bef7:           025 einsprung7                              
+0330: 01 0106 025    bef8:           025 einsprung8                              
+0331: 01 0124 025    bef9:           025 einsprung9                              
+0332: 01 0142 025    befp:           025 einsprung_plus                          
+0333: 01 0160 025    befb:           025 einsprung_B                             
+0334: 01 0175 025    befd:           025 einsprung_D                             

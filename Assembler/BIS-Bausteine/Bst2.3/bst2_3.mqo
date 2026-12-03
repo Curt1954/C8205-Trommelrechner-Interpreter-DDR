@@ -1,0 +1,92 @@
+               equ            00001           ; erste Zelle des Bausteins ist 0001, Zelle 0000 bleibt unbelegt
+einspr62:      240            rs             ; +62: Rückkehrwort sichern
+               001            tet            ; AC löschen, zur Ziffernschleife
+einspr_k6:     240            rs             ; K1 = 6: Rückkehrwort sichern
+               001            tet            ; AC löschen, zur Ziffernschleife
+t4:            006            tet            ; 0005: 4 von 4, nächstes Zeichen
+tet:           010            tabT           ; 0006: Zeichen lesen: Ziffer * 2^29 zum AC addieren; Punkt springt nach rs (Wert im AC)
+               006            t2             ; 0007: zyklisch links 1 von 4
+t2:            006            t3             ; 0010: 2 von 4
+t3:            006            t4             ; 0011: 3 von 4
+einspr63:      240            rs             ; +63: Rückkehrwort sichern
+               000            fk8            ; zur gemeinsamen Eingabe
+einspr_k7:     240            rs             ; K1 = 7: Rückkehrwort sichern, weiter mit fk8
+fk8:           241            neg            ; neg := 0, AC := 0
+fk_e:          011            tabF           ; 1. Zeichen: Ziffer (AC := Wert), - springt nach minus, Punkt nach fk_vz
+f1:            240            t              ; t := AC (Wert vor dem Malnehmen)
+               006            f2             ; AC * 2
+f2:            006            f3             ; AC * 4
+f3:            210            t              ; AC * 5
+               006            f5             ; AC * 10
+f5:            010            tabD           ; plus nächste Ziffer; Punkt springt nach pkt
+               000            f1             ; weiter mit der nächsten Ziffer
+minus:         211            c_eins         ; Minuszeichen: AC := 1
+               240            neg            ; neg := 1
+               000            fk_e           ; weiter mit dem 1. Zeichen der Zahl
+pkt:           211            t              ; Punkt nach Ziffern: AC := Wert vor dem letzten Malnehmen
+fk_vz:         240            t              ; t := AC (bei Punkt als 1. Zeichen: 0)
+               311            neg            ; AC := neg, V3 bei neg = 0
+               170            pos            ; positiv
+               221            t              ; AC := -t
+               000            rs             ; Rücksprung
+pos:           211            t              ; AC := t
+               000            rs             ; Rücksprung
+rs:            db             1              ; gemeinsame Rücksprungzelle (Laufzeit: 000 <Rückkehradresse>)
+t:             db             1              ; Wert vor dem Malnehmen (wird vor dem Lesen beschrieben)
+neg:           db             1              ; Kennzeichen Minus (wird mit 241 gesetzt)
+c_eins:        dw             1              ; Konstante 1
+               equ            00100           
+tabT:          dw             0              ; 0100: Ziffer 0 (Wert * 2^29)
+               dw             04000000000    ; 0101: Ziffer 1
+               dw             010000000000   ; 0102: Ziffer 2
+               dw             014000000000   ; 0103: Ziffer 3
+               dw             020000000000   ; 0104: Ziffer 4
+               dw             024000000000   ; 0105: Ziffer 5
+               dw             030000000000   ; 0106: Ziffer 6
+               dw             034000000000   ; 0107: Ziffer 7
+               dw             040000000000   ; 0110: Ziffer 8
+               dw             044000000000   ; 0111: Ziffer 9
+               equ            00133           
+               000            rs             ; 0133: Punkt: Ende, Wert im AC
+               equ            00200           
+tabD:          dw             0              ; 0200: Ziffer 0
+               dw             1              ; 0201: Ziffer 1
+               dw             2              ; 0202: Ziffer 2
+               dw             3              ; 0203: Ziffer 3
+               dw             4              ; 0204: Ziffer 4
+               dw             5              ; 0205: Ziffer 5
+               dw             6              ; 0206: Ziffer 6
+               dw             7              ; 0207: Ziffer 7
+               dw             010            ; 0210: Ziffer 8
+               dw             011            ; 0211: Ziffer 9
+               equ            00233           
+               000            pkt            ; 0233: Punkt nach mindestens einer Ziffer
+               equ            00300           
+tabF:          dw             0              ; 0300: Ziffer 0
+               dw             1              ; 0301: Ziffer 1
+               dw             2              ; 0302: Ziffer 2
+               dw             3              ; 0303: Ziffer 3
+               dw             4              ; 0304: Ziffer 4
+               dw             5              ; 0305: Ziffer 5
+               dw             6              ; 0306: Ziffer 6
+               dw             7              ; 0307: Ziffer 7
+               dw             010            ; 0310: Ziffer 8
+               dw             011            ; 0311: Ziffer 9
+               equ            00333           
+               000            fk_vz          ; 0333: Punkt als 1. Zeichen: Wert 0
+               equ            00340           
+               000            minus          ; 0340: Minuszeichen
+init_23:       240            rs             ; Hilfscode ab hier, nach dem Laden frei: Rückkehrwort (000 7603, XW1) sichern
+               211            upruf_62       ; Aufrufbefehl 025 einspr62 holen
+               240            anschl62       ; in Zelle 7570 schreiben
+               211            upruf_63       ; Aufrufbefehl 025 einspr63 holen
+               240            anschl63       ; in Zelle 7571 schreiben
+               211            upruf_k6       ; Aufrufbefehl 025 einspr_k6 holen
+               240            k1_6           ; in Anschlusszelle 0206 schreiben
+               211            upruf_k7       ; Aufrufbefehl 025 einspr_k7 holen
+               240            k1_7           ; in Anschlusszelle 0207 schreiben
+               000            rs             ; zurück (Halt auf XW1, Taste R weiter)
+upruf_62:      025            einspr62       ; Befehlswort für 7570 (beim Laden plus Hauptleitadresse)
+upruf_63:      025            einspr63       ; Befehlswort für 7571
+upruf_k6:      025            einspr_k6      ; Befehlswort für 0206
+upruf_k7:      025            einspr_k7      ; Befehlswort für 0207

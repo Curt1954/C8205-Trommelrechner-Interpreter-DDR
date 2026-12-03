@@ -1,0 +1,50 @@
+Trommeldatei:
+#DOK-0001
+#SPEI-0001 0000-0000
+#PROT STUFE=2
+0000: 00000002000 # 000 haupt ; Zelle 0000: Sprung zum Hauptprogramm
+0001: 00000000000 # erg: dw 0 ; Zelle 0001: Ergebnis
+0002: 00007501211 # haupt 211 l0001 ; Zelle 0002: AC := 1 (Literal)
+0003: 00007502210 # 210 l0002 ; Zelle 0003: AC := AC + 2 (Literal)
+0004: 00007503210 # 210 l0003 ; Zelle 0004: AC := AC + 3 (Literal)
+0005: 00007504210 # 210 l0004 ; Zelle 0005: AC := AC + 4 (Literal)
+0006: 00007505210 # 210 l0005 ; Zelle 0006: AC := AC + 5 (Literal)
+0007: 00007506210 # 210 l0006 ; Zelle 0007: AC := AC + 6 (Literal)
+0010: 00007507210 # 210 l0007 ; Zelle 0010: AC := AC + 7 (Literal)
+0011: 00007510210 # 210 l0008 ; Zelle 0011: AC := AC + 8 (Literal)
+0012: 00007511210 # 210 l0009 ; Zelle 0012: AC := AC + 9 (Literal)
+0013: 00007512210 # 210 l0010 ; Zelle 0013: AC := AC + 10 (Literal)
+0014: 00007513210 # 210 l0011 ; Zelle 0014: AC := AC + 11 (Literal)
+0015: 00007514210 # 210 l0012 ; Zelle 0015: AC := AC + 12 (Literal)
+0016: 00007515210 # 210 l0013 ; Zelle 0016: AC := AC + 13 (Literal)
+0017: 00007516210 # 210 l0014 ; Zelle 0017: AC := AC + 14 (Literal)
+0020: 00007517210 # 210 l0015 ; Zelle 0020: AC := AC + 15 (Literal)
+0021: 00000024210 # 210 l0016 ; Zelle 0021: AC := AC + 16 (Literal)
+0022: 00000001240 # 240 erg ; Zelle 0022: (erg) := AC
+0023: 00000000020 # 020 0 ; Zelle 0023: Halt
+0024: 00000000020 # l0016 dw 16
+7500: 00000000000 # a1: dw 0 ; einzige Zelle von Block A
+7501: 00000000001 # l0001 dw 1
+7502: 00000000002 # l0002 dw 2
+7503: 00000000003 # l0003 dw 3
+7504: 00000000004 # l0004 dw 4
+7505: 00000000005 # l0005 dw 5
+7506: 00000000006 # l0006 dw 6
+7507: 00000000007 # l0007 dw 7
+7510: 00000000010 # l0008 dw 8
+7511: 00000000011 # l0009 dw 9
+7512: 00000000012 # l0010 dw 10
+7513: 00000000013 # l0011 dw 11
+7514: 00000000014 # l0012 dw 12
+7515: 00000000015 # l0013 dw 13
+7516: 00000000016 # l0014 dw 14
+7517: 00000000017 # l0015 dw 15
+Tastenfolge:
+H G R
+Prüfungen:
+BZ=0024 AC=00000000210 US=1
+0001: 00000000210   # erg
+7501: 00000000001   # Literal 1 in der Luecke von A
+7517: 00000000017   # Literal 15, letzte Zelle unter der Grenze
+7520: 00000000000   # Grenze: bleibt leer
+0024: 00000000020   # Literal 16 hinter end

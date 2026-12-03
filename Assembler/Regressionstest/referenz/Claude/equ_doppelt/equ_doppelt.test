@@ -1,0 +1,16 @@
+Trommeldatei:
+#DOK-0001
+#SPEI-0001 0000-0000
+#PROT STUFE=2
+0000: 00003000000 # 000 haupt ; Zelle 0000: Sprung zum Hauptprogramm
+3000: 00003004211 # 211 wert ; Zelle 3000: AC := (wert)
+3001: 00003005240 # 240 erg ; Zelle 3001: (erg) := AC
+3002: 00000001164 # 164 0001 ; Zelle 3002: Diagnoseausgabe (nur im Test)
+3003: 00000000020 # 020 0 ; Zelle 3003: Halt
+3004: 00000000017 # wert: dw 017 ; Zelle 3004: Konstante
+3005: 00000000000 # erg: dw 0 ; Zelle 3005: Ergebnis
+Tastenfolge:
+H G R
+Prüfungen:
+BZ=3004 AC=00000000017 US=1
+3005: 00000000017   # erg

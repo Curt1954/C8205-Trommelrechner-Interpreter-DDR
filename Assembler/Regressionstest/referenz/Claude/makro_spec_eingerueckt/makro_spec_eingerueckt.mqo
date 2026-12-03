@@ -1,0 +1,10 @@
+        000     haupt   ; Zelle 0000: Sprung zum Hauptprogramm
+wert:   dw      017     ; Zelle 0001: Konstante
+erg:    dw      0       ; Zelle 0002: Ergebnis 1
+erg2:   dw      0       ; Zelle 0003: Ergebnis 2
+haupt:  211     wert    ; AC := (quelle)
+        240     erg     ; (ziel) := AC
+        211     erg     ; AC := (quelle)
+        240     erg2    ; (ziel) := AC
+        020     0       ; Zelle 0010: Halt
+        dz      $wrzl   ; Zeilenschaltung (Beispiel aus Doku 3.3.10)

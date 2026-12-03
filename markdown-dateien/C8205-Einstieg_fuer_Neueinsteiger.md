@@ -1,6 +1,6 @@
 # Einstieg in das C 8205-Projekt
 
-Version: 0.95-009
+Version: 0.95-014
 
 **Zweck:** Orientierung für Leser, die das Projekt zum ersten Mal sehen: was es enthält, wie man es startet, in welcher Reihenfolge die Dokumentation zu lesen ist und wo zu einer Frage die Antwort steht. Die technischen Einzelheiten des Rechners stehen in den Fachdokumenten. Wer das Projekt kennt, kann dieses Dokument überspringen. Die README (`README.md`, englisch `README.en.md`) fasst das Projekt auf einer Seite zusammen; dieses Dokument setzt dort an. Wer sofort etwas ausprobieren will, beginnt mit Abschnitt 4.1 (ein fertiges Spiel laden und spielen).
 
@@ -60,7 +60,7 @@ Stand von GRAFIK: Unter Linux sind die Logiktests und die Hörprüfung durchgef�
 
 - eine `.test`-Datei (Testauftrag für den Python-Interpreter),
 - eine `.obj`-Datei (binär codierter Lochstreifen mit Objektcode zur Eingabe mit Kennzeichen, Format des Minimalprogramms),
-- mit dem Schalter `--ABSPR` statt der `.obj` eine `.kep`-Datei (Lochstreifen für das Kleine Eingabeprogramm, KEP).
+- mit dem Schalter `--ABSPR` statt der `.obj` eine `.kep`-Datei (Lochstreifen für das Kleine Eingabeprogramm, KEP). Hinweis zum Quelltext: Für das KEP (`--ABSPR`) enthält er die drei Zeilen `;#; LEITADRESSE 00`, `beginn: 000 anfang` und `equ 02000`, jeweils mit der Kommentarzeile `;; nur für KEP` davor. Für das BIS dürfen diese Zeilen nicht darin stehen, weil das BIS relativ zu der beim Laden eingegebenen Leitadresse lädt (Beispiel für ein Programm ab 2000: Leitadresse `212000.`, Start `102000000.`). Ausführlich: Assemblerdokumentation, Abschnitt 3.1a.
 
 ```text
 Assembler-Quelltext (.asm)
@@ -159,7 +159,7 @@ Mit der Eingabe eines Punktes beendest du das Programm.
 
 Die Buchstaben tippt man im SW-Fenster (Groß- und Kleinschreibung gelten gleich). Jeder Buchstabe darf einmal wiederholt werden; ist auch der zweite Versuch falsch, kommt „Du musst deine Fantasie viel mehr schulen.“, dann drei Leerzeilen und ein neues Spiel. Sind alle Buchstaben erraten, kommt „Toll, du bist fantasiebegabt.“, wieder drei Leerzeilen und ein neues Spiel. Ein Punkt beendet das Programm zu jeder Zeit. Umlaute und ß gibt es am SW nicht.
 
-**Ende und Wiederholung.** `H` unterbricht das Programm jederzeit. Ein Klick auf den Schlüsselschalter schaltet den Rechner aus; nach dem Ausklang (rund 2 Sekunden) endet GRAFIK mit Rückgabecode 0. Das Spiel bleibt auf der Trommel stehen (die Trommel ist persistent): Zum erneuten Spielen genügt Schritt 3, Schritt 4 Punkt 1 und Schritt 5; das Einlesen von rund 1:40 Minuten entfällt. Wer das Programm neu einlesen will, legt den Streifen aus dem `LOCHSTREIFENKORB` zurück nach `virtuelle_Geraete/Leser1/`. Testläufe können die Trommel leeren oder überschreiben (auch `testscripte/compute_all_tests.sh`); dann sind die Schritte 1 bis 4 zu wiederholen.
+**Ende und Wiederholung.** `H` unterbricht das Programm jederzeit. Ein Klick auf den Schlüsselschalter schaltet den Rechner aus; nach dem Ausklang (rund 2 Sekunden) endet GRAFIK mit Rückgabecode 0; Streifen, die dann noch in einem Leser liegen, schiebt GRAFIK in dessen `LOCHSTREIFENKORB`. Das Spiel bleibt auf der Trommel stehen (die Trommel ist persistent): Zum erneuten Spielen genügt Schritt 3, Schritt 4 Punkt 1 und Schritt 5; das Einlesen von rund 1:40 Minuten entfällt. Wer das Programm neu einlesen will, legt den Streifen aus dem `LOCHSTREIFENKORB` zurück nach `virtuelle_Geraete/Leser1/`. Testläufe können die Trommel leeren oder überschreiben (auch `testscripte/compute_all_tests.sh`); dann sind die Schritte 1 bis 4 zu wiederholen.
 
 ### 4.2 Weitere Möglichkeiten: Test, Assembler und GRAFIK-Start im Überblick
 
@@ -251,11 +251,12 @@ Die vollständige Dokumentenlandkarte steht in `C8205-Interpreter-Projektueberbl
 | Assembler | `Assembler/Dokumentation/C8205_Assembler_Dokumentation.md` |
 | Standardmakros des Assemblers | `Assembler/Dokumentation/C8205_Standardmakros_c82ass.md` |
 | Assemblerprogramme schreiben (auch mit KI) | `C8205-Programmierhandbuch_fuer_Claude.md` (Wurzelverzeichnis), Karte `CLAUDE.md` |
-| BIS, Objektcode | `Bausteininterpretiersystem BIS/markdown-dateien/C8205-Interpreter-BIS.md` und `C8205-Interpreter-Objektdatei_Listing.md` |
+| BIS, Externbefehle | `Bausteininterpretiersystem BIS/markdown-dateien/C8205-Interpreter-BIS.md` (Externbefehle: 5.2) |
+| Objektcode (`.obj`, Eingabe mit Kennzeichen) | `Assembler/Dokumentation/C8205_Assembler_Dokumentation.md`, Abschnitt 6.2 |
 | Anschluss eines Assemblerprogramms an das BIS-Minimalprogramm | `C8205-Programmierhandbuch-Anhang_B_BIS_Anschluss.md` |
 | Stand der laufenden Arbeit | Datei `aufgabe` im Projektstamm (eine leere Datei heißt: kein Altbestand) |
 
-Weitere Ordner: `Hilfsprogramme/` (Lochstreifen-Hilfsprogramme), `testscripte/` (Testskripte, Prüfungen), `Lochstreifen/` (fertige Lochstreifen- und Ladedateien, nach Format geordnet: `im_KEP-Format/`, `im_BIS-Format/`, `das_KEP_im_TEST-Format/`, `Datenformat/`), `Testausfuehrungen/` (Skripte `testwahl.sh`, `kep_test.sh`, `interpreter_test.sh`, `bis_test.sh`, dazu die Testtabelle `test_tabelle*`, die nur im Gesamt-Zip liegt), `c-module/` und `grafik-interpreter-module/` (Bausteine des GRAFIK-Interpreters; in `c-module/` liegt das gebaute C-Modul der Trommel, ohne das GRAFIK nicht startet), `C8205Z/` (Abschnitt 2.4), `Benutzer-Scripte/` (Skripte des Projektinhabers für den eigenen Rechner mit festen Pfaden; nicht Teil der Testläufe) und `Regressionstest.zip` (Regressionstest des Assemblers, nur nach einer Änderung am Assembler-Quelltext nötig). Das Gesamt-Zip enthält zusätzlich alle PDFs samt `pdf-layout-scripte/`, `pult/` (Bilder des Pult-Fensters), `ton/`, `README.en.md` und `Test-Protokolle.zip`; in der schlanken Claude-Variante (Name endet auf „Claude“) fehlen sie, alle Tests laufen mit ihr gleich. Einzelheiten: Handbuch für Claude, Abschnitt 11.
+Weitere Ordner: `Hilfsprogramme/` (Lochstreifen-Hilfsprogramme), `testscripte/` (Testskripte, Prüfungen), `Lochstreifen/` (fertige Lochstreifen- und Ladedateien, nach Format geordnet: `im_KEP-Format/`, `im_BIS-Format/`, `das_KEP_im_TEST-Format/`, `Datenformat/`), `c-module/` und `grafik-interpreter-module/` (Bausteine des GRAFIK-Interpreters; in `c-module/` liegt das gebaute C-Modul der Trommel, ohne das GRAFIK nicht startet), `C8205Z/` (Abschnitt 2.4), `Benutzer-Scripte/` (Skripte des Projektinhabers für den eigenen Rechner mit festen Pfaden; nicht Teil der Testläufe) und `Regressionstest.zip` (Regressionstest des Assemblers, nur nach einer Änderung am Assembler-Quelltext nötig). Das Gesamt-Zip enthält zusätzlich alle PDFs samt `pdf-layout-scripte/`, `pult/` (Bilder des Pult-Fensters), `ton/`, `README.en.md` und `Test-Protokolle.zip`; in der schlanken Claude-Variante (Name endet auf „Claude“) fehlen sie, alle Tests laufen mit ihr gleich. Einzelheiten: Handbuch für Claude, Abschnitt 11.
 
 ## 8. Technischer Zusammenhang, Befehle und Tests lesen
 

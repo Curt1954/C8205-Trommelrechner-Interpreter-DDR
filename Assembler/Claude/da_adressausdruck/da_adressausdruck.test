@@ -1,0 +1,22 @@
+Trommeldatei:
+#DOK-0001
+#SPEI-0001 0000-0000
+#PROT STUFE=2
+#TROMMEL=LEER
+0000: 00000010000 # 000 haupt ; Zelle 0000: Sprung zum Hauptprogramm
+0001: 00000000000 # a: dw 0 ; Zelle 0001: Adresse 1
+0002: 00000000000 # b: dw 0 ; Zelle 0002: Adresse 2
+0003: 00000000000 # c: dw 0 ; Zelle 0003: Adresse 3
+0004: 00000002000 # p1: da a+1 ; Zelle 0004: Adresse 2
+0005: 00000002000 # p2: da c-1 ; Zelle 0005: Adresse 2
+0006: 00000002000 # p3: da a-b+c ; Zelle 0006: 1-2+3 = Adresse 2
+0007: 00000003000 # p4: da c-b+a+1 ; Zelle 0007: 3-2+1+1 = Adresse 3
+0010: 00000000020 # haupt: 020 0 ; Zelle 0010: Halt
+Tastenfolge:
+H G R
+Prüfungen:
+BZ=0011 US=1
+0004: 00000002000   # p1 = da a+1
+0005: 00000002000   # p2 = da c-1
+0006: 00000002000   # p3 = da a-b+c
+0007: 00000003000   # p4 = da c-b+a+1

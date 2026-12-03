@@ -1,6 +1,6 @@
 ### Befehlslisten ###
 
-Version: 0.95-005
+Version: 0.95-009
 
 Maschinenbefehle, kurz auch nur Befehle genannt, werden bezüglich des Operationsteiles
 BAZ bitweise dekodiert. Das ist die Grundlage der folgenden generischen Befehlsbeschreibung.
@@ -77,6 +77,12 @@ Dualzahl aufgefaßt.
   gesetzt (= 3). In Phase IV findet nur bei Ungleichheit von ⟨Ac⟩ und v
   eine Korrektur des Vergleichers statt, wobei beide Flip-Flop stets
   entgegengesetzt geschaltet werden.
+- Grundsatz (Festlegung des Inhabers 01.12.2026): Wird der Vergleicher gesetzt, dann immer so: zuerst V3 einschalten
+  (beide Flip-Flop), danach korrigieren (nur bei Ungleichheit). Das deckt alle drei Zustände ab: Vgl 1, Vgl 2 und bei
+  Gleichheit Vgl 3. Das gilt auch für den Eingabebefehl 2. Art ohne Sprungumstellung (B = 1 wird B = 3, siehe Tabelle der
+  Eingabebefehle). Mit Sprungumstellung wird der Vergleicher nicht gesetzt, er bleibt unverändert (so umgesetzt; vom
+  Inhaber bestätigt 01.12.2026: zuerst löschen, dann Operation, dann Vergleicher setzen, zuletzt Resultatbehandlung). Die Deutung vom 30.11.2026 („die vorbereitende Setzung entfällt“, „bei Gleichheit
+  bleibt der Vergleicher, wie er war“) war falsch und ist ersetzt.
 - Notation: Das Symbol V(a, b) bedeutet im weiteren, daß a als ⟨Ac⟩
   mit b verglichen wird.
 
@@ -243,7 +249,7 @@ Für A=3/Z=3 (Codes 233, 433, 533, 633, 733) besteht ebenfalls **kein** Widerspr
 | A | Z | Befehl | Formel/Bemerkung |
 |---|---|---|---|
 | 0 | 0,1,2,3,4,5,6,7 | Unbedingter Sprung 2. Art | wie Unbedingter Sprung 1. Art |
-| 1 | 0,1,2,3,4,5,6,7 | Eingabebefehl 2. Art | wie Eingabebefehl 1. Art. Bemerkung: wenn keine Umstellung in Sprungbefehl, Korrektur des Vergleicherstandes (Vgl 3 kann nicht gesetzt werden) |
+| 1 | 0,1,2,3,4,5,6,7 | Eingabebefehl 2. Art | wie Eingabebefehl 1. Art. Bemerkung: wenn keine Umstellung in Sprungbefehl, Korrektur des Vergleicherstandes (der Satz „Vgl 3 kann nicht gesetzt werden“ stand hier bis 0.95-007 und ist gestrichen: er widerspricht dem Grundsatz in 4.1.4, Festlegung des Inhabers 01.12.2026). Genauer (Originaldokumentation 4.3.3.2, Abb. 16): ohne Sprungumstellung wird B=1 zu B=3 (Operation 31Z), der Vergleicher wird nach dem Grundsatz in 4.1.4 gesetzt (zuerst V3 einschalten, dann korrigieren): verglichen wird der AC nach der Löschanweisung mit ⟨a⟩ (Adreßteil mit dem Zeichen); der Vergleicher wird richtig gesetzt (Vgl 1 bei AC < ⟨a⟩, Vgl 2 bei AC > ⟨a⟩, bei Gleichheit Vgl 3, also beide Flip-Flop; stand er schon so, bleibt er); es sind alle drei Zustände möglich (Festlegung des Inhabers 01.12.2026; die Deutung vom 30.11.2026 „bei Gleichheit keine Korrektur, der Vergleicher bleibt“ war falsch und ist ersetzt; Interpreter ab 0.95-021); mit Sprungumstellung wird der Vergleicher nicht gesetzt und bleibt unverändert |
 | 2 | 0,1,2,3 | Unbedingter Stop 2. Art | bis zum "Halt" wie unbedingter Stop 1. Art wirkend |
 | 2 | 4,5,6,7 | Unbedingter Sprung mit Rückkehrabsicht 2. Art | wie unbedingter Sprung mit Rückkehrabsicht 1. Art |
 | 3 | 0,1,2,3,4,5,6,7 | Ausgabe-/Anwahl-Befehl | wie 0 3 Z |

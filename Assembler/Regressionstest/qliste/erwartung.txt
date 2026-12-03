@@ -1,0 +1,15 @@
+# erwartung.txt - Sollwerte der Proben zu --QLISTE (gelesen von ../qliste_proben.sh)
+# Zeile: <name> <erwartung>   (name = Programm in diesem Ordner ohne .asm; Zeilen mit # und Leerzeilen zaehlen nicht)
+#   speicher       Original und .qlst assemblieren mit Rueckgabecode 0, das Speicherbild (je Adresse der Wert) ist gleich,
+#                  keine Zeile der .qlst ist laenger als 250 Bytes
+#   speicher+obj   dasselbe, und die .obj der neu assemblierten .qlst ist byteweise gleich der .obj des Originals
+# Befund-Nummern B1 bis B7: aufgabe, Eintrag (50); Doku 3.1f. B7 (keine .qlst nach einem Fehler in Pass 3) steht als Negativtest in
+# negativ/qliste_fehler_pass3.erwartet, nicht hier.
+b1_start_operand            speicher+obj
+b2_leitadresse              speicher+obj
+b3_start_und_leitadresse    speicher+obj
+b4_endmarke_zaehler         speicher
+b5_da_ohne_marke            speicher+obj
+b6_zeilenlaenge             speicher+obj
+dt_langer_text              speicher
+namen_kollision             speicher+obj

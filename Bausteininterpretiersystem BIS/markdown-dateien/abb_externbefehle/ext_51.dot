@@ -1,0 +1,31 @@
+digraph ext51 {
+  rankdir=TB; nodesep=0.35; ranksep=0.32;
+  node [shape=box, fontname="DejaVu Sans", fontsize=10, style=filled, fillcolor="#ffffff", margin="0.12,0.06"];
+  edge [fontname="DejaVu Sans", fontsize=9];
+
+  subgraph cluster_A { label="Phase A: Eingabe des Bandes  + 5 1 ."; fontname="DejaVu Sans Bold"; fontsize=11; style=rounded; color="#555555";
+    a1 [label="B 1.1 Minimalprogramm  k1_schr 0150\nliest nur das erste Zeichen: K1 = + (Code 020)\nK1 >= 3: es folgt KEIN K2. Die Zeichen 5, 1 und . bleiben ungelesen", fillcolor="#e8f0fe"];
+    a2 [label="B 1.1  0151 -> k1_ge3 0114 -> vt_ge3 0171 -> vt_go 0273\nAC := K1 * 01000;  0274: 251 0200 liest die Anschlusszelle 0200 + 020 = 0220", fillcolor="#e8f0fe"];
+    a3 [label="B 1.1  vt_go2 0056 / 0057\n0166 ae_ex := Inhalt von 0220, dann Ausführung\nAC = Rückkehrwort 000 0167;  hinter ae_ex steht 000 lb_neu", fillcolor="#e8f0fe"];
+    a4 [label="Anschlusszelle 0220  (vom Baustein B 2.5 beim Laden belegt)\nInhalt: Aufruf auf den Beginn des UP in B 2.5\n(Tabelle 26: Anschlussbedingung  02 4000 0135 000.)", fillcolor="#fff4d6"];
+    a5 [label="B 2.5   BLACK BOX   (Innenleben nicht dokumentiert)\nliest vom Band O1 = 5 und O2 = 1   <- hier wird das 2. Kennzeichen ausgewertet\nO1 = 5: Eingabe-UP;  O2 = 1: Wort mit Kennzeichen   (O2 = 2: +52, O2 = 3: +53)\nsucht in der Tabelle (BIS 5.2) den Maschinenbefehl  0262 025", style="filled,dashed", fillcolor="#eeeeee"];
+    a6 [label="B 2.5  speichert  0262 025  (Black Box: wie, ist offen)\nRückkehr mit 000 0167 -> lb_neu 0253 (B 1.1) -> nächstes Kennzeichen", style="filled,dashed", fillcolor="#eeeeee"];
+    a1 -> a2 -> a3 -> a4 -> a5 -> a6;
+  }
+
+  subgraph cluster_B { label="Phase B: Ausführung des gespeicherten Befehls  0262 025  (später, im Programm)"; fontname="DejaVu Sans Bold"; fontsize=11; style=rounded; color="#555555";
+    b1 [label="Programm führt 0262 025 aus:  025 = UP-Aufruf der Zelle 0262\nAC := Rückkehrwort 000 <Folgeadresse>", fillcolor="#ffffff"];
+    b2 [label="B 1.1  Anschlusszelle 0262:  000 eig_w_kz   (Sprung nach 0040)", fillcolor="#e8f0fe"];
+    b3 [label="B 1.1  eig_w_kz 0040:  240 rueck_eig_w (7632) sichert das Rückkehrwort\n0042 000 nw_loesch 0061: z2 und wort_erg := 0, zurück nach 0043", fillcolor="#e8f0fe"];
+    b4 [label="B 1.1  0043: 011 ztab liest K1 vom Band;  0044: 240 z1;  0045: 000 k1_schr 0150", fillcolor="#e8f0fe"];
+    b5 [label="B 1.1  k1_schr 0150:  K1 mit 3 vergleichen", shape=diamond, fillcolor="#e8f0fe"];
+    b6 [label="K1 = 0, 1, 2:  B 1.1 wertet das 2. Kennzeichen SELBST aus\n0152: 011 ztab liest K2;  0153 -> eig_k2sp 0046: 240 z2\n0047: 001 eing 0066: Ziffernschleife bis zum Punkt", fillcolor="#e8f0fe"];
+    b7 [label="Punkt beendet das Wort (Sprungzeichen der Zeichentabelle ztab)\nRückkehr über rueck_eig_w zum Aufrufer\nErgebnis: K1 in z1, K2 in z2, Wort in wort_erg 7733 und AC", fillcolor="#e8f0fe"];
+    b8 [label="K1 = 3 .. 9, +, B, D:  kein K2 im Wort\nk1_ge3 0114 -> vt_ge3 0171 -> vt_go 0273 -> vt_go2 0056\nAnschlusszelle 0200 + K1 wird als Aufruf ausgeführt (K1 = / : siehe offen)", fillcolor="#e8f0fe"];
+    b9 [label="Eingabebaustein  BLACK BOX\nK1 = 3, 4, 8: B 2.1;  5, 9: B 2.2;  6, 7: B 2.3;  + : B 2.5\nliest die Zahl bzw. das Ziffernpaar; Rückkehrwort 000 0167 -> lb_neu\n(Rückkehr zum Aufrufer von 0262 ist OFFEN)", style="filled,dashed", fillcolor="#eeeeee"];
+    b1 -> b2 -> b3 -> b4 -> b5;
+    b5 -> b6 [label=" nein: K1 < 3"]; b6 -> b7;
+    b5 -> b8 [label=" ja: K1 >= 3"]; b8 -> b9;
+  }
+  a6 -> b1 [style=dotted, label=" später beim Programmlauf"];
+}

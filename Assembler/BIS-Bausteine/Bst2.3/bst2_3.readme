@@ -1,0 +1,93 @@
+bst2_3.readme - BIS-Baustein B 2.3: Eingabe von Dezimalzahlen mit höchstens 8 Ziffern
+Stand 03.12.2026 (Checkpoint 124), Quelle bst2_3.asm (c82ass 1.04-025, ;#VERSCHIEBEGRENZE=07540, --BAUSTEIN), ladbarer Streifen bst2_3.obj
+ASSEMBLIEREN (Festlegung des Inhabers, 02.12.2026): Jeder Baustein ausser B 1.1 traegt ;#VERSCHIEBEGRENZE=07540 im Kopf und wird immer mit --BAUSTEIN assembliert (Assemblerdoku 3.1g.5); Beispiel aus Assembler/: ./c82ass.sh -p BIS-Bausteine/Bst2.3 -s bst2_3.asm --WARN=ALLE --BAUSTEIN --QLISTE --no-color
+
+Alle Adressen oktal. "relativ" heißt: Abstand von der Hauptleitadresse HLA; geladen liegt die Zelle mit der relativen Adresse r auf HLA + r.
+
+1. KURZBESCHREIBUNG
+   Der Baustein liest Zeichen von dem angewählten Eingabegerät bis zum Punkt und liefert die Zahl im AC. Es gibt zwei Funktionen mit je zwei Zugängen:
+   - Tetraden (Ziffern als Dualtetraden, BCD): Ansprungzelle 7570 (Externbefehl +62) und Anschlusszelle 0206 (Kennzeichen K1 = 6 im Band).
+   - Festkomma ganzzahlig, 8 Ziffern (Fk8): Ansprungzelle 7571 (Externbefehl +63) und Anschlusszelle 0207 (K1 = 7 im Band).
+   Der Baustein prüft die Eingabe nicht (Festlegung des Inhabers vom 11.11.2026): kein Ziffernzähler, keine Fehlerausgänge. Mehr als 8 Ziffern, andere Zeichen als
+   Ziffern, Punkt und Minus (Fk8: Minus nur als 1. Zeichen) sind nicht vorgesehen.
+
+2. LEITADRESSEN
+   - Eine Hauptleitadresse (LA1 = HLA, vom Bediener mit  2 1 aaaa .  eingegeben). Sie muss ein Vielfaches von 0100 sein: die drei Eingabetabellen liegen relativ auf 0100, 0200 und 0300,
+     und die Eingabebefehle bilden die Operandadresse aus Tabellenanfang ODER Eingabecode (Codes 0 bis 011 für die Ziffern, 033 für den Punkt, 040 für das Minus).
+   - Keine weiteren Leitadressen (LA2 bis LA9 werden nicht gebraucht). Der Baustein ist ganz relativ geschrieben (K2 = 1 in allen Zellen mit Adressteil).
+   - Kein PRECOMMAND: das Band setzt die HLA nicht selbst, damit mehrere Bausteine hintereinander auf verschiedene Leitadressen geladen werden können.
+
+3. LAGE UND GRÖSSE (relativ zur HLA)
+   Belegt sind 0001 bis 0340 mit Lücken; geladen werden 67 Zellen, dazu kommen 3 Arbeitszellen (rs, t, neg), die der Streifen nicht beschreibt, aber reserviert. Der Hilfscode 0341 bis 0356
+   (14 Zellen) wird nur beim Laden gebraucht und ist danach frei (die Zelle 0000 bleibt unbelegt). Gesamt nach dem Laden: 70 Zellen.
+
+   | relativ              | Zellen | Inhalt |
+   |----------------------|-------:|--------|
+   | 0001-0004            |      4 | Einsprünge Tetraden: einspr62 0001 (+62), einspr_k6 0003 (K1 = 6); je `240 rs` und `001 tet` |
+   | 0005-0011            |      5 | Ziffernschleife der Tetraden: t4 0005, tet 0006 (010 tabT), 006 auf 0007, t2 0010, t3 0011 (zeitoptimal gelegt) |
+   | 0012-0015            |      4 | Einsprünge Fk8: einspr63 0012 (+63), einspr_k7 0014 (K1 = 7); fk8 0015 (neg := 0, AC := 0) |
+   | 0016-0040            |     19 | Fk8: fk_e 0016, f1 0017, f2 0021, f3 0022, f5 0024, minus 0026, pkt 0031, fk_vz 0032, pos 0037; Rücksprünge `000 rs` auf 0036 und 0040 |
+   | 0041-0043            |   (3)  | Arbeitszellen rs 0041 (Rückkehrwort), t 0042 (Wert vor dem Malnehmen), neg 0043 (Kennzeichen Minus); reserviert, vom Streifen nicht beschrieben |
+   | 0044                 |      1 | Konstante c_eins = 1 |
+   | 0100-0111, 0133      |     11 | tabT (Tetraden): Zelle = Ziffer * 2^29 (Ziffer 0 bis 9); Punkt 0133 = `000 rs` |
+   | 0200-0211, 0233      |     11 | tabD (Fk8, weitere Ziffern): Zelle = Ziffer; Punkt 0233 = `000 pkt` |
+   | 0300-0311, 0333, 0340 |    12 | tabF (Fk8, 1. Zeichen): Zelle = Ziffer; Punkt 0333 = `000 fk_vz` (Wert 0); Minus 0340 = `000 minus` |
+   | 0341-0356            |   (14) | Hilfscode init_23 (0341 bis 0352) und die vier Aufrufwörter upruf_62 0353, upruf_63 0354, upruf_k6 0355, upruf_k7 0356: nur beim Laden, danach frei |
+
+   Zellenzahl geladen: 32 Befehlszellen (0001 bis 0040) + 1 Konstante + 30 Tabellenwerte + 4 Tabellensprünge = 67; Hilfscode 14 (zusammen 81 Zellen im Streifen).
+   Die Lücken (0045 bis 0077, 0112 bis 0132, 0134 bis 0177, 0212 bis 0232, 0234 bis 0277, 0312 bis 0332, 0334 bis 0337) sind frei. Die Zellen in den Tabellenseiten 0100 bis 0177,
+   0200 bis 0277 und 0300 bis 0377 würde ein falsches Zeichen als Tabellenzelle lesen (die Eingabe prüft nicht); wer sie belegt, nimmt das in Kauf.
+
+4. EINSPRÜNGE (relativ, oktal)
+   | Funktion                | relativ | Aufruf |
+   |-------------------------|--------:|--------|
+   | +62, Tetraden           |    0001 | `025 HLA+0001` (Ansprungzelle 7570) |
+   | K1 = 6, Tetraden        |    0003 | `025 HLA+0003` (Anschlusszelle 0206) |
+   | +63, Fk8                |    0012 | `025 HLA+0012` (Ansprungzelle 7571) |
+   | K1 = 7, Fk8             |    0014 | `025 HLA+0014` (Anschlusszelle 0207) |
+   Übergabe keine. Ergebnis im AC. Der Aufruf `025` legt das Rückkehrwort in den AC, der Baustein sichert es als Erstes in rs (`240 rs`) und kehrt mit `000 rs` zurück; die Zugänge +62 und K1 = 6
+   (ebenso +63 und K1 = 7) haben denselben Körper (K1 = 6 und 7 haben kein K2: das Band liefert nach dem Kennzeichen sofort die Ziffern).
+
+5. ANSCHLUSSZELLEN UND ANSPRUNGZELLEN (nach dem Laden mit HLA)
+   | Zelle | Name                     | Inhalt              | Beispiel HLA = 2000 |
+   |-------|--------------------------|---------------------|---------------------|
+   | 0206  | Anschlusszelle K1 = 6    | `025 HLA+0003`      | 00002003025         |
+   | 0207  | Anschlusszelle K1 = 7    | `025 HLA+0014`      | 00002014025         |
+   | 7570  | Ansprungzelle +62 (Tabelle 75xy) | `025 HLA+0001` | 00002001025       |
+   | 7571  | Ansprungzelle +63 (Tabelle 75xy) | `025 HLA+0012` | 00002012025       |
+   Die Zellen trägt der Hilfscode init_23 ein (Sofortbefehl am Streifenende). Der Inhalt der Ansprungzellen ist der Aufruf selbst; B 2.5 schreibt ihn bei `+62.` und `+63.` als Befehl in die Zelle des
+   Programms (der Aufruf der Ansprungzelle erfolgt dann im Programm, nicht über 7570 oder 7571 als Sprungziel). Die Ansprungzellentabelle 75xy braucht der Baustein sonst nicht.
+
+6. ARBEITSSPUREN
+   Keine: der Baustein belegt nichts im Arbeitsbereich ab 7600 und keine Spur außerhalb seiner eigenen Zellen. Während des Ladens benutzt B 1.1 die Zellen 7602 bis 7604 (XW, XW1, XW2) für den Sofortbefehl.
+
+7. ARBEITSZELLEN DES BAUSTEINS (relativ)
+   - rs 0041: Rückkehrwort des Aufrufs (zur Laufzeit `000 <Rückkehradresse>`); beim Laden vom Hilfscode benutzt.
+   - t 0042: Fk8: Wert vor dem Malnehmen mit 10.
+   - neg 0043: Fk8: 1, wenn die Zahl ein Minus hat.
+   - c_eins 0044: Konstante 1 (zum Setzen von neg).
+
+8. WIRKUNG
+   - Tetraden (+62, K1 = 6): AC := 1 bis 8 Dezimalziffern als Dualtetraden, die letzte Ziffer in den Stellen 3 bis 0 (rechtsbündig, BCD). 12345678. ergibt 0x12345678 = 02215053170,
+     65437100. ergibt 14520670400, 1234567. ergibt 00110642547, ein Punkt allein ergibt 0. Kein Minus.
+   - Fk8 (+63, K1 = 7): AC := ganze Zahl bis 99999999 (8 Ziffern), negativ im Zweierkomplement über 33 Bit. Minus nur als 1. Zeichen. -355. ergibt 77777777235 (2^33 - 355),
+     -12345678. ergibt 77720717262, 99999999. ergibt 00575360377, ein Punkt allein ergibt 0.
+   - Laufzeit (GRAFIK, Takt = 104 µs): Tetraden 64 Takte je Ziffer 1 bis 9 und 32 Takte je Ziffer 0 (Minimum bei diesem Aufbau: ein Zyklus ist ein Vielfaches der Trommelumdrehung zu 32 Takten).
+     Fk8: nicht optimiert, nicht gemessen.
+
+9. LADEN
+   1. BIS-Minimalprogramm (B 1.1) auf der Trommel, Leser mit dem Streifen angewählt, Start mit Pultstart (0000 springt nach kz_eingabe 0263).
+   2. Band: `2 1 aaaa .` (Hauptleitadresse, Vielfaches von 0100), danach der Streifen bst2_3.obj (1017 Zeichen, 9153 Byte; beginnt mit der Relativadresse 1 und endet mit dem Sofortbefehl `110341025.`; ein `/` steht nicht dahinter, B 2.3 wird mit --BAUSTEIN --OHNE-ENDEKZ assembliert).
+      Der Sofortbefehl (POSTCOMMAND `11 init_23 025`, am Streifen `110341025.`) startet init_23 (HLA + 0341) als Unterprogramm: der Hilfscode sichert das Rückkehrwort (`240 rs`, im AC steht `000 7756`), trägt die vier Zellen ein und kehrt mit `000 rs` in die Folgezelle der Ausführungszelle PX zurück (PX1 7756, dort `000 sx`).
+      Der Rechner hält im Stopp sx (Zelle 0040, BZ 0041, US 1); das ist der Halt nach jedem Sofortbefehl (Festlegung des Inhabers, 02.12.2026). Das Bandende wird nicht mehr gelesen; weiter mit HGR.
+   3. Danach ist der Hilfscode (0341 bis 0356) frei.
+   Ablage des fertigen, ladbaren Streifens: Lochstreifen/im_BIS-Format/BIS-Bausteine/bst2_3.obj (der Ladetest prüft, dass er dem Assemblerergebnis aus bst2_3.asm gleicht).
+   Hinweis: `2 1 aaaa .` setzt nur LA1, nicht RA (B 1.1); der Streifen setzt RA selbst (erstes Wort), ein Programm, das danach weitere Wörter von B 1.1 ablegen lässt, setzt RA mit `2 0 a .` neu.
+
+10. PRÜFUNG
+   Assembler/BIS-Bausteine/Bst2.3/bst2_3_ladetest.sh (bash, Version 0.01-004, einige Minuten; Rückgabecode 0 = in Ordnung; zuletzt am 03.12.2026 mit c82ass 1.04-025 gelaufen: alles in Ordnung):
+   - Laden auf leerer Trommel mit dem BIS-Minimalprogramm (HLA 2000): das Laden endet im Stopp sx (Zelle 0040, BZ 0041, US 1); assembliert wird mit --BAUSTEIN --OHNE-ENDEKZ, die .obj muss der Ablage gleichen; Anschlusszellen 0206, 0207, 7570, 7571;
+   - jede geladene Zelle gegen die Assemblerliste (.dmp, K2 = 1 um die HLA verschoben), außerhalb des Bausteins keine Änderung;
+   - Betrieb: +62 und +63 über die Ansprungzellen, danach B 1.1 mit K1 = 6 und 7 über die Anschlusszellen (12345678., -12345678., 65437100., 99999999., Punkt allein, -5., 1234567.),
+     Sollwerte von Hand hergeleitet.
+   Das Testhauptprogramm des Rumpfs (ohne Laden, Einsprünge ohne Hilfscode): Assembler/Claude/bis_b23/bis_b23.asm.

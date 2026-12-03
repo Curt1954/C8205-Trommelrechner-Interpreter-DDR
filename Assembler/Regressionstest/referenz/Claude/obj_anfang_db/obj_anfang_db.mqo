@@ -1,0 +1,2 @@
+platz: db    2     ; Zellen 0000 und 0001 ohne Inhalt
+wert: dw    017   ; Zelle 0002: Konstante

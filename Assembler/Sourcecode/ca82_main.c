@@ -41,7 +41,7 @@ void ensureFileExtension(char *fileName, const char *defaultExtension, size_t ma
             PRINT_FEHLER("%s", "Abbruch.");
             exit(RC_FEHLER); // Abbruch bei Pufferoverflow
         }
-        stranhaengen(fileName, maxSize, defaultExtension); // .asm anhängen
+        stranhaengen(fileName, maxSize, defaultExtension);
     }
 }
 
@@ -185,9 +185,11 @@ static int pruefeOptionen(int argc, char *argv[]) {
         if (strcmp(a, "--color") == 0 || strcmp(a, "--no-color") == 0) continue;
         if (strcmp(a, "--xref") == 0) continue;
         if (gleichOhneGrossKlein(a, "--makros")) continue;
+        if (gleichOhneGrossKlein(a, "--qliste") || gleichOhneGrossKlein(a, "--qliste=kurz")) continue;
         if (gleichOhneGrossKlein(a, "--opsyms")) continue;
         if (istPass0Option(a)) continue;
         if (istAbsprOption(a)) continue;
+        if (bausteinOptionSetzen(a)) continue;
         if (gleichOhneGrossKlein(a, "--no-opt") || gleichOhneGrossKlein(a, "--NOOPT")) continue;
         if (strncmp(a, "--adrein=", 9) == 0 || strncmp(a, "--adraus=", 9) == 0 || strncmp(a, "--adrdbg=", 9) == 0) continue;   // versteckte Optionen der Probelaeufe fuer adr/abstand
         if (gleichOhneGrossKlein(a, "--probeausgabe")) continue;   // Hinweise, Spur und Abzug der Probelaeufe anzeigen (ab 1.01-021)
@@ -234,6 +236,7 @@ static void bildeDateinamen(int argc, char *argv[]) {
     dateinameBilden(symFileName, sizeof(symFileName), "%s/%.*s.sym", projektVerzeichnis, namensLaenge, quellcodeDatei);
     dateinameBilden(testFileName, sizeof(testFileName), "%s/%.*s.test", projektVerzeichnis, namensLaenge, quellcodeDatei);
     dateinameBilden(dmpFileName, sizeof(dmpFileName), "%s/%.*s.dmp", projektVerzeichnis, namensLaenge, quellcodeDatei);
+    dateinameBilden(qlisteDateiName, sizeof(qlisteDateiName), "%s/%.*s.qlst", projektVerzeichnis, namensLaenge, quellcodeDatei);
     dateinameBilden(adr1Datei, sizeof(adr1Datei), "%s/%.*s.adr1", projektVerzeichnis, namensLaenge, quellcodeDatei);
     dateinameBilden(adr2Datei, sizeof(adr2Datei), "%s/%.*s.adr2", projektVerzeichnis, namensLaenge, quellcodeDatei);
     dateinameBilden(adrLogDatei, sizeof(adrLogDatei), "%s/%.*s.adrlog", projektVerzeichnis, namensLaenge, quellcodeDatei);
@@ -254,6 +257,7 @@ static void entferneAlteErgebnisse(void) {
     remove(symFileName);
     remove(testFileName);
     remove(dmpFileName);
+    remove(qlisteDateiName);
 }
 
 
@@ -951,6 +955,7 @@ static int assembliere(void) {
         remove(machineCodeFileName);
         remove(hilfsFileName);
         remove(testFileName);
+        if (qlisteDateiName[0] != '\0') remove(qlisteDateiName);   // ab 1.03-018: auch die .qlst (sie enthaelt die fehlerhaften Zeilen nicht und ist kein Quelltext des Programms)
         PRINT_FEHLER("%s", "Abbruch. Keine Objekt-, mqo- und Testdatei erzeugt (.log, .sym, .dmp zur Fehlersuche vorhanden).");
         return RC_FEHLER;
     }
@@ -981,6 +986,8 @@ int main(int argc, char *argv[]) {
     greetings();
     for (int i = 1; i < argc; i++) if (argv[i] != NULL && strcmp(argv[i], "--xref") == 0) xrefAktiv = 1;
     for (int i = 1; i < argc; i++) if (argv[i] != NULL && gleichOhneGrossKlein(argv[i], "--makros")) makrolisteAktiv = 1;
+    for (int i = 1; i < argc; i++) if (argv[i] != NULL && gleichOhneGrossKlein(argv[i], "--qliste")) qlisteAktiv = 1;
+    for (int i = 1; i < argc; i++) if (argv[i] != NULL && gleichOhneGrossKlein(argv[i], "--qliste=kurz")) { qlisteAktiv = 1; qlisteKurz = 1; }
     verarbeiteWarnOptionen(argc, argv);
     for (int i = 1; i < argc; i++) if (argv[i] != NULL && istAbsprOption(argv[i])) absprAktiv = 1;
     for (int i = 1; i < argc; i++) if (argv[i] != NULL && (gleichOhneGrossKlein(argv[i], "--no-opt") || gleichOhneGrossKlein(argv[i], "--NOOPT"))) optAktiv = 0;

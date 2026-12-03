@@ -385,7 +385,6 @@ int pruefeDatei(int argc, char *argv[], const char *kennzeichen, const char *sta
     }
 
     // Zeilenende aus projekdetails entfernen, bevor die Endung geprüft/ergänzt wird
-    // (sonst steht der Zeilenumbruch vor ".asm" und die Endung geht verloren).
     removeNewline(dateiname);
 
     char tempdn[1024]={0};

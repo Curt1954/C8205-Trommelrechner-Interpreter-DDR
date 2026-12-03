@@ -11,7 +11,9 @@
 # keine Nummer. Fehlt die Datei oder ist ihr Inhalt ungültig, bricht das Skript mit einer
 # Meldung ab. Ein Aufrufparameter V.M.P ersetzt die Version aus der Datei; weicht er von ihr ab,
 # beginnt die Build-Nummer bei 001. Beide Zips eines Laufs tragen dieselbe Nummer. Die Datei
-# .build-nummer kommt in keines der Zips.
+# .build-nummer kommt nur in die schlanke Variante (Claude-Zip; Festlegung des Inhabers 21.11.2026): dort steht die
+# Nummer dieses Laufs, also die des Zip-Namens, weil das Zurueckschreiben auf NNN+1 erst nach dem Packen folgt.
+# Die Teile des Gesamt-Zips enthalten sie nicht.
 # Zusätzlich trägt das Skript die verwendete Nummer in die Zeile
 #     **Letzter Build:** V.M.P-NNN
 # von markdown-dateien/C8205-Versionierung.md ein (fehlt die Zeile, hängt es sie am Dateiende an),
@@ -21,18 +23,27 @@
 # gleichzeitig geändert und bleiben identisch.
 #
 # Ohne Schalter entstehen beide Fassungen in einem Lauf:
-#   C8205 Simulator V.M.P-NNN.zip          Gesamt-Zip (alles)
+#   C8205 Simulator V.M.P-NNN Teil 1 von 2.zip   Gesamt-Zip (alles), auf zwei etwa gleich große Zips verteilt
+#   C8205 Simulator V.M.P-NNN Teil 2 von 2.zip   (beide im selben Ordner entpacken; CLAUDE.md steht in beiden)
 #   C8205 Simulator V.M.P-NNN Claude.zip   schlanke Variante für KI-Sitzungen
-# Mit --gesamt entsteht nur das Gesamt-Zip, mit --claude nur die schlanke Variante.
+# Mit --gesamt entstehen nur die beiden Teile des Gesamt-Zips, mit --claude nur die schlanke Variante.
+# Das Gesamt-Zip wird zuerst vollständig gepackt und dann nach der Größe der gepackten Einträge in zwei Teile geteilt
+# (zusammenhängende Hälften der Eintragsreihenfolge, Schnitt dort, wo die Summe am nächsten an der Hälfte liegt);
+# das vollständige Zip wird danach gelöscht. Die schlanke Variante bleibt ungeteilt (Festlegung des Inhabers 16.11.2026).
 # Vor dem Packen prüft das Skript, ob gleichnamige .md-Dateien in verschiedenen Ordnern denselben
 # Inhalt haben, und bricht bei Fehlern ab. Mit --ohne-pruefung wird diese Prüfung übersprungen.
 # (Die frühere Prüfung, ob alle Pfade in Backticks aus CLAUDE.md existieren, gibt es nicht mehr.)
 #
 # Die schlanke Variante: Das Auflisten zeigt rund 40 % weniger Einträge.
-# Es fehlen: PDFs (außer unter C8205Z/) und ihre Erzeugungsskripte (pdf-layout-scripte/), die Testtabelle
-# (Testausfuehrungen/test_tabelle*; die Skripte dort bleiben drin), pult/, ton/,
+# Es fehlen: PDFs (außer unter C8205Z/) und ihre Erzeugungsskripte (pdf-layout-scripte/), pult/, ton/,
 # README.en.md, Test-Protokolle.zip, __pycache__ sowie die vom Assembler
 # erzeugten Dateien .log .mqo .obj .sym unter Assembler/. Es bleiben .asm, .dmp und .test.
+# Zweck der schlanken Variante (Festlegung des Inhabers 14.11.2026): Assembler und Assemblerprogramme entwickeln und testen.
+# Deshalb fehlen zusätzlich: Windows-Teile (Assembler/_Windows/, alle .bat; C8205Z/ kommt komplett), Benutzer-Scripte/ und
+# dieses Skript. ALLE .md-Dateien bleiben drin (Beschreibungen von Interpreter, GRAFIK, Zusatztrommeln usw.: die Informationen
+# für die Assemblerprogrammierung müssen vollständig auffindbar sein). Zum Testen und Zeitmessen bleiben: Interpreter, Trommel,
+# Tests, Geräteordner, GRAFIK-Module (Zeitmessung mit --ohne-fenster --STUMM), C8205Z (Zusatztrommeln für ZT-Programme).
+# Alles andere steht im Gesamt-Zip.
 # virtuelle_Geraete/ bleibt drin (Standardpfade von Leser und Stanzer, nur wenige KB).
 # C8205Z/ (ZT-Zusatztrommel) kommt komplett in die schlanke Variante, auch seine PDFs.
 # In KEINER Fassung liegt C8205Z/zt_modul/python/build/ (Bau-Zwischenstand mit Objektdateien von
@@ -54,7 +65,8 @@
 # 3. Das Gesamt-Zip enthält alles im Projektstamm (wie  zip -r name.zip * ),
 #    aber nicht .git, nicht __pycache__, nicht C8205Z/zt_modul/python/build/, nicht Test-Protokolle/ und
 #    nicht Assembler/Regressionstest/
-#    (dafür aber die beiden Sub-Zips) und nicht frühere Gesamt-Zips "C8205 Simulator *.zip".
+#    (dafür aber die beiden Sub-Zips) und nicht frühere Gesamt-Zips "C8205 Simulator *.zip" und Lieferungen
+#    "C8205_Lieferung_*.zip" (an jeder Stelle des Baums, auch in Unterordnern: dort liegen oft heruntergeladene Zips).
 # 4. Danach werden die beiden Sub-Zips im Projektstamm wieder entfernt; sie liegen im Gesamt-Zip.
 set -u
 cd "$(dirname "$0")" || exit 1
@@ -165,6 +177,8 @@ pruefe_dubletten() {
 
 ziel_gesamt="C8205 Simulator $vollversion.zip"
 ziel_claude="C8205 Simulator $vollversion Claude.zip"
+ziel_gesamt_t1="C8205 Simulator $vollversion Teil 1 von 2.zip"
+ziel_gesamt_t2="C8205 Simulator $vollversion Teil 2 von 2.zip"
 echo "Gesamtversion: $version  Build: $build"
 
 # Sub-Zip packen: sub_zip <zipdatei> <ordner>
@@ -216,7 +230,7 @@ gesamt_zip() {
        -x ".git" ".git/*" "*/.git/*"
        -x "Test-Protokolle" "Test-Protokolle/*"
        -x "Assembler/Regressionstest" "Assembler/Regressionstest/*"
-       -x "C8205 Simulator *.zip"
+       -x "*C8205 Simulator *.zip" "*C8205_Lieferung_*.zip"
        -x "*__pycache__*"
        -x ".build-nummer"
        -x "C8205Z/zt_modul/python/build" "C8205Z/zt_modul/python/build/*"
@@ -224,9 +238,10 @@ gesamt_zip() {
    if [ "$schlank" = 1 ]; then
        ausschluss+=(
            -x "Test-Protokolle.zip" "README.en.md"
-           -x "PDF" "PDF/*" "Testausfuehrungen/test_tabelle*" "pult" "pult/*" "ton" "ton/*"
+           -x "PDF" "PDF/*" "pult" "pult/*" "ton" "ton/*"
            -x "*.pdf" "*/pdf-layout-scripte" "*/pdf-layout-scripte/*" "make_pdf.sh" "make_all_pdf.sh"
            -x "Assembler/*.log" "Assembler/*.mqo" "Assembler/*.obj" "Assembler/*.sym"
+           -x "Benutzer-Scripte" "Benutzer-Scripte/*" "c8205_zip_packen.sh"
        )
    fi
    rm -f "$ziel"
@@ -239,8 +254,56 @@ gesamt_zip() {
           -x "C8205Z/zt_modul/python/build" "C8205Z/zt_modul/python/build/*" \
           || { echo "Packen fehlgeschlagen: $ziel (C8205Z)"; exit 1; }
    fi
+   # Schlanke Variante: Zähldatei .build-nummer mitnehmen (das Muster * oben erfasst verdeckte Dateien nicht)
+   if [ "$schlank" = 1 ] && [ -f "$buildnummer_datei" ]; then
+       zip -q "$ziel" "$buildnummer_datei" || { echo "Packen fehlgeschlagen: $ziel ($buildnummer_datei)"; exit 1; }
+   fi
    zip_rechte_setzen "$ziel"
    echo "erzeugt: $ziel"
+}
+
+# Gesamt-Zip in zwei etwa gleich große Teile teilen: zip_teilen <vollzip> <teil1> <teil2>
+# Die Einträge behalten Reihenfolge, Rechte und Zeitstempel; CLAUDE.md steht in beiden Teilen als erster Eintrag.
+# Ohne python3 oder bei Fehler: Warnung, das vollständige Zip bleibt als Gesamt-Zip liegen.
+zip_teilen() {
+   local voll="$1" t1="$2" t2="$3"
+   if ! command -v python3 >/dev/null 2>&1; then
+       echo "WARNUNG: python3 fehlt, das Gesamt-Zip wurde nicht geteilt: $voll"
+       return 1
+   fi
+   python3 -I - "$voll" "$t1" "$t2" <<'PY' || { echo "WARNUNG: Teilen fehlgeschlagen, das vollständige Zip bleibt: $voll"; rm -f "$t1" "$t2"; return 1; }
+import os, sys, zipfile
+voll, t1, t2 = sys.argv[1:4]
+with zipfile.ZipFile(voll) as zin:
+    eintraege = zin.infolist()
+    # Schnittstelle: Summe der gepackten Größen (plus 100 Byte Kopf je Eintrag) am nächsten an der Hälfte
+    gewicht = [zi.compress_size + 100 for zi in eintraege]
+    ziel_h = sum(gewicht) / 2.0
+    summe, schnitt, bestes = 0, 1, None
+    for i, g in enumerate(gewicht):
+        summe += g
+        d = abs(summe - ziel_h)
+        if bestes is None or d < bestes:
+            bestes, schnitt = d, i + 1
+    teile = [eintraege[:schnitt], eintraege[schnitt:]]
+    namen = [t1, t2]
+    # CLAUDE.md in beide Teile als ersten Eintrag
+    claude = next((zi for zi in eintraege if zi.filename == 'CLAUDE.md'), None)
+    claude_daten = zin.read(claude) if claude is not None else None
+    for teil, ziel in zip(teile, namen):
+        mit = list(teil)
+        if claude is not None:
+            mit = [zi for zi in mit if zi.filename != 'CLAUDE.md']
+        with zipfile.ZipFile(ziel + '.neu', 'w', zipfile.ZIP_DEFLATED) as zout:
+            if claude is not None:
+                zout.writestr(claude, claude_daten, compress_type=claude.compress_type)
+            for zi in mit:
+                daten = b'' if zi.is_dir() else zin.read(zi)
+                zout.writestr(zi, daten, compress_type=zi.compress_type)
+        os.replace(ziel + '.neu', ziel)
+        print('erzeugt: %s  (%d Einträge, %.1f MB)' % (ziel, len(mit) + (1 if claude is not None else 0), os.path.getsize(ziel) / 1048576.0))
+os.remove(voll)
+PY
 }
 
 if [ "$pruefen" = 1 ]; then
@@ -255,7 +318,10 @@ sub_zip "Test-Protokolle.zip" "Test-Protokolle"
 sub_zip "Regressionstest.zip" "Assembler/Regressionstest"
 
 # 2. Gesamt-Zip und/oder schlanke Variante
-[ "$mache_gesamt" = 1 ] && gesamt_zip "$ziel_gesamt" 0
+if [ "$mache_gesamt" = 1 ]; then
+   gesamt_zip "$ziel_gesamt" 0
+   zip_teilen "$ziel_gesamt" "$ziel_gesamt_t1" "$ziel_gesamt_t2"
+fi
 [ "$mache_claude" = 1 ] && gesamt_zip "$ziel_claude" 1
 
 rm -f ./Test-Protokolle.zip ./Regressionstest.zip

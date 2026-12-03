@@ -1,0 +1,17 @@
+# C8205-Klickspur 1
+# erzeugt: 2026-12-02T02:37:17
+# grafik: G4-030
+# trommel_md5: 6428c0cbcb849f91ac116e819bbe5be1
+# basp: 111100
+# aufruf: c8205_grafik.py --trommelzeit echt --LS-LESER-TYP=FS751 --BASP 111100 --NETZ-EIN --AUFZEICHNUNG ./spur.txt
+    0.000 klick NETZ wirkt=1
+   12.200 klick H wirkt=0
+   13.373 klick G wirkt=1
+   15.145 klick K0 wirkt=1
+   19.896 klick SW wirkt=1
+   21.385 klick R wirkt=1
+   41.268 klick K1 wirkt=1
+#  103.973 klick H wirkt=1
+#  105.266 klick G wirkt=1
+#  106.906 klick K0 wirkt=1
+#  108.972 klick SW wirkt=0

@@ -1,0 +1,9 @@
+#
+# In Trommelvorlagen liegende Trommeln
+#
+Leertrommel.txt   ist eine Trommel, wo alle Zellen 00000000000 sind
+KEP.txt           ist eine Leertrommel, wo nur das KEP aufgespielt ist
+MP.txt            ist eine KEP.txt-Trommel, wo das BIS-Minimalprogramm aufgespielt ist.
+Trommel.txt       ist die aktuelle Trommel mit aufgespieltem Programm namen_raten.obj auf 212000.  Start mit 102000000. möglich
+                                                                                                        
+

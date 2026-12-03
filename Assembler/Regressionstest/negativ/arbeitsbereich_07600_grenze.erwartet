@@ -1,0 +1,6 @@
+rc 0
+stderr arbeitsbereich_07600_grenze.asm:4: Warnung: Die Zeile belegt die Zellen 7600 bis 7602 im Arbeitsbereich ab 07600 (Arbeitsspur und Nullspur).
+stderr arbeitsbereich_07600_grenze.asm:5: Warnung: Die Zeile belegt die Zelle 7603 im Arbeitsbereich ab 07600 (Arbeitsspur und Nullspur).
+anzahl-stderr 2 im Arbeitsbereich ab 07600
+nicht-stderr Fehler:
+datei-da obj mqo test

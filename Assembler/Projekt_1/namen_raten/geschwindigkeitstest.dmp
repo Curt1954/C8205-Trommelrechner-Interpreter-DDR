@@ -1,0 +1,553 @@
+0000: 00 4500 030    anfang:   030    04500                                                     ; 4500 oder K2 oder LSL2 oder SW1 Output
+      00 0570 030              dtm    \Rate mal, welchen Namen ich mir gemerkt habe.\           
+      00 1110 030    ;    
+      00 1170 030    ;    
+      00 0610 030    ;    
+      00 1630 030    ;    
+      00 0450 030    ;    
+      00 0320 030    ;    
+      00 1240 030    ;    
+      00 0610 030    ;    
+      00 1030 030    ;    
+      00 1530 030    ;    
+      00 0320 030    ;    
+      00 1660 030    ;    
+      00 0450 030    ;    
+      00 1030 030    ;    
+      00 0430 030    ;    
+      00 0700 030    ;    
+      00 0450 030    ;    
+      00 1050 030    ;    
+      00 0320 030    ;    
+      00 0570 030    ;    
+      00 1050 030    ;    
+      00 1170 030    ;    
+      00 0610 030    ;    
+      00 1240 030    ;    
+      00 0450 030    ;    
+      00 1050 030    ;    
+      00 0320 030    ;    
+      00 0510 030    ;    
+      00 0430 030    ;    
+      00 0700 030    ;    
+      00 0320 030    ;    
+      00 1240 030    ;    
+      00 0510 030    ;    
+      00 1110 030    ;    
+      00 0320 030    ;    
+      00 0670 030    ;    
+      00 0450 030    ;    
+      00 1240 030    ;    
+      00 0450 030    ;    
+      00 1110 030    ;    
+      00 1220 030    ;    
+      00 1630 030    ;    
+      00 0320 030    ;    
+      00 0700 030    ;    
+      00 0610 030    ;    
+      00 0620 030    ;    
+      00 0450 030    ;    
+      00 0730 030    ;    
+      00 2720 030              dz     $wrzl                                                     
+      00 0570 030              dtm    \Mit der Eingabe eines Punktes beendest du das Programm.\ 
+      00 1240 030    ;    
+      00 1170 030    ;    
+      00 0510 030    ;    
+      00 1630 030    ;    
+      00 0320 030    ;    
+      00 0640 030    ;    
+      00 0450 030    ;    
+      00 1110 030    ;    
+      00 0320 030    ;    
+      00 0570 030    ;    
+      00 0450 030    ;    
+      00 1170 030    ;    
+      00 0510 030    ;    
+      00 1050 030    ;    
+      00 0670 030    ;    
+      00 0610 030    ;    
+      00 0620 030    ;    
+      00 0450 030    ;    
+      00 0320 030    ;    
+      00 0450 030    ;    
+      00 0510 030    ;    
+      00 1050 030    ;    
+      00 0450 030    ;    
+      00 1420 030    ;    
+      00 0320 030    ;    
+      00 0570 030    ;    
+      00 1270 030    ;    
+      00 1170 030    ;    
+      00 1440 030    ;    
+      00 1050 030    ;    
+      00 1220 030    ;    
+      00 1630 030    ;    
+      00 0450 030    ;    
+      00 1420 030    ;    
+      00 0320 030    ;    
+      00 0620 030    ;    
+      00 0450 030    ;    
+      00 0450 030    ;    
+      00 1050 030    ;    
+      00 0640 030    ;    
+      00 0450 030    ;    
+      00 1420 030    ;    
+      00 1630 030    ;    
+      00 0320 030    ;    
+      00 0640 030    ;    
+      00 1440 030    ;    
+      00 0320 030    ;    
+      00 0640 030    ;    
+      00 0610 030    ;    
+      00 1420 030    ;    
+      00 0320 030    ;    
+      00 0570 030    ;    
+      00 1270 030    ;    
+      00 1170 030    ;    
+      00 1110 030    ;    
+      00 1060 030    ;    
+      00 0670 030    ;    
+      00 1110 030    ;    
+      00 0610 030    ;    
+      00 1240 030    ;    
+      00 1240 030    ;    
+      00 0730 030    ;    
+      00 2720 030              dz     $wrzl                                                     
+0163: 01 0607 211    lzuf:     211    zufall                                                    ; AC := Eintrag der Zufallsliste (Namensnummer * 8 Zellen, << 9); Befehl wird weitergeschaltet
+0164: 01 0524 040              040    wrap                                                      ; Eintrag < 0: Endmarke, Liste von vorn
+0165: 01 0534 210              210    nbasis                                                    ; AC := "211 namen" + Eintrag = Befehl auf den 1. Buchstaben des gewaehlten Namens
+0166: 01 0174 240              240    l1                                                        
+0167: 01 0527 210              210    eins                                                      ; Adresse + 1: 2. Buchstabe
+0170: 01 0234 240              240    lnam                                                      
+0171: 01 0163 211              211    lzuf                                                      ; Zeiger der Zufallsliste um 1 weiter
+0172: 01 0527 210              210    eins                                                      
+0173: 01 0163 240              240    lzuf                                                      
+0174: 01 0537 211    l1:       211    namen                                                     ; AC := Eingabeadresse des 1. Buchstabens (Befehl wird je Spiel gesetzt)
+0175: 01 0536 210              210    abef                                                      ; AC := "211 atab" + Eingabeadresse = Befehl "211 atab+Eingabeadresse"
+0176: 01 0177 240              240    ba                                                        
+0177: 0              ba:       dw     0                                                         ; wird ausgefuehrt: AC := Ausgabebefehl "030 <Ausgabeadresse>" des Buchstabens
+0200: 01 0231 240              240    aus                                                       
+0201: 00 4500 030              030    04500                                                     ; 4500 oder K2 oder LSL2 oder SW1 Output
+      00 1170 030              dtm    \1. Buchstabe ist:  \                                     
+      00 0010 030    ;    
+      00 0730 030    ;    
+      00 0320 030    ;    
+      00 0570 030    ;    
+      00 0620 030    ;    
+      00 1170 030    ;    
+      00 1440 030    ;    
+      00 0430 030    ;    
+      00 0700 030    ;    
+      00 1420 030    ;    
+      00 1630 030    ;    
+      00 0610 030    ;    
+      00 0620 030    ;    
+      00 0450 030    ;    
+      00 0320 030    ;    
+      00 0510 030    ;    
+      00 1420 030    ;    
+      00 1630 030    ;    
+      00 0150 030    ;    
+      00 0320 030    ;    
+      00 0320 030    ;    
+      00 0570 030              dz     $ingb                                                     ; Grossbuchstabe
+0231: 0              aus:      dw     0                                                         ; wird zum Ausgabebefehl des 1. Buchstabens
+      00 2720 030              dz     $wrzl                                                     ; Zeilenschaltung
+0233: 00 4700 030              030    04700                                                     ; 4700 oder K0 oder SW1 Input oder KON Input
+0234: 01 0537 211    lnam:     211    namen                                                     ; AC := erwarteter Buchstabe (Eingabeadresse << 9); 0 = Namensende (Befehl wird weitergeschaltet)
+0235: 01 0532 240              240    erw                                                       
+0236: 01 0530 320              320    null                                                      ; Vergleich mit 0 (markierter Einzelbefehl, Vgl 3 bei Gleichheit)
+0237: 01 0426 170              170    gewonnen                                                  ; Vgl 3: Namensende erreicht, alle Buchstaben erraten
+0240: 01 0234 211              211    lnam                                                      
+0241: 01 0527 210              210    eins                                                      
+0242: 01 0234 240              240    lnam                                                      ; Zeiger auf den uebernaechsten Buchstaben
+0243: 01 0531 211              211    minus1                                                    
+0244: 01 0533 240              240    vers                                                      ; vers := -1: 1. Versuch
+0245: 01 1000 011    lesen:    011    ztab                                                      ; Eingabe-Halt mit Loeschen: AC := ztab + Eingabeadresse (Sprung-Zeichen springen)
+0246: 01 0532 320              320    erw                                                       ; getippten Buchstaben mit dem erwarteten vergleichen
+0247: 01 0405 170              170    richtig                                                   ; Vgl 3: gleich
+0250: 01 0533 211    falsch:   211    vers                                                      ; Fehlversuch (auch Sprungziel der Sonderzeichen in ztab)
+0251: 01 0340 040              040    nochmal                                                   ; vers < 0: das war der 1. Versuch
+0252: 00 4500 030              030    04500                                                     ; 4500 oder K2 oder LSL2 oder SW1 Output
+      00 0320 030              dtm    \  Du musst deine Fantasie viel mehr schulen.\            
+      00 0320 030    ;    
+      00 0570 030    ;    
+      00 0640 030    ;    
+      00 1170 030    ;    
+      00 1440 030    ;    
+      00 0320 030    ;    
+      00 1240 030    ;    
+      00 1440 030    ;    
+      00 1420 030    ;    
+      00 1420 030    ;    
+      00 1630 030    ;    
+      00 0320 030    ;    
+      00 0640 030    ;    
+      00 0450 030    ;    
+      00 0510 030    ;    
+      00 1050 030    ;    
+      00 0450 030    ;    
+      00 0320 030    ;    
+      00 0570 030    ;    
+      00 0460 030    ;    
+      00 1170 030    ;    
+      00 0610 030    ;    
+      00 1050 030    ;    
+      00 1630 030    ;    
+      00 0610 030    ;    
+      00 1420 030    ;    
+      00 0510 030    ;    
+      00 0450 030    ;    
+      00 0320 030    ;    
+      00 1650 030    ;    
+      00 0510 030    ;    
+      00 0450 030    ;    
+      00 1030 030    ;    
+      00 0320 030    ;    
+      00 1240 030    ;    
+      00 0450 030    ;    
+      00 0700 030    ;    
+      00 1110 030    ;    
+      00 0320 030    ;    
+      00 1420 030    ;    
+      00 0430 030    ;    
+      00 0700 030    ;    
+      00 1440 030    ;    
+      00 1030 030    ;    
+      00 0450 030    ;    
+      00 1050 030    ;    
+      00 0730 030    ;    
+      00 2720 030              dz     $wrzl                                                     ; Zeilenende
+      00 2720 030              dz     $wrzl                                                     ; Leerzeile 1
+      00 2720 030              dz     $wrzl                                                     ; Leerzeile 2
+      00 2720 030              dz     $wrzl                                                     ; Leerzeile 3
+0337: 01 0000 000              000    anfang                                                    ; von vorn
+0340: 01 0530 211    nochmal:  211    null                                                      
+0341: 01 0533 240              240    vers                                                      ; vers := 0: 2. Versuch
+0342: 00 4500 030              030    04500                                                     ; 4500 oder K2 oder LSL2 oder SW1 Output
+      00 0320 030              dtm    \  Falsch, noch ein Versuch.\                             
+      00 0320 030    ;    
+      00 0570 030    ;    
+      00 0460 030    ;    
+      00 1170 030    ;    
+      00 0610 030    ;    
+      00 1030 030    ;    
+      00 1420 030    ;    
+      00 0430 030    ;    
+      00 0700 030    ;    
+      00 1530 030    ;    
+      00 0320 030    ;    
+      00 1050 030    ;    
+      00 1060 030    ;    
+      00 0430 030    ;    
+      00 0700 030    ;    
+      00 0320 030    ;    
+      00 0450 030    ;    
+      00 0510 030    ;    
+      00 1050 030    ;    
+      00 0320 030    ;    
+      00 0570 030    ;    
+      00 1650 030    ;    
+      00 1170 030    ;    
+      00 0450 030    ;    
+      00 1110 030    ;    
+      00 1420 030    ;    
+      00 1440 030    ;    
+      00 0430 030    ;    
+      00 0700 030    ;    
+      00 0730 030    ;    
+      00 2720 030              dz     $wrzl                                                     ; Zeilenschaltung
+0403: 00 4700 030              030    04700                                                     ; 4700 oder K0 oder SW1 Input oder KON Input
+0404: 01 0245 000              000    lesen                                                     
+0405: 00 4500 030    richtig:  030    04500                                                     ; 4500 oder K2 oder LSL2 oder SW1 Output
+      00 0320 030              dtm    \  Richtig!\                                              
+      00 0320 030    ;    
+      00 0570 030    ;    
+      00 1110 030    ;    
+      00 1170 030    ;    
+      00 0510 030    ;    
+      00 0430 030    ;    
+      00 0700 030    ;    
+      00 1630 030    ;    
+      00 0510 030    ;    
+      00 0670 030    ;    
+      00 0570 030    ;    
+      00 0730 030    ;    
+      00 2720 030              dz     $wrzl                                                     ; Zeilenschaltung
+0424: 00 4700 030              030    04700                                                     ; 4700 oder K0 oder SW1 Input oder KON Input
+0425: 01 0234 000              000    lnam                                                      
+0426: 00 4500 030    gewonnen: 030    04500                                                     ; 4500 oder K2 oder LSL2 oder SW1 Output
+      00 0320 030              dtm    \  Toll, du bist fantasiebegabt.\                         
+      00 0320 030    ;    
+      00 1630 030    ;    
+      00 1170 030    ;    
+      00 1060 030    ;    
+      00 1030 030    ;    
+      00 1030 030    ;    
+      00 1530 030    ;    
+      00 0320 030    ;    
+      00 0640 030    ;    
+      00 1440 030    ;    
+      00 0320 030    ;    
+      00 0620 030    ;    
+      00 0510 030    ;    
+      00 1420 030    ;    
+      00 1630 030    ;    
+      00 0320 030    ;    
+      00 0460 030    ;    
+      00 0610 030    ;    
+      00 1050 030    ;    
+      00 1630 030    ;    
+      00 0610 030    ;    
+      00 1420 030    ;    
+      00 0510 030    ;    
+      00 0450 030    ;    
+      00 0620 030    ;    
+      00 0450 030    ;    
+      00 0670 030    ;    
+      00 0610 030    ;    
+      00 0620 030    ;    
+      00 1630 030    ;    
+      00 0730 030    ;    
+      00 2720 030              dz     $wrzl                                                     ; Zeilenende
+      00 2720 030              dz     $wrzl                                                     ; Leerzeile 1
+      00 2720 030              dz     $wrzl                                                     ; Leerzeile 2
+      00 2720 030              dz     $wrzl                                                     ; Leerzeile 3
+0473: 01 0000 000              000    anfang                                                    ; von vorn
+0474: 00 4500 030    ende:     030    04500                                                     ; 4500 oder K2 oder LSL2 oder SW1 Output
+      00 0320 030              dtm    \  Programm beendet.\                                     
+      00 0320 030    ;    
+      00 0570 030    ;    
+      00 1270 030    ;    
+      00 1170 030    ;    
+      00 1110 030    ;    
+      00 1060 030    ;    
+      00 0670 030    ;    
+      00 1110 030    ;    
+      00 0610 030    ;    
+      00 1240 030    ;    
+      00 1240 030    ;    
+      00 0320 030    ;    
+      00 0620 030    ;    
+      00 0450 030    ;    
+      00 0450 030    ;    
+      00 1050 030    ;    
+      00 0640 030    ;    
+      00 0450 030    ;    
+      00 1630 030    ;    
+      00 0730 030    ;    
+      00 2720 030              dz     $wrzl                                                     
+0523: 01 0000 020              020    0                                                         ; Stopp
+0524: 01 0535 211    wrap:     211    zanf                                                      ; Endmarke der Zufallsliste: Zeiger wieder auf den Anfang ...
+0525: 01 0163 240              240    lzuf                                                      
+0526: 01 0163 000              000    lzuf                                                      ; ... und den Eintrag erneut holen
+0527: 00 00000001000 eins:     dw     01000                                                     ; 1 in den Adressstellen (Adresse << 9)
+0530: 0              null:     dw     0                                                         
+0531: 00 77777777777 minus1:   dw     -1                                                        
+0532: 0              erw:      dw     0                                                         ; erwarteter Buchstabe
+0533: 0              vers:     dw     0                                                         ; -1 = 1. Versuch, 0 = 2. Versuch
+0534: 01 0537 211    nbasis:   211    namen                                                     ; Vorlage: Befehl auf den 1. Buchstaben des 1. Namens
+0535: 01 0607 211    zanf:     211    zufall                                                    ; Vorlage: Anfangswert des Zeigers lzuf
+0536: 01 0650 211    abef:     211    atab                                                      ; Vorlage: Befehl auf den Anfang der Ausgabetabelle atab
+0537: 00 00000044000 namen:    dw     044*01000                                                 ; Name 0, Buchstabe 1: m  (Eingabeadresse 044)
+0540: 00 00000031000           dw     031*01000                                                 ; Name 0, Buchstabe 2: i  (Eingabeadresse 031)
+0541: 00 00000023000           dw     023*01000                                                 ; Name 0, Buchstabe 3: c  (Eingabeadresse 023)
+0542: 00 00000030000           dw     030*01000                                                 ; Name 0, Buchstabe 4: h  (Eingabeadresse 030)
+0543: 00 00000021000           dw     021*01000                                                 ; Name 0, Buchstabe 5: a  (Eingabeadresse 021)
+0544: 00 00000025000           dw     025*01000                                                 ; Name 0, Buchstabe 6: e  (Eingabeadresse 025)
+0545: 00 00000043000           dw     043*01000                                                 ; Name 0, Buchstabe 7: l  (Eingabeadresse 043)
+0546: 0                        dw     0                                                         ; Name 0 (Michael): Endwort
+0547: 00 00000022000           dw     022*01000                                                 ; Name 1, Buchstabe 1: b  (Eingabeadresse 022)
+0550: 00 00000021000           dw     021*01000                                                 ; Name 1, Buchstabe 2: a  (Eingabeadresse 021)
+0551: 00 00000051000           dw     051*01000                                                 ; Name 1, Buchstabe 3: r  (Eingabeadresse 051)
+0552: 00 00000022000           dw     022*01000                                                 ; Name 1, Buchstabe 4: b  (Eingabeadresse 022)
+0553: 00 00000021000           dw     021*01000                                                 ; Name 1, Buchstabe 5: a  (Eingabeadresse 021)
+0554: 00 00000051000           dw     051*01000                                                 ; Name 1, Buchstabe 6: r  (Eingabeadresse 051)
+0555: 00 00000021000           dw     021*01000                                                 ; Name 1, Buchstabe 7: a  (Eingabeadresse 021)
+0556: 0                        dw     0                                                         ; Name 1 (Barbara): Endwort
+0557: 00 00000062000           dw     062*01000                                                 ; Name 2, Buchstabe 1: s  (Eingabeadresse 062)
+0560: 00 00000064000           dw     064*01000                                                 ; Name 2, Buchstabe 2: u  (Eingabeadresse 064)
+0561: 00 00000062000           dw     062*01000                                                 ; Name 2, Buchstabe 3: s  (Eingabeadresse 062)
+0562: 00 00000021000           dw     021*01000                                                 ; Name 2, Buchstabe 4: a  (Eingabeadresse 021)
+0563: 00 00000045000           dw     045*01000                                                 ; Name 2, Buchstabe 5: n  (Eingabeadresse 045)
+0564: 00 00000045000           dw     045*01000                                                 ; Name 2, Buchstabe 6: n  (Eingabeadresse 045)
+0565: 00 00000025000           dw     025*01000                                                 ; Name 2, Buchstabe 7: e  (Eingabeadresse 025)
+0566: 0                        dw     0                                                         ; Name 2 (Susanne): Endwort
+0567: 00 00000021000           dw     021*01000                                                 ; Name 3, Buchstabe 1: a  (Eingabeadresse 021)
+0570: 00 00000045000           dw     045*01000                                                 ; Name 3, Buchstabe 2: n  (Eingabeadresse 045)
+0571: 00 00000024000           dw     024*01000                                                 ; Name 3, Buchstabe 3: d  (Eingabeadresse 024)
+0572: 00 00000051000           dw     051*01000                                                 ; Name 3, Buchstabe 4: r  (Eingabeadresse 051)
+0573: 00 00000025000           dw     025*01000                                                 ; Name 3, Buchstabe 5: e  (Eingabeadresse 025)
+0574: 00 00000021000           dw     021*01000                                                 ; Name 3, Buchstabe 6: a  (Eingabeadresse 021)
+0575: 00 00000062000           dw     062*01000                                                 ; Name 3, Buchstabe 7: s  (Eingabeadresse 062)
+0576: 0                        dw     0                                                         ; Name 3 (Andreas): Endwort
+0577: 00 00000023000           dw     023*01000                                                 ; Name 4, Buchstabe 1: c  (Eingabeadresse 023)
+0600: 00 00000043000           dw     043*01000                                                 ; Name 4, Buchstabe 2: l  (Eingabeadresse 043)
+0601: 00 00000021000           dw     021*01000                                                 ; Name 4, Buchstabe 3: a  (Eingabeadresse 021)
+0602: 00 00000064000           dw     064*01000                                                 ; Name 4, Buchstabe 4: u  (Eingabeadresse 064)
+0603: 00 00000024000           dw     024*01000                                                 ; Name 4, Buchstabe 5: d  (Eingabeadresse 024)
+0604: 00 00000031000           dw     031*01000                                                 ; Name 4, Buchstabe 6: i  (Eingabeadresse 031)
+0605: 00 00000021000           dw     021*01000                                                 ; Name 4, Buchstabe 7: a  (Eingabeadresse 021)
+0606: 0                        dw     0                                                         ; Name 4 (Claudia): Endwort
+0607: 00 00000020000 zufall:   dw     2*010000                                                  ;  0: Name 2 (Susanne)
+0610: 0                        dw     0*010000                                                  ;  1: Name 0 (Michael)
+0611: 00 00000010000           dw     1*010000                                                  ;  2: Name 1 (Barbara)
+0612: 0                        dw     0*010000                                                  ;  3: Name 0 (Rudolph)
+0613: 00 00000010000           dw     1*010000                                                  ;  4: Name 1 (Herbert)
+0614: 00 00000030000           dw     3*010000                                                  ;  5: Name 3 (Andreas)
+0615: 00 00000010000           dw     1*010000                                                  ;  6: Name 1 (Barbara)
+0616: 0                        dw     0*010000                                                  ;  7: Name 0 (Michael)
+0617: 00 00000020000           dw     2*010000                                                  ;  8: Name 2 (Susanne)
+0620: 00 00000040000           dw     4*010000                                                  ;  9: Name 4 (Claudia)
+0621: 0                        dw     0*010000                                                  ; 10: Name 0 (Michael)
+0622: 00 00000020000           dw     2*010000                                                  ; 11: Name 2 (Susanne)
+0623: 00 00000040000           dw     4*010000                                                  ; 12: Name 4 (Claudia)
+0624: 00 00000030000           dw     3*010000                                                  ; 13: Name 3 (Andreas)
+0625: 00 00000040000           dw     4*010000                                                  ; 14: Name 4 (Barbara)
+0626: 00 00000030000           dw     3*010000                                                  ; 15: Name 3 (Marlies)
+0627: 00 00000040000           dw     4*010000                                                  ; 16: Name 4 (Claudia)
+0630: 0                        dw     0*010000                                                  ; 17: Name 0 (Michael)
+0631: 00 00000040000           dw     4*010000                                                  ; 18: Name 4 (Claudia)
+0632: 00 00000020000           dw     2*010000                                                  ; 19: Name 2 (Susanne)
+0633: 00 00000010000           dw     1*010000                                                  ; 20: Name 1 (Barbara)
+0634: 00 00000030000           dw     3*010000                                                  ; 21: Name 3 (Andreas)
+0635: 00 00000040000           dw     4*010000                                                  ; 22: Name 4 (Claudia)
+0636: 00 00000020000           dw     2*010000                                                  ; 23: Name 2 (Susanne)
+0637: 00 00000030000           dw     3*010000                                                  ; 24: Name 3 (Andreas)
+0640: 00 00000010000           dw     1*010000                                                  ; 25: Name 1 (Barbara)
+0641: 00 00000040000           dw     4*010000                                                  ; 26: Name 4 (Claudia)
+0642: 0                        dw     0*010000                                                  ; 27: Name 0 (Michael)
+0643: 00 00000030000           dw     3*010000                                                  ; 28: Name 3 (Andreas)
+0644: 00 00000020000           dw     2*010000                                                  ; 29: Name 2 (Susanne)
+0645: 00 00000010000           dw     1*010000                                                  ; 30: Name 1 (Barbara)
+0646: 0                        dw     0*010000                                                  ; 31: Name 0 (Michael)
+0647: 00 77777777777           dw     -1                                                        ; Endmarke
+0650: 0              atab:     dw     0                                                         ; 00
+0651: 0                        dw     0                                                         ; 01
+0652: 0                        dw     0                                                         ; 02
+0653: 0                        dw     0                                                         ; 03
+0654: 0                        dw     0                                                         ; 04
+0655: 0                        dw     0                                                         ; 05
+0656: 0                        dw     0                                                         ; 06
+0657: 0                        dw     0                                                         ; 07
+0660: 0                        dw     0                                                         ; 10
+0661: 0                        dw     0                                                         ; 11
+0662: 0                        dw     0                                                         ; 12
+0663: 0                        dw     0                                                         ; 13
+0664: 0                        dw     0                                                         ; 14
+0665: 0                        dw     0                                                         ; 15
+0666: 0                        dw     0                                                         ; 16
+0667: 0                        dw     0                                                         ; 17
+0670: 0                        dw     0                                                         ; 20
+0671: 00 00000610030           dw     0610030                                                   ; 21: a
+0672: 00 00000620030           dw     0620030                                                   ; 22: b
+0673: 00 00000430030           dw     0430030                                                   ; 23: c
+0674: 00 00000640030           dw     0640030                                                   ; 24: d
+0675: 00 00000450030           dw     0450030                                                   ; 25: e
+0676: 00 00000460030           dw     0460030                                                   ; 26: f
+0677: 00 00000670030           dw     0670030                                                   ; 27: g
+0700: 00 00000700030           dw     0700030                                                   ; 30: h
+0701: 00 00000510030           dw     0510030                                                   ; 31: i
+0702: 0                        dw     0                                                         ; 32
+0703: 0                        dw     0                                                         ; 33
+0704: 0                        dw     0                                                         ; 34
+0705: 0                        dw     0                                                         ; 35
+0706: 0                        dw     0                                                         ; 36
+0707: 0                        dw     0                                                         ; 37
+0710: 0                        dw     0                                                         ; 40
+0711: 00 00001210030           dw     01210030                                                  ; 41: j
+0712: 00 00001220030           dw     01220030                                                  ; 42: k
+0713: 00 00001030030           dw     01030030                                                  ; 43: l
+0714: 00 00001240030           dw     01240030                                                  ; 44: m
+0715: 00 00001050030           dw     01050030                                                  ; 45: n
+0716: 00 00001060030           dw     01060030                                                  ; 46: o
+0717: 00 00001270030           dw     01270030                                                  ; 47: p
+0720: 00 00001300030           dw     01300030                                                  ; 50: q
+0721: 00 00001110030           dw     01110030                                                  ; 51: r
+0722: 0                        dw     0                                                         ; 52
+0723: 0                        dw     0                                                         ; 53
+0724: 0                        dw     0                                                         ; 54
+0725: 0                        dw     0                                                         ; 55
+0726: 0                        dw     0                                                         ; 56
+0727: 0                        dw     0                                                         ; 57
+0730: 0                        dw     0                                                         ; 60
+0731: 0                        dw     0                                                         ; 61
+0732: 00 00001420030           dw     01420030                                                  ; 62: s
+0733: 00 00001630030           dw     01630030                                                  ; 63: t
+0734: 00 00001440030           dw     01440030                                                  ; 64: u
+0735: 00 00001650030           dw     01650030                                                  ; 65: v
+0736: 00 00001660030           dw     01660030                                                  ; 66: w
+0737: 00 00001470030           dw     01470030                                                  ; 67: x
+0740: 00 00001500030           dw     01500030                                                  ; 70: y
+0741: 00 00001710030           dw     01710030                                                  ; 71: z
+0742: 0                        dw     0                                                         ; 72
+0743: 0                        dw     0                                                         ; 73
+0744: 0                        dw     0                                                         ; 74
+0745: 0                        dw     0                                                         ; 75
+0746: 0                        dw     0                                                         ; 76
+0747: 0                        dw     0                                                         ; 77
+      20 0000 1000             equ100 01000                                                     
+1000: 0              ztab:     dw     0                                                         ; 00: kein Buchstabe (Fehlversuch)
+1001: 0                        dw     0                                                         ; 01: kein Buchstabe (Fehlversuch)
+1002: 0                        dw     0                                                         ; 02: kein Buchstabe (Fehlversuch)
+1003: 0                        dw     0                                                         ; 03: kein Buchstabe (Fehlversuch)
+1004: 0                        dw     0                                                         ; 04: kein Buchstabe (Fehlversuch)
+1005: 0                        dw     0                                                         ; 05: kein Buchstabe (Fehlversuch)
+1006: 0                        dw     0                                                         ; 06: kein Buchstabe (Fehlversuch)
+1007: 0                        dw     0                                                         ; 07: kein Buchstabe (Fehlversuch)
+1010: 0                        dw     0                                                         ; 10: kein Buchstabe (Fehlversuch)
+1011: 0                        dw     0                                                         ; 11: kein Buchstabe (Fehlversuch)
+1012: 01 0250 000              000    falsch                                                    ; 12: Leertaste / ZWR: zaehlt als Fehlversuch
+1013: 0                        dw     0                                                         ; 13: kein Buchstabe (Fehlversuch)
+1014: 0                        dw     0                                                         ; 14: kein Buchstabe (Fehlversuch)
+1015: 01 0250 000              000    falsch                                                    ; 15: : / (          : zaehlt als Fehlversuch
+1016: 01 0250 000              000    falsch                                                    ; 16: Irrung Satz: zaehlt als Fehlversuch
+1017: 0                        dw     0                                                         ; 17: kein Buchstabe (Fehlversuch)
+1020: 0                        dw     0                                                         ; 20: kein Buchstabe (Fehlversuch)
+1021: 00 00000021000           dw     021*01000                                                 ; 21: a
+1022: 00 00000022000           dw     022*01000                                                 ; 22: b
+1023: 00 00000023000           dw     023*01000                                                 ; 23: c
+1024: 00 00000024000           dw     024*01000                                                 ; 24: d
+1025: 00 00000025000           dw     025*01000                                                 ; 25: e
+1026: 00 00000026000           dw     026*01000                                                 ; 26: f
+1027: 00 00000027000           dw     027*01000                                                 ; 27: g
+1030: 00 00000030000           dw     030*01000                                                 ; 30: h
+1031: 00 00000031000           dw     031*01000                                                 ; 31: i
+1032: 01 0250 000              000    falsch                                                    ; 32: SatzMarke / WRZL: zaehlt als Fehlversuch
+1033: 01 0474 000              000    ende                                                      ; 33: . / !          : Punkt beendet das Programm
+1034: 0                        dw     0                                                         ; 34: kein Buchstabe (Fehlversuch)
+1035: 0                        dw     0                                                         ; 35: kein Buchstabe (Fehlversuch)
+1036: 0                        dw     0                                                         ; 36: kein Buchstabe (Fehlversuch)
+1037: 01 0245 000              000    lesen                                                     ; 37: Um. GB: ueberlesen, weiter warten
+1040: 01 0250 000              000    falsch                                                    ; 40: - / Dreieck: zaehlt als Fehlversuch
+1041: 00 00000041000           dw     041*01000                                                 ; 41: j
+1042: 00 00000042000           dw     042*01000                                                 ; 42: k
+1043: 00 00000043000           dw     043*01000                                                 ; 43: l
+1044: 00 00000044000           dw     044*01000                                                 ; 44: m
+1045: 00 00000045000           dw     045*01000                                                 ; 45: n
+1046: 00 00000046000           dw     046*01000                                                 ; 46: o
+1047: 00 00000047000           dw     047*01000                                                 ; 47: p
+1050: 00 00000050000           dw     050*01000                                                 ; 50: q
+1051: 00 00000051000           dw     051*01000                                                 ; 51: r
+1052: 0                        dw     0                                                         ; 52: kein Buchstabe (Fehlversuch)
+1053: 0                        dw     0                                                         ; 53: kein Buchstabe (Fehlversuch)
+1054: 0                        dw     0                                                         ; 54: kein Buchstabe (Fehlversuch)
+1055: 0                        dw     0                                                         ; 55: kein Buchstabe (Fehlversuch)
+1056: 0                        dw     0                                                         ; 56: kein Buchstabe (Fehlversuch)
+1057: 01 0245 000              000    lesen                                                     ; 57: Um. KB: ueberlesen, weiter warten
+1060: 01 0250 000              000    falsch                                                    ; 60: ` / ;          : zaehlt als Fehlversuch
+1061: 0                        dw     0                                                         ; 61: kein Buchstabe (Fehlversuch)
+1062: 00 00000062000           dw     062*01000                                                 ; 62: s
+1063: 00 00000063000           dw     063*01000                                                 ; 63: t
+1064: 00 00000064000           dw     064*01000                                                 ; 64: u
+1065: 00 00000065000           dw     065*01000                                                 ; 65: v
+1066: 00 00000066000           dw     066*01000                                                 ; 66: w
+1067: 00 00000067000           dw     067*01000                                                 ; 67: x
+1070: 00 00000070000           dw     070*01000                                                 ; 70: y
+1071: 00 00000071000           dw     071*01000                                                 ; 71: z
+1072: 01 0250 000              000    falsch                                                    ; 72: BM (ZV hat dieselbe Adresse, aber keine Sprung-Umstellung): Fehlversuch
+1073: 01 0250 000              000    falsch                                                    ; 73: , / ?          : zaehlt als Fehlversuch
+1074: 0                        dw     0                                                         ; 74: kein Buchstabe (Fehlversuch)
+1075: 01 0250 000              000    falsch                                                    ; 75: Tabulator: zaehlt als Fehlversuch
+1076: 0                        dw     0                                                         ; 76: kein Buchstabe (Fehlversuch)
+1077: 0                        dw     0                                                         ; 77: kein Buchstabe (Fehlversuch)

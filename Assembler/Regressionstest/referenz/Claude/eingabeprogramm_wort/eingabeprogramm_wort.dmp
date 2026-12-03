@@ -1,0 +1,26 @@
+0000: 00 4600 030                 030   04600        ; 4600 oder K1 oder LSL1 oder LSS1
+0001: 01 3052 000                 .JMP  zwr          ; Zelle 0001: Sprung nach 3052, dort AC löschen und weiter nach 3000
+      20 0000 3000                equ   03000        
+3000: 01 3040 010    eing:        010   ztab         ; 3000: ein Zeichen lesen (Tabellenzelle ztab ODER Zeichencode), zum AC addieren, keine Verschiebung
+3001: 01 3002 006                 006   schieb2      ; 3001: zyklische Linksverschiebung 1 von 3
+3002: 01 3003 006    schieb2:     006   schieb3      ; 3002: zyklische Linksverschiebung 2 von 3
+3003: 01 3000 006    schieb3:     006   eing         ; 3003: zyklische Linksverschiebung 3 von 3, zurück zum Lesen des nächsten Zeichens
+3004: 01 7636 240    fortsetzung: 240   wort_erg     ; 3004: eingegebenes Wort nach wort_erg (7636) speichern, Operand zeitoptimal
+3005: 01 0001 164                 .NOP  0001         ; 3005: Diagnoseausgabe (nur im Test)
+3006: 01 0000 020                 .STOP 0            ; 3006: unbedingter Stopp
+      20 0000 7600                equ   07600        ; Arbeitsspur 7600 bis 7637 (spa ersetzt nur die rechten zwei Oktalziffern)
+      20 0000 7636   wort_erg:    spa   07636        ; Sektor des Operanden = (Adresse von fortsetzung + 032) mod 040 = 036, Zähler jetzt 7636
+7636: 20 7637                     db    1            ; 7636: Ergebnis, 11 Oktalziffern (wird beschrieben, kein Anfangswert nötig)
+      20 0000 3040                equ   03040        
+3040: 0              ztab:        dw    00           ; 3040: Ziffer 0
+3041: 00 10000000000              dw    010000000000 ; 3041: Ziffer 1
+3042: 00 20000000000              dw    020000000000 ; 3042: Ziffer 2
+3043: 00 30000000000              dw    030000000000 ; 3043: Ziffer 3
+3044: 00 40000000000              dw    040000000000 ; 3044: Ziffer 4
+3045: 00 50000000000              dw    050000000000 ; 3045: Ziffer 5
+3046: 00 60000000000              dw    060000000000 ; 3046: Ziffer 6
+3047: 00 70000000000              dw    070000000000 ; 3047: Ziffer 7
+      20 0000 3052                equ   03052        
+3052: 01 3000 001    zwr:         001   eing         ; 3052: AC löschen, Sprung zum Programmanfang 3000
+      20 0000 3073                equ   03073        
+3073: 01 3004 000                 000   fortsetzung  ; 3073: Sprung nach 3004 (die Ziffern stehen schon richtig, keine Rückschiebung nötig)

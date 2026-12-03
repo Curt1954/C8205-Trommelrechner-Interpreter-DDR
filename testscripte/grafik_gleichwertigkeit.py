@@ -12,6 +12,10 @@ Verglichen werden: Register und Flags, Trommelinhalt (Datei, Byte fuer Byte), Sc
 Pruefungen der Testdatei. Ausgenommen sind die Zeiten (GRAFIK_Beschreibung §1 (alt: Dok. 00 Abschnitt 3.6)).
 Jeder Lauf geschieht in einem eigenen Arbeitsordner mit eigener Kopie der Trommeldatei (die gemeinsame trommel.txt bleibt unberuehrt).
 
+ABWEICHUNG GEWOLLT (TEST ohne Geraet): TEST endet mit 'STUB bei Knoten ...' oder 'Geraet nicht nutzbar ...' (nicht ordnungsgemaess, ok=False),
+GRAFIK dagegen regulaer (ok=True); zaehlt nicht als Fehler. Betrifft 10 Tests (K0-Ausgabe ohne Geraet, Pult-Tastatur-Eingabe), Stand 18.11.2026.
+Stand 18.11.2026: Ausgangstrommel ist die feste Datei testscripte/gleichwertigkeit_trommel.txt (nicht Trommel/trommel.txt); #TROMMEL=MP/KEEP/LEER wirken in
+beiden Betriebsarten gleich; AUSGENOMMEN (Tests ohne regulaeres Ende) und ZEIT_MINDEST_JE_TEST (lange Tests) stehen im Kopf der Datei.
 Aufruf:  python3 testscripte/grafik_gleichwertigkeit.py [--alle | TEST ...] [--zeit SEK] [--bericht DATEI] [--neue-geraete]
 """
 import argparse
@@ -120,6 +124,10 @@ def kind(art, testname, arbeitsverz, ausgabe):
         # Ausgangszustand der Trommel wie lauf(): #TROMMEL=LEER, danach die Zeilen der Testdatei (direkt in die Datei, vor dem Einschalten)
         if t.trommel_vor == 'LEER':
             I.schreibe_leere_trommeldatei(trommel_pfad)
+        elif t.trommel_vor == 'KEP' or t.trommel_vor in I.TROMMEL_VORLAGEN:      # z.B. #TROMMEL=MP (Minimalprogramm) oder KEP (Leertrommel mit KEP in Spur 0): wie I.lauf die Vorlage auflegen (vorher nur LEER)
+            ab = I.kep_trommelabbild() if t.trommel_vor == 'KEP' else I.lies_trommelabbild(I.trommelvorlage_pfad(t.trommel_vor))
+            with open(trommel_pfad, 'w', encoding='utf-8', newline='') as fh:
+                fh.write(''.join(f'{x:04o}: {ab.get(x, 0):011o}\n' for x in range(4096)))
         mem = {}
         with open(trommel_pfad, encoding='utf-8', newline='') as fh:
             for z in fh:
@@ -252,7 +260,10 @@ def starte_kind(art, testname, zeit):
     try:
         shutil.copytree(os.path.join(PROJEKT, 'Test-virtuelleGeraete'), os.path.join(arbeit, 'Test-virtuelleGeraete'))
         os.symlink(os.path.join(PROJEKT, 'Tests'), os.path.join(arbeit, 'Tests'))
-        shutil.copyfile(os.path.join(PROJEKT, 'Trommel', 'trommel.txt'), os.path.join(arbeit, 'trommel.txt'))
+        # Ausgangstrommel immer die feste Datei testscripte/gleichwertigkeit_trommel.txt (Stand der Trommel im Zip 0.98.4-051), nicht Trommel/trommel.txt:
+        # Tests mit #TROMMEL=KEEP oder ohne Marke haengen vom Rest eines frueheren Laufs ab (Falle 2; compute_all_tests.sh hinterlaesst eine leere Trommel,
+        # mit Start bei 0000 laeuft GRAFIK dann ohne Ende). TEST und GRAFIK starten so gleich und unabhaengig vom Zustand von Trommel/trommel.txt.
+        shutil.copyfile(os.path.join(HIER, 'gleichwertigkeit_trommel.txt'), os.path.join(arbeit, 'trommel.txt'))
         out = os.path.join(arbeit, 'ergebnis.json')
         print(f'  ... starte {art:6s} {testname}', file=sys.stderr, flush=True)
         # Ausgabe in Dateien statt Pipes und eigene Prozessgruppe: bei Zeitueberschreitung wird die ganze Gruppe beendet; ein Enkelprozess,
@@ -294,6 +305,11 @@ def vergleiche(a, b):
             return 'ZEIT', [f'{x["art"]}: Zeitueberschreitung {x["zeitueberschreitung"]} s']
     if str(b.get('grund') or '').startswith('LESER-WARTET'):
         return 'ABWEICHUNG GEWOLLT (Leser wartet am Bandende)', [f'TEST: ok={a.get("ok")} grund={a.get("grund")!r:.150}']
+    ga = str(a.get('grund') or '')
+    if a.get('ok') is False and b.get('ok') is True and (ga.startswith('STUB bei Knoten') or ga.startswith('Geraet nicht nutzbar')):
+        # TEST kann das Geraet nicht bedienen (K0-Ausgabe ohne Schreibwerk, Pult-Tastatur-Eingabe): der Test endet dort nicht ordnungsgemaess,
+        # ein Vergleich der Register ist sinnlos. GRAFIK hat die Geraete und fuehrt den Test regulaer aus (Entscheidung 18.11.2026).
+        return 'ABWEICHUNG GEWOLLT (TEST ohne Geraet)', [f'TEST: ok=False grund={ga!r:.150}']
     diffs = []
     for k in ('ok', 'regs', 'trommel_sha', 'sw', 'stanzer', 'pruefung'):
         if a.get(k) != b.get(k):
@@ -305,7 +321,24 @@ def vergleiche(a, b):
     return ('GLEICH' if not diffs else 'UNGLEICH'), diffs
 
 
-def lauf_test(name, zeit, art_b='grafik'):
+# Tests, die in GRAFIK regulaer enden, aber lange dauern (GRAFIK rechnet mit der Zeit der Maschine, nicht des Rechners): eigene Mindest-Zeitgrenze
+# in Sekunden; die Grenze je Lauf ist dann max(--zeit, Wert). gk_math_op: 101 s allein gemessen (18.11.2026), mit zwei parallelen Laeufen mehr.
+ZEIT_MINDEST_JE_TEST = {'gk_math_op.test': 300.0}
+
+
+# Vom Gesamtlauf (--alle) ausgenommen, weil sie nie regulaer enden: in GRAFIK waeren sie je Lauf bis zur Zeitgrenze blockiert (Entscheidung des Inhabers, 18.11.2026).
+# Mit ausdruecklicher Nennung des Tests auf der Kommandozeile laufen sie trotzdem. In TEST laufen sie weiter (Tests/).
+AUSGENOMMEN = {
+    'sinusfunktion_zeichnen.test': 'Endlosschleife (TEST: Knotenlimit)',
+    'knotenlimit_ausgabeschleife.txt': 'prueft das Knotenlimit selbst; Dauerausgabe',
+    'BIS-Anschlusstest.test': 'wartet am Geraet (TEST: Knotenlimit bei aktivem E/A-Befehl)',
+}
+
+
+def lauf_test(name, zeit, art_b='grafik', ausnehmen=False):
+    if ausnehmen and name in AUSGENOMMEN:
+        return name, 'UEBERSPRUNGEN', ['ausgenommen: ' + AUSGENOMMEN[name]], {}, {}
+    zeit = max(zeit, ZEIT_MINDEST_JE_TEST.get(name, 0.0))
     a = starte_kind('test', name, zeit)
     b = starte_kind(art_b, name, zeit)
     status, diffs = vergleiche(a, b)
@@ -333,7 +366,7 @@ def main():
     zeilen = []
     ex = concurrent.futures.ThreadPoolExecutor(max_workers=args.parallel)
     try:
-        for name, status, diffs, a, b in ex.map(lambda n: lauf_test(n, args.zeit, art_b), namen):
+        for name, status, diffs, a, b in ex.map(lambda n: lauf_test(n, args.zeit, art_b, ausnehmen=bool(args.alle or not args.tests)), namen):
             zaehler[status] = zaehler.get(status, 0) + 1
             z = f'{status:38s} {name}'
             print(z, flush=True)

@@ -1,0 +1,6 @@
+args --BAUSTEIN --ABSPR
+rc 0
+nicht-stderr --BAUSTEIN ohne --OHNE-ENDEKZ
+datei-da kep
+datei-weg obj
+escape-weg

@@ -1,0 +1,14 @@
+        000     haupt   ; Zelle 0000: Sprung zum Hauptprogramm
+        dw      2       ; 2   LEN(1+1): Zeichenzahl von Parameter 2 (de)
+        dw      3       ; 3   LEN(0+1): b fehlt, Zeichenzahl von Parameter 1 (abc)
+        dw      1       ; 1   LEN(1+2): Element 1 da, Zeichenzahl von Parameter 3 (f)
+        dw      2       ; 2   LEN(0+2): Element 2 fehlt, Zeichenzahl von Parameter 2 (de)
+        dw      12      ; 12  2 + 10 in CALC
+        dw      077     ; 077 erzeugt (Zweig wahr)
+        dw      05      ; 05 erzeugt (zweimal)
+        dw      05      ; 05 erzeugt (zweimal)
+        dw      07      ; 07 erzeugt (dreimal)
+        dw      07      ; 07 erzeugt (dreimal)
+        dw      07      ; 07 erzeugt (dreimal)
+haupt:  164     0001    ; Zelle 0014: Diagnoseausgabe (nur im Test)
+        020     0       ; Zelle 0015: Halt

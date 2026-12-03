@@ -1,5 +1,7 @@
-rc 16
-stderr equ40 erwartet den Operanden *
-stdout equ40 erwartet den Operanden *
-datei-da asm log sym
-datei-weg obj dmp test
+rc 0
+nicht-stderr Fehler
+dmp-da 20 0000 0200
+dmp-da 20 0000 0300
+dmp-da 20 0000 0310
+dmp-da 20 0000 0400
+datei-da obj

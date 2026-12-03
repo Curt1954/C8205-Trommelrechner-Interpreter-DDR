@@ -1,4 +1,4 @@
 rc 16
-stderr Operand '0.99999999999' ist ungültig (dwf: Zahlenbereich -1 bis 1-2^-32 überschritten)
+stderr Operand '0.99999999999' ist ungültig (dwf erwartet [-]Ziffern, eine ganze Zahl)
 datei-weg obj mqo test
 escape-weg

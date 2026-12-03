@@ -1,0 +1,12 @@
+# BIS-Anschlusstest_ablauf: die Kennzeichen K1 fuer Teil 2 des Ablauftests, je Zeile ein Zeichen: 3 4 5 6 7 8 9 + B D, dann / (Ende der Eingabe)
+3
+4
+5
+6
+7
+8
+9
++
+B
+D
+/

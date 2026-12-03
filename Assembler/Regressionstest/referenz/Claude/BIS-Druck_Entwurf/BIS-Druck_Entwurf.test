@@ -1,0 +1,79 @@
+Trommeldatei:
+#TROMMEL=LEER
+#BZ=1777
+--sw-ausgabe Test-virtuelleGeraete/SW-Ausgabe/BIS-Druck_Entwurf
+0053: 00007741240 # az_befdruck: 240 pr ; 0053: Rückkehrwort sichern
+0054: 00000313211 # 211 pat_b ; 0054: Muster 4, Blank, 3
+0055: 00000102000 # 000 ab ; 0055
+0100: 00007741240 # az_adr_druck: 240 pr ; 0100: Rückkehrwort sichern
+0101: 00000312211 # 211 pat_a ; 0101: Muster 4
+0102: 00007743240 # ab: 240 pm ; 0102: Muster merken
+0103: 00007640441 # 441 nullspur ; 0103: Nullspur := 0, AC := 0
+0104: 00007773211 # 211 R1 ; 0104: Wort
+0105: 00007644616 # 616 nz_12 ; 0105: Ziffern 5.. nach vorn
+0106: 00007742240 # pws: 240 pw ; 0106
+0107: 00000311211 # 211 c_jst ; 0107: ex1 := Sprung zur Schleife
+0110: 00007745240 # 240 ex1 ; 0110
+0111: 00007743211 # step: 211 pm ; 0111: Muster
+0112: 00000021330 # 330 k_end ; 0112: Ende?
+0113: 00000140170 # 170 done ; 0113
+0114: 00000132040 # 040 blank ; 0114: Bit 32 gesetzt: Blank
+0115: 00000116004 # 004 s1 ; 0115: Muster links schieben
+0116: 00007743240 # s1: 240 pm ; 0116
+0117: 00007742217 # 217 pw ; 0117: Wort 1 Bit zyklisch links
+0120: 00000121006 # 006 g2 ; 0120: 2. Bit
+0121: 00000122006 # g2: 006 g3 ; 0121: 3. Bit
+0122: 00007742240 # g3: 240 pw ; 0122: Wort gedreht zurück
+0123: 00000305200 # 200 c7 ; 0123: Ziffer d
+0124: 00000020330 # 330 k_null ; 0124: d = 0?
+0125: 00000136170 # 170 zf ; 0125
+0126: 00007644616 # 616 nz_12 ; 0126: d * 010000
+0127: 00000306210 # 210 c030 ; 0127: plus 030
+0130: 00007744240 # put: 240 ex ; 0130: Ausgabebefehl
+0131: 00007744000 # 000 ex ; 0131: ausführen, ex1 springt nach step
+0132: 00000133004 # blank: 004 b1 ; 0132: Muster links schieben
+0133: 00007743240 # b1: 240 pm ; 0133
+0134: 00000310211 # 211 c_blank ; 0134: Blank-Ausgabebefehl
+0135: 00000130000 # 000 put ; 0135
+0136: 00000307211 # zf: 211 c_z ; 0136: Ausgabebefehl für die Ziffer 0
+0137: 00000130000 # 000 put ; 0137
+0140: 00007741000 # done: 000 pr ; 0140: Rückkehr
+0276: 00000277000 # az_triadendr: 000 et ; 0276: Anschlusszelle Triadendruck
+0277: 00007741240 # et: 240 pr ; Rückkehrwort sichern
+0300: 00000314211 # 211 pat_t ; Muster 4, Blank, 4, Blank, 3
+0301: 00007743240 # 240 pm
+0302: 00007640441 # 441 nullspur
+0303: 00007773211 # 211 R1 ; Wort ohne Drehung
+0304: 00000106000 # 000 pws
+0305: 00000000007 # c7: dw 07
+0306: 00000000030 # c030: dw 030
+0307: 00000200030 # c_z: dw 0200030 ; 030 mit Code 020 (Ziffer 0)
+0310: 00000320030 # c_blank: dz $zr ; Blank-Ausgabebefehl
+0311: 00000111000 # c_jst: 000 step ; Sprung zur Schleife (kopiert nach ex1)
+0312: 02000000000 # pat_a: dw 02000000000 ; D D D D Ende
+0313: 02100000000 # pat_b: dw 02100000000 ; D D D D B D D D Ende
+0314: 02042000000 # pat_t: dw 02042000000 ; D D D D B D D D D B D D D Ende
+0021: 40000000000 # dw 040000000000 ; KEP 0021
+2000: 00004500030 # haupt: 030 04500 ; 2000: Kanal K2 (Schreibwerk)
+2001: 00001170030 # dz $inkb ; 2001: Kleinbuchstaben
+2002: 00002017211 # 211 k_adr ; AC := Wort für den Adreßdruck
+2003: 00007773240 # 240 R1
+2004: 00000100025 # 025 az_adr_druck
+2005: 00002720030 # dz $wrzl
+2006: 00002020211 # 211 k_bef
+2007: 00007773240 # 240 R1
+2010: 00000053025 # 025 az_befdruck
+2011: 00002720030 # dz $wrzl
+2012: 00002021211 # 211 k_tri
+2013: 00007773240 # 240 R1
+2014: 00000276025 # 025 az_triadendr
+2015: 00002720030 # dz $wrzl
+2016: 00000000020 # .STOP 0
+2017: 01234567012 # k_adr: dw 01234567012 ; Ziffern 5..8 = 4567
+2020: 03210765432 # k_bef: dw 03210765432 ; Ziffern 5..11 = 0765 432
+2021: 07654321065 # k_tri: dw 07654321065 ; 0765 4321 065
+Tastenfolge:
+H M+ E M- R
+Prüfungen:
+BZ=2017 US=1
+--pruefe-sw-ausgabe BIS-Druck_Entwurf-sw-ausgabe.txt

@@ -1,0 +1,4 @@
+rc 16
+stderr Zeile 2: ;#POSTCOMMAND=10"x+1"000. ist ungueltig
+datei-weg obj mqo test
+escape-weg

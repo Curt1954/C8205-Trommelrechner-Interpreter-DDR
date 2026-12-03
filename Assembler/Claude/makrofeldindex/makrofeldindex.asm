@@ -1,4 +1,4 @@
-; makrofeldindex.asm - Test des Index als Rechenausdruck mit $V, $P, $# und Parametern (Assemblerdokumentation 4.16)
+; makrofeldindex.asm - Test des Index als Rechenausdruck mit $V, $P, $# und Parametern
 ;#DOK-0001 Index mit Feldzugriff, $P, $# und Parameter; Zuweisung von Element zu Element
 ;#PROT STUFE=2
 IDX:            MACRO 2         ; zwei Parameter

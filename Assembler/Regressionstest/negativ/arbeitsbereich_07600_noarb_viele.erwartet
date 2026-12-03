@@ -1,0 +1,7 @@
+args -WARN=sym,noarb
+rc 0
+nicht-stderr Arbeitsbereich
+nicht-stderr weitere Zeilen
+nicht-stderr Unbekannter Wert
+nicht-stderr Fehler:
+datei-da obj mqo test

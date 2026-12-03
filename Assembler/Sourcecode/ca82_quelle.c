@@ -9,7 +9,7 @@
 // fuehrendes '#' leitet kein Literal ein.
 int istTextAnweisung(const char *operation) {
     return strcmp(operation, "dt") == 0 || strcmp(operation, "dto") == 0 || strcmp(operation, "dtm") == 0
-           || strcmp(operation, "kat4") == 0 || strcmp(operation, "kat5") == 0 || strcmp(operation, "kat6") == 0;
+           || strcmp(operation, "kat4") == 0 || strcmp(operation, "kat5") == 0 || strcmp(operation, "kat6") == 0 || strcmp(operation, "katf") == 0;
 }
 
 // Liefert die Position, an der der Operand endet: das erste ';' (Kommentarbeginn) bzw. das
@@ -167,6 +167,7 @@ static int verarbeiteLeitadressePragma(const char *zeile, int zeilennr, int star
     if (!gleichOhneGrossKlein(wort, "LEITADRESSE")) return 0;   // anderes ";#;"-Kommentar: bleibt Kommentar
 
     while (*p == ' ' || *p == '\t') p++;
+    if (*p == '=') { p++; while (*p == ' ' || *p == '\t') p++; }   // auch ;#;LEITADRESSE=03 (ab 1.04-013)
 
     if (!ladeIstHaupt) {
         PRINT_FEHLER("Zeile %d %s: Das Pragma LEITADRESSE steht nur in der Hauptdatei, nicht in einer mit $INCLUDE eingebundenen Datei.", zeilennr, ladeBez);
@@ -264,6 +265,239 @@ static void quellTextMerken(int nr, const char *text) {
     quellTexte[nr] = k;
 }
 
+// ---- Vorsatz x§ (Doku 3.3.22): Leitadress-Kennzeichen 0x fuer eine einzelne Quelltextzeile ----
+// Tabelle je fortlaufender Quelltextzeile (srcLine): 0 = kein Vorsatz, 1 bis 9 = Ziffer x vor dem Zeichen § (UTF-8 C2 A7).
+static unsigned char *leitKzTab = NULL;
+static int leitKzTabN = 0;
+
+void leitKzSetze(int srcLine, int x) {
+    if (srcLine <= 0) return;
+    if (srcLine >= leitKzTabN) {
+        int neuN = srcLine + 256;
+        unsigned char *g = (unsigned char *)realloc(leitKzTab, (size_t)neuN);
+        if (!g) { fprintf(stderr, "Speicherzuweisung fehlgeschlagen!\n"); exit(RC_FEHLER); }
+        memset(g + leitKzTabN, 0, (size_t)(neuN - leitKzTabN));
+        leitKzTab = g;
+        leitKzTabN = neuN;
+    }
+    leitKzTab[srcLine] = (unsigned char)x;
+}
+
+// Bit 0x80 im Tabellenwert: Pass 3 hat eine Zeile mit dieser Quelltextzeilennummer bearbeitet (siehe leitKzPruefeBesucht).
+int leitKzHole(int srcLine) {
+    if (srcLine <= 0 || srcLine >= leitKzTabN || leitKzTab[srcLine] == 0) return 0;
+    leitKzTab[srcLine] |= 0x80;
+    return leitKzTab[srcLine] & 0x7F;
+}
+
+// Nach Pass 3: Ein Vorsatz x§, dessen Quelltextzeile Pass 3 nie erreicht hat (Zeile im Rumpf eines Makros, in einem nicht
+// ausgewerteten Zweig oder ohne Code), haette keine Wirkung: Fehler, damit er nicht stillschweigend entfaellt.
+// Rueckgabe: Zahl der Fehler.
+int leitKzPruefeBesucht(void) {
+    int fehler = 0;
+    for (int nr = 1; nr < leitKzTabN; nr++) {
+        if (leitKzTab[nr] == 0 || (leitKzTab[nr] & 0x80)) continue;
+        PRINT_FEHLER("Zeile %s: Der Vorsatz %d§ hat keine Wirkung, weil Pass 3 aus dieser Zeile keinen Code erzeugt (zum Beispiel Zeile im Rumpf eines Makros).", qOrt(nr), leitKzTab[nr]);
+        fehler++;
+    }
+    return fehler;
+}
+
+// Nach dem Einlesen: Vorsatz x§ und Pragma LEITADRESSE zusammen. Pragma 00 und Vorsatz ist ein Fehler, Pragma 0x und Vorsatz x ebenfalls;
+// Pragma 0y mit y ungleich x ist erlaubt (Doku 3.3.22).
+void leitKzPruefeMitPragma(void) {
+    if (absprAktiv) {   // Bei --ABSPR ist der Vorsatz x§ nicht zulaessig (Inhaber 22.11.2026)
+        for (int nr = 1; nr < leitKzTabN; nr++) {
+            int x = leitKzTab[nr] & 0x7F;
+            if (x == 0) continue;
+            PRINT_FEHLER("Zeile %s: Der Vorsatz %d§ ist mit --ABSPR nicht erlaubt.", qOrt(nr), x);
+            is_error = 1;
+        }
+        return;
+    }
+    if (!leitadressePragmaGesetzt) return;
+    for (int nr = 1; nr < leitKzTabN; nr++) {
+        int x = leitKzTab[nr] & 0x7F;
+        if (x == 0) continue;
+        if (leitadresseKennzeichen == 0) {
+            PRINT_FEHLER("Zeile %s: Der Vorsatz %d§ ist mit dem Pragma LEITADRESSE 00 nicht erlaubt.", qOrt(nr), x);
+            is_error = 1;
+        } else if (leitadresseKennzeichen == x) {
+            PRINT_FEHLER("Zeile %s: Der Vorsatz %d§ und das Pragma LEITADRESSE %02d nennen dasselbe Kennzeichen und duerfen nicht zusammen vorkommen.", qOrt(nr), x, x);
+            is_error = 1;
+        }
+    }
+}
+
+// ---- Symboldateien fuer fremde Namespaces: ;#SYMFILEx=<Pfad> (Doku 3.3.22) ----
+// x = 1 bis 9, nicht der Standard-Namespace (Pragma LEITADRESSE, sonst 1). Die Datei ist eine vom Assembler fuer einen anderen
+// Quelltext erzeugte .sym (je Zeile name,oktaladresse). In einer Zeile mit Vorsatz x§ (x ungleich Standard-Namespace) werden die
+// Symbole des Operanden nur aus dieser Datei aufgeloest (ca82_ausdruck.c); die Zeile selbst belegt im Standard-Namespace eine Zelle.
+typedef struct { char name[MAX_SYMBOL_LENGTH]; int adr; } SymNsEintrag;
+static char symfPfad[10][1024];
+static int symfZeile[10];
+static char symfBez[10][1100];
+static SymNsEintrag *symfTab[10];
+static int symfAnz[10];
+
+static void symfilePragma(const char *zeile, int zeilennr) {
+    const char *p = zeile;
+    while (*p == ' ' || *p == '\t') p++;
+    if (*p != ';') return;
+    p++;
+    while (*p == ' ' || *p == '\t') p++;
+    if (strncmp(p, "#SYMFILE", 8) != 0) return;
+    p += 8;
+    if (!(*p >= '1' && *p <= '9')) {
+        PRINT_FEHLER("Zeile %d %s: ;#SYMFILE muss ;#SYMFILEx=<Pfad> mit x = 1 bis 9 lauten.", zeilennr, ladeBez);
+        is_error = 1;
+        return;
+    }
+    int x = *p - '0';
+    p++;
+    while (*p == ' ' || *p == '\t') p++;
+    if (*p != '=') {
+        PRINT_FEHLER("Zeile %d %s: ;#SYMFILE%d ohne '=' (Syntax ;#SYMFILE%d=<Pfad>).", zeilennr, ladeBez, x, x);
+        is_error = 1;
+        return;
+    }
+    p++;
+    while (*p == ' ' || *p == '\t') p++;
+    char pfad[1024];
+    snprintf(pfad, sizeof(pfad), "%s", p);
+    size_t l = strlen(pfad);
+    while (l > 0 && (pfad[l - 1] == ' ' || pfad[l - 1] == '\t' || pfad[l - 1] == '\r' || pfad[l - 1] == '\n')) pfad[--l] = '\0';
+    if (l == 0) {
+        PRINT_FEHLER("Zeile %d %s: ;#SYMFILE%d ohne Pfad.", zeilennr, ladeBez, x);
+        is_error = 1;
+        return;
+    }
+    if (symfPfad[x][0] != '\0') {
+        PRINT_FEHLER("Zeile %d %s: ;#SYMFILE%d ist schon in Zeile %d angegeben.", zeilennr, ladeBez, x, symfZeile[x]);
+        is_error = 1;
+        return;
+    }
+    snprintf(symfPfad[x], sizeof(symfPfad[x]), "%s", pfad);
+    symfZeile[x] = zeilennr;
+    snprintf(symfBez[x], sizeof(symfBez[x]), "%s", ladeBez);
+}
+
+int symNsFuerQuellzeile(int srcLine) {
+    if (srcLine <= 0 || srcLine >= leitKzTabN) return 0;
+    int x = leitKzTab[srcLine] & 0x7F;
+    return (x != 0 && x != leitadresseKennzeichen) ? x : 0;
+}
+
+int symNsSuche(int ns, const char *name, int *adr) {
+    if (ns < 1 || ns > 9) return 0;
+    for (int i = 0; i < symfAnz[ns]; i++) {
+        if (strcmp(symfTab[ns][i].name, name) == 0) { *adr = symfTab[ns][i].adr; return 1; }
+    }
+    return 0;
+}
+
+static FILE *symfileOeffnen(const char *hauptdatei, const char *pfad) {
+    FILE *f = NULL;
+    char voll[2048];
+    int absolut = (pfad[0] == '/' || pfad[0] == '\\' || (isalpha((unsigned char)pfad[0]) && pfad[1] == ':'));
+    if (!absolut) {   // erst im Verzeichnis der Quelldatei, wie bei ;#MACRODATEIn
+        snprintf(voll, sizeof(voll), "%s", hauptdatei);
+        char *slash = strrchr(voll, '/');
+        char *bslash = strrchr(voll, '\\');
+        if (bslash && (!slash || bslash > slash)) slash = bslash;
+        if (slash) {
+            slash[1] = '\0';
+            strncat(voll, pfad, sizeof(voll) - strlen(voll) - 1);
+            f = fopen(voll, "r");
+        }
+    }
+    if (!f) f = fopen(pfad, "r");
+    return f;
+}
+
+static void symfileEinlesen(const char *hauptdatei, int x) {
+    FILE *f = symfileOeffnen(hauptdatei, symfPfad[x]);
+    if (!f) {
+        PRINT_FEHLER("Zeile %d %s: Symboldatei ;#SYMFILE%d '%s' konnte nicht geoeffnet werden (gesucht im Verzeichnis der Quelldatei und im Arbeitsverzeichnis): %s",
+                     symfZeile[x], symfBez[x], x, symfPfad[x], strerror(errno));
+        is_error = 1;
+        return;
+    }
+    char buf[1024];
+    int nr = 0, kap = 0;
+    while (fgets(buf, sizeof(buf), f)) {
+        nr++;
+        size_t l = strlen(buf);
+        while (l > 0 && (buf[l - 1] == '\n' || buf[l - 1] == '\r' || buf[l - 1] == ' ' || buf[l - 1] == '\t')) buf[--l] = '\0';
+        if (l == 0) continue;
+        char *komma = strchr(buf, ',');
+        char *ende = NULL;
+        long v = 0;
+        int ok = (komma != NULL && komma > buf && (size_t)(komma - buf) < MAX_SYMBOL_LENGTH);
+        if (ok) {
+            for (const char *c = buf; c < komma; c++) if (!(isalnum((unsigned char)*c) || *c == '_')) ok = 0;
+            v = strtol(komma + 1, &ende, 8);
+            if (komma[1] == '\0' || *ende != '\0' || v < 0 || v > 07777) ok = 0;
+        }
+        if (!ok) {
+            PRINT_FEHLER("Symboldatei '%s' Zeile %d (;#SYMFILE%d, Zeile %d %s): erwartet wird <Symbol>,<Oktaladresse 0 bis 07777>, gefunden '%s'.",
+                         symfPfad[x], nr, x, symfZeile[x], symfBez[x], buf);
+            is_error = 1;
+            continue;
+        }
+        *komma = '\0';
+        int doppelt = 0;
+        for (int i = 0; i < symfAnz[x]; i++) if (strcmp(symfTab[x][i].name, buf) == 0) doppelt = 1;
+        if (doppelt) {
+            PRINT_FEHLER("Symboldatei '%s' Zeile %d (;#SYMFILE%d): Das Symbol '%s' kommt mehrfach vor, die Adresse waere nicht eindeutig.", symfPfad[x], nr, x, buf);
+            is_error = 1;
+            continue;
+        }
+        if (symfAnz[x] >= kap) {
+            kap = kap ? kap * 2 : 64;
+            SymNsEintrag *g = (SymNsEintrag *)realloc(symfTab[x], (size_t)kap * sizeof(SymNsEintrag));
+            if (!g) { PRINT_FEHLER("Symboldatei '%s': Speicher erschoepft.", symfPfad[x]); is_error = 1; break; }
+            symfTab[x] = g;
+        }
+        snprintf(symfTab[x][symfAnz[x]].name, MAX_SYMBOL_LENGTH, "%.*s", MAX_SYMBOL_LENGTH - 1, buf);
+        symfTab[x][symfAnz[x]].adr = (int)v;
+        symfAnz[x]++;
+    }
+    fclose(f);
+}
+
+// Nach dem Einlesen: Pruefungen und Lesen der Symboldateien.
+void symfileLadenUndPruefen(const char *hauptdatei) {
+    for (int x = 1; x <= 9; x++) {
+        if (symfPfad[x][0] == '\0') continue;
+        if (x == leitadresseKennzeichen) {
+            PRINT_FEHLER("Zeile %d %s: ;#SYMFILE%d ist nicht erlaubt: %d ist der Standard-Namespace dieses Quelltextes (Symbole stehen im Quelltext selbst).", symfZeile[x], symfBez[x], x, x);
+            is_error = 1;
+            continue;
+        }
+        symfileEinlesen(hauptdatei, x);
+    }
+    if (absprAktiv || (leitadressePragmaGesetzt && leitadresseKennzeichen == 0)) return;   // dort ist der Vorsatz x§ schon ein Fehler
+    for (int nr = 1; nr < leitKzTabN; nr++) {
+        int x = leitKzTab[nr] & 0x7F;
+        if (x == 0 || x == leitadresseKennzeichen) continue;
+        if (symfPfad[x][0] == '\0') {
+            PRINT_FEHLER("Zeile %s: Der Vorsatz %d§ verweist auf einen anderen Namespace als den Standard-Namespace %d; dafuer ist ;#SYMFILE%d=<Symboldatei> noetig.", qOrt(nr), x, leitadresseKennzeichen, x);
+            is_error = 1;
+        }
+    }
+}
+
+// Erkennt den Vorsatz x§ am Zeilenanfang (Spalte 1: eine Ziffer, dann das Zeichen § als UTF-8). Liefert 1, wenn die Zeile mit Ziffer und § beginnt;
+// *x erhaelt die Ziffer. Der Vorsatz wird aus line entfernt, der Rest ist die bisherige Zeile.
+static int zerlegeLeitKzVorsatz(char *line, int *x) {
+    if (!(line[0] >= '0' && line[0] <= '9')) return 0;
+    if ((unsigned char)line[1] != 0xC2 || (unsigned char)line[2] != 0xA7) return 0;
+    *x = line[0] - '0';
+    memmove(line, line + 3, strlen(line + 3) + 1);
+    return 1;
+}
+
 int quellZeilenAnzahl(void) { return quellTextN > 0 ? quellTextN - 1 : 0; }
 const char *quellZeilenText(int nr) { return (nr > 0 && nr < quellTextN && quellTexte[nr]) ? quellTexte[nr] : ""; }
 
@@ -284,7 +518,6 @@ int qZeile(int nr) {
     int a = quellAbschnittFuer(nr);
     return a < 0 ? nr : nr - quellAbschnitte[a].versatz;
 }
-// Ort als Text fuer "Zeile %s": "12" in der Hauptdatei, "3 von 'inc/x.asm'" in einer eingebundenen Datei.
 const char *qOrt(int nr) {
     static char puffer[4][1200];
     static int next = 0;
@@ -310,7 +543,7 @@ static int istHauptdateiPragma(const char *line) {
     if (*line != ';') return 0;
     line++;
     while (*line == ' ' || *line == '\t') line++;
-    return strncmp(line, "#MACRODATEI", 11) == 0 || strncmp(line, "#OPSYM", 6) == 0;
+    return strncmp(line, "#MACRODATEI", 11) == 0 || strncmp(line, "#OPSYM", 6) == 0 || strncmp(line, "#SYMFILE", 8) == 0;
 }
 
 static int startGesehenGlobal = 0;   // 1, sobald die Anweisung `start` gelesen wurde (Pragma LEITADRESSE muss davor stehen)
@@ -463,10 +696,28 @@ static int ladeDatei(const char *pfad, int dateiIdx, int tiefe) {
             continue;
         }
         if (!ladeIstHaupt && istHauptdateiPragma(line)) {
-            PRINT_FEHLER("Zeile %d %s: ;#MACRODATEI und ;#OPSYM gelten nur in der Hauptdatei, nicht in einer mit $INCLUDE eingebundenen Datei.", zeilennr, ladeBez);
+            PRINT_FEHLER("Zeile %d %s: ;#MACRODATEI, ;#OPSYM und ;#SYMFILE gelten nur in der Hauptdatei, nicht in einer mit $INCLUDE eingebundenen Datei.", zeilennr, ladeBez);
             is_error = 1;
             continue;
         }
+        {   // Vorsatz x§ (Doku 3.3.22): Leitadress-Kennzeichen 0x fuer diese Zeile; der Rest ist die bisherige Zeile
+            int lx = 0;
+            if (zerlegeLeitKzVorsatz(line, &lx)) {
+                quellTextMerken(nr, line);   // Querverweisliste und Fehlertexte ohne den Vorsatz
+                const char *rest = line;
+                while (*rest == ' ' || *rest == '\t') rest++;
+                if (lx == 0) {
+                    PRINT_FEHLER("Zeile %d %s: Der Vorsatz 0§ ist ungueltig (erlaubt sind 1§ bis 9§).", zeilennr, ladeBez);
+                    is_error = 1;
+                } else if (*rest == '\0' || *rest == ';') {
+                    PRINT_FEHLER("Zeile %d %s: Der Vorsatz %d§ steht vor einer Zeile ohne Adressausdruck (Leerzeile oder Kommentar).", zeilennr, ladeBez, lx);
+                    is_error = 1;
+                } else {
+                    leitKzSetze(nr, lx);
+                }
+            }
+        }
+        symfilePragma(line, zeilennr);   // ;#SYMFILEx=<Pfad> merken (die Zeile bleibt Kommentar)
         verarbeiteLeitadressePragma(line, zeilennr, startGesehenGlobal);   // vor processLine: line wird dort veraendert
         int zeilenVorher = lineCountAsm;
         {
@@ -491,6 +742,8 @@ void ladeAssemblerZeilen(const char *inputFileName_p) {
     quellDateiMerken(inputFileName_p);        // Index 0 = Hauptdatei
     quellAbschnittNeu(1, 0, 0);
     ladeDatei(inputFileName_p, 0, 0);
+    leitKzPruefeMitPragma();   // Vorsatz x§ gegen das Pragma LEITADRESSE (Doku 3.3.22)
+    symfileLadenUndPruefen(inputFileName_p);   // ;#SYMFILEx= und Vorsatz x§ (Doku 3.3.22)
     //printAssemblerzeilenArray() ;
 }
 

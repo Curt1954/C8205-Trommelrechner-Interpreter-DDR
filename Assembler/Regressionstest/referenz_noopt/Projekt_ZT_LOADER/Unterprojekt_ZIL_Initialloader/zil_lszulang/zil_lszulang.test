@@ -626,7 +626,7 @@ Trommeldatei:
 1550: 00000000117 # l0041 dw 000000000117
 1551: 00000000030 # l0042 dw 000000000030
 Tastenfolge:
-H G R
+H SW=1 G R
 Prüfungen:
 0001: 00000000003   # status: 3 (15b setzt ihn nicht)
 1340: 05244240000   # SPUF-PN Zelle 0: Wort 1 = Name ztd (kat5, PNAME)

@@ -1,0 +1,9 @@
+0000: 01 0001 000           000 haupt ; Zelle 0000: Sprung zum Hauptprogramm
+0001: 01 7635 211    haupt: 211 l0001 ; Zelle 0001: AC := 7 (Literal, vom Optimierer nicht nach 07600 bis 07633 verlegt)
+0002: 01 7634 240           240 erg   ; Zelle 0002: (erg) := AC
+0003: 01 0001 164           164 0001  ; Zelle 0003: Diagnoseausgabe (nur im Test)
+0004: 01 0000 020           020 0     ; Zelle 0004: Halt
+      20 0000 7600          equ 07600 ; Arbeitsspur
+      20 0000 7634   erg:   spa 07634 ; Zaehler springt vorwaerts von 07600 auf 07634; 07600 bis 07633 bleiben unbenutzt
+7634: 20 7635               db  1     ; Zelle 07634: Ergebnis (wird beschrieben)
+7635: 00 00000000007 l0001  dw  7     

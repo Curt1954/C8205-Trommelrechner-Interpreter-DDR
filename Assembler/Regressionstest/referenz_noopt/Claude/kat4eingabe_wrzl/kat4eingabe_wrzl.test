@@ -230,7 +230,7 @@ Trommeldatei:
 0404: 00000000117 # l0022 dw 000000000117
 0405: 00000000030 # l0023 dw 000000000030
 Tastenfolge:
-H G R
+H SW=1 G R
 Prüfungen:
 BZ=0032
 0001: 07306424470   # Wort 1: h i Leertaste .

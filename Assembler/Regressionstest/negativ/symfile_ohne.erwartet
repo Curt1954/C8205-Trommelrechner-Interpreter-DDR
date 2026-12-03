@@ -1,0 +1,3 @@
+rc 16
+stderr Der Vorsatz 3§ verweist auf einen anderen Namespace als den Standard-Namespace 1; dafuer ist ;#SYMFILE3=<Symboldatei> noetig.
+datei-weg obj mqo test

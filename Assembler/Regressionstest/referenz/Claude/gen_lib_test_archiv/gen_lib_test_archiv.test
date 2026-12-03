@@ -683,7 +683,7 @@ Trommeldatei:
 1246: 00000260030 # dto 6 ; Ausgabebefehl Ziffer 6
 1247: 00000070030 # dto 7 ; Ausgabebefehl Ziffer 7
 Tastenfolge:
-H G R
+H SW=1 G R
 Prüfungen:
 BZ=0466 US=1
 0574: 36024713563   # l1

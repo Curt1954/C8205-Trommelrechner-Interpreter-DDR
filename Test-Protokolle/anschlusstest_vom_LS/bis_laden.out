@@ -1,0 +1,2 @@
+Ende:  | BZ=0031 AC=00000000000 AR=0020 | FE=0 FUE=0 BS=0 US=0 E=1 A=0 V1=0 V2=0
+Trommel: {'ticks': 147206, 'aufwachen': 147169, 'nachgeholte_ticks': 37, 'verspaetung_summe_ns': 714610778, 'verspaetung_max_ns': 651253, 'zugriffe': 0, 'wartezeit_summe_ticks': 0, 'rd_wr_zugriffe': 17134, 'gesperrte_schreibzugriffe': 0, 'wartezeit_summe_ticks_aufrufer': 305395}

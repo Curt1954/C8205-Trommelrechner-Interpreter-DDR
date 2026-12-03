@@ -1,0 +1,3 @@
+rc 16
+stderr ;#SYMFILE3 ist schon in Zeile 2 angegeben.
+datei-weg obj mqo test

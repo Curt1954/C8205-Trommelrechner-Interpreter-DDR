@@ -105,9 +105,69 @@ static void meldeBelegungskonflikt(int adresse, int alteZeile, int neueZeile) {
     is_error3 = 1;
 }
 
+// Warnung (ab 1.04-009): Ein Befehl oder eine relativ platzierte Definitionsanweisung (dw, dwb, dwh, dwf, dwg, da, dbn, dt, dto,
+// dtm, dz, kat4 bis katf, auch ein vom Assembler erzeugtes Literal) belegt Speicher ab der Relativadresse 07600. Dort beginnt der
+// Arbeitsbereich (Arbeitsspur 07600 bis 07637, Nullspur 07640 bis 07677 und die Einzelzellen bis 07777). abs, equ, spa und db
+// belegen keinen Speicher und warnen nicht. Je Zeile hoechstens eine Warnung; ab der WARN_ARBEITSBEREICH_MAX-ten wird nur noch
+// gezaehlt, am Ende von Pass 3 folgt eine Zusammenfassung.
+// Mit -WARN=NOARB (warnNoArb, ab 1.04-010) entfaellt die Warnung samt Zusammenfassung.
+// Ab 1.04-023 reagiert die Warnung auf ;#VERSCHIEBEGRENZE=<oktal> (optVerschiebegrenze, Doku 3.3.16): Die Warnung beginnt dann an der
+// Verschiebegrenze statt bei 07600 (BIS-Bausteine: ;#VERSCHIEBEGRENZE=07540). Das gilt auch mit --no-opt; die Warnung ist eine Pruefung
+// und keine Optimierung. Ohne die Anweisung bleibt Wortlaut und Verhalten unveraendert (Grenze 07600).
+#define ARBEITSBEREICH_ANFANG 07600
+#define WARN_ARBEITSBEREICH_MAX 20
+static int arbeitsbereichZeilen = 0;      // Anzahl der Zeilen, die ab der Warngrenze Speicher belegen
+static int arbeitsbereichGemeldet = 0;    // davon einzeln gemeldet
+
+// Warngrenze: 07600 oder die Verschiebegrenze (ab 1.04-023).
+static int arbeitsbereichGrenze(void) {
+    return (int)optVerschiebegrenze;
+}
+
+// Ortsangabe im Wortlaut: ohne Anweisung wie bisher "im Arbeitsbereich ab 07600 (Arbeitsspur und Nullspur)", mit Anweisung
+// "oberhalb der Verschiebegrenze ab 07540 (Arbeitsbereich ab 07600: Arbeitsspur und Nullspur)".
+static void arbeitsbereichOrt(char *ort, size_t n) {
+    int g = arbeitsbereichGrenze();
+    if (g == ARBEITSBEREICH_ANFANG) snprintf(ort, n, "im Arbeitsbereich ab 07600 (Arbeitsspur und Nullspur)");
+    else snprintf(ort, n, "oberhalb der Verschiebegrenze ab 0%o (Arbeitsbereich ab 07600: Arbeitsspur und Nullspur)", g);
+}
+
+static void warneArbeitsbereich(int von, int bis, int zeile) {
+    if (warnNoArb) return;   // -WARN=NOARB (ab 1.04-010): Warnung abgeschaltet
+    int anfang = arbeitsbereichGrenze();
+    if (bis <= anfang || bis <= von) return;
+    int ab = von < anfang ? anfang : von;
+    int letzte = bis - 1 > 07777 ? 07777 : bis - 1;
+    arbeitsbereichZeilen++;
+    if (arbeitsbereichGemeldet >= WARN_ARBEITSBEREICH_MAX) return;
+    arbeitsbereichGemeldet++;
+    char text[400];
+    char ort[160];
+    arbeitsbereichOrt(ort, sizeof(ort));
+    const char *wer = lineAsmAufgeloest[zeile].srcLine > 0 ? "Die Zeile belegt" : "Ein vom Assembler erzeugtes Literal belegt";
+    if (ab == letzte) snprintf(text, sizeof(text), "%s die Zelle %04o %s.", wer, ab, ort);
+    else              snprintf(text, sizeof(text), "%s die Zellen %04o bis %04o %s.", wer, ab, letzte, ort);
+    meldeWarnungOrt(lineAsmAufgeloest[zeile].srcLine, text);
+}
+
+static void warneArbeitsbereichSumme(void) {
+    if (warnNoArb) return;
+    if (arbeitsbereichZeilen <= arbeitsbereichGemeldet) return;
+    char text[400];
+    char ort[160];
+    // Kurzform der Ortsangabe: ohne Anweisung wie bis 1.04-022 (Wortlaut unveraendert), mit Anweisung "oberhalb der Verschiebegrenze ab 07540"
+    int g = arbeitsbereichGrenze();
+    if (g == ARBEITSBEREICH_ANFANG) snprintf(ort, sizeof(ort), "im Arbeitsbereich ab 07600");
+    else snprintf(ort, sizeof(ort), "oberhalb der Verschiebegrenze ab 0%o", g);
+    snprintf(text, sizeof(text), "%d weitere Zeilen belegen Zellen %s (insgesamt %d Zeilen, einzeln gemeldet %d).",
+             arbeitsbereichZeilen - arbeitsbereichGemeldet, ort, arbeitsbereichZeilen, arbeitsbereichGemeldet);
+    meldeWarnungOrt(0, text);
+}
+
 // Belegt die Worte [von, bis) fuer die Zeile `zeile`; meldet pro Zeile hoechstens einen Konflikt.
 static void belegeAdressen(int von, int bis, int zeile) {
     int gemeldet = 0;
+    warneArbeitsbereich(von, bis, zeile);
     for (int a = von; a < bis; a++) {
         if (a < 0 || a >= BELEGUNG_ADRESSEN) {
             if (!gemeldet) {
@@ -497,7 +557,7 @@ static int gzTeileGerundet(const GrosseZahl *n, const GrosseZahl *t, int maxBits
     return 0;
 }
 
-// Zerlegt den Operanden von dwf (mitExponent = 0) oder dwg (mitExponent = 1) nach Doku 3.3.20/3.3.21:
+// Zerlegt den Operanden von dwg (mitExponent = 1; dwf liest ab 1.04-003 nur noch ganze Zahlen, eigene Pruefung) nach Doku 3.3.7:
 // [+|-] Ziffern [. Ziffern] [E [+|-] 1 bis 3 Ziffern]. Rueckgabe 0 = ok, sonst 1.
 static int dezimalZerlegen(const char *s, int mitExponent, int *negativ, GrosseZahl *d, int *nachkomma, int *zehnerExp) {
     *negativ = 0; *nachkomma = 0; *zehnerExp = 0;
@@ -524,19 +584,27 @@ static int dezimalZerlegen(const char *s, int mitExponent, int *negativ, GrosseZ
     return *s != '\0';
 }
 
-// dwf: gebrochene Festkommazahl. wort = x * 2^32, gerundet, bei negativem x im Zweierkomplement (33 Bit).
+// dwf: ganze FIPS-Festkommazahl (ab 1.04-003): Komma hinter z31, z32 bleibt frei (FIPS 1 und BIS, Datenstruktur-Doku,
+// Abschnitt "FIPS-Festkommazahl"; Doku 3.3.6). Operand: [-]Ziffern, dezimal (fuehrende Nullen erlaubt), kein Plus, kein Punkt,
+// kein Exponent. Wort = 2 * Z; bei negativem Z 2 * (2^32 - |Z|) = 2^33 - 2 * |Z| (Zweierkomplement ueber 32 Bit z0 bis z31),
+// z32 = 0. Bereich |Z| <= 2^31 - 1. Der Aufbau wird immer vor dem Bereich geprueft (auch bei sehr vielen Ziffern).
 // Rueckgabe 0 = ok, 1 = Aufbau des Operanden falsch, 2 = Zahlenbereich.
 static int dezimalZuFestkomma(const char *operand, unsigned long long *wort) {
-    int neg, k, e10;
-    GrosseZahl d, t;
-    if (dezimalZerlegen(operand, 0, &neg, &d, &k, &e10)) return 1;
-    if (d.n == 0) { *wort = 0; return 0; }
-    if (gzZehnerpotenz(&t, k) || gzShl(&d, 32)) return 2;
-    unsigned long long q;
-    if (gzTeileGerundet(&d, &t, 40, &q)) return 2;
-    if (q == 0) { *wort = 0; return 0; }
-    if (neg ? q > (1ULL << 32) : q > 0xFFFFFFFFULL) return 2;
-    *wort = neg ? ((1ULL << 33) - q) : q;
+    const char *s = operand;
+    int neg = 0, zuGross = 0;
+    unsigned long long betrag = 0;
+    if (*s == '-') { neg = 1; s++; }
+    if (*s < '0' || *s > '9') return 1;
+    for (; *s >= '0' && *s <= '9'; s++) {
+        if (!zuGross) {
+            betrag = betrag * 10 + (unsigned long long)(*s - '0');
+            if (betrag > 0x7FFFFFFFULL) zuGross = 1;
+        }
+    }
+    if (*s != '\0') return 1;
+    if (zuGross) return 2;
+    if (betrag == 0) { *wort = 0; return 0; }       // auch -0: keine negative Null
+    *wort = neg ? ((1ULL << 33) - 2 * betrag) : 2 * betrag;
     return 0;
 }
 
@@ -596,9 +664,9 @@ static void pass3Zahlwort(Pass3Zustand *z, int i, char *line, const char *operan
         char *grund;
         if (rc == 1) {
             grund = istDwg ? " ist ungültig (dwg erwartet [+|-]Ziffern[.Ziffern][E[+|-]1 bis 3 Ziffern])"
-                           : " ist ungültig (dwf erwartet [+|-]Ziffern[.Ziffern])";
+                           : " ist ungültig (dwf erwartet [-]Ziffern, eine ganze Zahl)";
         } else if (!istDwg) {
-            grund = " ist ungültig (dwf: Zahlenbereich -1 bis 1-2^-32 überschritten)";
+            grund = " ist ungültig (dwf: Zahlenbereich -2147483647 bis 2147483647 überschritten)";
         } else if (rc == 2) {
             grund = " ist ungültig (dwg: Betrag größer als 2^31-2^5)";
         } else {
@@ -716,6 +784,121 @@ static void pass3Dbn(Pass3Zustand *z, int i, char *line, size_t lineGroesse, cha
 static char befehlCode[8];
 static int  befehlHatZiel, befehlZiel, befehlZielAbsolut;
 
+// ---------------------------------------------------------------------------------------------------------------
+// --BAUSTEIN[=<Sperrdatei>] (ab 1.04-022, Doku 3.1g): Pruefung eines BIS-Bausteins gegen die Sperrliste.
+// Ein Baustein darf die essentiellen Zellen des BIS-Minimalprogramms lesen, aber nicht beschreiben. Geprueft werden
+//  (1) Befehle, die eine Zelle beschreiben (Transport 240, Konjunktion im Speicher 250/260 mit Z gerade, bedingte
+//      Speicherloeschung 270 mit Z gerade; auch als markierter, Gruppen- oder Wiederholungsbefehl, dort nur die
+//      Anfangsadresse) mit ABSOLUTEM Operanden auf eine Sperrzelle (ein relativer Operand haengt von der Leitadresse ab
+//      und ist zur Assemblierzeit nicht pruefbar),
+//  (2) Zellen, die ein absolut adressierter Baustein (LEITADRESSE 00) selbst auf eine Sperrzelle legt.
+// Lesen (Laden, Addieren, Vergleichen, Sprung) ist zulaessig. Verstoss = Fehler (Rueckgabecode 16).
+// Sperrliste: ohne Datei die eingebaute Liste (17 Zellen, Lage Stand 094), mit Datei deren Zeilen "<Oktaladresse> [Name]".
+// ---------------------------------------------------------------------------------------------------------------
+int bausteinPruefAktiv = 0;
+int ohneEndeKzAktiv = 0;   // 1 = --OHNE-ENDEKZ (ab 1.04-025): am Ende des .obj-Streifens kein Endekennzeichen /
+static char bausteinSperrDatei[1024] = "";
+static int  sperreGeladen = 0;
+static int  sperrAdr[512];
+static char sperrName[512][32];
+static int  sperrAnz = 0;
+
+static void sperreAdd(int adr, const char *name) {
+    if (sperrAnz >= 512) return;
+    sperrAdr[sperrAnz] = adr;
+    snprintf(sperrName[sperrAnz], sizeof(sperrName[0]), "%s", name);
+    sperrAnz++;
+}
+
+int bausteinOptionSetzen(const char *a) {
+    if (gleichOhneGrossKlein(a, "--ohne-endekz")) { ohneEndeKzAktiv = 1; return 1; }   // --OHNE-ENDEKZ (ab 1.04-025)
+    if (gleichOhneGrossKlein(a, "--baustein")) { bausteinPruefAktiv = 1; return 1; }
+    if (beginntOhneGrossKlein(a, "--baustein=")) {
+        bausteinPruefAktiv = 1;
+        snprintf(bausteinSperrDatei, sizeof(bausteinSperrDatei), "%s", a + 11);
+        return 1;
+    }
+    return 0;
+}
+
+static void sperreLaden(void) {
+    if (sperreGeladen) return;
+    sperreGeladen = 1;
+    if (bausteinSperrDatei[0] == '\0') {
+        static const struct { const char *n; int a; } std[] = {
+            {"rueck_kz", 07715}, {"PS", 07740}, {"PS1", 07741}, {"LAC", 07762}, {"PA1", 07750}, {"PB1", 07705},
+            {"PX1", 07756}, {"RA", 07717}, {"LA1", 07720}, {"LA2", 07721}, {"LA3", 07722}, {"LA4", 07723},
+            {"LA5", 07724}, {"LA6", 07725}, {"LA7", 07726}, {"LA8", 07727}, {"LA9", 07730} };
+        for (size_t k = 0; k < sizeof(std) / sizeof(std[0]); k++) sperreAdd(std[k].a, std[k].n);
+        return;
+    }
+    FILE *f = fopen(bausteinSperrDatei, "r");
+    if (!f) {
+        PRINT_FEHLER("--BAUSTEIN: Die Sperrdatei '%s' ist nicht lesbar.", bausteinSperrDatei);
+        is_error3 = 1;
+        return;
+    }
+    char z[256];
+    int nr = 0;
+    while (fgets(z, sizeof(z), f)) {
+        nr++;
+        char *k = strchr(z, ';'); if (k) *k = '\0';
+        char *p = z; while (*p == ' ' || *p == '\t') p++;
+        if (*p == '\0' || *p == '\n' || *p == '\r') continue;
+        char *ende = NULL;
+        long v = strtol(p, &ende, 8);
+        if (ende == p || v < 0 || v > 07777) {
+            PRINT_FEHLER("--BAUSTEIN: Sperrdatei '%s' Zeile %d: Oktaladresse 0000 bis 7777 erwartet.", bausteinSperrDatei, nr);
+            is_error3 = 1;
+            continue;
+        }
+        while (*ende == ' ' || *ende == '\t') ende++;
+        char name[32]; size_t n = 0;
+        while (ende[n] && ende[n] != ' ' && ende[n] != '\t' && ende[n] != '\r' && ende[n] != '\n' && n < sizeof(name) - 1) { name[n] = ende[n]; n++; }
+        name[n] = '\0';
+        sperreAdd((int)v, name);
+    }
+    fclose(f);
+}
+
+static int sperreIndex(int adr) {
+    sperreLaden();
+    for (int k = 0; k < sperrAnz; k++) if (sperrAdr[k] == adr) return k;
+    return -1;
+}
+
+// 1 = der Operationscode (3 Oktalziffern B A Z) beschreibt die Zelle a (B 2 bis 7)
+static int bausteinSchreibtZelle(const char *opcode) {
+    if (opcode == NULL || strlen(opcode) != 3) return 0;
+    for (int k = 0; k < 3; k++) if (opcode[k] < '0' || opcode[k] > '7') return 0;
+    int b = opcode[0] - '0', a = opcode[1] - '0', z = opcode[2] - '0';
+    if (b < 2) return 0;
+    if (a == 4) return 1;                        // Transport <a> := <AC>
+    if (a == 5 || a == 6 || a == 7) return (z % 2) == 0;   // Konjunktion im Speicher, bedingte Loeschung (ungerades Z: Lesebefehl/Leer)
+    return 0;
+}
+
+static void bausteinPruefeOperand(int i, const char *opcode, int adr) {
+    if (!bausteinPruefAktiv || !bausteinSchreibtZelle(opcode)) return;
+    int k = sperreIndex(adr);
+    if (k < 0) return;
+    PRINT_FEHLER("Zeile %s: Der Baustein beschreibt die gesperrte Zelle %04o (%s) mit dem Befehl %s (--BAUSTEIN); Lesen waere zulaessig.",
+                 qOrt(lineAsmAufgeloest[i].srcLine), adr, sperrName[k][0] ? sperrName[k] : "Sperrliste", opcode);
+    is_error3 = 1;
+}
+
+static void bausteinPruefeBelegung(int i, int von, int bis) {
+    if (!bausteinPruefAktiv || leitadresseKennzeichen != 0) return;   // nur absolut adressiert (LEITADRESSE 00)
+    for (int a = von; a < bis; a++) {
+        int k = sperreIndex(a);
+        if (k < 0) continue;
+        PRINT_FEHLER("Zeile %s: Der Baustein belegt die gesperrte Zelle %04o (%s) (--BAUSTEIN, absolut adressiert).",
+                     qOrt(lineAsmAufgeloest[i].srcLine), a, sperrName[k][0] ? sperrName[k] : "Sperrliste");
+        is_error3 = 1;
+    }
+}
+
+
 // Normale Maschinenbefehle (Kennzeichen 01) einschliesslich Fehlerfaelle
 static void pass3Befehl(Pass3Zustand *z, int i, char *line, char *operation, char *operand) {
     char buffer[512];
@@ -755,7 +938,8 @@ static void pass3Befehl(Pass3Zustand *z, int i, char *line, char *operation, cha
             raAdr=z->relativ;
             unsigned int address = evaluateAddress(operand, "", &errorFlag, &raAdr, "", z->pc, &absolutadresse);
             if (errorFlag == 0) {
-                befehlHatZiel = 1; befehlZiel = (int)address; befehlZielAbsolut = (absolutadresse != 0);
+                befehlHatZiel = (symNsAktiv == 0); befehlZiel = (int)address; befehlZielAbsolut = (absolutadresse != 0);   // Ziel in fremdem Namespace: keine Ablaufpruefung
+                if (absolutadresse != 0) bausteinPruefeOperand(i, operationCode, (int)address);   // --BAUSTEIN
                 if ( absolutadresse != 0 ) { 
                     snprintf(buffer, sizeof(buffer), "%04o: 00 %04o %s", z->pc, address, operationCode);
                     schreibeObjZeile(z->obj, buffer);
@@ -826,6 +1010,14 @@ static void pass3Kat6(Pass3Zustand *z, char *line, char *operand, char *textkons
     z->pc += zaehleKat6(text);
 }
 
+// katf: FIPS-Text ausgeben (Schluesselnummern, erstes Zeichen links, Ende 77) und Befehlszaehler weiterschalten
+static void pass3Katf(Pass3Zustand *z, char *line, char *operand, char *textkonst, int anzahlBackslashes, int i) {
+    const char *text = (anzahlBackslashes != 2) ? operand : textkonst;
+    textPC = z->pc;
+    erzeugenKatf(text, z->obj, z->hilfs, line, i);
+    z->pc += zaehleKatf(text);
+}
+
 void pass3(char *machineCodeFileName, char *hilfsFileName, char *dmpFileName, char *testFileName) {
     printf("Erzeuge Kennzeichen-Befehle in Objektdatei %s\n\n", machineCodeFileName);
 
@@ -834,11 +1026,15 @@ void pass3(char *machineCodeFileName, char *hilfsFileName, char *dmpFileName, ch
     FILE *dmpFile = oeffneAusgabedatei(dmpFileName, "w");  //.dmp
 
     if (absprAktiv) absprStart(machineCodeFile);
+    if (!absprAktiv && loeseObjBefehlSymbole() != 0) is_error3 = 1;   // Symbolform "Symbol" aufloesen: endgueltige Symboltabelle (ab 1.04-005)
     if (!absprAktiv) schreibeObjPre(machineCodeFile);   // ;#PRECOMMAND: vor dem ersten Wort (ab 1.03-009)
     line_ausgegeben=0;
     Pass3Zustand zst = { machineCodeFile, hilfsFile, 0, 0, "" };
+    objMarkeRuecksetzen();
 
     memset(belegtVonZeile, 0, sizeof(belegtVonZeile));
+    arbeitsbereichZeilen = 0;
+    arbeitsbereichGemeldet = 0;
     flussZuruecksetzen();
 
     zFlag = 0; // Unterscheidung 2. Spalte -- 3. Spalte
@@ -868,8 +1064,10 @@ void pass3(char *machineCodeFileName, char *hilfsFileName, char *dmpFileName, ch
 
     for (int i = 0; i < lineCountAsmAufgeloest; i++) {
         char textkonst[1024]="";
-        
 
+        // --QLISTE: Makroaufruf-Kommentar fuer die .qlst vormerken (nicht ins Listing)
+        if (qlisteAktiv && qlisteKurz) qlisteZeileMerken(lineCountAsmAufgeloestX, lineAsmAufgeloest[i].srcLine);
+        if (qlisteAktiv && strncmp(lineAsmAufgeloest[i].sp1, ";+++ ", 5) == 0) qlisteMakroMerken(lineCountAsmAufgeloestX, lineAsmAufgeloest[i].sp1);
         // --makros: Herkunft je Makroaufruf als Kommentarzeile ins Listing (steht in sp4 der ";+++"-Zeile)
         if (makrolisteAktiv && strncmp(lineAsmAufgeloest[i].sp1, ";+++ ", 5) == 0 &&
             strncmp(lineAsmAufgeloest[i].sp4, ";+++ Makro ", 11) == 0) {
@@ -954,6 +1152,9 @@ void pass3(char *machineCodeFileName, char *hilfsFileName, char *dmpFileName, ch
         line[strcspn(line, "\r")] = '\0';
         removeNewlines(line);
  
+        zeilenLeitKz = leitKzHole(lineAsmAufgeloest[i].srcLine);   // Vorsatz x§ dieser Quelltextzeile (Doku 3.3.22), 0 = keiner
+        zeilenLeitKzGenutzt = 0;
+        symNsAktiv = symNsFuerQuellzeile(lineAsmAufgeloest[i].srcLine);   // Operandsymbole aus der Symboldatei ;#SYMFILEx=
         if (strlen(operation) > 0) {
             if (strcmp(operation, "start") == 0) {
                 pass3Start(&zst, i, line, sizeof(line));
@@ -991,6 +1192,8 @@ void pass3(char *machineCodeFileName, char *hilfsFileName, char *dmpFileName, ch
                 pass3Kat5(&zst, line, operand, textkonst, zaehleBackslaShes, i);
             } else if (strcmp(operation, "kat6") == 0) {
                 pass3Kat6(&zst, line, operand, textkonst, zaehleBackslaShes, i);
+            } else if (strcmp(operation, "katf") == 0) {
+                pass3Katf(&zst, line, operand, textkonst, zaehleBackslaShes, i);
             } else if (strcmp(operation, "dz") == 0) {
                 textPC = zst.pc;
                 dzAuswertung(operand, zst.obj, zst.hilfs, line, i);
@@ -1002,6 +1205,15 @@ void pass3(char *machineCodeFileName, char *hilfsFileName, char *dmpFileName, ch
                 if (zst.pc == pcVorher + 1) flussMerkeBefehl(pcVorher, befehlCode, befehlHatZiel, befehlZiel, befehlZielAbsolut, i);
             }
         }
+
+        // Vorsatz x§: die Zeile muss mindestens ein Wort mit Kennzeichen 01 erzeugt haben (Befehl oder da mit relativer Adresse)
+        if (zeilenLeitKz != 0 && !zeilenLeitKzGenutzt && !is_error3 && strlen(operation) > 0) {
+            PRINT_FEHLER("Zeile %s: Der Vorsatz %d§ steht vor einer Zeile, die kein Wort mit dem Kennzeichen 01 erzeugt (erlaubt sind Befehle und da mit relativem Adressausdruck).", qOrt(lineAsmAufgeloest[i].srcLine), zeilenLeitKz);
+            is_error3 = 1;
+        }
+        zeilenLeitKz = 0;
+        zeilenLeitKzGenutzt = 0;
+        symNsAktiv = 0;
 
         // Belegungspruefung: equ/spa/start setzen nur den Zaehler, abs/end/db belegen keine Zelle.
         if ( zst.pc > pcVorher
@@ -1015,21 +1227,32 @@ void pass3(char *machineCodeFileName, char *hilfsFileName, char *dmpFileName, ch
              && strcmp(operation, "db") != 0 ) {
             belegeAdressen(pcVorher, zst.pc, i);
         }
+        if (zst.pc > pcVorher && strstr(operation, "equ") == NULL && strcmp(operation, "spa") != 0 && strcmp(operation, "start") != 0
+            && strcmp(operation, "abs") != 0 && strcmp(operation, "end") != 0 && strcmp(operation, "begin") != 0
+            && strcmp(operation, "bend") != 0 && strcmp(operation, "db") != 0) bausteinPruefeBelegung(i, pcVorher, zst.pc);   // --BAUSTEIN
         // Ablaufpruefungen: Datenworte und reservierte Bereiche (db) vermerken; Befehle wurden oben vermerkt.
         if ( zst.pc > pcVorher
              && (strcmp(operation, "dw") == 0 || strcmp(operation, "dwb") == 0 || strcmp(operation, "dwh") == 0 || strcmp(operation, "dwf") == 0 || strcmp(operation, "dwg") == 0 || strcmp(operation, "da") == 0 || strcmp(operation, "dbn") == 0
-                 || strcmp(operation, "dt") == 0 || strcmp(operation, "dto") == 0 || strcmp(operation, "dtm") == 0 || strcmp(operation, "kat4") == 0 || strcmp(operation, "kat5") == 0 || strcmp(operation, "kat6") == 0
+                 || strcmp(operation, "dt") == 0 || strcmp(operation, "dto") == 0 || strcmp(operation, "dtm") == 0 || strcmp(operation, "kat4") == 0 || strcmp(operation, "kat5") == 0 || strcmp(operation, "kat6") == 0 || strcmp(operation, "katf") == 0
                  || strcmp(operation, "dz") == 0 || strcmp(operation, "db") == 0) ) {
             flussMerkeDaten(pcVorher, zst.pc, operation, i);
         }
 
         printHell = 0;   
     }
+    if (leitKzPruefeBesucht() > 0) is_error3 = 1;   // Vorsatz x§ ohne bearbeitete Quelltextzeile (Doku 3.3.22)
+    warneArbeitsbereichSumme();
     printFormattedAsmListingX(lineAsmAufgeloestX, lineCountAsmAufgeloestX, dmpFile);
     erzeugeTestDatei(lineAsmAufgeloestX, lineCountAsmAufgeloestX, testFileName);
+    schreibeQListe();
+    qlisteZuruecksetzen();
 
     if (!absprAktiv) schreibeObjPost(machineCodeFile);   // ;#POSTCOMMAND: hinter dem letzten Wort, vor dem Endekennzeichen
-    if (!absprAktiv) schreibeLochbilder(machineCodeFile, "/");   // bei --ABSPR entfaellt das Endekennzeichen
+    // --BAUSTEIN ohne --OHNE-ENDEKZ: Hinweis (ab 1.04-025). Ein Baustein, dessen Initialisierung mit 025 gestartet wird, haelt nach dem
+    // Startbefehl im Stopp des Minimalprogramms; das Endekennzeichen / wird dann nie gelesen und ist ueberfluessig.
+    if (!absprAktiv && bausteinPruefAktiv && !ohneEndeKzAktiv)
+        PRINT_WARNUNG("%s", "--BAUSTEIN ohne --OHNE-ENDEKZ: Der Streifen endet mit dem Endekennzeichen /. Wird der Hilfscode des Bausteins mit 025 gestartet, hält das Minimalprogramm im Stopp und liest das / nie; dann --OHNE-ENDEKZ angeben.");
+    if (!absprAktiv && !ohneEndeKzAktiv) schreibeLochbilder(machineCodeFile, "/");   // bei --ABSPR und bei --OHNE-ENDEKZ entfaellt das Endekennzeichen
     fclose(machineCodeFile);
     fclose(hilfsFile);
     if (dmpFile) fclose(dmpFile);

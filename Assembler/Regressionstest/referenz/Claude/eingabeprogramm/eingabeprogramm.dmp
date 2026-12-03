@@ -1,0 +1,23 @@
+0000: 00 4600 030                 030   04600       ; 4600 oder K1 oder LSL1 oder LSS1
+0001: 01 3052 000                 .JMP  zwr         ; Zelle 0001: Sprung nach 3052, dort AC löschen und weiter nach 3000
+      20 0000 3000                equ   03000       
+3000: 01 3040 014    eing:        014   ztab        ; 3000: ein Zeichen lesen (Tabellenzelle ztab ODER Zeichencode), zum AC addieren, Linksverschiebung
+3001: 01 3002 004                 004   schieb      ; 3001: Linksverschiebung
+3002: 01 3000 004    schieb:      004   eing        ; 3002: Linksverschiebung, zurück zum Lesen des nächsten Zeichens
+3003: 01 3006 240    fortsetzung: 240   adr_erg     ; 3003: eingegebene Adresse nach adr_erg speichern
+3004: 01 0001 164                 .NOP  0001        ; 3004: Diagnoseausgabe (nur im Test)
+3005: 01 0000 020                 .STOP 0           ; 3005: unbedingter Stopp
+3006: 20 3007        adr_erg:     db    1           ; 3006: Ergebnis 0000 aaaa 000 (wird beschrieben, kein Anfangswert nötig)
+      20 0000 3040                equ   03040       
+3040: 0              ztab:        dw    0           ; 3040: Ziffer 0
+3041: 00 00000000100              dw    0100        ; 3041: Ziffer 1
+3042: 00 00000000200              dw    0200        ; 3042: Ziffer 2
+3043: 00 00000000300              dw    0300        ; 3043: Ziffer 3
+3044: 00 00000000400              dw    0400        ; 3044: Ziffer 4
+3045: 00 00000000500              dw    0500        ; 3045: Ziffer 5
+3046: 00 00000000600              dw    0600        ; 3046: Ziffer 6
+3047: 00 00000000700              dw    0700        ; 3047: Ziffer 7
+      20 0000 3052                equ   03052       
+3052: 01 3000 001    zwr:         001   eing        ; 3052: AC löschen, Sprung zum Programmanfang 3000
+      20 0000 3073                equ   03073       
+3073: 01 3003 002                 002   fortsetzung ; 3073: Rechtsverschiebung (macht die Linksverschiebung der Eingabe rückgängig), weiter nach 3003

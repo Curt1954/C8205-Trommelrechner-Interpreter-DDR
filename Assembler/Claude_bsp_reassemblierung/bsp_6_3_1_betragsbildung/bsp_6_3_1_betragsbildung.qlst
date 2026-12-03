@@ -1,0 +1,11 @@
+; Quellliste (--QLISTE) von bsp_6_3_1_betragsbildung.asm, c82ass 1.04-008: nach Adressen sortiert, Textzeilen als dt/dto/dtm/dz (Rueckfall dw)
+; Wieder assemblierbar mit --no-opt (Speicherbild gleich dem des Originals; die .obj hat die Wortfolge nach Adressen)
+                 start  
+                 000     m3000          ; 0000 00003000000 ; Sprung zum Programmanfang der Aufgabe (Programm beginnt in Zelle 3000)
+                 equ     03000          ; Luecke
+m3000:           215     d7777          ; 3000 00007777215 ; 7777 215 ; <AC>:=Vl(x), Linksverschiebung (Vorzeichen z0 faellt heraus)
+                 002     m3002          ; 3001 00003002002 ; 3002 002 ; <AC>:=|x|, Rechtsverschiebung (Sprung zur naechsten Zelle)
+m3002:           020     03000          ; 3002 00003000020 ; 3000 020 ; unbedingter Stopp
+                 equ     07777          ; Luecke
+d7777:           dw      062600000000   ; 7777 62600000000 ; x = -0.5*2^5
+                 end

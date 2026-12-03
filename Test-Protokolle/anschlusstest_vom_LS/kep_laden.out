@@ -1,0 +1,36 @@
+
+=== Test bsp_5_18_kep (#PROT STUFE=2) ===
+Trommel: vor dem Test geleert (#TROMMEL=LEER)
+-- Diagnose --
+#DOK-0001 Kleines Eingabeprogramm KEP (Programmieranleitung 5.18, Abb. 27), Eingabe im R 300-Code ueber K0
+#SPEI-0001 3000-3004
+3000: 00000001164
+3001: 00000000020
+3002: 00000000005
+3003: 00000000010
+3004: 52525252525
+#SPEI-0001 7723-7724
+7723: 00003000000
+7724: 00000014000
+Ende: Unbedingter Stop (US:=1) | Knoten: 5985 | BZ=3002 AC=00000000000 AR=0000 | FE=0 FUE=0 BS=0 US=1 E=0 A=0 V1=0 V2=0
+Ergebnispruefung:
+  BZ: soll=3002 ist=3002 OK
+  AC: soll=00000000000 ist=00000000000 OK
+  AR: soll=0000 ist=0000 OK
+  FE: soll=0 ist=0 OK
+  FUE: soll=0 ist=0 OK
+  BS: soll=0 ist=0 OK
+  US: soll=1 ist=1 OK
+  E: soll=0 ist=0 OK
+  A: soll=0 ist=0 OK
+  V1: soll=0 ist=0 OK
+  V2: soll=0 ist=0 OK
+  3000: soll=00000001164 ist=00000001164 OK
+  3001: soll=00000000020 ist=00000000020 OK
+  3002: soll=00000000005 ist=00000000005 OK
+  3003: soll=00000000010 ist=00000000010 OK
+  3004: soll=52525252525 ist=52525252525 OK
+  7723: soll=00003000000 ist=00003000000 OK
+  7724: soll=00000014000 ist=00000014000 OK
+Test wahr
+Protokolldatei: Test-Protokolle/bsp_5_18_kep.log

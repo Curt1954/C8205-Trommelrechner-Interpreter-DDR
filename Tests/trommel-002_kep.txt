@@ -1,0 +1,30 @@
+Trommeldatei:
+#DOK-0001 #TROMMEL=KEP: Die Trommel wird vor dem Test geleert und das KEP in Spur 0 geladen (Zellen 0002 bis 0037 aus Trommel/Trommelvorlagen/KEP.txt); alle übrigen Zellen bleiben 0, auch 0000, 0001, 7723 und 7724.
+#DOK-0002 Start ohne G bei #BZ=2000 (G setzt BZ := 0), damit der Test die Zellen 0000 und 0001 nicht selbst belegt; Zelle 2000 ist der Stopp.
+#PROT STUFE=2
+#TROMMEL=KEP                 # alle 4096 Zellen = 0, dann das KEP in Spur 0
+#BZ=2000
+
+2000: 00000000020 # 020 0 ; Stopp
+2001: 00000000777 # dw 0777 ; vom Test belegt
+
+Tastenfolge:
+H R
+
+Prüfungen:
+
+BZ=2001 AC=00000000000 AR=0000 FE=0 FUE=0 BS=0 US=1 E=0 A=0 V1=0 V2=0
+
+0000: 00000000000
+0001: 00000000000
+0002: 00000022000
+0014: 00007723211
+0021: 40000000000
+0025: 00000001000
+0033: 00007723000
+0037: 00000014000
+0040: 00000000000
+2001: 00000000777
+7723: 00000000000
+7724: 00000000000
+7777: 00000000000

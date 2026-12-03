@@ -644,7 +644,7 @@ from pdflib import (ST, INK, MUTED, RULE, CODE_BG, HEAD_BG, FRAME_W, M, W, H, HE
 from reportlab.lib.styles import ParagraphStyle
 from reportlab.pdfbase import pdfmetrics
 from reportlab.platypus import (Paragraph, Spacer, Table, TableStyle, KeepTogether, CondPageBreak,
-                                PageBreak, BaseDocTemplate, PageTemplate, Frame, HRFlowable)
+                                PageBreak, BaseDocTemplate, PageTemplate, Frame, HRFlowable, Flowable)
 from reportlab.platypus.tableofcontents import TableOfContents
 
 # ------------------------------------------------------------------ Konfiguration (pro Dokument gesetzt)
@@ -683,7 +683,7 @@ def inline(s, code_size=8.0):
 
 # ------------------------------------------------------------------ Parser
 FENCE = re.compile(r'^(\s*)```')
-HEADING = re.compile(r'^(#{1,4})\s+(.*\S)\s*$')
+HEADING = re.compile(r'^(#{1,5})\s+(.*\S)\s*$')
 LISTM = re.compile(r'^(\s*)([-*]|\d+\.)(\s+)(.*)$')
 TITLE = re.compile(r'^\*\* (.+?) \*\*\s*$')
 HRULE = re.compile(r'^\s{0,3}(-{3,}|\*{3,}|_{3,})\s*$')          # waagerechte Linie der Quelle ("---")
@@ -865,8 +865,44 @@ class MHead(Paragraph):
         self.toc_key = 'k%d' % _head_n[0]
 
 
+class NeueSeite(Flowable):
+    """Seitenumbruch, der auf einer leeren Seite nichts tut (keine Leerseite): verbraucht sonst den Rest des Rahmens."""
+    def wrap(self, availWidth, availHeight):
+        fr = self._doctemplateAttr('frame')
+        if fr is not None and getattr(fr, '_atTop', False):
+            return 0, 0
+        return availWidth, availHeight
+
+    def draw(self):
+        pass
+
+
+HAUPTPUNKT_NEUE_SEITE = [False]      # convert(..., hauptpunkt_neue_seite=True): jedes "## " beginnt auf neuer Seite
+KOPF_NUMMER = [False]                # convert(..., kopf_gliederungsnummer=True): Kopfzeile 2 = nur die Gliederungsnummer
+_NUMMER_RE = re.compile(r'^\s*(\d+(?:\.\d+)*[a-z]?)(?=[\s.:]|$)')
+SEITE_OBEN = {}                      # Seite -> Gliederungsnummer, die am Seitenanfang gilt
+SEITE_ENDE = {}                      # Seite -> Gliederungsnummer, die nach dem letzten Flowable der Seite gilt
+
+
+def gliederungsnummer(text):
+    """Fuehrende Gliederungsnummer einer Ueberschrift ('2.2.7a Titel' -> '2.2.7a'), sonst ''."""
+    m = _NUMMER_RE.match(text)
+    return m.group(1) if m else ''
+
+
+def kopf_nummer_der_seite(pg):
+    """Kopfzeile 2 der Seite pg: die Gliederungsnummer, die am Seitenanfang gilt (Fortsetzung eines Abschnitts
+    traegt dessen Nummer weiter); Seiten vor der ersten Ueberschrift: leer."""
+    if pg in SEITE_OBEN:
+        return SEITE_OBEN[pg]
+    vor = [q for q in SEITE_ENDE if q < pg]
+    return SEITE_ENDE[max(vor)] if vor else ''
+
+
 def head(text, level):
     cp = {0: 60, 1: 48, 2: 40}[level]
+    if level == 0 and HAUPTPUNKT_NEUE_SEITE[0]:
+        return [NeueSeite(), MHead(text, level)]
     return [CondPageBreak(cp), MHead(text, level)]
 
 
@@ -1106,7 +1142,20 @@ class Doc(BaseDocTemplate):
 
     toc_levels = 2
 
+    def beforeDocument(self):
+        SEITE_OBEN.clear()                                          # jeder Durchlauf (multiBuild) beginnt neu
+        SEITE_ENDE.clear()
+        self._aktuelle_nummer = ''
+
     def afterFlowable(self, fl):
+        if KOPF_NUMMER[0] and not isinstance(fl, (CondPageBreak, NeueSeite, PageBreak, Spacer)) \
+                and not any(k.__name__ == 'ActionFlowable' for k in type(fl).__mro__):   # interne Seitenwechsel-Aktionen
+            if isinstance(fl, MHead):
+                self._aktuelle_nummer = gliederungsnummer(fl.toc_text)
+                SEITE_OBEN.setdefault(self.page, self._aktuelle_nummer)
+            else:
+                SEITE_OBEN.setdefault(self.page, self._aktuelle_nummer)
+            SEITE_ENDE[self.page] = self._aktuelle_nummer
         if isinstance(fl, MHead):
             self.canv.bookmarkPage(fl.toc_key)
             self.canv.addOutlineEntry(fl.toc_text, fl.toc_key, level=fl.toc_level, closed=False)
@@ -1114,7 +1163,8 @@ class Doc(BaseDocTemplate):
                 self.notify('TOCEntry', (fl.toc_level, fl.toc_text, self.page, fl.toc_key))
 
 
-def convert(src, dst, titel, untertitel, art, bereich, stand, toc_levels=2, quelle_name=None, beschreibung=None):
+def convert(src, dst, titel, untertitel, art, bereich, stand, toc_levels=2, quelle_name=None, beschreibung=None,
+            hauptpunkt_neue_seite=False, kopf_gliederungsnummer=False):
     raw = open(src, encoding='utf-8').read().replace('\r\n', '\n')
     lines = raw.split('\n')
     BASE_DIR[0] = os.path.dirname(os.path.abspath(src))
@@ -1128,7 +1178,12 @@ def convert(src, dst, titel, untertitel, art, bereich, stand, toc_levels=2, quel
     L.COVER = dict(titel=titel, untertitel=untertitel, art=art, bereich=bereich, quellen=[(quelle, version)],
                    stand=stand, pdf_name=os.path.basename(dst), beschreibung=beschreibung or L.STANDARD_BESCHREIBUNG)
     L.HEADER_TITLE = 'C 8205 – ' + titel
-    L.HEADER_LEGEND = 'Quelle: %s · im Wortlaut der Quelle' % quelle
+    HAUPTPUNKT_NEUE_SEITE[0] = bool(hauptpunkt_neue_seite)
+    KOPF_NUMMER[0] = bool(kopf_gliederungsnummer)
+    if kopf_gliederungsnummer:                                      # Kopfzeile 2: nur die Gliederungsnummer der Seite
+        L.HEADER_LEGEND = kopf_nummer_der_seite
+    else:
+        L.HEADER_LEGEND = 'Quelle: %s · im Wortlaut der Quelle' % quelle
     L.FOOTER_LEFT = 'C8205-Interpreter-Projekt · Stand ' + stand
     CFG.update(title=titel, subject='%s · Quelle: %s %s' % (art.capitalize(), quelle, version))
     story = [Spacer(1, 1), PageBreak()]                             # Seite 1: Deckblatt (wird vom Canvas gezeichnet)
@@ -1157,9 +1212,13 @@ if __name__ == '__main__':
     ap.add_argument('--bereich', required=True, choices=L.BEREICHE)
     ap.add_argument('--stand', default=L.heute(), help='TT.MM.JJJJ; Vorgabe: Erzeugungsdatum')
     ap.add_argument('--toc-levels', type=int, default=2)
+    ap.add_argument('--hauptpunkt-neue-seite', action='store_true', help='jeder Hauptpunkt (## ) beginnt auf neuer Seite')
+    ap.add_argument('--kopf-gliederungsnummer', action='store_true',
+                    help='Kopfzeile 2 zeigt nur die Gliederungsnummer der Seite (statt "Quelle: ... im Wortlaut der Quelle")')
     ap.add_argument('--beschreibung', default=None, help='Kurzbeschreibung (Zone C); Vorgabe: Standardsatz fuer Wortlaut-PDFs')
     a = ap.parse_args()
-    n = convert(a.src, a.dst, a.titel, a.untertitel, a.art, a.bereich, a.stand, a.toc_levels, None, a.beschreibung)
+    n = convert(a.src, a.dst, a.titel, a.untertitel, a.art, a.bereich, a.stand, a.toc_levels, None, a.beschreibung,
+                hauptpunkt_neue_seite=a.hauptpunkt_neue_seite, kopf_gliederungsnummer=a.kopf_gliederungsnummer)
     print('Abschnitte:', n)
     for x in NOTES:
         print('HINWEIS:', x)

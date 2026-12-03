@@ -1,0 +1,5 @@
+rc 16
+stderr Fehlendes MEND für WRZL
+nicht-stderr MEND ohne zugehöriges MACRO
+datei-weg obj mqo test
+escape-weg

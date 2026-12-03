@@ -1,8 +1,8 @@
 # c82gen – Messung und Regeln für den Einsatz
 
-Version: 0.01-003
+Version: 0.01-004
 
-Zweck: belegt, was die Bibliothek `c82gen.py` (0.01-004) gegenüber 0.01-002 und gegenüber von Hand geschriebenen `.asm` spart, und sagt, wann sie sich lohnt. Gemessen am 30.10.2026 im Zip 0.95.7-061 mit `asm_und_test.sh` und dem Abnahmetest des Archivprogramms; alle Zahlen stammen aus Läufen, nicht aus Schätzungen. Einzelheiten zum Archivprogramm (Namen, Ursachenreihe) stehen in `gen_lib_messung_archiv.txt` (keine `.md`).
+Zweck: belegt, was die Bibliothek `c82gen.py` (0.01-004) gegenüber 0.01-002 und gegenüber von Hand geschriebenen `.asm` spart, und sagt, wann sie sich lohnt. Gemessen am 30.10.2026 im Zip 0.95.7-061 mit `asm_und_test.sh` und dem Abnahmetest des Archivprogramms; alle Zahlen stammen aus Läufen, nicht aus Schätzungen. Einzelheiten zum Archivprogramm (Ursachenreihe) stehen in `gen_lib_messung_archiv.txt`.
 
 ## Ziel
 

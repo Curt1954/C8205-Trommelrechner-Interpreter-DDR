@@ -3,7 +3,6 @@ Trommeldatei:
 #DOK-0001 zil (Prototyp): Repository vorhanden, Antwort J (nach einem kleinen j und n, die uebergangen werden): UP ztinit, Ja-Weg bis ZTD geladen, Weg 3
 #SPEI-0001 0001-0001
 #PROT STUFE=2
-#TROMMEL=LEER
 --k0 datei=Test-virtuelleGeraete/T-SW-Eingabe/zil.txt
 --leser1 Test-virtuelleGeraete/Leser1/hschl_zil.txt
 --sw-ausgabe Test-virtuelleGeraete/SW-Ausgabe/zil
@@ -668,4 +667,3 @@ ZT-Zellen-Pruefung:
 0-2077: 00000000000   # letzte Zelle der Spur 33: 0
 0-2100: 00000000000   # Spur 34 nicht beschrieben
 0-3040: 00000000000   # frueher erste Programmspur 49: jetzt nicht beschrieben
---pruefe-sw-ausgabe Test-Ergebnisvergleiche/zil-sw-ausgabe.txt

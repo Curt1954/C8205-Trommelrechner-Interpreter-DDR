@@ -1,0 +1,14 @@
+0000: 01 0014 000           000 haupt ; Zelle 0000: Sprung zum Hauptprogramm
+0001: 00 00000000002        dw  2     ; 2   LEN(1+1): Zeichenzahl von Parameter 2 (de)
+0002: 00 00000000003        dw  3     ; 3   LEN(0+1): b fehlt, Zeichenzahl von Parameter 1 (abc)
+0003: 00 00000000001        dw  1     ; 1   LEN(1+2): Element 1 da, Zeichenzahl von Parameter 3 (f)
+0004: 00 00000000002        dw  2     ; 2   LEN(0+2): Element 2 fehlt, Zeichenzahl von Parameter 2 (de)
+0005: 00 00000000014        dw  12    ; 12  2 + 10 in CALC
+0006: 00 00000000077        dw  077   ; 077 erzeugt (Zweig wahr)
+0007: 00 00000000005        dw  05    ; 05 erzeugt (zweimal)
+0010: 00 00000000005        dw  05    ; 05 erzeugt (zweimal)
+0011: 00 00000000007        dw  07    ; 07 erzeugt (dreimal)
+0012: 00 00000000007        dw  07    ; 07 erzeugt (dreimal)
+0013: 00 00000000007        dw  07    ; 07 erzeugt (dreimal)
+0014: 01 0001 164    haupt: 164 0001  ; Zelle 0014: Diagnoseausgabe (nur im Test)
+0015: 01 0000 020           020 0     ; Zelle 0015: Halt

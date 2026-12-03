@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 780 560" width="780" height="560" font-family="DejaVu Sans, Arial, sans-serif">
+<rect width="100%" height="100%" fill="#ffffff"/>
+<rect x="35" y="70" width="270" height="165" fill="none" stroke="#000" stroke-width="2.5"/>
+<rect x="425" y="30" width="340" height="465" fill="none" stroke="#000" stroke-width="2.5"/>
+<rect x="35" y="345" width="270" height="155" fill="none" stroke="#000" stroke-width="2.5"/>
+<rect x="87" y="450" width="118" height="28" fill="none" stroke="#000" stroke-width="2.5"/>
+<text x="60" y="108" font-size="17" font-style="italic" font-weight="bold" text-decoration="underline">GIPS I-Programm</text>
+<text x="75" y="150" font-size="17" font-style="italic">Externbefehle</text>
+<text x="75" y="183" font-size="17" font-style="italic">Datenspeicherbereich</text>
+<text x="460" y="70" font-size="17" font-style="italic" font-weight="bold" text-decoration="underline">GIPS I-System</text>
+<text x="460" y="120" font-size="16" font-style="italic">Aufruf des Externbefehls</text>
+<text x="460" y="175" font-size="16" font-style="italic">Interpretierende Abarbeitung</text>
+<text x="460" y="200" font-size="16" font-style="italic">durch entsprechendes</text>
+<text x="460" y="225" font-size="16" font-style="italic">Unterprogramm</text>
+<text x="460" y="280" font-size="16" font-style="italic">Parameterentnahme (Programm-</text>
+<text x="460" y="305" font-size="16" font-style="italic">konstante und -variable)</text>
+<text x="460" y="360" font-size="16" font-style="italic">Rückgabe der Ergebnisse</text>
+<text x="460" y="385" font-size="16" font-style="italic">auf vom Externprogramm</text>
+<text x="460" y="410" font-size="16" font-style="italic">vorgegebenen Speicherplatz</text>
+<text x="65" y="385" font-size="17" font-style="italic">Pseudobefehlszähler</text>
+<text x="125" y="470" font-size="17" font-style="italic">+ 1°</text>
+<polyline points="305,110 425,110" fill="none" stroke="#000" stroke-width="2"/>
+<polygon points="425.0,110.0 414.0,105.0 414.0,115.0" fill="#000"/>
+<polyline points="425,405 360,405 360,200 305,200" fill="none" stroke="#000" stroke-width="2"/>
+<polygon points="305.0,200.0 316.0,205.0 316.0,195.0" fill="#000"/>
+<polyline points="425,465 305,465" fill="none" stroke="#000" stroke-width="2"/>
+<polygon points="305.0,465.0 316.0,470.0 316.0,460.0" fill="#000"/>
+<polyline points="97,345 97,235" fill="none" stroke="#000" stroke-width="2"/>
+<polygon points="97.0,235.0 92.0,246.0 102.0,246.0" fill="#000"/>
+<polyline points="247,345 247,235" fill="none" stroke="#000" stroke-width="2"/>
+<polygon points="247.0,235.0 242.0,246.0 252.0,246.0" fill="#000"/>
+<polyline points="97,400 97,450" fill="none" stroke="#000" stroke-width="2"/>
+<polygon points="97.0,450.0 102.0,439.0 92.0,439.0" fill="#000"/>
+<polyline points="195,450 195,400" fill="none" stroke="#000" stroke-width="2"/>
+<polygon points="195.0,400.0 190.0,411.0 200.0,411.0" fill="#000"/>
+</svg>

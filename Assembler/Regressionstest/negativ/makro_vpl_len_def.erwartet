@@ -1,0 +1,4 @@
+rc 16
+stderr makro_vpl_len_def.asm:6: Fehler: M1 $LEN: $LEN(0) = 0: Parameter 0 wird nicht übergeben (übergeben: 3)
+datei-weg obj mqo test
+escape-weg

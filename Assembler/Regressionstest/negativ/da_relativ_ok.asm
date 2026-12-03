@@ -11,4 +11,7 @@ o2:            da    a+5
 o3:            da    a-b+c
 o4:            da    a+k
 o5:            da    *
+o6:            da    a-1
+o7:            da    a+b-c
+o8:            da    c-b+a+5
 ende:          end

@@ -9,10 +9,13 @@ schreibt ihn als Text in einem scrollbaren Fenster aus. Das Fenster entspricht d
 --SW-TERMINAL (Tkinter, 130 x 36 Zeichen, Standardposition rechts unten), bleibt aber offen, bis es mit X
 geschlossen wird, und hat eine Bildlaufleiste.
 
-Aufruf:  python3 c8205_lochstreifen_anzeige.py --LS-LESER PFAD [--lage KB|GB] [--text] [--roh]
+Aufruf:  python3 c8205_lochstreifen_anzeige.py [DATEI] [--LS-LESER PFAD] [--lage KB|GB] [--text] [--roh]
+         DATEI             virtueller Lochstreifen als Positionsargument (Datei oder Verzeichnis); hat Vorrang vor
+                           --LS-LESER, wenn beides angegeben ist
          --LS-LESER PFAD   virtueller Lochstreifen: Datei oder Verzeichnis (wie bei --leser1/--leser2 des
                            Interpreters; bei einem Verzeichnis werden alle Dateien ausser Dateien mit fuehrendem
-                           Punkt in Namensreihenfolge hintereinander gelesen)
+                           Punkt in Namensreihenfolge hintereinander gelesen). Wirkt wie bisher, wenn keine
+                           DATEI angegeben ist. Fehlt beides, bricht das Programm mit einer Fehlermeldung ab.
          --lage KB|GB      Zeichenlage am Anfang (Vorgabe KB, wie beim Rechner nach dem Einschalten)
          --text            Ausgabe auf dem Terminal statt im Fenster (auch Rueckfall, wenn kein Fenster moeglich ist)
          --roh, --dual     keine Aufbereitung der KEP- und Objektstreifen (siehe unten): Zeichen unveraendert in einer Zeile
@@ -42,7 +45,7 @@ import argparse
 import os
 import sys
 
-VERSION = '1.11'   # 1.11: BIS-Objektstreifen (.obj, Ziffern . : /) mit Zeilenschaltung nach jedem . und :, --roh (= --dual) schaltet die Aufbereitung aus; 1.10: KEP-Lochstreifen (nur 0 1 : .) werden standardmaessig oktal mit Zeilenschaltung nach jedem . und : ausgegeben, --dual zeigt die Dualziffern wie bisher; 1.9: Um. KB/Um. GB werden nicht mehr ausgegeben (wirken nur), Irrung Zeichen/Satz loeschen im Text; 1.8: unter X11 zuerst xsel, dann xclip; 1.7: Option --zwischenablage auto|tk|system; 1.6: xclip wieder mit -t UTF8_STRING (VM-Abgleich uebernimmt sonst nichts); 1.5: gleicher Text wird innerhalb 5 s nicht erneut kopiert; 1.4: Systemprogramm zuerst, Tk nur als Rueckfall, xclip wie im Terminal aufgerufen; 1.3: xclip mit -t UTF8_STRING, Gegenprobe bei --debug; 1.2: Zwischenablage waehlt das Verfahren bei jedem Kopieren (Win32 / Tk + wl-copy, xclip, xsel, pbcopy, clip.exe); 1.1: Zwischenablage auch unter Windows (Win32-API), AltGr-Korrektur; 1.0: Linux
+VERSION = '1.12'   # 1.12: Lochstreifen auch als Positionsargument DATEI (Vorrang vor --LS-LESER, das nun optional ist; Fehlermeldung nur, wenn beides fehlt); 1.11: BIS-Objektstreifen (.obj, Ziffern . : /) mit Zeilenschaltung nach jedem . und :, --roh (= --dual) schaltet die Aufbereitung aus; 1.10: KEP-Lochstreifen (nur 0 1 : .) werden standardmaessig oktal mit Zeilenschaltung nach jedem . und : ausgegeben, --dual zeigt die Dualziffern wie bisher; 1.9: Um. KB/Um. GB werden nicht mehr ausgegeben (wirken nur), Irrung Zeichen/Satz loeschen im Text; 1.8: unter X11 zuerst xsel, dann xclip; 1.7: Option --zwischenablage auto|tk|system; 1.6: xclip wieder mit -t UTF8_STRING (VM-Abgleich uebernimmt sonst nichts); 1.5: gleicher Text wird innerhalb 5 s nicht erneut kopiert; 1.4: Systemprogramm zuerst, Tk nur als Rueckfall, xclip wie im Terminal aufgerufen; 1.3: xclip mit -t UTF8_STRING, Gegenprobe bei --debug; 1.2: Zwischenablage waehlt das Verfahren bei jedem Kopieren (Win32 / Tk + wl-copy, xclip, xsel, pbcopy, clip.exe); 1.1: Zwischenablage auch unter Windows (Win32-API), AltGr-Korrektur; 1.0: Linux
 
 # Kodetabelle 1: Ausgabe-Adresse (oktal, 3 Stellen = die 8 Lochspuren w v u p 8 4 2 1) ->
 # (Klbuch, Gbuch, Ascii GB, Ascii KB); entspricht TABELLE1 in c8205_interp.py (ohne Eingabe-Adresse)
@@ -456,8 +459,10 @@ def main():
     ap = argparse.ArgumentParser(
         prog='c8205_lochstreifen_anzeige.py', allow_abbrev=False,
         description='Schreibt einen virtuellen C8205-Lochstreifen in einem scrollbaren Fenster aus.')
-    ap.add_argument('--LS-LESER', '--ls-leser', dest='ls_leser', metavar='PFAD', required=True,
-                    help='virtueller Lochstreifen: Datei oder Verzeichnis (Format wie --leser1/--leser2 des Interpreters)')
+    ap.add_argument('datei', nargs='?', default=None, metavar='DATEI',
+                    help='virtueller Lochstreifen: Datei oder Verzeichnis; hat Vorrang vor --LS-LESER')
+    ap.add_argument('--LS-LESER', '--ls-leser', dest='ls_leser', metavar='PFAD', default=None,
+                    help='virtueller Lochstreifen: Datei oder Verzeichnis (Format wie --leser1/--leser2 des Interpreters); entfaellt, wenn DATEI angegeben ist')
     ap.add_argument('--lage', choices=('KB', 'GB'), type=str.upper, default='KB',
                     help='Zeichenlage am Anfang (Vorgabe KB)')
     ap.add_argument('--text', action='store_true', help='Ausgabe auf dem Terminal statt im Fenster')
@@ -471,9 +476,12 @@ def main():
     global DEBUG, ZWISCHENABLAGE
     DEBUG = args.debug
     ZWISCHENABLAGE = args.zwischenablage
+    quelle = args.datei if args.datei is not None else args.ls_leser   # DATEI hat Vorrang vor --LS-LESER
+    if quelle is None:
+        ap.error('the following arguments are required: --LS-LESER (oder DATEI)')
 
     try:
-        teile = ausschreiben(args.ls_leser, args.lage)
+        teile = ausschreiben(quelle, args.lage)
     except (OSError, UnicodeDecodeError) as e:
         print(f'FEHLER: {e}', file=sys.stderr)
         sys.exit(2)

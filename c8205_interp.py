@@ -3,7 +3,7 @@
 """
 C8205-Interpreter (Python-Stuetze), interpretativer Modus: alle Zeiten = 0.
 
-Version: 0.95-019
+Version: 0.95-022
 (Aufbau und Regeln der Versionsnummer: markdown-dateien/C8205-Versionierung.md; Abfrage: python3 c8205_interp.py --version)
 REGEL: Jede Aenderung dieser Datei erhoeht den Build (zzz) um 1; dazu die Zeile "Version:" und die Konstante VERSION gemeinsam aendern.
 Hauptversion und Unterversion nur auf ausdrueckliche Aufforderung des Projektinhabers erhoehen.
@@ -37,6 +37,28 @@ Aenderung 27.10.2026 (Version 0.95-012): Tempo. Der Knotengraph wird weiter wort
   Knotenzahl sind unveraendert (alle Tests, Protokolle Zeile fuer Zeile gleich); rund 1,8-faches Tempo bei Rechenschleifen.
   Ausserdem: Die Zeichenlage KB/GB des Schreibwerks (Machine.sw_lage) ist im Testinterpreter jetzt fest KB (vorher bei jedem Start zufaellig), damit die
   Schreibwerk-Ausgaben von Lauf zu Lauf gleich bleiben. Am Geraet und im Modus GRAFIK bleibt der Zustand beim Einschalten zufaellig (Machine.__init__ unveraendert, nur lauf() setzt KB).
+
+Aenderung 03.12.2026 (Version 0.95-022): Neue Testmarke #TROMMEL=KEP (Durchfuehrung_eines_Tests.md 2g): Leertrommel mit dem KEP in Spur 0. Vor dem Test wird die Trommel
+  geleert (alle 4096 Zellen = 0) und dann das KEP geladen: die Zellen 0002 bis 0037 (Spur 0 hat 32 Zellen 0000 bis 0037) kommen aus Trommel/Trommelvorlagen/KEP.txt,
+  alle uebrigen Zellen, auch 0000 und 0001, bleiben 0. Das ist dieselbe Trommel wie testscripte/erzeuge_leere_trommel.py --kep (Nulltrommel mit geladenem KEP, Festlegung
+  des Inhabers 27.11.2026). Danach ueberlagern die Zeilen von Trommeldatei: wie bei LEER. Fehlt KEP.txt oder ist sie formal fehlerhaft, startet der Test nicht (rc 16);
+  steht KEP im ersten Test des Aufrufs und die Trommeldatei fehlt, wird sie wie bei LEER neu angelegt. Zusatztrommeln bleiben unberuehrt (nur #ZTROMMEL=). Achtung:
+  KEP (Trommel mit KEP) und KEEP (Trommel unveraendert) sind verschiedene Marken. Neue Funktion kep_trommelabbild(); vorab_trommel(), lade_nur() und die
+  Protokollzeilen kennen KEP.
+
+Aenderung 01.12.2026 (Version 0.95-021): Vergleicher beim Eingabe-Halt 2. Art (11x), Korrektur nach Aussage des Inhabers: Wird der Vergleicher im Zuge einer Operation
+  gesetzt oder korrigiert, sind immer ALLE DREI Zustaende moeglich (V1, V2, V3). "Vergleicher korrigieren" (a037) setzt daher bei Gleichheit V3 (beide Flip-Flop 1), bei
+  AC < v V1, bei AC > v V2. Die Aussage von 0.95-020, bei Gleichheit erfolge keine Korrektur, der vorherige Stand bleibe und 11x koenne V3 nie setzen, war falsch
+  (sie stammte aus der eigenen Doku, nicht von der Maschine). Wirkung: nur beim Eingabe-Halt 2. Art ohne Sprungumstellung bei Gleichheit (AC nach dem Loeschen = <a>,
+  z. B. Ziffer 0 bei AC = 0): V = V3 statt vorherigem Stand. Bei markierten Einzelbefehlen (a035 setzt vorher V3) und mit Sprungumstellung (keine Korrektur, V bleibt)
+  aendert sich nichts. Doku (Befehlsliste, Beschreibung_der_Knoten Zeile 55, Handbuch) folgt in einem spaeteren Schritt.
+
+Aenderung 30.11.2026 (Version 0.95-020): Vergleicher beim Eingabe-Halt 2. Art (11x). Nach Ablaufplan Phase III/IV (Abb. 16, Eingabe) und Befehlsliste 4.3.3.2: ohne Sprungumstellung
+  wird 11x zur Operation 31Z (B=3), die vorbereitende Setzung des Vergleichers 3 (a035) fehlt, in Phase IV laeuft nur "Vergleicher korrigieren" (a037): AC nach der
+  Loeschanweisung wird mit <a> (Adressteil mit dem Zeichen) verglichen; bei Ungleichheit wird der richtige Vergleicher gesetzt (V1 bei AC < <a>, V2 bei AC > <a>), bei
+  Gleichheit erfolgt KEINE Korrektur, der vorherige Vergleichszustand bleibt [GLEICHHEIT: FALSCH, ueberholt durch 0.95-021: bei Gleichheit wird V3 gesetzt]. a033 merkt sich dazu vgl_ac und vgl_v (ohne V zu aendern), a037 setzt bei Gleichheit nichts mehr [ueberholt, siehe 0.95-021].
+  Vorher wertete a037 auf diesem Weg die Werte des letzten markierten Einzelbefehls aus (V blieb faktisch unveraendert). Mit Sprungumstellung bleibt V unveraendert (wie bisher).
+  Bei markierten Einzelbefehlen (B=3 von Anfang an) aendert sich nichts (a035 setzt vorher beide Flip-Flop, Gleichheit = V3 bleibt).
 
 Aenderung 07.11.2026 (Version 0.95-019): Nur Text, kein Verhalten geaendert: Der Hilfetext von --LS-LESER-TYP nennt neben dem Lesetempo auch den Leserton (GRAFIK G4-024: FS751 spielt eigene Klaenge ton/sw_toene/ls_fs751_*.wav).
 Aenderung 30.10.2026 (Version 0.95-018): Nur Text, kein Verhalten geaendert: Der Hinweis in 0.95-017, Programme und Tests muessten auf 5100 .. 5400 030 nachgezogen werden, ist erledigt (Makros ZTINIT und NEUANL, gen_lib, ztl, ztd, ztc, ztd_py, ztpruef, Projekt ZT-Loader, zt-Tests).
@@ -250,7 +272,7 @@ import subprocess
 import sys
 import time
 
-VERSION = '0.95-019'   # Form y.xx-zzz; muss mit der Zeile "Version:" im Kopfkommentar uebereinstimmen (C8205-Versionierung.md)
+VERSION = '0.95-022'   # Form y.xx-zzz; muss mit der Zeile "Version:" im Kopfkommentar uebereinstimmen (C8205-Versionierung.md)
 
 MASK33 = (1 << 33) - 1
 MASK12 = 0xFFF
@@ -262,7 +284,11 @@ PROJEKTVERZ = os.path.dirname(os.path.abspath(__file__))
 # #TROMMEL=<Name>: LEER ist eingebaut (alle Zellen 0); die uebrigen Namen brauchen ein Trommelabbild (Format wie trommel.txt) unter
 # Trommel/Trommelvorlagen/<Name>.txt. Name -> Beschreibung (fuer Meldungen).
 TROMMEL_VORLAGEN = {'MP': 'Minimalprogramm'}
-TROMMEL_MARKEN = ('LEER', 'KEEP') + tuple(TROMMEL_VORLAGEN)   # KEEP: Trommel unveraendert (wie ohne Marke), aber ausdruecklich
+TROMMEL_MARKEN = ('LEER', 'KEEP', 'KEP') + tuple(TROMMEL_VORLAGEN)   # KEEP: Trommel unveraendert (wie ohne Marke), aber ausdruecklich
+# KEP: Leertrommel mit dem KEP in Spur 0 = die Zellen 0002 bis 0037 aus Trommel/Trommelvorlagen/KEP.txt, alle uebrigen Zellen 0 (wie erzeuge_leere_trommel.py --kep).
+# Nicht zu verwechseln mit KEEP (Trommel unveraendert).
+KEP_VORLAGE = 'KEP'
+KEP_ADR_VON, KEP_ADR_BIS = 0o2, 0o37
 
 PHYS_LOG = [0o00,0o15,0o32,0o07,0o24,0o01,0o16,0o33,
             0o10,0o25,0o02,0o17,0o34,0o11,0o26,0o03,
@@ -457,14 +483,24 @@ def schreibe_leere_trommeldatei(pfad):
             fh.write(f'{adr:04o}: {0:011o}\n')
 
 
+def kep_trommelabbild():
+    """#TROMMEL=KEP: Leertrommel mit dem KEP in Spur 0 als dict Adresse -> Wert; nur die Zellen 0002 bis 0037 aus KEP.txt, alle anderen fehlen (= 0)."""
+    voll = lies_trommelabbild(trommelvorlage_pfad(KEP_VORLAGE))
+    return {a: w for a, w in voll.items() if KEP_ADR_VON <= a <= KEP_ADR_BIS}
+
+
 def vorab_trommel(test):
-    """Formale Pruefung der Testmarke #TROMMEL: Fuer Vorlagen (MP) muss das Trommelabbild vorhanden und formal gueltig sein."""
+    """Formale Pruefung der Testmarke #TROMMEL: Fuer Vorlagen (MP) und fuer KEP muss das Trommelabbild vorhanden und formal gueltig sein."""
     name = test.trommel_vor
-    if name not in TROMMEL_VORLAGEN:
+    if name == 'KEP':
+        beschreibung = 'KEP'
+    elif name in TROMMEL_VORLAGEN:
+        beschreibung = TROMMEL_VORLAGEN[name]
+    else:
         return []
-    pfad = trommelvorlage_pfad(name)
+    pfad = trommelvorlage_pfad(KEP_VORLAGE if name == 'KEP' else name)
     if not os.path.isfile(pfad):
-        return [f'#TROMMEL={name}: Trommelvorlage ({TROMMEL_VORLAGEN[name]}) nicht gefunden: {pfad}']
+        return [f'#TROMMEL={name}: Trommelvorlage ({beschreibung}) nicht gefunden: {pfad}']
     fe = pruefe_trommeldatei(pfad)
     return [f'#TROMMEL={name}: Trommelvorlage {pfad} formal fehlerhaft: {x}' for x in fe[:5]]
 
@@ -585,7 +621,7 @@ class Test:
         self.interrupts = []
         self.starte = None
         self.starte_nr = None
-        self.trommel_vor = None      # None | 'LEER' | 'KEEP' | 'MP': Trommel vor dem Test neu setzen (#TROMMEL=...)
+        self.trommel_vor = None      # None | 'LEER' | 'KEEP' | 'KEP' | 'MP': Trommel vor dem Test neu setzen (#TROMMEL=...)
         self.ztrommel_vor = None     # None | 'LEER' | 'KEEP': Zusatztrommeln vor dem Test (#ZTROMMEL=..., nur mit --C8205Z wirksam)
         self.pruef_zt = {}           # (o, Adresse) -> Sollwert (ZT-Zellen-Pruefung:, nur mit --C8205Z wirksam)
         self.zt_fehler = []          # Formfehler der ZT-Marken und -Zeilen; zaehlen nur mit --C8205Z
@@ -1138,13 +1174,16 @@ def a035(m):
     m.vgl_v = m.rd(m.AR) if m.A <= 3 else 0
 
 def a037(m):
+    # Vergleicher korrigieren: Wird der Vergleicher im Zuge einer Operation gesetzt oder korrigiert, sind alle drei Zustaende moeglich
+    # (Festlegung des Inhabers, 01.12.2026): AC < v -> V1, AC > v -> V2, AC = v -> V3 (beide Flip-Flop 1). Das gilt auch beim
+    # Eingabe-Halt 2. Art (11x) ohne Sprungumstellung. Mit Sprungumstellung wird a037 nicht erreicht, V bleibt dort unveraendert.
     ac, v = sgn(m.vgl_ac), sgn(m.vgl_v)
     if ac < v:
         m.fl['V1'], m.fl['V2'] = 1, 0
     elif ac > v:
         m.fl['V1'], m.fl['V2'] = 0, 1
     else:
-        m.fl['V1'] = m.fl['V2'] = 1
+        m.fl['V1'], m.fl['V2'] = 1, 1
 
 
 def sw_zeichen(m, zeile):
@@ -1827,8 +1866,16 @@ def a033(m):
     if m.eingabe_sprung:
         m.OR &= ~0o070
     else:
+        b_alt = m.B
         m.OR = (m.OR & ~0o700) | (((m.B + 2) & 7) << 6)
         m.lese_adr = True
+        if b_alt == 1:
+            # Eingabe-Halt 2. Art (11x) wird zur Operation 31Z (B=3). Die vorbereitende Setzung des Vergleichers 3 (a035)
+            # liegt an einer frueheren Stelle der Befehlsschleife und fehlt hier; Phase IV fuehrt nur "Vergleicher
+            # korrigieren" (a037) aus: AC nach der Loeschanweisung gegen <a> (Befehlsliste 4.1.4, 4.3.3.2). V aendert erst a037
+            # (alle drei Zustaende moeglich: V1, V2, bei Gleichheit V3; 0.95-021). Hier bleibt V unberuehrt.
+            m.vgl_ac = m.AC
+            m.vgl_v = m.rd(m.AR)
 
 def make_stub(n):
     def f(m):
@@ -2068,6 +2115,8 @@ def lade_nur(test, trommel):
     """Programm der Testdatei auf die Trommel bringen (--LOADONLY): #TROMMEL=-Marke, dann Abschnitt Trommeldatei:; sonst nichts."""
     if test.trommel_vor == 'LEER':
         trommel.setze_inhalt({})
+    elif test.trommel_vor == 'KEP':
+        trommel.setze_inhalt(kep_trommelabbild())        # #TROMMEL=KEP: Leertrommel mit dem KEP in Spur 0
     elif test.trommel_vor in TROMMEL_VORLAGEN:
         trommel.setze_inhalt(lies_trommelabbild(trommelvorlage_pfad(test.trommel_vor)))
     if ZT is not None and test.ztrommel_vor == 'LEER':
@@ -2304,6 +2353,8 @@ def lauf(test, graph, t2, outdir, trommel, max_knoten=2_000_000, knotentest=Fals
         kopf.append('  #TROMMEL=LEER (Trommel vor dem Test geleert: alle 4096 Zellen = 0; danach die Zeilen von Trommeldatei:)')
     elif test.trommel_vor == 'KEEP':
         kopf.append('  #TROMMEL=KEEP (Trommel unveraendert: Stand des vorigen Laufs; danach die Zeilen von Trommeldatei:)')
+    elif test.trommel_vor == 'KEP':
+        kopf.append('  #TROMMEL=KEP (Trommel vor dem Test geleert und das KEP in Spur 0 geladen: Zellen 0002 bis 0037 aus KEP.txt, alle uebrigen Zellen = 0; danach die Zeilen von Trommeldatei:)')
     elif test.trommel_vor in TROMMEL_VORLAGEN:
         kopf.append(f'  #TROMMEL={test.trommel_vor} (Trommel vor dem Test mit dem Abbild "{TROMMEL_VORLAGEN[test.trommel_vor]}" belegt; danach die Zeilen von Trommeldatei:)')
     if basp_text():
@@ -2703,7 +2754,7 @@ def main():
         g0 = finde_testdatei(args.tests[0], here)
         if isinstance(g0, str):
             t0 = Test(g0)
-            if t0.trommel_vor == 'LEER' or (t0.trommel_vor in TROMMEL_VORLAGEN and not vorab_trommel(t0)):
+            if t0.trommel_vor == 'LEER' or ((t0.trommel_vor == 'KEP' or t0.trommel_vor in TROMMEL_VORLAGEN) and not vorab_trommel(t0)):
                 try:
                     schreibe_leere_trommeldatei(args.trommel)
                 except OSError as e:
@@ -2773,6 +2824,8 @@ def main():
                 tp('Trommel: vor dem Test geleert (#TROMMEL=LEER)')
             elif t.trommel_vor == 'KEEP':
                 tp('Trommel: unveraendert, Stand des vorigen Laufs (#TROMMEL=KEEP)')
+            elif t.trommel_vor == 'KEP':
+                tp('Trommel: vor dem Test geleert und das KEP in Spur 0 geladen, Zellen 0002 bis 0037 (#TROMMEL=KEP)')
             elif t.trommel_vor in TROMMEL_VORLAGEN:
                 tp(f'Trommel: vor dem Test mit dem Abbild "{TROMMEL_VORLAGEN[t.trommel_vor]}" belegt (#TROMMEL={t.trommel_vor})')
             if ZT is not None and t.ztrommel_vor == 'LEER':

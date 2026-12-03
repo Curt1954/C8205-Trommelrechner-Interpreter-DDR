@@ -1,0 +1,57 @@
+0000: 01 0067 000           000 haupt ; Zelle 0000: Sprung zum Hauptprogramm
+0001: 00 00000000102        dw  66    ; 66
+0002: 00 00000001411        dw  777   ; 777
+0003: 00 00000000102        dw  66    ; Laenge des Textes ab = 2, also Parameter 2: 66
+0004: 00 00000000102        dw  66    ; Text 2 gilt als Zahl 2: 66
+0005: 00 00000000102        dw  66    ; Feldelement a(1) = 2: 66
+0006: 00 00000000102        dw  66    ; Feldindex aus der Variablen i: a(1) = 2: 66
+0007: 00 00000000005        dw  5     ; DEFINED(i) = 1: 5
+0010: 00 00000000102        dw  66    ; 66
+0011: 00 00000001411        dw  777   ; MDEFINED(OP) = 1 (OP ist das aufgerufene Makro): Parameter 3: 777
+0012: 00 00000000002        dw  2     ; Parameter 2 = 66: 2 Zeichen
+0013: 00 00000000003        dw  3     ; Parameter 3 = 777: 3 Zeichen
+0014: 00 00000000002        dw  2     ; Text 2: Parameter 2: 2 Zeichen
+0015: 00 00000000002        dw  2     ; Laenge 2: Parameter 2: 2 Zeichen
+0016: 00 00000000002        dw  2     ; a(1) = 2: Parameter 2: 2 Zeichen
+0017: 00 00000000005        dw  5     ; Kommentar mit 66 und 3; Wert 5
+0020: 00 00000000103        dw  67    ; 66 + 1 = 67
+0021: 00 00000000004        dw  4     ; 3 + 1 = 4
+0022: 00 00000000002        dw  2     ; ELIF mit P: wahr
+0023: 00 00000000003        dw  3     ; IF mit LEN: wahr
+0024: 00 00000000004        dw  4     ; ELIF mit LEN: wahr
+0025: 00 00000000001        dw  1     ; 1 und 2
+0026: 00 00000000002        dw  2     ; 1 und 2
+0027: 00 00000000001        dw  1     ; 1 und 2
+0030: 00 00000000002        dw  2     ; 1 und 2
+0031: 00 00000000007        dw  7     
+0032: 00 00000000007        dw  7     
+0033: 00 00000000007        dw  7     
+0034: 00 00000000007        dw  7     
+0035: 00 00000000007        dw  7     
+0036: 00 00000000010        dw  8     
+0037: 00 00000000010        dw  8     
+0040: 00 00000000010        dw  8     
+0041: 00 00000000102        dw  66    ; 66
+0042: 00 00000000005        dw  5     ; 5
+0043: 00 00000000005        dw  5     ; Parameter 1: 5
+0044: 00 00000000102        dw  66    ; Parametername zwei: 66
+0045: 00 00000000012        dw  10    ; zehnter Parameter: 10
+0046: 00 00000000002        dw  2     ; Zeichenzahl des zehnten Parameters: 2
+0047: 00 00000000013        dw  11    ; elfter Parameter: 11
+0050: 00 00000000006        dw  6     ; Operand: Stand an der Stelle, i = 2: Parameter 2 = 6
+0051: 00 00000000004        dw  4     
+0052: 00 00000000004        dw  4     
+0053: 00 00000000004        dw  4     
+0054: 00 00000000004        dw  4     
+0055: 00 00000000004        dw  4     
+0056: 00 00000000002        dw  2     ; LEN(1): 2
+0057: 00 00000000003        dw  3     ; LEN(2): 3
+0060: 00 00000000002        dw  2     ; ein Name, den es nicht gibt, ergibt 0: LEN(1): 2
+0061: 00 00000000002        dw  2     ; MDEFINED(DEFIN) = 1: LEN(1): 2
+0062: 00 00000000017        dw  15    ; LEN(3) = 5, plus 10: 15
+0063: 00 00000000006        dw  6     ; ELIF mit LEN(DEFINED): wahr
+0064: 00 00000000005        dw  5     ; IF mit LEN(DEFINED): wahr
+0065: 00 00000000007        dw  7     
+0066: 00 00000000007        dw  7     
+0067: 01 0001 164    haupt: 164 0001  ; Zelle 0067: Diagnoseausgabe (nur im Test)
+0070: 01 0000 020           020 0     ; Zelle 0070: Halt

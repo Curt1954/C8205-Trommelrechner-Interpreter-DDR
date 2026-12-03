@@ -1,0 +1,22 @@
+; C 8205   Schulungsbeispiel 19   Seite 26   Blatt 1
+; Befehlsliste
+; Eingabe einer Adresse im R-300-Code
+;
+;                                    ; <AC>      Bemerkungen
+;
+0000  0.                             ;           Ziffernkonst.
+0001  00 0 100.                      ;           "
+0002  00 0 200.                      ;           "
+0003  00 0 300.                      ;           "
+0004  00 0 400.                      ;           "
+0005  00 0 500.                      ;           "
+0006  00 0 600.                      ;           "
+0007  00 0 700.                      ;           "
+0010  20 11.                         ;           frei
+0011  01 33 240.                     ; RS        Beginn, RS-Sicherung
+0012  01 13 001.                     ; 0         y:= 0
+0013  01 0 010.                      ; y+Z_i     E (Z)
+0014  00 31 644.                     ; y         y:= Vzl (3,y)
+0015  01 13 000.                     ;
+0016  20 33.                         ;           frei
+0033  0.                             ;           RS

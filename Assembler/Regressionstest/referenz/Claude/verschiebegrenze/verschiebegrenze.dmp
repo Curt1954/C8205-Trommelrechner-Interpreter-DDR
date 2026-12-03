@@ -1,0 +1,16 @@
+0000: 01 0002 000           000 haupt ; Zelle 0000: Sprung zum Hauptprogramm
+0001: 0              erg:   dw  0     ; Zelle 0001: Ergebnis
+0002: 01 7400 211    haupt: 211 a1    ; Zelle 0002: AC := (a1), Block A
+0003: 01 7340 210           210 b1    ; Zelle 0003: AC := AC + (b1), Block B
+0004: 01 7450 210           210 c1    ; Zelle 0004: AC := AC + (c1), Block C
+0005: 01 0001 240           240 erg   ; Zelle 0005: (erg) := AC
+0006: 01 0000 020           020 0     ; Zelle 0006: Halt
+      20 0000 7400          equ 07400 ; vorher equ100 *    Ausrichtung auf 0100
+7400: 00 00000000001 a1:    dw  1     ; erste Zelle von Block A
+7401: 20 7450               db  047   ; zusammen 050 Zellen
+      20 0000 7340          equ 07340 ; vorher equ40 *    Ausrichtung auf 040
+7340: 00 00000000002 b1:    dw  2     ; erste Zelle von Block B
+7341: 20 7343               db  2     ; zusammen 3 Zellen
+      20 0000 7450          equ 07450 ; RELOC-ALL: Block verschoben
+7450: 00 00000000004 c1:    dw  4     ; erste Zelle von Block C
+7451: 20 7455               db  4     ; zusammen 5 Zellen

@@ -1,6 +1,6 @@
 # C8205-Interpreter: Projektüberblick
 
-Version: 0.95-008
+Version: 0.95-017
 
 Dieses Dokument richtet sich an Menschen, die das Projekt nicht im Detail verfolgt haben, und
 beschreibt zusammenhängend, was hier entsteht und wie die Einzeldokumente zueinander stehen. Es
@@ -82,7 +82,7 @@ Assemblerdokumentation (`Assembler/Dokumentation/`, die `.md` ist maßgeblich); 
   (`begin RELOC-EQU`, `begin RELOC-ALL`) und ordnet Makro-Rümpfe um (Assemblerdokumentation, Abschnitt 5). Mit `--pass0` läuft nur Pass 0.
 - **Sprache:** Maschinenbefehle (3 Oktalziffern, oder Namen mit vorangestelltem Punkt wie `.LD` über die Tabelle
   `c82ass.opsym`) gemischt mit Assembleranweisungen: Datendefinition (`db`/`dbn` Bereich frei/auf Null, `dw` Wert, `dwb`
-  Bitfolge, `dwh` hexadezimal, `dwf` Festkommabruch, `dwg` Gleitkommazahl, `da` Adresse, `dt`/`dto`/`dtm` Text als
+  Bitfolge, `dwh` hexadezimal, `dwf` ganze FIPS-Festkommazahl (Wort = 2 · Wert), `dwg` Gleitkommazahl, `da` Adresse, `dt`/`dto`/`dtm` Text als
   R300-Zeichenfolge, `kat4`/`kat5`/`kat6` komprimierter Text, `dz` Sonderzeichen), Adressdefinition (`equ` relativ, `equ10`/`equ40`/`equ100`
   Ausrichtung, `abs` absolut, `spa` Sektoradresse), Programmrahmen (`start`/`end`) und zusammenhängende Folgen (`begin`/`bend`).
   Adresssymbole (bis 32 Zeichen, mit Doppelpunkt abgeschlossen) und Literale (`#Werteausdruck`, `@Adressausdruck`,
@@ -133,19 +133,18 @@ Minimalprogramm; weitere Bausteine sind noch nicht erfasst (`C8205-Interpreter-B
 
 **Beziehung zu den anderen Teilprojekten:**
 
-- Die Gleitkomma-, Festkomma- und Tetradendarstellung der Zahlen sowie ihre externe Darstellung sind
-  Konventionen von Programmen, nicht der Rechner-Hardware. Die Übersicht und die Wortdeutungen (ganze Festkommazahl, interne
-  Gleitkommadarstellung) stehen in `C8205-Interpreter-Datenstruktur_und_Verarbeitungseinheiten.md`, die externe Darstellung und
-  die Tetraden des BIS in `C8205-Interpreter-BIS.md` (Abschnitt BIS-1.1).
+- Die Festkomma-, Gleitkomma- und Tetradendarstellung der Zahlen sowie ihre externe Darstellung sind
+  Konventionen von Programmen, nicht der Rechner-Hardware. Alle Formate sind im Vergleich nur in
+  `C8205-Interpreter-Datenstruktur_und_Verarbeitungseinheiten.md`, Abschnitt „Übersicht der Zahlendarstellungen“, beschrieben.
 - Der Objektcode des Assemblers (K1K2-Format, Abschnitt 3) ist für das KEP bestimmt, also für den ersten
   Baustein des BIS.
 - Interpreter und Assembler kennen das BIS nicht: Es ist kein Teil der simulierten Hardware. Bausteine lassen
   sich aber als Trommeldatei eines Tests im Interpreter ausführen, und das geschieht auch: Das
-  Minimalprogramm liegt als Assemblerprojekt in `Assembler/Projekt_2/` (Fassung v6, daneben v7 mit optimierter
-  Ziffernschleife), seine Testaufträge in `Tests/` (`pj2-bis_v6_*`, `pj2-bis_v7_*`), fertige Lochstreifen in
+  Minimalprogramm liegt als Assemblerprojekt in `Assembler/Claude/BIS-Minimalprogramm/` (`BIS-Minimalprogramm.asm`),
+  seine Testaufträge in `Tests/` (`BIS-Minimalprogramm.test`), fertige Lochstreifen in
   `Lochstreifen/`. Der Ordner `Bausteininterpretiersystem BIS/` selbst enthält nur die Dokumentation.
 
-Einzelheiten stehen nicht hier, sondern in `C8205-Interpreter-BIS.md`. Das Format der Objektdatei, die das KEP liest, und der Weg vom Vorgabebild zum Testauftrag stehen in `C8205-Interpreter-Objektdatei_Listing.md` (ebenfalls im Ordner `Bausteininterpretiersystem BIS/markdown-dateien/`).
+Einzelheiten stehen nicht hier, sondern in `C8205-Interpreter-BIS.md`. Das Format der Objektdatei (Eingabe mit Kennzeichen) steht in der Assemblerdokumentation, Abschnitt 6.2, die Externbefehle stehen in `C8205-Interpreter-BIS.md`, Abschnitt 5.2.
 
 ## 3b. Experimenteller Prototyp C8205Z (Zusatztrommeln)
 
@@ -224,7 +223,7 @@ Endzustand von Register/Flags, erwartete Speicherinhalte, erwartete Ausgaben. Da
 zu einem Regressionstest: Ein neuer Lauf wird automatisch gegen die zuletzt bestätigten Sollwerte
 verglichen, ohne dass ein Mensch das Protokoll erneut Zeile für Zeile lesen muss. Voraussetzung ist ein definierter Trommelstand: Weil die Trommel Tests überdauert, gelten Sollwerte für einen Lauf
 auf leerer Trommel oder für einen Test, der alle benutzten Zellen selbst nennt (Abschnitt 2c der Testbeschreibung). Der Gesamtlauf
-`testscripte/compute_all_tests.sh` führt alle Testaufträge in `Tests/` aus (zuletzt 168 Läufe ohne Abweichung);
+`testscripte/compute_all_tests.sh` führt alle Testaufträge in `Tests/` aus (zuletzt 128 Läufe ohne Abweichung, Stand 03.12.2026);
 Assemblerprogramme testet `Assembler/asm_und_test.sh` mit den Sollwerten aus dem `;#PRUEFE`-Block des `.asm`.
 
 Ergänzend dazu prüft `c8205_befehlssweep.py` systematisch alle 512 möglichen Operationscodes (000–777
@@ -250,7 +249,6 @@ zusätzlich zu den inhaltlichen Einzeltests.
 | `C8205-Interpreter-Befehlsliste.md` | Generische Befehlsbeschreibung nach B/A/Z sowie die vollständige, nach Oktalcode geordnete Einzelbefehlsübersicht (alle 512 Operationscodes) |
 | `C8205-Interpreter-Kodetabellen.md` | Zeichenkodetabelle: R300-Lochstreifenkode (Tabelle 1) |
 | `Bausteininterpretiersystem BIS/markdown-dateien/C8205-Interpreter-BIS.md` | Teilprojekt BIS (Abschnitt 3a): Bausteininterpretiersystem, Kleines Eingabeprogramm (KEP) auf Spur 0, Minimalprogramm mit den Eingabekennzeichen K₁/K₂ |
-| `Bausteininterpretiersystem BIS/markdown-dateien/C8205-Interpreter-Objektdatei_Listing.md` | Objektdatei-Ausdrucke der Beispielprogramme (Vorgabebilder): Spalten einer Befehlszeile, Relokationskennung K1K2, vom Vorgabebild zum Testauftrag, Beispiel Maximum von drei Zahlen; liegt im BIS-Ordner |
 | `C8205-Interpreter-Durchführung_eines_Tests.md` | Das Testkonzept selbst (Abschnitt 5 dieses Dokuments): Trommeldatei, Tastenfolge, Testmarken, virtuelle Geräte, Protokollierung, Python-/Claude-Interpreter, Start eines Tests auf beiden Wegen (Abschnitt 1b) |
 | `C8205-Interpreter-Lochstreifen-Hilfsprogramme.md` | Bedienung und Technik der drei Lochstreifen-Hilfsprogramme (Anzeige, Eingabe, Umwandlung): Format des virtuellen Lochstreifens, Zeichenlage, Irrung, Kopieren in die Zwischenablage, Installation unter Linux, Windows, macOS |
 | `C8205-Interpreter-GRAFIK_Beschreibung.md` | Der Interpreter in der Betriebsart GRAFIK (Abschnitt 4a): Fenster (Bedienpult, Schreibwerk, HW-Check), Geräte, Töne, Takt, Aufruf und Grenzen |
@@ -327,10 +325,9 @@ Gesamt-Zip.
 | `C8205-Kodetabellen_A4.pdf` | Die Zeichenkodetabelle (Tabelle 1), Lochbild-Spalten als ●/○-Grafik |
 | `C8205-Lochstreifen-Hilfsprogramme_A4.pdf` | Anzeige, Eingabe und Umwandlung virtueller Lochstreifen: Format, Aufruf, Zwischenablage und Installation |
 | `C8205-Zusatztrommeln_A4.pdf` | Experimenteller Prototyp C8205Z: Eckdaten, Ablauf, Zeiten, Befehle und Modulspezifikation der Zusatztrommeln |
-| `C8205-Testuebersicht_A4.pdf` | Alle Tests mit Inhalt, Geräte- und Vergleichsdateien und zugehörigem ASM-Quelltext; liegt in `Testausfuehrungen/` |
 | `C8205-BIS_A4.pdf` | Bausteininterpretiersystem: Bausteine, KEP und Minimalprogramm; liegt in `Bausteininterpretiersystem BIS/markdown-dateien/` |
+| `C8205-BIS_Bausteine_A4.pdf` | Tabelle der 19 BIS-Bausteine für die funktionale Nachprogrammierung: Unterprogramme, Anschlusszellen, Kennzeichen, Externbefehle; liegt in `Bausteininterpretiersystem BIS/markdown-dateien/` |
 | `C8205-Standardmakros_A4.pdf`, `C8205-ZT_Makros_A4.pdf` | Standardmakros aus `c82ass.makros` und ZT-Makros aus `macro_zt_loader.macro`; liegen in `Assembler/Dokumentation/` |
-| `C8205-Projektstruktur_A4.pdf` | Verzeichnisse, Skripte und erzeugte Dateien des Gesamtprojekts: welcher Pfad wofür zuständig ist |
 | `C8205-PDF_Gestaltungsrichtlinie_A4.pdf` | Seitenformat, Folgeseiten, Deckblatt, Farben und Kachelung aller PDF-Ausgaben |
 | `C8205-Assemblerdokumentation_A4.pdf` | Assembler `c82ass`: Aufruf, Sprache, Anweisungen, Makros, Beispiel; liegt in `Assembler/Dokumentation/` (im Wortlaut der `.md`) |
 
@@ -343,7 +340,7 @@ eines Releases (Form `V.M.P`) steht im Namen des Zips und in `C8205-Versionierun
 (ohne PDFs, `pult/`, `ton/` und einiges mehr; Programmierhandbuch, Abschnitt 11).
 
 - **Prüfläufe:** Die Regressionstests laufen mit `testscripte/compute_all_tests.sh` (Interpreter), `Assembler/Regressionstest/` (Assembler), `testscripte/grafik_alle_tests.sh` (GRAFIK) und `C8205Z/Tests_Z/zt_tests.sh` (Zusatztrommeln).
-- **BIS:** Dokumentiert sind die allgemeine Beschreibung, das KEP und das Minimalprogramm; weitere Bausteine sind noch nicht erfasst (Abschnitt 3a). Der Ordner des BIS besteht nur aus Dokumentation; das Minimalprogramm (v6, v7) liegt als Assemblerprojekt in `Assembler/Projekt_2/`.
+- **BIS:** Dokumentiert sind die allgemeine Beschreibung, das KEP und das Minimalprogramm; weitere Bausteine sind noch nicht erfasst (Abschnitt 3a). Der Ordner des BIS besteht nur aus Dokumentation; das Minimalprogramm liegt als Assemblerprojekt in `Assembler/Claude/BIS-Minimalprogramm/`.
 - **Prototyp C8205Z:** experimentell (Abschnitt 3b); die Zeichnung des Bedienpults der Z-Ausführung ruht und wartet auf Fotos (`C8205Z/pult_z/`).
 - **PDFs:** Sie werden nicht automatisch aus den `.md`-Dateien nachgeführt und können älter sein als ihre Quelle (Abschnitt 7).
 - **Offene Punkte der Fachdokumente:** Sie stehen dort, nicht hier: Projektstruktur (Abschnitt 4: derzeit keine), Überblick und Gesamtaufbau (Abschnitt 8), GRAFIK-Beschreibung (Abschnitt 10) und Programmierhandbuch (Abschnitt 9). Die Versionierung hat keinen eigenen Abschnitt mit offenen Punkten.

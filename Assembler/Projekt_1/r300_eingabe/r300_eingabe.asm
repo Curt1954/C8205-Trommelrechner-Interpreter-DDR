@@ -18,7 +18,7 @@
 
 beginn:  000    anfang               ; Zelle 0000: Sprung zum Programmanfang
 anfang:  ANWAHL 4500                 ; K2 = Schreibwerk-Ausgabe
-         dtm    \R300 Eingabe, die Anzeige jeder Taste macht das Fenster\
+         dtm    \R300 Eingabe, die Anzeige jeder Taste macht das Fenster, Beenden mit Netzschalter-AUS\
          dz     $inkb                ; Ausgabelage KB (das erste Eingabezeichen kommt ohne Umschaltzeichen)
          dz     $wrzl
          ANWAHL 4700                 ; K0 (liest die Schalterstellung SW)

@@ -1,0 +1,14 @@
+; Wort mit Kennzeichen lesen, in Triaden ausschreiben und stanzen
+0000  +71.            ; Anwahl Kanal 1
+0001  +51.            ; Eingabe eines Wortes mit Kennzeichen
+0002  +01.            ; R1 := AC
+0003  +72.            ; Anwahl Kanal 2
+0004  +73.            ; Wagenrücklauf mit Zeilenvorschub
+0005  +31.            ; Ausgabe R1 in Triaden
+0006  +71.            ; Anwahl Kanal 1
+0007  +41.            ; Stanzen R1
+0010  01 0001 000.    ; Sprung nach Zelle 0001 (mit Hauptleitadresse)
+0011  3 -12,5.        ; Dezimalzahl -12,5 (wird Gleitkommazahl)
+0012  4 12345678.-3.  ; Gleitkommazahl, Mantisse 12345678, Exponent -3
+0013  5 100.          ; Festkommazahl 100
+0014  0.              ; freie Zelle

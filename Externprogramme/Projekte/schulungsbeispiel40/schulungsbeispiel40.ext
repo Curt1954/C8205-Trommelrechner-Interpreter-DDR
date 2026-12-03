@@ -1,0 +1,62 @@
+; C 8205   Schulungsbeispiel 40   Seite 57   Blatt 1
+; Befehlsliste
+; Ausblenden einer Ziffernfolge aus einer positiven
+; Festkommazahl (dezimale Konjunktion)
+;
+;                                    ; <AC>      Bemerkungen
+;
+0000  01 37 240.                     ; RS         RS-Sicherung
+0001  00 5 220.                      ; >BF<000
+0002  00 0 251.                      ; Ansprungbefehl
+0003  00 7720 642.                   ; n° xxx     n°:= Vr (16, Ansprungb.)
+0004  01 56 240.                     ; "
+0005  00 7714 211.                   ; xxxd°xxx   d°:= Vr (12, Ansprungb.)
+0006  01 52 200.                     ; d°000
+0007  01 40 251.                     ; N
+0010  00 7774 242.                   ; 0,5·N
+0011  01 53 200.                     ; "
+0012  01 54 240.                     ; "          y:= FK - 0,5 N
+0013  00 7773 211.                   ; FK
+0014  01 54 220.                     ; FK-0,5N
+0015  00 7773 340.                   ; "
+0016  01 35 141.                     ; 0          y' <= 0 ?
+0017  + 260.                         ; y / N      y:= y/N
+0020  01 55 240.                     ; "
+0021  01 56 211.                     ; n° 000
+0022  01 40 251.                     ; N
+0023  00 7774 242.                   ; 0,5·N
+0024  01 54 240.                     ; "          y':= y-0,5N
+0025  00 7773 211.                   ; y
+0026  01 54 320.                     ; y-0,5N
+0027  01 31 140.                     ; "          y'   0 ?
+0030  + 01.                          ; "
+0031  + 260.                         ; y'/N       y':= y'/N
+0032  + 250.                         ; y'·N       y':= y'·N
+0033  01 55 211.                     ; y
+0034  00 7773 220.                   ; y-y'       ZF:= y-y'
+0035  + 01.                          ; "
+0036  00 30 644.                     ; ADR        ADR:= Vl (8,ZF)
+0037  0.                             ;
+
+; C 8205   Schulungsbeispiel 40   Seite 58   Blatt 2
+; Befehlsliste
+; Ausblenden einer Ziffernfolge aus einer positiven
+; Festkommazahl (dezimale Konjunktion)
+;
+;                                    ; <AC>      Bemerkungen
+;
+0040  5 1.                           ;
+0041  5 10.                          ;
+0042  5 100.                         ;
+0043  5 1000.                        ;
+0044  5 10000.                       ;
+0045  5 100000.                      ;            N
+0046  5 1000000.                     ;
+0047  5 10000000.                    ;
+0050  5 100000000.                   ;
+0051  5 1000000000.                  ;
+0052  00 17 000.                     ;            Maske
+0053  00 7777 7777 776.              ;            "
+0054  0.                             ;            0,5 · N
+0055  0.                             ;            y
+0056  0.                             ;            n°
