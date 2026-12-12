@@ -1,0 +1,28 @@
+=== VORHERIGER STAND (Lieferung 010, unveraendert uebernommen) ===
+Arbeitsstand 08.12.2026 (Zip 0.98.5-041 plus Lieferung 002 bis 008), Lieferung 010 (nur Auskunft und Vorschlag, am Projekt nichts geaendert, nichts programmiert): Bewertung "Funktionen/Makros im Bedien-Commander".
+
+AUFGABE (Inhaber, 08.12.2026): "waere es sinnvoll, wenn (trotz eingeschraenkten kommandoumfang) der Bediencommander einfache funktionen mit wenigen, einfach zu parsenden parametern (Typ: Variable, ggf noch string) kenne ?"
+
+BEFUND (aus Code 0.97-008 und Beschreibung 0.97-025 gelesen, nicht vermutet)
+ 1. Aufbau heute: vorab() liest das ganze Script, ersetzt <NAME> (reine Textersetzung, nur Konstanten) und uebersetzt jede Zeile in eine Liste prog; starte() geht diese Liste einmal von vorn nach hinten durch (for a in prog). Kein Programmzaehler, kein Sprung, kein Aufruf. IF nimmt genau eine Anweisung, keine Verschachtelung. $VAR ist keine freie Variable, sondern haelt den Wert einer Abfrage (EIN/AUS, Oktalziffern, Halt-Art) und wird nur mit IF:$VAR=<zustand> verglichen.
+ 2. Wiederholung in den Ablaeufen (eigene Zaehlung, Stand Lieferung 006, mt-0001 hat 98 Anweisungen): 4x "KLICK H, G, K0, R + WARTENBIS E=EIN" (BIS neu starten), 9x das Paar "IF:$v=z PRINT:ABBRUCH..." + "IF:$v=z EXIT:16", 2x der Block "Bandende abwarten und Eingabe-Halt pruefen" (je 11 Zeilen), 2x "Band einlegen" (cp, test -f, KLICK:K1). Geschaetzte Ersparnis mit Makros: rund 40 von 98 Anweisungen.
+ 3. In den vier anderen Ablaeufen des Zips (bst2_2, bst2_5_d2, bst4_4, bis-laden; zusammen 194 Anweisungen) steht das nur wenig: 5x Neustart, 2x Bandende, 0x Abbruchpaar. Die Wiederholung sitzt in mt-0001 und wird mit weiteren Mehrband-Mini-Tests wiederkehren.
+ 4. mt_lauf.py wertet nach den Fundstellen nur den Rueckkehrcode (ERWARTET-RC, ERWARTET-VORPRUEFUNG) aus, nicht die Anweisungszahl; eine Makroexpansion stoert es nicht.
+
+EMPFEHLUNG (Vorschlag, Entscheidung beim Inhaber)
+ Ja, aber klein: Textmakros mit Parametern, die in vorab() VOR parse_anw ausgeklappt werden, keine Funktionen mit Aufruf zur Laufzeit. Der Lauf bleibt linear, die Vorabpruefung bleibt vollstaendig, keine Rekursion, keine Schleife, nichts Neues in anw(). Parametertypen: $NAME (Variable), Wort, "String" in Anfuehrungszeichen (Vorbild MKLICK:"...").
+ Stufe 1 (kleinster Nutzen/Preis): eingebaute Anweisung ABBRUCH:$VAR=<zustand> <text> = IF PRINT + IF EXIT:16 (9 Stellen in mt-0001; das Vergessen des EXIT nach dem PRINT ist dann nicht mehr moeglich).
+ Stufe 2: MAKRO ... ENDE im Script (spaeter ggf. Makrodatei wie ;#MACRODATEI im Assembler), Aufruf mit Parametern; Kandidaten BIS_NEUSTART, BANDENDE_PRUEFEN, BAND_EINLEGEN.
+ NICHT empfohlen: Laufzeitfunktionen, Rueckgabewerte, Schleifen, Rechnen.
+ Gegengewichte: (a) Fenster zeigt eine Zeile je Anweisung, offen ob der Aufruf oder die ausgeklappten Zeilen erscheinen; (b) Fehlermeldungen brauchen Aufrufzeile und Makrozeile; (c) $-Variablen im Makro sind global (wie heute $EFLAG), feste Namen im Rumpf; (d) IF mit Makro dahinter nicht erlaubt; (e) Festlegung 04.12.2026 "Der Commander prueft nichts selbst" und 3.2 (Pruefungen in Python neben dem Ablauf) bleiben unberuehrt, Makros sind Schreibhilfe, keine Logik; (f) Ablaeufe entstehen gemeinsam mit dem Inhaber: Makronamen muessen lesbar sein; (g) Aufwand: bedien_commander.py (0.97-008 -> 0.97-009), Beschreibung Abschnitt 3 und 10, kein Pruefprogramm in testscripte/ (Festlegung 07.12.2026), Pruefung mit Einmalaufrufen; mt-0001 umzubauen waere ein eigener Schritt, die anderen Ablaeufe bleiben unveraendert (Wunsch 08.12.2026).
+
+GEPRUEFT
+ - Nur Lesen und Zaehlen (zipfile, re). Kein Lauf, nichts geaendert.
+
+OFFEN
+ - Entscheidung des Inhabers: Stufe 1, Stufe 1 und 2, oder nichts; bei Stufe 2 Makros im Script oder in einer Makrodatei; Anzeige im Fenster (Aufruf oder ausgeklappte Zeilen).
+ - Alles andere unveraendert wie in Lieferung 008 (a bis d unten).
+
+ANNAHMEN
+ a) "Variable" = $NAME oder <NAME> als Argument, "string" = Text in Anfuehrungszeichen. b) Die Muster wurden mit einfachem Zeilenvergleich gezaehlt (Kommentar- und <NAME>=-Zeilen nicht gezaehlt); die Zahlen sind eine Schaetzung. c) Lieferung 010 ersetzt Lieferung 009; sie enthaelt nur die Datei aufgabe.
+

@@ -1,0 +1,270 @@
+=== Stand davor (Lieferung 042 Checkpoint, unveraendert uebernommen) ===
+LESEREGEL (Inhaber): Zu Beginn nur diese Datei lesen; aus CLAUDE.md (mehrere tausend Woerter) nur die Abschnitte "Zuerst", "Regeln des Projektinhabers", "Tests nach Art der Aenderung" und die Fallen (heisst dort "Sechs Fallen", vom Inhaber "Vier Fallen" genannt), gezielt mit python3 -I zipfile oder unzip -p; Zip nicht auflisten, nur bei Bedarf oeffnen. Grundsatz: erst programmieren, nur bei Bedarf nachlesen.
+PFLEGE: Diese Datei bleibt kurz (Stand, Auftrag, erledigt, geprueft, offen, Annahmen). Der Verlauf (fruehere Staende, Wortlaute) wandert nach aufgabe_historie; dort steht auch das Protokoll der Anweisungen des Inhabers und der Wortlaut der Aufgabenstellung 025 (Block "aufgabe vom Stand Lieferung 025").
+
+Arbeitsstand 08.12.2026 07:44 (Zip 0.98.5-044 Claude, Lieferungen 034, 037, 038, 039, 040, 041, 001), Lieferung 042 CHECKPOINT (nach 7 Minuten): Papierdatei des SW liegt im Ordner SW1, nicht mehr im PAPIERKORB.
+AUFTRAG (Inhaber): Lauf anschlusszellentest-BIS am Pult: ein Kennzeichen eingegeben, korrekte Ausschrift, danach der Rechner von Hand ausgeschaltet. Es fehlte das beschriebene Endlospapier. Wortlaut: "nach SW1 und nicht in den PAPIERKORB kommt es, weil nach der ausgabe der rechner per hand ausgeschaltet wurde, und der papierkorb-lege-script des commanders dadurch nicht aktiviert wird." Auf "ls SW1" im Projekt des Inhabers steht nur PAPIERKORB.
+BEFUND: Bis Lieferung 041 schrieb GRAFIK (grafik_papier.py GP-001) die Datei sofort nach virtuelle_Geraete/SW1/PAPIERKORB/ (Aufgabe 025 A2, nach dem Muster Leser1). Eine Commander-Anweisung, die eine Papierdatei in den Papierkorb legt, gibt es im Code nicht (nur STANZER:KORB fuer den Stanzer).
+ERLEDIGT
+ 1. grafik-interpreter-module/grafik_papier.py GP-002: SwPapier legt die Datei in virtuelle_Geraete/SW<n>/ an (neue Funktion papier_ordner); GRAFIK schreibt nie in den Papierkorb, auch nicht beim Ausschalten von Hand. Konstante KORB und papierkorb_pfad bleiben (nur zum Weglegen durch einen Aufrufer).
+ 2. Die beiden Commanderablaeufe bis-laden_namen_raten_bedienbar.commander und Commanderablaeufe_fuer_Tests/anschlusszellentest-BIS.commander: <PAPIER>=<BASIS>/virtuelle_Geraete/SW1 (DATEI:ENTHAELT sucht dort).
+ 3. testscripte/grafik_papier_tests.py und papierkorb_sauber.py auf den Ordner SW1 angepasst (papierkorb_sauber beachtet beide Orte).
+ 4. Doku: GRAFIK-Beschreibung 5.11 und Zeile --ohne-fenster (0.95-096), Commander-Beschreibung (0.97-035), Projektstruktur (0.97-073).
+GEPRUEFT: grafik_papier_tests.py 16 Tests OK; Vorabpruefung beider Commanderablaeufe 0 Fehler. NICHT GEPRUEFT: Pult mit Fenster, Lauf am Pult, kompletter testscripte-Lauf.
+OFFEN
+ 1. RUECKFRAGE: Soll der Commander eine Anweisung PAPIER:KORB <ordner> bekommen (wie STANZER:KORB), die die SW1-ENDLOSPAPIER_*.txt aus SW1/ nach SW1/PAPIERKORB/ legt? Heute gibt es sie nicht; ohne sie bleiben alle Papierdateien in SW1/ liegen.
+ 2. Nicht nachgezogen: CLAUDE.md Zeilen 47 und 83 (nennen noch den PAPIERKORB; Konflikt der Fassungen 038 und 001), Aenderungstabellen der drei .md, VERSION_GRAFIK bleibt G4-037 (Kommentar nennt noch den Papierkorb), bis-laden_namen_raten_bedienbar_pruefung.py (loescht der Inhaber).
+ 3. Beim Inhaber: Papierdateien aus frueheren Laeufen liegen in SW1/PAPIERKORB/; sie bleiben dort.
+ 4. Aus Lieferung 041 unveraendert: Lauf am Pult, alte Startscripte loeschen, bst2_2_nach_b25_satztest verschieben nur auf Anweisung, CLAUDE.md-Zusammenfuehrung, Punkt 4 und 7 (Wortlaut: aufgabe_historie, Stand Lieferung 041).
+ANNAHMEN: 1. "Programmende" = der Inhaber hat den Rechner nach der Ausschrift von Hand ausgeschaltet (kein Fehler im BIS). 2. Der Inhaber will die Papierdatei im Ordner SW1 und den Papierkorb nur als Ablage durch ein Script.
+
+LESEREGEL (Inhaber): Zu Beginn nur diese Datei lesen; aus CLAUDE.md (mehrere tausend Woerter) nur die Abschnitte "Zuerst", "Regeln des Projektinhabers", "Tests nach Art der Aenderung" und die Fallen (heisst dort "Sechs Fallen", vom Inhaber "Vier Fallen" genannt), gezielt mit python3 -I zipfile oder unzip -p; Zip nicht auflisten, nur bei Bedarf oeffnen. Grundsatz: erst programmieren, nur bei Bedarf nachlesen.
+PFLEGE: Diese Datei bleibt kurz (Stand, Auftrag, erledigt, geprueft, offen, Annahmen). Der Verlauf (fruehere Staende, Wortlaute) wandert nach aufgabe_historie; dort steht auch das Protokoll der Anweisungen des Inhabers und der Wortlaut der Aufgabenstellung 025 (Block "aufgabe vom Stand Lieferung 025").
+
+Arbeitsstand 08.12.2026 06:10 (Zip 0.98.5-043 Claude plus Lieferung 027 bis 030 und 032), Lieferung 033: FEHLER BEHOBEN (am Fenster bestaetigt, 2 Laeufe).
+ERGEBNIS Inhaber mit Lieferung 032 (mt-0001_leitadressen_1_2): "XMODIFIERS=@im=none ./start.sh" -> Tasten sind da; "./start.sh" -> Tasten sind da. Ursache damit im Fokus beim Zerstoeren der Fenster (geordnetes Beenden G4-013 hilft); die Eingabemethode (XIM) spielte keine Rolle. Fenstermanager-Ursache nicht weiter untersucht (nicht noetig).
+AENDERUNGEN dieser Lieferung: markdown-dateien/C8205-Interpreter-GRAFIK_Beschreibung.md (Build 0.95-094 -> 0.95-095): Absatz "Geordnetes Beenden" in 3.1, Zeile in der Aenderungstabelle; aufgabe. Programmcode unveraendert gegenueber 032.
+OFFEN: (1) Dauerbeobachtung: weitere Laeufe mit sichtbarem Pult, HW-Check, SW; bei Rueckfall melden. (2) VERSION_GRAFIK in c8205_grafik.py steht noch auf G4-037 (nur Modul-Version VERSION_FENSTER G4-013 erhoeht); Anhebung auf G4-038 nur auf Anweisung. (3) Punkte aus Lieferung 030 unveraendert: AM PULT das SW-Fenster mit papier= pruefen; Ursache der drei Fehlschlaege des Schnelllaufs nur auf Anweisung; Tests/pj2-BIS-alle-druck-up-BIS.test loescht der Inhaber; mt-0001-Entscheidung, Rueckfrage 14 Ladetests, asm_und_test.bat; FLAGTEST-Beobachtung in der Cloud (Stand 030, Punkt 4); leere Papierdatei im Zip loescht der Inhaber.
+ANNAHME: Lieferung 031 lag nicht vor.
+
+--- Stand davor (Lieferung 032) ---
+Arbeitsstand 08.12.2026 06:01 (Zip 0.98.5-043 Claude plus Lieferung 027 bis 030), Lieferung 032 CHECKPOINT (nach 8 Minuten), Auftrag "finde den fehler !!!": FIX-VERSUCH eingebaut (G4-013), NICHT am Fenster gemessen (Cloud ohne Tk). Lieferung 031 lag dieser Sitzung NICHT vor; aufgesetzt auf 030 (Inhaber: "auch 031 aendert nichts").
+NEUER BEFUND B6 (Inhaber, 08.12.2026): Setzt er nach dem Netz-Aus am Ende des Commander-Scripts SCHNELL einen Klick auf das noch sichtbare Pult-Fenster ab, bleiben die Tasten im Terminal ERHALTEN.
+SCHLUSS daraus (Annahme, nicht belegt): Der Klick gibt dem Pult den Fokus; beim Verschwinden gibt der Fenstermanager den Fokus ordentlich ans Terminal zurueck. Ohne Klick wird das Pult (samt SW- und HW-Check-Fenster, Toplevel des Pult-Roots) per root.destroy() zerstoert, ohne dass der Fenstermanager einen Fokuswechsel erlebt; Terminal/Eingabemethode bleiben danach im falschen Fokuszustand (passt zu: Maus geht, Klick ins Terminal hilft nicht, Terminal schliessen hilft, Pult allein ohne Commander ok, Pult klein/unsichtbar ok).
+AENDERUNG: grafik-interpreter-module/grafik_pult_fenster.py (VERSION_FENSTER G4-012 -> G4-013): neue Methode _ordentlich_abgeben() in beenden(), VOR root.destroy(): Pult holt den Fokus (focus_force), 0,15 s update, Toplevel-Kinder (SW, HW-Check) und Pult withdraw(), 0,15 s update, dann destroy. Jeder Schritt in try. Ersetzt den Klick des Inhabers durch das Programm.
+GEPRUEFT: py_compile ok; testscripte/grafik_pult_tests.py mit Ersatz-Tk: mit Original und mit Aenderung gleiches Ergebnis (1 Fehlschlag, 98 Fehler = Cloud ohne Audio/Tk, schon vorher); kein Lauf am Fenster.
+TEST DES INHABERS (ein Lauf): mt-0001 wie bisher starten, Pult nach Netz-Aus NICHT anklicken; danach im Terminal tippen. Meldung: Tasten da / weg.
+FALLS WEITER WEG: (1) XMODIFIERS=@im=none Bedien-Commander/Mini-Tests/mt-0001_leitadressen_1_2/start.sh; (2) mit xev oder testscripte/x11_tasten_diagnose.py (falls aus 031 vorhanden) am Laufende Fokusfenster messen; (3) Altfassungen von grafik_sw_fenster.py, grafik_pult.py, grafik_pultport.py vom Stand mit funktionierenden Tasten beim Inhaber erfragen (nur c8205_grafik.py G4-032 liegt vor, Modul-Diff nicht moeglich).
+Beobachtung: SW-Fenster-Aenderung vom 08.12. (papier=) beruehrt nur die Papierdatei (schreibe(teil)), keine Fokus-/Terminalaufrufe.
+
+--- Stand davor (Lieferung 030) ---
+Arbeitsstand 08.12.2026 05:48 (Zip 0.98.5-043 Claude plus Lieferung 027 bis 029), Lieferung 030 CHECKPOINT 1 (nach 5 Minuten), Auftrag "finde den fehler.": Ursache noch NICHT belegt, keine Programmaenderung.
+NEU (nur gelesen, nicht am Fenster gemessen):
+ a) Commander startet jeden Unterprozess (auch GRAFIK) mit stdin=DEVNULL und eigener Sitzung (starte_grafik, shell_warten); mt-0001 hat kein PAUSE, also nie cbreak. Ueber Kindprozesse kann das Terminal nicht verstellt werden -> Verdacht X11 (Fokus, Grab, Eingabemethode).
+ b) Fensterbetrieb G4-032 -> G4-037: einziger Unterschied SwPapier + SwFenster(papier=); darin kein Fokus-, Grab- oder Terminalaufruf. Pult-Fenster (G4-012) und Pult-Port ohne Grab/event_generate.
+ c) BERICHTIGUNG zu OFFEN 1 (Stand 029): B4 schliesst die Eingabemethode (XIM/IBus) NICHT aus: B4 lief ohne Commander und war auch ohne XMODIFIERS gut. Offener Test: XMODIFIERS=@im=none Bedien-Commander/Mini-Tests/mt-0001_leitadressen_1_2/start.sh (Umgebung wird an Commander und GRAFIK vererbt).
+ e) Projektweite Suche (.py, .sh, .commander, .asm) nach xset/xinput/xdotool/setxkbmap/xmodmap/stty/XGrab/grab_set/Terminal-Schaltfolgen: kein Treffer. c8205_grafik.sh und die Tonspieler (stdin DEVNULL/PIPE) fassen das Terminal nicht an.
+ f) NAECHSTER SCHRITT: Messwerkzeug testscripte/x11_tasten_diagnose.py (ctypes/libX11, ohne Tk): Fokusfenster, fremder Tastatur-Grab, haengende Tasten/Modifier, am Laufende mitschreiben.
+ d) Cloud: Xvfb vorhanden, tkinter/Tk nicht -> Fenster hier nicht startbar.
+
+AUFTRAG (Inhaber, 08.12.2026): "nach dem Lauf mt-0001 gehen im Terminal keine Tasten mehr, maus funktioniert noch. terminal schliessen bringt die tasten zurueck ???" Standardanweisungen: CLAUDE.md per unzip -p lesen, Zip nicht auflisten und nur bei Bedarf oeffnen, Anschluss in aufgabe, aufgabe nach jedem Schritt, asm_und_test.sh nur wenn ein Assemblerprogramm gebraucht wird, nur Aenderungen in der Zip-Pfadstruktur liefern, Checkpoint nach 7 Minuten.
+
+BEFUNDE DES INHABERS (alle 08.12.2026, Reihenfolge der Meldung)
+ B1. mt-0001 mit Fenstern (Commander, Pult mit --HWCHECK, SW): Tasten im Terminal weg, Maus geht, Terminal schliessen bringt sie zurueck; kein Ausgabestopp (Strg+Q), Mausklick ins Terminal und Klick auf ein anderes Fenster helfen nicht; Desktop X11.
+ B2. Pult-Fenster klein (unsichtbar), HW-Check, SW und Commander sichtbar: Tasten danach da. Pult-Fenster gross (sichtbar): Tasten danach weg.
+ B3. Vor dem Einbau von --VIRTUELLPULT ging es; geaendert wurde ausser der Papierdatei auch die 40-ms-Schleife (Inhaber).
+ B4. "python3 c8205_grafik.py --tasten da." und "XMODIFIERS=@im=none python3 c8205_grafik.py --tasten da" (gelesen als: Pult allein ohne Commander, mit und ohne XMODIFIERS: Tasten danach DA; "--" als Pfeil, nicht als Schalter).
+ B5. Alte Fassung "alt_mit_funktionierenden_teasten___c8205_grafik.py" (VERSION_GRAFIK G4-032, 1689 Zeilen) hochgeladen: "vielleicht hilft das zum Vergleich".
+
+ERLEDIGT
+ 1. Aus Lieferung 028 (Wortlaut in aufgabe_historie, "aufgabe vom Stand Lieferung 028"): Code zu Terminalmodus, Fokus und Grab gelesen; Versuch in der Pseudo-Konsole ohne Befund; mt_lauf.py tty_merken/tty_nachpruefen ("HINWEIS Terminal"); testscripte/tasten_tk_probe.py.
+ 2. Vergleich alte c8205_grafik.py (G4-032) gegen aktuelle (G4-037): 213 Diff-Zeilen in 20 Bloecken. Inhalt: Import grafik_papier.SwPapier; befehlslog_einhaengen und befehlslog_geraete_einhaengen (G4-033 bis 035, nur mit --befehlsprotokoll); papier_anlegen und virtuell_betrieb (nur mit --VIRTUELLPULT bzw. Papierdatei); im Fensterbetrieb SwPapier(here, 1) vor SwFenster(..., papier=...) und papier.schliessen() an den Ausgaengen; Schalter --befehlsprotokoll, --befehle-max, --VIRTUELLPULT samt Pruefungen. Kein Zugriff auf Terminalmodus, X11, Fokus, Grab, Signale (ausser im fensterlosen virtuell_betrieb: SIGINT) oder Unterprozesse. Der Fensterbetrieb im Treiber (pult_betrieb, Takt) ist bis auf die Papierdatei unveraendert. Eine Ursache, falls im Code, liegt also in den Modulen (grafik_pult_fenster.py, grafik_pult.py, grafik_sw_fenster.py, grafik_pultport.py), nicht im Treiber; davon liegen keine Altfassungen vor.
+ 3. grafik_papier.py gelesen (119 Zeilen): open(pfad, 'xb', buffering=0), eine stderr-Meldung; kein Terminalzugriff.
+ 4. takt() im Pult-Fenster gelesen: tick() der Steuerung, zeichnen(), Fensterlage merken, HW-Check aktualisieren(), Titel; kein Fokus-, Grab- oder Terminalaufruf. Suche in GRAFIK, Commander und mt_lauf nach grab, tk_popup, focus_force, xdotool, xset, xinput, termios, setsid, ioctl, Escape-Folgen: Treffer nur SW-Fenster-Kontextmenue (tk_popup mit grab_release), SW-Fenster tipp_wiedergabe (focus_force, nur Klickspur-Wiedergabe), Commander TerminalTaste (cbreak, stellt wieder her) und PRINT-Farbfolge \x1b[1;97m, mt_lauf tty_merken. Nichts davon ist neu seit G4-032 belegt (Altfassungen fehlen).
+
+GEPRUEFT
+ - diff alt/neu c8205_grafik.py vollstaendig gelesen; sonst nichts gelaufen (keine Programmaenderung, kein Interpreter, keine .md).
+
+OFFEN (Reihenfolge)
+ 1. URSACHE NICHT GEFUNDEN. Aus B1 bis B4: weder das Pult-Fenster allein noch die Eingabemethode (XIM/IBus) erklaeren es; es braucht den Lauf ueber den Commander MIT sichtbarem Pult-Fenster. Verdacht bleibt der Ablauf am Laufende (Pult wird im Commander-Lauf nicht per Fensterknopf, sondern ueber Netz-Aus/Port geschlossen und zerstoert; Fokus- und Fensterreihenfolge Pult, Commander, Terminal) oder der Commander-Weg selbst. NICHT belegt.
+ 2. Naechster Schritt: Messung des X11-Eingabefokus am Laufende (wo steht der Fokus, wenn die Tasten weg sind?), eingebaut in mt_lauf.py als eine HINWEIS-Zeile (kein Eingriff in GRAFIK); danach Entscheidung. Altfassungen von grafik_pult_fenster.py, grafik_pult.py, grafik_sw_fenster.py vom Stand mit funktionierenden Tasten wuerden den Vergleich der Module erlauben (beim Inhaber erfragen).
+ 3. Aus Lieferung 026 unveraendert: AM PULT das SW-Fenster mit papier= pruefen (Papierdatei entsteht beim Oeffnen); Ursache der drei nicht untersuchten Fehlschlaege des Schnelllaufs und des gelegentlichen Ausfalls von grafik_takt_tests.py nur auf Anweisung; Tests/pj2-BIS-alle-druck-up-BIS.test loescht der Inhaber; mt-0001_leitadressen_1_2 (Entscheidung Inhaber), Rueckfrage 14 Ladetests, asm_und_test.bat.
+ 4. Beobachtung am Rande (nicht Teil der Aufgabe): In der Cloud-Variante (virtuelles Pult) blieb im Ablauf mt-0001 schon "FLAGTEST:E=EIN WEILE=120 MAX=5000" nach 5001 ms ohne Erfuellung; nicht untersucht.
+ 5. Das Zip 0.98.5-043 enthaelt eine leere Papierdatei virtuelle_Geraete/SW1/PAPIERKORB/SW1-ENDLOSPAPIER_20261208-055158.txt (0 Byte); der Inhaber kann sie loeschen.
+
+ANNAHMEN
+ 1. "Terminal" = die Konsole, aus der start.sh gestartet wurde (Linux, X11); "keine Tasten" = Tastatureingabe geht nicht mehr, Mausklicks wirken; "Terminal schliessen" bringt die Tasten zurueck = in einem neuen Terminal geht die Tastatur wieder.
+ 2. Der Inhaber startet mt-0001 mit Fenstern (Commander-Fenster, Pult mit --HWCHECK) auf einem Linux-Desktop.
+ 3. B4 gelesen als Ergebnis "Tasten da" (nicht als neuer Schalter --tasten).
+ 4. Arbeitsbaum = Zip 0.98.5-043 plus Lieferung 028; die Lieferung enthaelt nur die geaenderten Dateien (Pfadstruktur des Zips).
+ 5. mt_lauf.py ist nicht versioniert (steht im Kopf des Skripts).
+
+===== aufgabe vom Stand Lieferung 021 (08.12.2026, Zip 0.98.5-042 plus Lieferung 013, 014, 015, 018, 019, 020 und 021), abgeloest durch Lieferung 022 =====
+LESEREGEL (Inhaber): Zu Beginn nur diese Datei lesen; aus CLAUDE.md (mehrere tausend Woerter) nur die Abschnitte "Zuerst", "Regeln des Projektinhabers", "Tests nach Art der Aenderung" und die Fallen (heisst dort "Sechs Fallen", vom Inhaber "Vier Fallen" genannt), gezielt mit python3 -I zipfile oder unzip -p; Zip nicht auflisten, nur bei Bedarf oeffnen. Grundsatz: erst programmieren, nur bei Bedarf nachlesen.
+PFLEGE: Diese Datei bleibt kurz (Stand, Auftrag, erledigt, geprueft, offen, Annahmen). Der Verlauf (fruehere Staende, Wortlaute) wandert nach aufgabe_historie; dort steht auch das Protokoll der Anweisungen des Inhabers.
+
+Arbeitsstand 08.12.2026 (Zip 0.98.5-042 plus Lieferung 013, 014, 015, 018, 019, 020), Lieferung 021: Auslegung der Trommel-Ausnahme berichtigt, Satztest stellt seine Nachbarzellen selbst her.
+
+AUFGABE (Inhaber, 08.12.2026, Antwort auf zwei Rueckfragen zu Lieferung 020): "1) das muß auch nicht sein. grafik nimmt immer trommel.txt, aber benutzerscripte können trommel.txt durch kep oder mp ERSETZEN, das war gemeint" und zu den Zellen 3777 und 4012: "auf eine magnettrommel gibt es immer undefinierten zellinhalt für ein neu gestartetes programm. wenn etwas geprüft werden soll, muß es vorher hergestellt werden".
+
+ERLEDIGT
+ 1. Falsche Auslegung ersetzt: Ausnahme = ein Benutzerscript ERSETZT trommel.txt vor dem Start durch KEP.txt oder MP.txt (Kopie darueber); GRAFIK und Ablauf nehmen weiter trommel.txt, im Ablauf ist dafuer nichts eingebaut und nichts noetig (kein Schalter, keine Uebergabe einer anderen Trommel). Berichtigt in CLAUDE.md 0.90-032 -> 0.90-033 (Absatz "Trommel im Commander-Ablauf"), Commander-Beschreibung 0.97-028 -> 0.97-029 (Abschnitt 7 "Die Trommel eines Ablaufs", Regel 12, Absatz Pruefprogramm), Mini-Tests_README.md (Punkt Trommel), Mini-Tests/_vorlage/ablauf.commander und den Trommel-Kommentarzeilen der Ablaeufe bis-laden_namen_raten, bst2_5_d2_test, bst4_4_test, bst2_2_nach_b25_satztest und mt-0001.
+ 2. Neue Festlegung aufgenommen (CLAUDE.md, Beschreibung, README, Kommentare): Eine Magnettrommel hat fuer ein neu gestartetes Programm immer undefinierten Zellinhalt; was ein Test pruefen will (auch "unberuehrt", auch "0"), stellt er vorher selbst her.
+ 3. bst2_2_nach_b25_satztest: neuer Unterbefehl herstellen im Pruefprogramm (0.97-002 -> 0.97-003, schreibt in trommel.txt 3777 = 25252525252 und 4012 = 52525252525, ersetzt nur diese zwei Zeilen, Zeilenende LF oder CRLF bleibt); der Ablauf ruft ihn als Schritt 0d VOR dem GRAFIK-Start auf; der Unterbefehl trommel verlangt am Ende genau diese Werte (frueher 0). Aenderung am Ablauf: nur Schritt 0d, Kommentarzeilen.
+ 4. Rueckfrage 2 aus Lieferung 020 (Vorschlag "Stand merken") damit erledigt: statt Merken Herstellen, wie vom Inhaber verlangt.
+
+GEPRUEFT
+ - bedien_commander --nur-pruefen fuer bst2_2_nach_b25_satztest unter Linux und mit --system windows: 47 Anweisungen, 0 Fehler. Pruefprogramm: py_compile; herstellen auf Kopien von trommel.txt (LF und CRLF: nur 2 Zeilen geaendert, Dateilaenge gleich) und mit fehlender Datei (rc 3) oder Aufruf ohne Option (rc 2); trommel gegen eine hergestellte Trommel: 3777 und 4012 ok, gegen eine nicht hergestellte: beide FEHLER (die anderen 24 Zellen weichen erwartungsgemaess ab, es lief kein GRAFIK).
+ - NICHT geprueft: kein Lauf mit GRAFIK und Pult (Ablauf ganz), kein Windows-Lauf.
+
+OFFEN
+ 1. Offen ist nur, ob Bedien-Commander/Arbeit/mt-0001_leitadressen_1_2 (ohne Nutzer) bleiben soll; Entscheidung beim Inhaber.
+ 2. Kein Benutzerscript ersetzt bisher trommel.txt durch KEP.txt oder MP.txt; gebaut wird es erst, wenn ein Fall da ist (die Ablaeufe setzen KEP und BIS-Minimalprogramm auf trommel.txt voraus).
+ 3. Aus Lieferung 018 unveraendert offen: Rueckfrage 14 Ladetests (vier *_ladetest.sh plus bst2_2_nach_b25_satztest vorhanden), asm_und_test.bat (Entscheidung), Punkt 4 und 5 der Lieferung 014 (Wortlaut: aufgabe_historie, Block "aufgabe vom Stand Lieferung 014").
+
+ANNAHMEN
+ a) Werte der Nachbarzellen: Wechselmuster 25252525252 (3777) und 52525252525 (4012), ungleich 0 und ungleich dem, was B 2.2 schreibt, damit auch ein Ueberschreiben mit 0 auffaellt; der Inhaber hat keine Werte genannt.
+ b) Die Assembler-seitigen Satztests (Assembler/BIS-Bausteine/Bst2.2/bst2_2_nach_b25_satztest.sh und .py) kopieren selbst MP.txt als Trommel, dort steht in 3777 und 4012 hergestellt 0; unveraendert.
+ c) Der Testzweck-Satz bleibt unveraendert (der Zweck des Tests aendert sich nicht).
+ d) .build-nummer bleibt 0.98.5-042; Lieferung 021 enthaelt nur Aenderungen gegenueber Zip plus Lieferung 011 bis 020.
+
+===== aufgabe vom Stand Lieferung 020 (08.12.2026, Zip 0.98.5-042 plus Lieferung 013, 014, 015, 018, 019 und 020), abgeloest durch Lieferung 021 =====
+LESEREGEL (Inhaber): Zu Beginn nur diese Datei lesen; aus CLAUDE.md (mehrere tausend Woerter) nur die Abschnitte "Zuerst", "Regeln des Projektinhabers", "Tests nach Art der Aenderung" und die Fallen (heisst dort "Sechs Fallen", vom Inhaber "Vier Fallen" genannt), gezielt mit python3 -I zipfile oder unzip -p; Zip nicht auflisten, nur bei Bedarf oeffnen. Grundsatz: erst programmieren, nur bei Bedarf nachlesen.
+PFLEGE: Diese Datei bleibt kurz (Stand, Auftrag, erledigt, geprueft, offen, Annahmen). Der Verlauf (fruehere Staende, Wortlaute) wandert nach aufgabe_historie; dort steht auch das Protokoll der Anweisungen des Inhabers.
+
+Arbeitsstand 08.12.2026 (Zip 0.98.5-042 plus Lieferung 013, 014, 015 und 018), Lieferungen 019 und 020: die Commanderablaeufe und Mini-Tests arbeiten alle auf Trommel/trommel.txt und legen keine eigene Trommel mehr an; die Trommeldateien und Trommelvorlagen bleiben fuer die Benutzerscripte bestehen (020 berichtigt die Doku dazu).
+
+AUFGABE (Inhaber, 08.12.2026): "der BedienCommander legt fuer seine scripte eine eigene trommel an: commander_trommel.txt. Das ist falsch !! der Grafik-interpreter muss (bis auf ausnahmen, die mit Benutzerscripten geregelt werden) immer auf die gleiche trommel zugreifen, damit die Altlasten erhalten bleiben. natuerlich koennen sie auf gleichen adressen die ein commander-script laedt auch ueberschrieben werden. aber trommel ist immer trommel.txt" und "zb in mt-0001" (mt-0001 legte <ARBEIT>/trommel.txt an: gleicher Fehler, also alle Ablaeufe).
+
+AUFGABE 2 (Inhaber, 08.12.2026, zu Lieferung 019): "die trommeln muessen aber fuer die benutzerscripte weiter existieren" (gemeint: Trommeldateien und Trommelvorlagen, nicht loeschen).
+
+ERLEDIGT
+ 0. Lieferung 020: nichts in Trommel/ geloescht oder geaendert (commander_trommel.txt/.basp und Trommelvorlagen/ bleiben); Doku berichtigt: Commander-Beschreibung 0.97-028 (Abschnitt 7 und Regel 12) und CLAUDE.md 0.90-032 sagen jetzt, dass nur der Ablauf keine eigene Trommel anlegt und benutzt, die Dateien aber bestehen bleiben; der Hinweis "vom Inhaber zu loeschen" aus Lieferung 019 entfaellt.
+ 1. Kein Ablauf legt mehr commander_trommel.txt/.basp oder <ARBEIT>/trommel.txt an und keiner kopiert Trommelvorlagen/MP.txt darueber (die Dateien selbst bleiben): GRAFIK startet mit --trommel <TROMMEL>/trommel.txt, c8205_basp_setzen.py mit --TROMMEL=<TROMMEL>/trommel.txt; die Zeilen mit cp MP.txt/MP.basp sind durch einen Kommentar mit der Festlegung ersetzt. Betrifft: Commanderablaeufe/bis-laden_namen_raten.commander (Testzweck-Satz angepasst), Commanderablaeufe_fuer_Tests/bst2_5_d2_test.commander (0.01-007), bst4_4_test.commander, bst2_2_nach_b25_satztest.commander, Mini-Tests/mt-0001_leitadressen_1_2/ablauf.commander, Mini-Tests/_vorlage/ablauf.commander und _vorlage/Aufgabenstellung.md.
+ 2. bst2_2_nach_b25_satztest_pruefung.py 0.97-001 -> 0.97-002: Unterbefehl trommel mit Wahloption --trommel <Datei> (ohne sie wie bisher <arbeit>/trommel.txt); der Ablauf ruft ihn mit --trommel <TROMMEL>/trommel.txt.
+ 3. Doku: Commander-Beschreibung 0.97-026 -> 0.97-027 (Abschnitt 7 neuer Absatz "Die Trommel eines Ablaufs", Abschnitt 10 neue Regel 12, Absatz zum Pruefprogramm), Handbuch 0.95-204 -> 0.95-205 (T3), CLAUDE.md 0.90-030 -> 0.90-031 (neuer Punkt in den Regeln des Projektinhabers), Mini-Tests_README.md (Punkt Trommel).
+ 4. bedien_commander.py und mt_lauf.py unveraendert: der Code enthaelt keinen Trommelnamen, nur die Ablaeufe taten es.
+
+GEPRUEFT
+ - Vorabpruefung (bedien_commander.py --nur-pruefen) der vier Ablaeufe unter Linux und Windows: wie vor der Aenderung (Linux 0 Fehler; Windows bst2_5_d2_test 2 und bst4_4_test 5 Fehler, gleich dem Stand im Zip, nicht von dieser Aenderung); mt-0001 ueber start.sh --nur-pruefen (linux und windows) bestanden; Pruefprogramm: py_compile und --help; md_namen_pruefen.py in Ordnung.
+ - NICHT geprueft: kein Lauf mit GRAFIK (Pult, Maschine), kein Windows.
+
+OFFEN
+ 1. Nichts zu loeschen (berichtigt in 020): Trommel/commander_trommel.txt und .basp sowie Trommelvorlagen/ bleiben fuer die Benutzerscripte bestehen. Offen ist nur, ob Bedien-Commander/Arbeit/mt-0001_leitadressen_1_2 (ohne Nutzer, die mkdir-Zeile in mt-0001 blieb) bleiben soll; die Entscheidung liegt beim Inhaber.
+ 2. Folge der gemeinsamen Trommel: Die Ablaeufe setzen KEP und BIS-Minimalprogramm auf trommel.txt voraus (bisher kam beides frisch aus MP.txt). bst2_2_nach_b25_satztest_pruefung.py prueft 3777 und 4012 auf "0 (unberuehrt)"; auf einer Trommel mit Altlasten kann das abweichen. Vorschlag: den Stand dieser zwei Zellen vor dem Lauf merken und danach gegen ihn pruefen (neuer Unterbefehl). Entscheidung beim Inhaber.
+ 3. Ausnahmen "mit Benutzerscripten": noch kein Mechanismus gebaut (z. B. ein Benutzerscript, das vor dem Lauf eine Trommelvorlage nach trommel.txt kopiert); Wunsch des Inhabers abwarten.
+ 4. Aus Lieferung 018 unveraendert offen: Rueckfrage 14 Ladetests (vier *_ladetest.sh plus bst2_2_nach_b25_satztest vorhanden), asm_und_test.bat (Entscheidung), Punkt 4 und 5 der Lieferung 014 (Wortlaut: aufgabe_historie, Block "aufgabe vom Stand Lieferung 014"; Stand 018 im Block "VORHERIGER STAND (Lieferung 018)").
+
+ANNAHMEN
+ a) "Benutzerscripte" = Startscripte unter Bedien-Commander/Benutzerscripte/; die Ausnahmen (frische Trommel) legt der Inhaber dort fest, im Ablauf selbst gibt es sie nicht mehr.
+ b) "zb in mt-0001" = gleiche Regel fuer alle Ablaeufe und Mini-Tests; mkdir <ARBEIT> in mt-0001 und die Zeile <ARBEIT>= blieben unveraendert (mt_lauf.py ersetzt sie).
+ c) --trommel <TROMMEL>/trommel.txt steht ausdruecklich im GRAFIK-Aufruf (GRAFIK nimmt Trommel/trommel.txt auch ohne Option).
+ d) .build-nummer bleibt 0.98.5-042; Lieferung 019 enthaelt nur Aenderungen gegenueber Zip plus 013, 014, 015, 018, Lieferung 020 nur die gegenueber 019.
+ e) Satzteil "die trommeln muessen weiter existieren" gelesen als: Dateien in Trommel/ (auch commander_trommel.*) und die Trommelvorlagen bleiben; die Nachricht kam abgeschnitten ("sind w"), Sinn aus dem ersten Satz.
+
+===== aufgabe vom Stand Lieferung 014 (08.12.2026, Zip 0.98.5-042 plus Lieferung 013 und 014), abgeloest durch Lieferung 015 =====
+LESEREGEL (Inhaber): Zu Beginn nur diese Datei lesen; aus CLAUDE.md (mehrere tausend Woerter) nur die Abschnitte "Zuerst", "Regeln des Projektinhabers", "Tests nach Art der Aenderung" und die Fallen (heisst dort "Sechs Fallen", vom Inhaber "Vier Fallen" genannt), gezielt mit python3 -I zipfile oder unzip -p; Zip nicht auflisten, nur bei Bedarf oeffnen. Grundsatz: erst programmieren, nur bei Bedarf nachlesen.
+PFLEGE: Diese Datei bleibt kurz (Stand, Auftrag, erledigt, geprueft, offen, Annahmen). Der Verlauf (fruehere Staende, Wortlaute) wandert nach aufgabe_historie; dort steht auch das Protokoll der Anweisungen des Inhabers.
+
+Arbeitsstand 08.12.2026 (Zip 0.98.5-042 plus Lieferung 013 plus Lieferung 014), Lieferung 014 (kleine Aenderung, kein Checkpoint noetig: Laufzeit weit unter 7 Minuten): die .soll von bst2_5_d2_test steht auf der kurzen Form; OFFEN 1 der Lieferung 013 ist damit erledigt.
+
+AUFGABE (Inhaber, 08.12.2026): "programmierung ist freigegeben. mache los / stelle nach 7 minuten einen checkpoint zum download." und "mache::: passt du die .soll an die kurze Form an, und aktualisiere auch das:" mit zwei Punkten zu externbefehl.sh und den fehlenden .bat (Wortlaut in OFFEN 2 und 3).
+
+ERLEDIGT
+ 1. Externprogramme/Projekte/bst2_5_d2_test/bst2_5_d2_test.soll: Wort der Zeile 0012 "0000000742200." -> "000742200." (Band 93 statt 97 Zeichen, gleich der mitgelieferten .obj; das Bandwort ist numerisch gleich, 742200 oktal = 2 * 123456). Sonst nichts geaendert: die .ext (Quelltext "00 0000 0742 200." bleibt), die .obj, externbefehlspruefung.py und die Tests sind unveraendert. Weitere Fundstelle der alten Schreibweise im Zip und in Lieferung 013: keine ausser in der alten aufgabe.
+ 2. OFFEN 2 und 3 in den Worten des Inhabers nachgefuehrt (unten); am Projekt dazu nichts geaendert (externbefehl.sh nicht angefasst, keine .bat angelegt).
+
+GEPRUEFT (Linux, Python 3.12)
+ - test_externbefehlspruefung.py: 38 Tests, OK (1 uebersprungen); vorher 36 von 38 OK. test_externbefehlserfassung.py: 18 Tests OK.
+ - Die .soll speist auch das Testband von bst2_5_d2_test.sh und bst2_5_d2_test.commander (Zeile 69: Band aus der .soll ohne /, dazu 110000000./). bst2_5_d2_test.sh mit der kurzen .soll: Schritte 1 bis 4 "Test wahr" (rc 0), also auch die SW-Pruefung von Schritt 3 und 4, Schlussmeldung "in Ordnung".
+ - NICHT geprueft: bst2_5_d2_test.commander mit GRAFIK und Pult-Fenster (kein tkinter in der Sitzung); Windows.
+
+OFFEN (OFFEN 1 der Lieferung 013, .soll gegen Programm, ist erledigt)
+ 2. externbefehl.sh (nicht angefasst, nur auf Anweisung): Die Projektwurzel-Suche der .sh findet aus einem fremden Verzeichnis nichts (sie prueft nur dirname(dirname(Skript)) und findet den Stamm nur aus einem Ordner darunter oder mit C8205_WURZEL); externbefehl.py loest das (sucht aufwaerts vom eigenen Ort).
+ 3. Fuer die Linux-Test-.sh unter Assembler/BIS-Bausteine/ und testscripte/ gibt es keine .bat-Gegenstuecke (ausser r300_eingabe_*); sie rufen die Hilfsprogramme mit python3 -I auf, Windows laeuft ueber die Commanderablaeufe. Nur in aufgabe vermerkt, keine .bat angelegt; nur auf Anweisung.
+ 4. Aus Lieferung 012 unveraendert offen: Entscheidung ob mt-0001, bst2_5_d2_test, bst4_4_test auf ABBRUCH und STANZER:VERWERFEN umgestellt werden; Nebenbefund: bst4_4_test und bst2_5_d2_test pruefen mit bash -c und $(...), nicht uebersetzbar unter Windows (Pruefung nach Commander-Beschreibung 3.2 in ein Python-Programm neben dem Ablauf); PDF der Commander-Beschreibung neu erzeugen (make_all_pdf.sh); Inhaber loescht (Lieferung 008): Anforderungen_Pult_Signalschnittstelle.md samt PDF und PDF-Skript, testscripte/bedien_commander_tests.py (Abschnitt 11 der Beschreibung vorher gegenlesen); Notizliste vorschlaege_doku Zeile 11; Absatz zur Fensterlage in der Commander-Beschreibung.
+ 5. Aus fruehheren Staenden unveraendert offen (Wortlaut: aufgabe_historie, Block "aufgabe vom Stand Lieferung 011"): C, E, B, D, O2/O3 aus Checkpoint C, PAUSE-Punkte P1 bis P4, mt-0001 Punkte 1 bis 5, Kopfkommentar von c8205_zip_packen.sh (.bat) veraltet. Makros (Stufe 2) bewusst nicht gebaut.
+
+ANNAHMEN
+ a) "aktualisiere auch das" = die beiden Punkte (OFFEN 2 und 3) in aufgabe in den Worten des Inhabers nachfuehren; nicht: externbefehl.sh aendern oder .bat bauen (beides nur auf Anweisung, so in Lieferung 013 festgehalten). Will der Inhaber das gebaut haben, genuegt ein Satz.
+ b) Lieferung 014 enthaelt nur die .soll, aufgabe und aufgabe_historie und gilt zusaetzlich zu Lieferung 013 (ersetzt sie nicht). c) Die .build-nummer bleibt 0.98.5-042 (Hochzaehlen nur auf Ansage des Inhabers). d) Kein Checkpoint: die Arbeit blieb weit unter 7 Minuten.
+
+===== aufgabe vom Stand Lieferung 013 (08.12.2026, Zip 0.98.5-042 plus Lieferung 012, mit dem Inhalt der Lieferung 012), abgeloest durch Lieferung 014 =====
+LESEREGEL (Inhaber): Zu Beginn nur diese Datei lesen; aus CLAUDE.md (mehrere tausend Woerter) nur die Abschnitte "Zuerst", "Regeln des Projektinhabers", "Tests nach Art der Aenderung" und die Fallen (heisst dort "Sechs Fallen", vom Inhaber "Vier Fallen" genannt), gezielt mit python3 -I zipfile oder unzip -p; Zip nicht auflisten, nur bei Bedarf oeffnen. Grundsatz: erst programmieren, nur bei Bedarf nachlesen.
+PFLEGE: Diese Datei bleibt kurz (Stand, Auftrag, erledigt, geprueft, offen, Annahmen). Der Verlauf (fruehere Staende, Wortlaute) wandert nach aufgabe_historie; dort steht auch das Protokoll der Anweisungen des Inhabers.
+
+Arbeitsstand 08.12.2026 (Zip 0.98.5-042 plus Lieferung 013), Lieferung 013 (Auskunft und Programmierung, Laufzeit etwa 9 Minuten, kein Checkpoint vor der Lieferung noetig): Hilfsprogramme und Externbefehlsscripte auf Linux- und Windows-Tauglichkeit geprueft; Windows-Starter fuer die Externbefehlserfassung ergaenzt. Lieferung 013 enthaelt auch den Inhalt der Lieferung 012 (Bedien-Commander 0.97-009 mit ABBRUCH, STANZER:VERWERFEN, STANZER:KORB) und ersetzt sie.
+
+AUFGABE (Inhaber, 08.12.2026): "programmierung ist freigegeben. mache los" mit Checkpoint nach 9 Minuten, und die Frage "sind die hilfsprogramme und die Externbefehlsscripte sowohl linux- als auch windows-tauglich ?"
+
+BEFUND (Antwort)
+ - Hilfsprogramme (4 .py): ja. Kodierung immer ausdruecklich (utf-8, ascii), Zeilenende LF (basp_setzen binaer, umwandlung newline LF), CRLF beim Lesen toleriert, Windows-Zwischenablage ueber Win32 mit argtypes/restype (64-Bit-sicher), AltGr-Behandlung, Terminal-Rueckfall ohne tkinter. eingabe.py schreibt wie der Stanzer des Interpreters ohne newline (unter Windows CRLF): so gewollt, kein Befund.
+ - Externbefehls-Python-Skripte (erfassung, pruefung, erzeuge_pdf): ja. .obj ascii und LF, .lst utf-8 und LF, Pfade mit os.path, Windows-Schriftordner fuer das PDF. Nichts, was erst ab Python 3.12 geht.
+ - Luecke: der Starter "Bausteininterpretiersystem BIS/Scripte/externbefehl.sh" war nur Bash (kein .bat). Behoben mit externbefehl.py + externbefehl.bat.
+
+ERLEDIGT
+ 1. Neu: BIS/Scripte/externbefehl.py 0.01-001 (Python-Fassung der .sh-Logik: Schalter -e/-c/-p/-s/--, freie Argumente, Datei statt Ordner, Wurzelsuche, Rueckgabecodes 0/16/2) und externbefehl.bat (ASCII, CRLF; Python aus PYTHON, sonst py -3, sonst python).
+ 2. test_externbefehlserfassung.py und test_externbefehlspruefung.py: 3 open() ohne encoding ergaenzt (Tests laufen jetzt ohne EncodingWarning, auch mit -W error).
+ 3. Doku: Externbefehlserfassung_Dokumentation.md 0.01-061 -> 0.01-062 (neuer Abschnitt 3b); C8205-Projektstruktur.md 0.97-070 -> 0.97-071 (zwei Zeilen). Beide .sh/.py/.bat und alle uebrigen Dateien der Lieferung 012 unveraendert uebernommen.
+
+GEPRUEFT (Linux, Python 3.12)
+ - 4 Hilfsprogramme: -h, Rundlauf Text -> Band -> Text, anzeige --text, eingabe --text, basp_setzen; je unter normaler Kodierung, PYTHONIOENCODING=cp1252:strict und ASCII-Locale (Windows-Codepage simuliert), Pfad mit Umlaut und Leerzeichen: alles in Ordnung.
+ - externbefehl.py gegen externbefehl.sh: 15 Aufrufe (inkl. Fehlerfaelle, Datei statt Ordner, ohne Argument im Projektordner) mit PYTHON=echo verglichen: Ausgabe und Rueckgabecode gleich; echter -c-Lauf aus fremdem Verzeichnis: rc 0, .obj und .lst geschrieben.
+ - test_externbefehlserfassung.py: 18 Tests OK. test_externbefehlspruefung.py: 36 von 38 OK, 2 Fehlschlaege schon vor dieser Lieferung (siehe OFFEN 1, nicht von mir verursacht, Linux wie Windows).
+ - NICHT geprueft: kein Lauf unter Windows (nur Linux-Cloud); externbefehl.bat nur gelesen (CRLF, Sprungmarken); Fenster (kein tkinter); Win32-Zwischenablage nur gelesen.
+
+OFFEN
+ 1. INHABER (Widerspruch, nicht geraten): Projekt bst2_5_d2_test, Zeile 0012 "00 0000 0742 200.": die Pruefung ergibt 000742200. (fuehrende Nullen der Adresse gestrichen, Band gleich lang wie die mitgelieferte .obj, 93 Zeichen), die handgeleitete .soll verlangt 0000000742200. (97 Zeichen). Das Bandwort ist numerisch gleich. Entscheidung: .soll auf die kurze Form aendern oder pruefe_kz0 so aendern, dass die Restgruppe erhalten bleibt (dann .obj neu). Bis dahin meldet CLAUDE.md "Rueckgabecode 0" fuer test_externbefehlspruefung.py zu Unrecht.
+ 2. externbefehl.sh (nicht angefasst, nur auf Anweisung): die Wurzelsuche "ueber den eigenen Ort" prueft nur dirname(dirname(Skript)) und findet den Projektstamm nur aus einem Ordner darunter oder mit C8205_WURZEL; externbefehl.py sucht aufwaerts vom eigenen Ort.
+ 3. Windows-Gegenstuecke (.bat) fehlen fuer die Linux-Test-Skripte unter Assembler/BIS-Bausteine/Bst*/ und testscripte/ (ausser r300_eingabe_*); die rufen die Hilfsprogramme mit python3 -I auf. Nur auf Anweisung; Windows laeuft ueber die Commanderablaeufe.
+ 4. Aus Lieferung 012 unveraendert offen: Entscheidung ob mt-0001, bst2_5_d2_test, bst4_4_test auf ABBRUCH und STANZER:VERWERFEN umgestellt werden; Nebenbefund: bst4_4_test und bst2_5_d2_test pruefen mit bash -c und $(...), nicht uebersetzbar unter Windows (Pruefung nach Commander-Beschreibung 3.2 in ein Python-Programm neben dem Ablauf); PDF der Commander-Beschreibung neu erzeugen (make_all_pdf.sh); Inhaber loescht (Lieferung 008): Anforderungen_Pult_Signalschnittstelle.md samt PDF und PDF-Skript, testscripte/bedien_commander_tests.py (Abschnitt 11 der Beschreibung vorher gegenlesen); Notizliste vorschlaege_doku Zeile 11; Absatz zur Fensterlage in der Commander-Beschreibung.
+ 5. Aus fruehheren Staenden unveraendert offen (Wortlaut: aufgabe_historie, Block "aufgabe vom Stand Lieferung 011"): C, E, B, D, O2/O3 aus Checkpoint C, PAUSE-Punkte P1 bis P4, mt-0001 Punkte 1 bis 5, Kopfkommentar von c8205_zip_packen.sh (.bat) veraltet. Makros (Stufe 2) bewusst nicht gebaut.
+
+ANNAHMEN
+ a) "Hilfsprogramme" = Ordner Hilfsprogramme/ (4 Skripte); "Externbefehlsscripte" = Externprogramme/Scripte/ und der Starter externbefehl.sh/.py/.bat; die Linux-Testskripte (.sh) zaehlen nicht dazu. b) "programmierung freigegeben" = die aus dem Befund folgende kleine Programmierung (Windows-Starter, Test-encoding), nicht Umbau bestehender Ablaeufe. c) Die .build-nummer bleibt 0.98.5-042 (Hochzaehlen nur auf Ansage des Inhabers). d) Der Fehlschlag in OFFEN 1 wurde nicht behoben, weil Widerspruch zwischen .soll und Programm (Nachfragen, nicht raten).
+
+===== aufgabe vom Stand Lieferung 012 (08.12.2026, Zip 0.98.5-042 plus Lieferung 011), abgeloest durch Lieferung 013 =====
+LESEREGEL (Inhaber): Zu Beginn nur diese Datei lesen; aus CLAUDE.md (mehrere tausend Woerter) nur die Abschnitte "Zuerst", "Regeln des Projektinhabers", "Tests nach Art der Aenderung" und die Fallen (heisst dort "Sechs Fallen", vom Inhaber "Vier Fallen" genannt), gezielt mit python3 -I zipfile oder unzip -p; Zip nicht auflisten, nur bei Bedarf oeffnen. Grundsatz: erst programmieren, nur bei Bedarf nachlesen.
+PFLEGE: Diese Datei bleibt kurz (Stand, Auftrag, erledigt, geprueft, offen, Annahmen). Der Verlauf (fruehere Staende, Wortlaute) wandert nach aufgabe_historie; dort steht auch das Protokoll der Anweisungen des Inhabers.
+
+Arbeitsstand 08.12.2026 (Zip 0.98.5-042 plus Lieferung 011), Lieferung 012 (Programmierung und Doku, kein Checkpoint noetig: Laufzeit unter 7 Minuten): Bedien-Commander kennt ABBRUCH, STANZER:VERWERFEN und STANZER:KORB.
+
+AUFGABE (Inhaber, 08.12.2026): "annahme bestaetigt. mache die programmierung" (Annahme: STANZERKORB = Unterordner <STANZER>/STANZERKORB; Entwurfspunkte 3a bis 3d aus Lieferung 011 wie vorgeschlagen). Auftrag davor: "man koennte 2 weitere anweisungen ergaenzen: Stanzer-Band verwerfen, und Stanzer-Band in den STANZERKORB legen, standardmaessig mit Zeitstempel als name, oder mit vorgegebenen namen"; von den Makros nur Stufe 1 (ABBRUCH).
+
+ERLEDIGT
+ 1. Bedien-Commander/bedien_commander.py 0.97-008 -> 0.97-009 (Zeile Version, VERSION_COMMANDER, Vermerk, Hilfetext):
+    - ABBRUCH:$<VAR>=<zustand> <text>: bei wahrer Bedingung helle Zeile "ABBRUCH: <text>" und Ende mit Rueckkehrcode 16 (= IF PRINT + IF EXIT:16); sonst "-> kein Abbruch". Text Pflicht (Rest der Zeile, ohne Anfuehrungszeichen), nicht hinter IF.
+    - STANZER:VERWERFEN <ordner>: loescht <ordner>/stanzer.ls, fehlt sie: still ("-> verworfen" nur bei geloeschter Datei).
+    - STANZER:KORB <ordner> [name]: verschiebt stanzer.ls nach <ordner>/STANZERKORB (bei Bedarf angelegt); Name JJJJMMTT_HHMMSS.ls (Ortszeit), bei gleichem Namen _1, _2, ...; vorgegebener name ueberschreibt, keine Endung ergaenzt; fehlt die Datei: "-> keine Stanzer-Datei", kein Abbruch, kein Korb angelegt. Fehler der Dateioperation: Abbruch 16, Datei bleibt liegen. Ordner und name mit Leerzeichen in Anfuehrungszeichen; name darf kein Pfad sein (keines von \ / : * ? " < > |).
+    - Reine Dateioperation in Python (os.remove, os.replace), kein Port, kein Shellkommando, Linux und Windows gleich; beide STANZER-Anweisungen auch hinter IF.
+ 2. Bedien-Commander/Dokumentation/C8205_Bedien-Commander_Beschreibung.md 0.97-025 -> 0.97-026: Tabelle Abschnitt 3 (3 Zeilen), neuer Abschnitt 3.3, Abschnitt 4 (Vorabpruefung), 8 (Annahmen 4, 11, 12), 9 (Einmalpruefung, nicht geprueft), 10 (Regel 11), 11.7 (Wortlaut des Inhabers), --version 0.97-009.
+ 3. Bestehende Ablaeufe unveraendert (Wunsch 08.12.2026); mt-0001, bst2_5_d2_test und bst4_4_test benutzen weiter AUSFUEHREN:rm -f; Umstellung nur auf Anweisung.
+
+GEPRUEFT
+ - Syntax; Einmalskript in /tmp (nicht geliefert, kein Pruefprogramm fuer den Commander, Festlegung 07.12.2026): 46 Pruefungen gegen vorab() und Ablauf.anw() ohne Pult, alle in Ordnung: gueltige und fehlerhafte Zeilen, <NAME>, hinter IF, ABBRUCH wahr/falsch (rc 16, helle Zeile), VERWERFEN und KORB mit und ohne Datei, Zeitstempel, gleicher Zeitstempel, vorgegebener Name ueberschreibt, Fehler der Dateioperation, Ordner mit Leerzeichen, relativer Ordner.
+ - Lauf des Commanders in der Konsole (--ohne-fenster) mit den neuen Anweisungen: rc 0, Dateien wie erwartet.
+ - Vorabpruefung aller 6 vorhandenen .commander (inkl. mt-0001, run_all.sh --nur-pruefen): 0 Fehler. md_namen_pruefen.py: in Ordnung.
+ - NICHT geprueft: STANZER mitten im Lauf von GRAFIK, im Augenblick eines Schreibvorgangs (besonders Windows); Anzeigefenster (kein tkinter); ein Ablauf mit den neuen Anweisungen am echten Pult; PDF der Beschreibung (nicht neu erzeugt).
+
+OFFEN
+ - Inhaber: Entscheidung, ob mt-0001, bst2_5_d2_test, bst4_4_test auf ABBRUCH und STANZER:VERWERFEN umgestellt werden (nur auf Anweisung).
+ - Nebenbefund Lieferung 011: bst4_4_test und bst2_5_d2_test pruefen mit bash -c und $(...); nicht uebersetzbar unter Windows, laufen nur unter Linux; Pruefung gehoert nach 3.2 in ein Python-Programm neben dem Ablauf.
+ - PDF der Commander-Beschreibung beim Inhaber neu erzeugen (make_all_pdf.sh).
+ - Inhaber loescht (Lieferung 008): Anforderungen_Pult_Signalschnittstelle.md samt PDF und PDF-Skript, testscripte/bedien_commander_tests.py. Abschnitt 11 der Beschreibung ist verdichtet: vorher gegenlesen.
+ - Notizliste "vorschlaege_doku" Zeile 11 nennt die Anforderungsdatei noch (nicht angefasst). Absatz zur Fensterlage fehlt noch in der Commander-Beschreibung.
+ - Aus frueheren Staenden unveraendert offen (Wortlaut: aufgabe_historie, Block "aufgabe vom Stand Lieferung 011"): C (Ausgabe auf K2 ohne dz $inkb in anderen Programmen und Ablaeufen), E (12 Fehlschlaege von bedien_commander_tests.py, Pruefprogramm soll entfallen), B (SW-Ausgabe pruefbar, Schutz bei ABWEICHUNG, Commander vor dem Schliessen auf Antwort warten lassen, Punkte F bis G aus Checkpoint G), D (INHABER: andere Ablaeufe mit rm und cp in den Leserordner), O2/O3 aus Checkpoint C, PAUSE-Punkte P1 bis P4, mt-0001 Punkte 1 bis 5, Kopfkommentar von c8205_zip_packen.sh (.bat) veraltet.
+ - Makros (Stufe 2) bewusst nicht gebaut; spaeter nachruestbar.
+
+ANNAHMEN
+ a) Lage STANZERKORB und Entwurfspunkte wie in Lieferung 011 (vom Inhaber bestaetigt, "annahme bestaetigt"). b) Lieferung 012 enthaelt aufgabe, aufgabe_historie, bedien_commander.py und die Commander-Beschreibung; sie ersetzt Lieferung 011. c) Die .build-nummer bleibt 0.98.5-042 (Hochzaehlen nur auf Ansage des Inhabers).
+
+===== aufgabe vom Stand Lieferung 011 (08.12.2026, Zip 0.98.5-041 plus Lieferung 002 bis 008, nur Auskunft und Vorschlag; enthaelt unveraendert die Staende der Lieferungen 010 bis 004 und den Fensterlage-Auftrag), abgeloest durch Lieferung 012 (ABBRUCH, STANZER:VERWERFEN/KORB programmiert) =====
+Arbeitsstand 08.12.2026 (Zip 0.98.5-041 plus Lieferung 002 bis 008), Lieferung 011 (nur Auskunft und Vorschlag, am Projekt nichts geaendert, nichts programmiert): Stufe 1 genuegt; dazu zwei Stanzer-Anweisungen.
+
+AUFGABE (Inhaber, 08.12.2026): "wenn der gewinn nur klein ist, und die commanderscripte in der regel nicht umfangreicher als bei mt-0001 werden, ist fast nur 1) sinnvoll ? und man koennte 2 weitere anweisungen ergaenzen: Stanzer-Band verwerfen, und Stanzer-Band in den von mir neu eingefuehrten STANZERKORB legen, standardmaessig mit Zeitstempel als name, oder mit vorgegebenen namen."
+
+ANTWORT / EMPFEHLUNG (Vorschlag, Entscheidung beim Inhaber)
+ 1. Stufe 1 (ABBRUCH) genuegt. Makros (Stufe 2) sparen nur in mt-0001 rund 30 weitere Anweisungen; bei Scripten dieser Groesse lohnen Aufwand und neue Syntax (Anzeige, Fehlerzeilen) nicht. Stufe 1 verbaut Stufe 2 nicht, sie laesst sich spaeter nachruesten. ABBRUCH-Text = Rest der Zeile wie bei PRINT, ohne Anfuehrungszeichen: ABBRUCH:$EFLAG=AUS Bandende nicht erreicht (die Anfuehrungszeichen im Beispiel der Lieferung 010 sind unnoetig).
+ 2. Die zwei Stanzer-Anweisungen sind sinnvoll. Vorschlag der Form: STANZER:VERWERFEN <ordner> | STANZER:KORB <ordner> [name].
+    - VERWERFEN ersetzt "AUSFUEHREN:rm -f <STANZER>/stanzer.ls" (steht in bst2_5_d2_test, bst4_4_test, mt-0001). Faehigkeit nicht neu (rm geht auch unter Windows), aber die Absicht steht im Script; GRAFIK haengt immer an, ohne Loeschen mischen sich die Laeufe.
+    - KORB ist wirklich neu: ein Zeitstempel im Dateinamen geht ueber AUSFUEHREN nicht (kein $(date ...); bc_shell reicht date unveraendert durch, Windows-date kennt +%Y nicht). mv selbst waere uebersetzbar.
+ 3. Entwurfspunkte (alle Vorschlag):
+    a) Ort: der Commander kennt keinen Stanzer-Pfad (im Code nichts zu stanzer/leser/trommel), also Ordner als Parameter; reine Dateioperation in Python (shutil), kein Port, Windows und Linux gleich; fester Dateiname stanzer.ls (steht heute schon in den Ablaeufen).
+    b) Zeitpunkt: GrafikStanzer oeffnet die Datei je Schreibvorgang im Anhaengemodus (grafik_geraete.py Zeile 208), haelt sie nicht offen. Verwerfen und Korb sind vor dem Start und nach dem Ende unkritisch, waehrend des Laufs auch moeglich (das naechste Zeichen beginnt eine neue stanzer.ls, wie "Band abreissen"). NICHT getestet, besonders Windows im Augenblick eines Schreibens.
+    c) Name: Zeitstempel JJJJMMTT_HHMMSS.ls; bei vorgegebenem Namen wie beim Leserkorb ueberschreiben (Grafik-Beschreibung: gleichnamige Datei im Korb wird ueberschrieben), bei gleichem Zeitstempel eine Ziffer anhaengen. Entscheidung offen.
+    d) Fehlt stanzer.ls: VERWERFEN still (wie rm -f), KORB meldet es in der Zeile ("-> keine Stanzer-Datei"), kein Abbruch ("Der Commander prueft nichts selbst").
+ 4. STANZERKORB kommt im Zip 041 und in den Lieferungen 002 bis 008 nirgends vor (0 Treffer); Annahme: Unterordner <STANZER>/STANZERKORB analog LOCHSTREIFENKORB (der Leserkorb wird von GRAFIK selbst bedient, grafik_geraete.py GrafikLeser), bei Bedarf angelegt.
+
+NEBENBEFUND (nicht angefasst)
+ - bst4_4_test und bst2_5_d2_test (Commanderablaeufe_fuer_Tests) pruefen die Stanzer-Datei mit bash -c, Shell-Variablen und $(...): bc_shell meldet unter Windows "nicht uebersetzbar" (mit bc_shell aus dem Zip getestet). Diese zwei Ablaeufe laufen nur unter Linux. Die Pruefung gehoert nach 3.2 in ein Python-Programm neben dem Ablauf.
+
+GEPRUEFT
+ - Nur Lesen und Testen von bc_shell.uebersetze (Windows: rm, cmp, mv uebersetzbar; die zwei bash -c-Zeilen nicht). Kein Lauf, nichts geaendert.
+
+OFFEN
+ - Entscheidung des Inhabers: Lage von STANZERKORB bestaetigen (4.), Punkte 3c und 3d; dann Programmierung ABBRUCH und STANZER:VERWERFEN/KORB in bedien_commander.py (0.97-008 -> 0.97-009), Beschreibung Abschnitt 3 und 10 (Version +1), Einmalpruefung. Bestehende Ablaeufe bleiben unveraendert (Wunsch 08.12.2026), mt-0001 nur auf Anweisung.
+ - Alles andere unveraendert wie in Lieferung 008 (a bis d unten).
+
+ANNAHMEN
+ a) Lage STANZERKORB wie unter 4. b) Lieferung 011 ersetzt 010; sie enthaelt nur die Datei aufgabe.
+

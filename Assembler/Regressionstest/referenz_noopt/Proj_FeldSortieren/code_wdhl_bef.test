@@ -5,7 +5,7 @@ Trommeldatei:
 0000: 00000114241 # 241 i ; i löschen, damit Programm mehrfach gestartet werden kann.
 0001: 00000570030 # dz $ingb ; Umschaltung in Großbuchstabe
 0002: 00000100211 # 211 len0 ; Lade len0 in AC (keine Verschiebung)
-0003: 00007653644 # 644 07653 ; 9 mal Linksverschiebung (Operand nach Festlegung 026)
+0003: 00007653644 # 644 ML0001JQX ; 9 mal Linksverschiebung
 0004: 00000101240 # 240 len
 0005: 00000011000 # 000 firstEntry
 0006: 00000114211 # loop1: 211 i ; Lade i

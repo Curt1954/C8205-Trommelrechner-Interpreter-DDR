@@ -1,0 +1,7 @@
+        000     haupt   ; Zelle 0000: Pultstart springt zum Hauptprogramm
+haupt:  030     04500   ; 4500 oder K2 oder LSL2 oder SW1 Output
+        dto     1       ; Ziffer 1 ausgeben, ohne Umschaltzeichen (Zeichen haengt von der Zeichenlage ab) ;#ZEICHENLAGE-OK
+        dto     2       ; Ziffer 2 ausgeben, ohne Umschaltzeichen ;#ZEICHENLAGE-OK
+        dz      $wrzl   ; Zeilenschaltung
+        030     04700   ; 4700 oder K0 oder SW1 Input oder KON Input
+        020     0       ; Halt

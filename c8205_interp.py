@@ -3,7 +3,7 @@
 """
 C8205-Interpreter (Python-Stuetze), interpretativer Modus: alle Zeiten = 0.
 
-Version: 0.95-022
+Version: 0.95-025
 (Aufbau und Regeln der Versionsnummer: markdown-dateien/C8205-Versionierung.md; Abfrage: python3 c8205_interp.py --version)
 REGEL: Jede Aenderung dieser Datei erhoeht den Build (zzz) um 1; dazu die Zeile "Version:" und die Konstante VERSION gemeinsam aendern.
 Hauptversion und Unterversion nur auf ausdrueckliche Aufforderung des Projektinhabers erhoehen.
@@ -38,6 +38,22 @@ Aenderung 27.10.2026 (Version 0.95-012): Tempo. Der Knotengraph wird weiter wort
   Ausserdem: Die Zeichenlage KB/GB des Schreibwerks (Machine.sw_lage) ist im Testinterpreter jetzt fest KB (vorher bei jedem Start zufaellig), damit die
   Schreibwerk-Ausgaben von Lauf zu Lauf gleich bleiben. Am Geraet und im Modus GRAFIK bleibt der Zustand beim Einschalten zufaellig (Machine.__init__ unveraendert, nur lauf() setzt KB).
 
+Aenderung 10.12.2026 (Version 0.95-025): Bei #PROT STUFE=0 sammelt lauf() keine Protokollzeilen mehr (Klasse _KeineZeilen); die Zeilen wurden bei dieser Stufe nie ausgegeben, belegten aber bei langen
+Laeufen rund 18 MB je Sekunde (Speicherabbruch im Lauf "haupt" von testscripte/fk_wurzel_bis_test.sh). Stufe 1 und 2 sowie alle Ergebnisse unveraendert.
+
+Aenderung 07.12.2026 (Version 0.95-024): Lochbandleser (Klasse Leser, K1/K2): Der Streifen laeuft aus, sobald nur noch Transportlochungen folgen, d. h. mit dem
+  Lesen des letzten Lochbilds der Datei (danach nur noch Leerzeilen oder das Dateiende). Vorher blieb die Datei bis zum naechsten Eingabebefehl im Leser und lief erst dann aus.
+  Wie GrafikLeser (grafik_geraete.py: die Datei wandert mit dem letzten Lochbild aus dem Leser). Neu: Leser.im_leser (True, solange ein Streifen im Leser steht). Der Lauf
+  aendert sich dadurch nicht: Wartet der Rechner danach auf einen weiteren Streifen, bleibt es beim stillen Warten (Festlegung der Meldung beim Warten: offen).
+  Pruefung: testscripte/leser_auslauf_tests.py.
+
+Aenderung 06.12.2026 (Version 0.95-023): Die Bahnsperrenschalter (--BASP=abcdef) wirken jetzt auch im TEST-Interpreter. Ein Schreibbefehl des Rechners (240, 241, 641 und die
+  Loeschbefehle) auf eine gesperrte Bahn (Bahn = Adresse / 0040; Regel wie bahnsperre_spur_gesperrt im C-Modul von GRAFIK: Hauptschalter EIN, Bahn B gesperrt <=> B ist
+  Bit-Teilmenge der eingeschalteten Zusatzschalter) wird verworfen, der Befehlsablauf bleibt unbeeinflusst. Neu: Trommel.wr (Befehlspfad, gesperrt) und Trommel.schreibe_roh
+  (Vorbelegung durch Testzeilen, #TROMMEL=..., --LOADONLY: nie gesperrt), Zaehler gesperrte_schreibzugriffe und die ersten 16 Adressen; Protokollzeile
+  "Bahnsperre --BASP=...: gesperrte_schreibzugriffe: N (Zellen: ...)" nach der Zeile "Ende:" (nur bei Hauptschalter EIN); die Hinweiszeile nennt die gesperrten Zellbereiche.
+  Ohne --BASP (Vorgabe 000000) und bei Hauptschalter AUS aendert sich nichts (alle Tests, Protokolle unveraendert). Pruefung: testscripte/basp_tests.sh; Abgleich der Bahnmenge
+  mit dem C-Modul fuer alle 64 Stellungen ohne Abweichung.
 Aenderung 03.12.2026 (Version 0.95-022): Neue Testmarke #TROMMEL=KEP (Durchfuehrung_eines_Tests.md 2g): Leertrommel mit dem KEP in Spur 0. Vor dem Test wird die Trommel
   geleert (alle 4096 Zellen = 0) und dann das KEP geladen: die Zellen 0002 bis 0037 (Spur 0 hat 32 Zellen 0000 bis 0037) kommen aus Trommel/Trommelvorlagen/KEP.txt,
   alle uebrigen Zellen, auch 0000 und 0001, bleiben 0. Das ist dieselbe Trommel wie testscripte/erzeuge_leere_trommel.py --kep (Nulltrommel mit geladenem KEP, Festlegung
@@ -272,7 +288,7 @@ import subprocess
 import sys
 import time
 
-VERSION = '0.95-022'   # Form y.xx-zzz; muss mit der Zeile "Version:" im Kopfkommentar uebereinstimmen (C8205-Versionierung.md)
+VERSION = '0.95-025'   # Form y.xx-zzz; muss mit der Zeile "Version:" im Kopfkommentar uebereinstimmen (C8205-Versionierung.md)
 
 MASK33 = (1 << 33) - 1
 MASK12 = 0xFFF
@@ -510,6 +526,8 @@ class Trommel:
         self.pfad = pfad
         self.mem = {}
         self.datei = None
+        self.gesperrte_schreibzugriffe = 0   # von der Bahnsperre (--BASP) verworfene Schreibbefehle seit dem letzten Zuruecksetzen
+        self.gesperrte_adressen = []         # deren Adressen (hoechstens die ersten 16, fuer das Protokoll)
         fehler = pruefe_trommeldatei(pfad)
         if fehler:
             raise KonfigFehler('Trommeldatei formal fehlerhaft:\n  - ' + '\n  - '.join(fehler))
@@ -530,6 +548,18 @@ class Trommel:
         return self.mem.get(adresse & MASK12, 0)
 
     def wr(self, adresse, wert):
+        """Schreibbefehl des Rechners: unterliegt den Bahnsperrenschaltern (--BASP); ein Schreiben auf eine gesperrte Bahn wird
+        verworfen und gezaehlt (wie im C-Modul von GRAFIK: der Befehlsablauf bleibt unbeeinflusst)."""
+        adresse &= MASK12
+        if BASP_BAHNEN and (adresse >> 5) in BASP_BAHNEN:
+            self.gesperrte_schreibzugriffe += 1
+            if len(self.gesperrte_adressen) < 16:
+                self.gesperrte_adressen.append(adresse)
+            return
+        self.schreibe_roh(adresse, wert)
+
+    def schreibe_roh(self, adresse, wert):
+        """Schreiben ohne Bahnsperre: Vorbelegung durch Testzeilen, #TROMMEL=..., --LOADONLY (kein Befehl des Rechners)."""
         adresse &= MASK12
         wert &= MASK33
         self.mem[adresse] = wert
@@ -555,7 +585,7 @@ class Trommel:
 
     def uebertrage_aus_testdatei(self, test_mem):
         for adr, wert in test_mem.items():
-            self.wr(adr, wert)
+            self.schreibe_roh(adr, wert)
 
     def schliessen(self):
         if self.datei is not None:
@@ -914,7 +944,31 @@ def basp_text():
     """Hinweiszeile zum Aufrufparameter --BASP fuer Bildschirm und Protokoll (leer bei der Vorgabe 000000)."""
     if BASP_TEXT == '000000':
         return ''
-    return f'Aufrufparameter --BASP={BASP_TEXT} (Bahnsperrenschalter) gesetzt; die Wirkung (Schreibsperre der Trommel) ist noch nicht umgesetzt'
+    return f'Aufrufparameter --BASP={BASP_TEXT} (Bahnsperrenschalter) gesetzt; ' + basp_wirkung_text()
+
+
+def basp_bahnen(text):
+    """Menge der gesperrten Bahn-Nummern (Adresse >> 5, 0 bis 31) zu einer Schalterstellung abcdef (wie bahnsperre_spur_gesperrt im C-Modul):
+    Hauptschalter AUS -> leer; EIN -> Bahn B gesperrt <=> B ist Bit-Teilmenge der eingeschalteten Zusatzschalter (0040 -> Bit 0 ... 1000 -> Bit 4)."""
+    if len(text) != 6 or text[0] != '1':
+        return frozenset()
+    zus = sum(1 << i for i in range(5) if text[1 + i] == '1')
+    return frozenset(b for b in range(32) if (b & ~zus) == 0)
+
+
+def basp_wirkung_text():
+    """Kurzbeschreibung der Schreibsperre fuer die Hinweiszeile: gesperrte Adressbereiche (je Bahn 0040 Zellen)."""
+    if not BASP_BAHNEN:
+        return 'Hauptschalter AUS: keine Bahn gesperrt'
+    bl = sorted(BASP_BAHNEN)
+    bereiche = []
+    for b in bl:
+        if bereiche and bereiche[-1][1] == b - 1:
+            bereiche[-1][1] = b
+        else:
+            bereiche.append([b, b])
+    teile = [f'{(v << 5):04o}-{((w << 5) | 0o37):04o}' for v, w in bereiche]
+    return f'Schreibsperre der Trommel wirkt auf {len(bl)} Bahn(en): Zellen ' + ', '.join(teile) + ' (Schreibbefehle dorthin werden verworfen und gezaehlt)'
 
 
 class Machine:
@@ -1202,7 +1256,8 @@ GERAETE = {'leser1': None, 'leser2': None, 'stanzer1': None, 'sw_ausgabe': None,
            'pruefe_stanzer1': None, 'pruefe_sw_ausgabe': None}
 NO_TERMOUT = False
 ZT = None   # --C8205Z: Zusatztrommeln (c8205_zt.Zusatztrommeln) oder None
-BASP_TEXT = '000000'   # --BASP: Hauptschalter, dann Zusatzschalter 0040, 0100, 0200, 0400, 1000 (1 = EIN); Wirkung noch nicht umgesetzt
+BASP_TEXT = '000000'   # --BASP: Hauptschalter, dann Zusatzschalter 0040, 0100, 0200, 0400, 1000 (1 = EIN)
+BASP_BAHNEN = frozenset()   # daraus abgeleitet: gesperrte Bahn-Nummern (Adresse >> 5); leer = keine Sperre
 SW_FENSTER = None      # --SW-TERMINAL: SwFenster-Objekt, sonst None
 POLL_SEKUNDEN = 0.5
 
@@ -1277,6 +1332,12 @@ class Leser:
         self.datei = None
         self.zeilen = None
         self.pos = 0
+        self.letzte = -1          # Index des letzten Lochbilds (nichtleere Zeile) der geoeffneten Datei
+
+    @property
+    def im_leser(self):
+        """True, solange ein Streifen im Leser steht (es folgt noch ein Lochbild)."""
+        return self.zeilen is not None
 
     def naechste(self):
         while True:
@@ -1285,6 +1346,7 @@ class Leser:
                 with open(self.datei, encoding='utf-8') as fh:
                     self.zeilen = [x.strip() for x in fh]
                 self.pos = 0
+                self.letzte = max((i for i, x in enumerate(self.zeilen) if x), default=-1)
             while self.pos < len(self.zeilen):
                 z = self.zeilen[self.pos]
                 self.pos += 1
@@ -1292,6 +1354,9 @@ class Leser:
                     continue
                 if not re.fullmatch(r'[01]{8}', z):
                     raise KonfigFehler(f'Lochstreifen {self.datei}: ungueltige Zeile {z!r}')
+                if self.pos - 1 >= self.letzte:
+                    # Auslaufen: nach diesem Lochbild folgen nur noch Transportlochungen (Leerzeilen) oder das Dateiende.
+                    self.zeilen = None
                 return z
             self.zeilen = None
 
@@ -2148,6 +2213,15 @@ def _kuerze_wiederholung(zeilen, max_periode=200, min_wiederholungen=3):
     zeilen.extend(letzte)
 
 
+class _KeineZeilen(list):
+    """Protokollzeilen-Liste fuer #PROT STUFE=0: nimmt nichts auf (kein Speicherwachstum bei langen Laeufen)."""
+    def append(self, x):
+        pass
+
+    def extend(self, x):
+        pass
+
+
 def lauf(test, graph, t2, outdir, trommel, max_knoten=2_000_000, knotentest=False):
     lade_nur(test, trommel)
 
@@ -2166,7 +2240,9 @@ def lauf(test, graph, t2, outdir, trommel, max_knoten=2_000_000, knotentest=Fals
         m.sw_datei = SwDatei(GERAETE['sw_ausgabe'])
     m.k0 = K0Quelle(GERAETE['k0'])
     stufe = test.stufe
-    zeilen = []
+    # Build 025: Bei #PROT STUFE=0 werden Protokollzeilen weder ausgegeben noch gebraucht; sie werden daher nicht
+    # gesammelt (lange Laeufe belegten sonst rund 18 MB je Sekunde; Speicherabbruch im Lauf "haupt" von fk_wurzel_bis_test.sh).
+    zeilen = _KeineZeilen() if stufe == 0 else []
     diag_screen = []
     m.log = lambda s: zeilen.append(s)
     kopf = []
@@ -2633,7 +2709,7 @@ def ls_leser_typ_arg(text):
 
 
 def main():
-    global NO_TERMOUT, SW_FENSTER, BASP_TEXT, ZT
+    global NO_TERMOUT, SW_FENSTER, BASP_TEXT, BASP_BAHNEN, ZT
     here = os.path.dirname(os.path.abspath(__file__))
     modus = _modus_aus_argv(sys.argv[1:]).upper()
     if modus not in ('TEST', 'GRAFIK'):
@@ -2716,6 +2792,7 @@ def main():
     if not re.fullmatch(r'[01]{6}', args.basp):
         ap.error("--BASP: sechs Ziffern 0/1 erwartet (z. B. --BASP=111000), erhalten: %r" % args.basp)
     BASP_TEXT = args.basp
+    BASP_BAHNEN = basp_bahnen(BASP_TEXT)
     NO_TERMOUT = args.no_termout
     SW_FENSTER = SwFenster(args.zwischenablage) if args.sw_terminal else None
     GERAETE.update(leser1=args.leser1, leser2=args.leser2, stanzer1=args.stanzer1,
@@ -2841,6 +2918,8 @@ def main():
                 tp(basp_text())
             if SW_FENSTER is not None:
                 SW_FENSTER.oeffne()
+            trommel.gesperrte_schreibzugriffe = 0
+            trommel.gesperrte_adressen = []
             try:
                 r = lauf(t, graph, t2, args.out, trommel, max_knoten=args.max_knoten, knotentest=args.knotentest)
             except KeyboardInterrupt:
@@ -2862,6 +2941,12 @@ def main():
                     tp(z)
             tp(f'Ende: {r["grund"]} | Knoten: {r.get("knoten", 0)} | BZ={octs(m.BZ,4)} AC={octs(m.AC,11)} '
                f'AR={octs(m.AR,4)} | {flags_text(m)}')
+            if BASP_BAHNEN:
+                zus = ''
+                if trommel.gesperrte_adressen:
+                    zus = ' (Zellen: ' + ' '.join(octs(a, 4) for a in trommel.gesperrte_adressen) + \
+                          (' ...' if trommel.gesperrte_schreibzugriffe > len(trommel.gesperrte_adressen) else '') + ')'
+                tp(f'Bahnsperre --BASP={BASP_TEXT}: gesperrte_schreibzugriffe: {trommel.gesperrte_schreibzugriffe}{zus}')
 
             pruef = pruefe_ergebnis(t, m)
             dpruef = pruefe_dateien(t, pfad, m) if r['ok'] else None

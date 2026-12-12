@@ -68,12 +68,12 @@ ML0008GNU:                                      211                             
                                                 200                                             l0008                                           ; Bits 8 4 2 1
                                                 210                                             ML0015GNU                                       ; plus (Code UND 060)
                                                 210                                             ML0015GNU                                       ; plus (Code UND 060) noch einmal: AC := Zeichen (8 Bit, p = w = 0)
-                                                644                                             07644                                           ; 12 mal Linksverschiebung (Operand nach Festlegung 026)
+                                                644                                             ML0001JQX                                       ; 12 mal Linksverschiebung
                                                 210                                             l0009                                           ; plus Operationscode 030 (Ausgabe)
                                                 240                                             ML0009GNU                                       ; Ausgabebefehl auf die naechste Zelle speichern
 ML0009GNU:                                      db                                              1                                               ; Laufzeit: Ausgabebefehl, wird sofort ausgefuehrt
                                                 211                                             ML0004GNU                                       ; AC := Zeichenrest
-                                                642                                             07662                                           ; 6 mal Rechtsverschiebung (Operand nach Festlegung 026)
+                                                642                                             ML0001MTA                                       ; 6 mal Rechtsverschiebung
                                                 240                                             ML0004GNU                                       ; rest := Rest
                                                 000                                             ML0007GNU                                       ; naechstes Zeichen (der AC ist der Rest)
 ML0010GNU:                                      211                                             ML0003GNU                                       ; AC := Textwort mit z0 (negativ beim letzten Wort)
@@ -84,7 +84,7 @@ ML0011GNU:                                      211                             
                                                 240                                             ML0012GNU                                       ; Speicherbefehl auf die uebernaechste Zelle
                                                 211                                             ML0005GNU                                       ; AC := kat6-Code (037 oder 057)
                                                 200                                             l0011                                           ; Bit u: 037 hat es (Um. GB), 057 nicht (Um. KB)
-                                                642                                             07654                                           ; 4 mal Rechtsverschiebung (Operand nach Festlegung 026)
+                                                642                                             ML0001PWD                                       ; 4 mal Rechtsverschiebung
 ML0012GNU:                                      db                                              1                                               ; Laufzeit: 240 <Zustandszelle>, speichert den Zustand
                                                 000                                             ML0008GNU                                       ; Zeichen ausgeben
 ML0003GNU:                                      db                                              1                                               ; Arbeitszelle: aktuelles Textwort

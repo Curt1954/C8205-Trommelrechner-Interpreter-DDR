@@ -158,7 +158,7 @@ r2:             abs     07776        ; Register R2 (nur Bezug)
     return txt
 
 if __name__ == '__main__':
-    BZ_FUE = 0o137   # fkm_fue (0134 laut fk_math_op.sym) + 3
+    BZ_FUE = 0o166   # fkm_fue (0163 laut fk_math_op.sym) + 3
     ziel = os.path.join(hier, '..', 'fk_math_op.asm')
     open(ziel, 'w', encoding='utf-8', newline='\n').write(bauen(BZ_FUE))
     print('geschrieben', os.path.normpath(ziel))

@@ -1,6 +1,6 @@
 ** Versionierung (Wurzeldokument für Versionsnummern) **
 
-Version: 0.97-020
+Version: 0.97-023
 
 Dieses Dokument legt fest, wie die Dateien des Projekts C 8205 versioniert werden: wie eine Versionsnummer aufgebaut
 ist, welche Dateien eine tragen, wo sie steht und wann sie sich ändert. Es beschreibt keine Inhalte der Dateien,
@@ -98,6 +98,7 @@ Weitere Regeln:
 | `.md`-Datei | eine eigene Zeile `Version: y.xx-zzz` unmittelbar unter der Titelzeile (der ersten Zeile der Datei), mit einer Leerzeile davor; danach darf eine weitere Kopfzeile (`Stand:`, `Status:`) unmittelbar folgen |
 | `.md`-Datei, die der Interpreter oder ein anderes Werkzeug zeilenweise mit `#` als Kommentarzeichen liest (`C8205-Interpreter-Eingänge_der_Knoten.md`, `C8205-Interpreter-Beschreibung_der_Knoten.md`) | dieselbe Stelle, aber als Kommentarzeile `# Version: y.xx-zzz`, getrennt durch je eine `#`-Zeile; so bleibt die Datei für das Werkzeug unverändert lesbar |
 | `c8205_interp.py` | Zeile `Version: y.xx-zzz` im Kopfkommentar unter der ersten Zeile **und** die Konstante `VERSION` am Programmanfang; beide müssen übereinstimmen |
+| `Bedien-Commander/bedien_commander.py` | Zeile `Version: y.xx-zzz` im Kopfkommentar (Docstring) **und** die Konstante `VERSION_COMMANDER` am Programmanfang; beide müssen übereinstimmen. Die Startscripte `bedien_commander.sh` und `.bat` nennen die Nummer nur im Kommentar. Der Inhaber setzte sie am 05.12.2026 auf 0.97-001 (vorher die Kennung BC-001); die `.md` unter `Bedien-Commander/Dokumentation/` zählt ihren Build selbst |
 | `c82ass` (Programm) | Konstante `ASM_VERSION` in `Assembler/Sourcecode/ca82_version.h` (einzige maßgebliche Stelle; `greetings()` in `ca82_berichte.c` gibt sie aus); das Programm gibt beim Start und bei `-h` die Zeile `C8205 Assembler C82aas Version y.xx-zzz` aus. Dieselbe Nummer steht an weiteren Stellen (Quelltext-Kopfzeilen, `.md`, Regressionstest): vollständige Liste unter der Tabelle |
 
 - Dateinamen tragen die Nummer nicht (sie stehen in vielen Verweisen), ebenso wenig die Titelzeile einer `.md`-Datei.
@@ -117,6 +118,8 @@ Weitere Regeln:
 | `Assembler/Regressionstest/negativ/version.erwartet` und `pass0_version.erwartet` (nur im `Regressionstest.zip`) | Zeile `stdout C8205 Assembler C82aas Version` | **ohne Nummer** (seit Checkpoint 31): bei einer Hochzählung ist hier nichts nachzuziehen, und die beiden Negativtests melden vor dem Bau des Binarys keine Abweichung mehr; die Nummer prüft `version_abgleich.sh` |
 | `Assembler/Regressionstest/LIESMICH.md` (nur im `Regressionstest.zip`) | Zeile `Version:` und ein neuer Eintrag | eigener Build, +1 |
 | `Assembler/_Linux/c82ass` (Binary) | wird nicht geliefert | der Inhaber baut es aus dem Quelltext |
+
+Eine reine Änderung an `Assembler/Sourcecode/c82ass.makros` (Makrodatei ohne Versionszeile) zählt `ASM_VERSION` nicht hoch (Festlegung des Inhabers, 09.12.2026); Quelltextdateien, die das Programm `c82ass` selbst ändern, zählen es nach der Liste hoch.
 
 Zum Abhaken, nachdem alles nachgezogen ist: `bash Assembler/version_abgleich.sh` (von überall; je Stelle eine Zeile OK, HINWEIS oder ABWEICHUNG, Rückgabecode 0 = alles in Ordnung, 1 = Abweichung, 2 = Aufruf falsch oder Datei fehlt; nur lesend; nur für die Claude-Sitzung und Linux). Es liest `ASM_VERSION` und prüft die Quelltext-Kopfzeilen (keine Nummer neuer als `ASM_VERSION`), in der `.md` die Zeile `Version:` und die drei Texte, im Regressionstest die beiden Erwartungsdateien und `LIESMICH.md` (aus `Assembler/Regressionstest/`, sonst aus `Regressionstest.zip` im Projektstamm; `--regr <Pfad>` nennt einen anderen Ort). Mit `--binary` prüft es zusätzlich `c82ass --version` (bis der Inhaber das Binary gebaut hat, ist diese Abweichung erwartet), mit `-v` zeigt es jede Kopfzeile. Nicht entscheidbar ohne Vergleichsstand: ob eine geänderte Quelltext-Datei ihre Kopfzeile bekommen hat; dafür gibt es nur den HINWEIS, wenn keine Kopfzeile die aktuelle Nummer trägt. Von Hand dasselbe (Projektstamm; zeigt alle Fundstellen im Quelltext und in der `.md` sowie die drei Texte):
 
@@ -160,6 +163,12 @@ Version des Interpreters, so wie das Programm sie kennt (muss der Zeile `Version
 
 ```
 python3 c8205_interp.py --version
+```
+
+Version des Bedien-Commanders, so wie das Programm sie kennt (muss der Zeile `Version:` im Kopf von `bedien_commander.py` entsprechen):
+
+```
+python3 Bedien-Commander/bedien_commander.py --version
 ```
 
 Version des Assemblers, so wie das Programm sie kennt (muss der Konstante in `Assembler/Sourcecode/ca82_version.h` und den Angaben der
@@ -212,4 +221,4 @@ python3 -I -c "import zipfile,sys;sys.stdout.buffer.write(zipfile.ZipFile(sys.ar
 Alles Weitere (Entpacken, Selbsttest, Lieferung) steht dort.
 ```
 
-**Letzter Build:** 0.98.4-148
+**Letzter Build:** 0.98.5-067

@@ -50,12 +50,12 @@
 0061: 01 0123 200               200  l0008        ; Bits 8 4 2 1
 0062: 01 0113 210               210  ML0015GNU    ; plus (Code UND 060)
 0063: 01 0113 210               210  ML0015GNU    ; plus (Code UND 060) noch einmal: AC := Zeichen (8 Bit, p = w = 0)
-0064: 01 7644 644               644  07644        ; 12 mal Linksverschiebung (Operand nach Festlegung 026)
+0064: 00 7644 644               644  ML0001JQX    ; 12 mal Linksverschiebung
 0065: 01 0124 210               210  l0009        ; plus Operationscode 030 (Ausgabe)
 0066: 01 0067 240               240  ML0009GNU    ; Ausgabebefehl auf die naechste Zelle speichern
 0067: 20 0070        ML0009GNU: db   1            ; Laufzeit: Ausgabebefehl, wird sofort ausgefuehrt
 0070: 01 0110 211               211  ML0004GNU    ; AC := Zeichenrest
-0071: 01 7662 642               642  07662        ; 6 mal Rechtsverschiebung (Operand nach Festlegung 026)
+0071: 00 7662 642               642  ML0001MTA    ; 6 mal Rechtsverschiebung
 0072: 01 0110 240               240  ML0004GNU    ; rest := Rest
 0073: 01 0045 000               000  ML0007GNU    ; naechstes Zeichen (der AC ist der Rest)
 0074: 01 0107 211    ML0010GNU: 211  ML0003GNU    ; AC := Textwort mit z0 (negativ beim letzten Wort)
@@ -66,7 +66,7 @@
 0101: 01 0105 240               240  ML0012GNU    ; Speicherbefehl auf die uebernaechste Zelle
 0102: 01 0112 211               211  ML0005GNU    ; AC := kat6-Code (037 oder 057)
 0103: 01 0126 200               200  l0011        ; Bit u: 037 hat es (Um. GB), 057 nicht (Um. KB)
-0104: 01 7654 642               642  07654        ; 4 mal Rechtsverschiebung (Operand nach Festlegung 026)
+0104: 00 7654 642               642  ML0001PWD    ; 4 mal Rechtsverschiebung
 0105: 20 0106        ML0012GNU: db   1            ; Laufzeit: 240 <Zustandszelle>, speichert den Zustand
 0106: 01 0055 000               000  ML0008GNU    ; Zeichen ausgeben
 0107: 20 0110        ML0003GNU: db   1            ; Arbeitszelle: aktuelles Textwort

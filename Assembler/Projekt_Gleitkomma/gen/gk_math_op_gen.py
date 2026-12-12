@@ -38,7 +38,7 @@ UP = r'''
                 start                ; Zaehlung beginnt bei 0000 (relativ): die UP ab 0000, das Testhauptprogramm ab 02000
                 GK_MATH add          ; gk_add: R1 + R2 (erzeugt Kern der Addition und gemeinsamen Teil)
                 GK_MATH sub          ; gk_sub: R1 - R2 (nur der Einsprung, der Kern ist schon da)
-                GK_MATH mul          ; gk_mul: R1 * R2 (Kern von Multiplikation und Division)
+                GK_MATH mul          ; gk_mul: R1 * R2 (eigener Pfad der Multiplikation)
                 GK_MATH div          ; gk_div: R1 / R2 (nur der Einsprung)
                 GK_MATH alle         ; Wiederholung: erzeugt nichts, denn alle vier UP sind schon da (ein doppelter Code wuerde als doppelte Marke scheitern)
                 GK_MATH mul          ; Wiederholung: erzeugt nichts
@@ -57,7 +57,7 @@ def bauen(L=None):
             if v is None and not (k == 'div' and i == n-1):
                 raise SystemExit('Ueberlauf im Fall %d (%s): Fall aendern' % (i+1, k))
     RES = 0o3000
-    BZ_FUE = 0o201   # gkm_fue + 3 (aus gk_math_op.sym); aendert sich mit der Lage der UP (Makro GK_MATH)
+    BZ_FUE = 0o176   # gkm_fue + 3 (aus gk_math_op.sym); aendert sich mit der Lage der UP (Makro GK_MATH)
     kopf = '''; gk_math_op.asm  --  Projekt_Gleitkomma: Gleitkomma-Grundrechenarten (dwg-Format) gk_add, gk_sub, gk_mul, gk_div
 ; ERZEUGT von Assembler/Projekt_Gleitkomma/gen/gk_math_op_gen.py (Aenderungen nur dort; .py und .asm zusammen liefern).
 ; Stand 08.11.2026. Siehe Datei aufgabe.

@@ -18,10 +18,10 @@ echo
 
 cd "$BASIS" || exit 1
 
-cp Lochstreifen/im_BIS-Format/Sonstige/geschwindigkeitstest.obj ./virtuelle_Geraete/Leser1/
+cp Lochstreifen/im_BIS-Format/Selbststartprogramme/geschwindigkeitstest.obj  ./virtuelle_Geraete/Leser1/
 python3 testscripte/bis_lesegeschwindigkeit.py ./virtuelle_Geraete/Leser1/geschwindigkeitstest.obj --trommel Trommel/trommel.txt --trommelzeit schnell --info
 
-cp Lochstreifen/im_BIS-Format/Sonstige/gk_ausgabe.obj  ./virtuelle_Geraete/Leser1/
+cp Lochstreifen/im_BIS-Format/Unterprogramme/gk_ausgabe.obj  ./virtuelle_Geraete/Leser1/
 python3 testscripte/bis_lesegeschwindigkeit.py ./virtuelle_Geraete/Leser1/gk_ausgabe.obj --trommel Trommel/trommel.txt --trommelzeit schnell --info
 
 

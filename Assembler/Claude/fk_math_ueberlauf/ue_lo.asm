@@ -18,5 +18,5 @@ haupt:          211     wa           ; AC := a
                 FK_MATH alle         ; alle vier UP
 ende:           end                  ; Ende
 ;#PRUEFE-START
-; BZ=0061 AC=40000000000 FUE=1 US=0   # Halt wegen Ueberlauf bei der Betragsbildung von a
+; BZ=0052 AC=40000000000 FUE=1 US=0   # Halt wegen Ueberlauf bei der Betragsbildung von a
 ;#PRUEFE-ENDE

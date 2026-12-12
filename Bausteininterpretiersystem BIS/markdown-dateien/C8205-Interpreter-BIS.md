@@ -1,6 +1,6 @@
 # ** Bausteininterpretiersystem (BIS) **
 
-Version: 0.70-041
+Version: 0.70-054
 
 **Vorwort**
 
@@ -20,10 +20,10 @@ Bausteine, die die Spur 0340-0377 als Konstantenspur mitbenutzen, werden aber ni
 
 ## Karte für Claude (Lesehilfe, nicht Teil der Originaldokumentation)
 
-Die Datei hat rund 58.600 Wörter und sollte nie ganz gelesen werden. Zeilennummern gelten für diese Fassung; sie werden mit `python3 testscripte/bis_doku_karte.py` neu berechnet (`--pruefen` meldet, ob sie noch stimmen).
+Die Datei hat rund 59.300 Wörter und sollte nie ganz gelesen werden. Zeilennummern gelten für diese Fassung; sie werden mit `python3 testscripte/bis_doku_karte.py` neu berechnet (`--pruefen` meldet, ob sie noch stimmen).
 
 - **Abschnitt lesen:** `sed -n '<von>,<bis>p' "Bausteininterpretiersystem BIS/markdown-dateien/C8205-Interpreter-BIS.md"` mit den Zeilen aus der Tabelle.
-- **Suchen:** Die Indexziffern und Klammern des Textes sind Sonderzeichen (K₁, S₁S₂, ⟨R⟩). Zum Suchen mit ASCII-Schreibweise vorher umsetzen; die Zeilennummern bleiben gleich: `sed 'y/₀₁₂₃₄₅₆₇₈₉⟨⟩/0123456789<>/' "Bausteininterpretiersystem BIS/markdown-dateien/C8205-Interpreter-BIS.md" | grep -n 'K1 = 3'`.
+- **Suchen:** Die Indexziffern und Klammern des Textes sind Sonderzeichen (K₁, S₁S₂, ⟨R⟩). Zum Suchen mit ASCII-Schreibweise vorher umsetzen; die Zeilennummern bleiben gleich. Vorher `export LC_ALL=C.UTF-8` setzen: in der POSIX-Locale meldet `sed y` „strings for `y' command are different lengths“ und bricht ab. `sed 'y/₀₁₂₃₄₅₆₇₈₉⟨⟩/0123456789<>/' "Bausteininterpretiersystem BIS/markdown-dateien/C8205-Interpreter-BIS.md" | grep -n 'K1 = 3'`. Wortstellen (z₈ usw.), Parameter und Einsprungbefehl: Tabelle „Fundstellen häufiger Fragen“ unten.
 - **Schreibweise:** „Anschlusszelle“ und „Anschlußzelle“ kommen beide vor, ebenso „Anschlussbedingung“ und „Anschlußbedingung“: mit `grep -nE 'Anschlu(ss|ß)'` suchen.
 - **Tabellen:** Die Beschriftung (`*Tabelle n*`) steht vor der Tabelle.
 - **Quelle oder Deutung:** Absätze mit „Anmerkung (…)“ sind Lesehilfe oder Deutung des Projekts und nicht Wortlaut der Quelle (`grep -n 'Anmerkung ('`).
@@ -35,36 +35,56 @@ Die Datei hat rund 58.600 Wörter und sollte nie ganz gelesen werden. Zeilennumm
 | Abschnitt | Zeilen | Wörter | Inhalt | Gebrauch |
 |---|---|---|---|---|
 | Vorwort | 5-19 | 215 | Herkunft; Lücken der Quellen; das Minimalprogramm ist nachprogrammiert | einmal lesen |
-| 1.1 | 69-99 | 311 | Wesen des BIS: offenes Unterprogrammsystem, zeitoptimale Bausteine | Überblick |
-| 1.2 | 101-176 | 738 | Datenformate: Maschinenwort, FIPS, FIPS-V, Gleitkomma, Tetraden, Text (10 Bilder) | Programmieren am BIS, bei Zahlenformaten |
-| 1.3 | 178-188 | 434 | Anschlusszellen: wie ein Programm die Bausteine findet (zentrales Prinzip) | Programmieren am BIS, vor jedem Baustein-Aufruf |
-| 1.4 | 190-194 | 76 | Abgrenzung zu Interpreter und Assembler | Überblick |
-| 1.5 | 197-232 | 381 | Minimalprogramm: Aufgabe und Überblick | Programmieren am BIS |
-| 1.5.1 | 234-461 | 2850 | Kleines Eingabeprogramm (KEP) auf Spur 0, Voraussetzung des BIS | Programmieren am BIS |
-| 1.5.2 | 463-708 | 3689 | BIS-Minimalprogramm: Eingaberegeln, Kennzeichen K₁ und K₂ (Tabellen 2 und 3), Verhalten bei der Eingabe | Programmieren am BIS |
-| 1.5.2.1 | 710-764 | 892 | Eingabeunterprogramme des Minimalprogramms | Programmieren am BIS |
-| 1.5.2.2 | 766-803 | 369 | Ausgabeunterprogramme des Minimalprogramms (Triaden-, Adreß-, Befehlsdruck) | Programmieren am BIS |
-| 1.5.2.3 | 805-851 | 605 | Programme laden | Programmieren am BIS |
-| 1.5.2.4 | 853-920 | 788 | Tastenkombinationen | Programmieren am BIS |
-| 1.5.2.5 | 922-1173 | 6322 | Aufbau, Belegung, Arbeitszellen und Test von `BIS-Minimalprogramm.asm` | Programmieren am BIS |
-| 1.6.1 | 1176-1283 | 1596 | Übersicht der Bausteine und Speicherbedarf | Programmieren am BIS |
-| 1.6.2 | 1285-1372 | 1167 | Unterprogramme des BIS: Eingabe-, Rechen-, Ausgabeunterprogramme (1.6.2.1 bis 1.6.2.3) | Programmieren am BIS |
-| 1.6.2.4 | 1374-1438 | 1015 | Wirkungsweise der Rechenunterprogramme: Register R1 bis R3, Ansprungzellen, Überlauf, Rücksprungzellen; Gk- und Fk-Rechnung (Handbuch 3) | Programmieren am BIS |
-| 1.6.2.5 | 1440-1479 | 970 | Wirkungsweise der Ausgabeunterprogramme: Gk-, Fk-, Tetraden-, Triadenausgabe, Parameter, „zg“ (Handbuch 4.2, 4.3) | Programmieren am BIS |
-| 1.6.3 | 1481-1566 | 1452 | Ansprungzellen und Anschlussbedingungen (Tabellen 26 bis 28) | Programmieren am BIS, Adressen der Anschlusszellen |
-| 1.6.4 | 1569-1623 | 986 | Benutzung der Bausteine: Anschlusszellen der Serviceprogramme (Spur 400) und der Spur 7540, Verwendung (Vergleicher), Programmeingabe mit Unterprogrammen, Zelle drucken, Bereichsausschreiben, Korrektur | Programmieren am BIS, Bedienung |
-| 1.6.5 | 1625-1711 | 1355 | Serviceprogramme (Beschreibung der Quelle): Zweck, Druck von ⟨7777⟩ (D0 bis D2), Bereichsausschreiben D3 bis D5, Protokollprogramm D6/D7 mit Eingabebild und Ausdruck, Bereichsausstanzen D8, Vergleichsprogramm B0 | Programmieren am BIS, Bedienung, Testen |
-| 2.1 | 1714-1731 | 217 | FIPS: notwendige Teilprogramme und benutzte Bausteine | Nachschlagen (FIPS-Programme) |
-| 2.2 | 1734-1945 | 2802 | Kennzeichen K₁ des FIPS (Eingabekennzeichen und ihre Formate) | Nachschlagen (FIPS-Programme) |
-| 2.3 | 1947-1963 | 294 | Externbefehle des FIPS: Überblick | Nachschlagen (FIPS-Programme) |
-| 2.4 | 1965-1984 | 223 | Indexregister und Indexmodifikation | Nachschlagen (FIPS-Programme) |
-| 2.5 | 1986-3030 | 12158 | Erläuterung der 53 Externbefehle des FIPS, mit Index (Code, Name, Zeilen) am Anfang | Nachschlagen (FIPS-Programme) |
-| 2.6 | 3032-3247 | 1880 | Erläuterung der Unterprogramme des FIPS | Nachschlagen (FIPS-Programme) |
-| 3 | 3249-3892 | 8814 | FIPS-V: eigener Pseudobefehlssatz | Nachschlagen (FIPS-V-Programme) |
-| 4 | 3894-4095 | 2308 | GIPS (Gleitkomma, lückenhafte Unterlagen): 4.1 Teilprogramme, 4.2 Pseudobefehl, 4.3 Befehlsgruppen, 4.4 Beispiele | Nachschlagen (GIPS-Programme) |
-| 5.1 | 4097-4204 | 824 | Externbefehle der Interpretiersysteme: allgemein | Nachschlagen |
-| 5.2 | 4206-4352 | 1792 | Externbefehle des BIS (Baustein B 2.5, Eingabe mit K₁ = +) | Nachschlagen, bei Externbefehlen |
-| 5.3 | 4354-4525 | 1956 | Beispiele zu Externbefehlen und Gleitkommaunterprogrammen | Nachschlagen |
+| 1.1 | 89-119 | 311 | Wesen des BIS: offenes Unterprogrammsystem, zeitoptimale Bausteine | Überblick |
+| 1.2 | 121-196 | 738 | Datenformate: Maschinenwort, FIPS, FIPS-V, Gleitkomma, Tetraden, Text (10 Bilder) | Programmieren am BIS, bei Zahlenformaten |
+| 1.3 | 198-208 | 441 | Anschlusszellen: wie ein Programm die Bausteine findet (zentrales Prinzip) | Programmieren am BIS, vor jedem Baustein-Aufruf |
+| 1.4 | 210-214 | 76 | Abgrenzung zu Interpreter und Assembler | Überblick |
+| 1.5 | 217-252 | 381 | Minimalprogramm: Aufgabe und Überblick | Programmieren am BIS |
+| 1.5.1 | 254-483 | 3061 | Kleines Eingabeprogramm (KEP) auf Spur 0, Voraussetzung des BIS | Programmieren am BIS |
+| 1.5.2 | 485-734 | 3778 | BIS-Minimalprogramm: Eingaberegeln, Kennzeichen K₁ und K₂ (Tabellen 2 und 3), Verhalten bei der Eingabe | Programmieren am BIS |
+| 1.5.2.1 | 736-790 | 894 | Eingabeunterprogramme des Minimalprogramms | Programmieren am BIS |
+| 1.5.2.2 | 792-829 | 369 | Ausgabeunterprogramme des Minimalprogramms (Triaden-, Adreß-, Befehlsdruck) | Programmieren am BIS |
+| 1.5.2.3 | 831-877 | 605 | Programme laden | Programmieren am BIS |
+| 1.5.2.4 | 879-946 | 788 | Tastenkombinationen | Programmieren am BIS |
+| 1.5.2.5 | 948-1198 | 6507 | Aufbau, Belegung, Arbeitszellen und Test von `BIS-Minimalprogramm.asm` | Programmieren am BIS |
+| 1.6.1 | 1201-1310 | 1672 | Übersicht der Bausteine und Speicherbedarf | Programmieren am BIS |
+| 1.6.2 | 1312-1399 | 1167 | Unterprogramme des BIS: Eingabe-, Rechen-, Ausgabeunterprogramme (1.6.2.1 bis 1.6.2.3) | Programmieren am BIS |
+| 1.6.2.4 | 1401-1465 | 1015 | Wirkungsweise der Rechenunterprogramme: Register R1 bis R3, Ansprungzellen, Überlauf, Rücksprungzellen; Gk- und Fk-Rechnung (Handbuch 3) | Programmieren am BIS |
+| 1.6.2.5 | 1467-1506 | 970 | Wirkungsweise der Ausgabeunterprogramme: Gk-, Fk-, Tetraden-, Triadenausgabe, Parameter, „zg“ (Handbuch 4.2, 4.3) | Programmieren am BIS |
+| 1.6.3 | 1508-1593 | 1461 | Ansprungzellen und Anschlussbedingungen (Tabellen 26 bis 28) | Programmieren am BIS, Adressen der Anschlusszellen |
+| 1.6.4 | 1596-1650 | 986 | Benutzung der Bausteine: Anschlusszellen der Serviceprogramme (Spur 400) und der Spur 7540, Verwendung (Vergleicher), Programmeingabe mit Unterprogrammen, Zelle drucken, Bereichsausschreiben, Korrektur | Programmieren am BIS, Bedienung |
+| 1.6.5 | 1652-1738 | 1355 | Serviceprogramme (Beschreibung der Quelle): Zweck, Druck von ⟨7777⟩ (D0 bis D2), Bereichsausschreiben D3 bis D5, Protokollprogramm D6/D7 mit Eingabebild und Ausdruck, Bereichsausstanzen D8, Vergleichsprogramm B0 | Programmieren am BIS, Bedienung, Testen |
+| 2.1 | 1741-1758 | 217 | FIPS: notwendige Teilprogramme und benutzte Bausteine | Nachschlagen (FIPS-Programme) |
+| 2.2 | 1761-1972 | 2802 | Kennzeichen K₁ des FIPS (Eingabekennzeichen und ihre Formate) | Nachschlagen (FIPS-Programme) |
+| 2.3 | 1974-1990 | 294 | Externbefehle des FIPS: Überblick | Nachschlagen (FIPS-Programme) |
+| 2.4 | 1992-2011 | 223 | Indexregister und Indexmodifikation | Nachschlagen (FIPS-Programme) |
+| 2.5 | 2013-3057 | 12158 | Erläuterung der 53 Externbefehle des FIPS, mit Index (Code, Name, Zeilen) am Anfang | Nachschlagen (FIPS-Programme) |
+| 2.6 | 3059-3274 | 1880 | Erläuterung der Unterprogramme des FIPS | Nachschlagen (FIPS-Programme) |
+| 3 | 3276-3919 | 8814 | FIPS-V: eigener Pseudobefehlssatz | Nachschlagen (FIPS-V-Programme) |
+| 4 | 3921-4122 | 2308 | GIPS (Gleitkomma, lückenhafte Unterlagen): 4.1 Teilprogramme, 4.2 Pseudobefehl, 4.3 Befehlsgruppen, 4.4 Beispiele | Nachschlagen (GIPS-Programme) |
+| 5.1 | 4124-4231 | 824 | Externbefehle der Interpretiersysteme: allgemein | Nachschlagen |
+| 5.2 | 4233-4381 | 1889 | Externbefehle des BIS (Baustein B 2.5, Eingabe mit K₁ = +) | Nachschlagen, bei Externbefehlen |
+| 5.3 | 4383-4554 | 1956 | Beispiele zu Externbefehlen und Gleitkommaunterprogrammen | Nachschlagen |
+
+**Fundstellen häufiger Fragen** (Fettabsätze und Tabellen, die in der Tabelle oben unter einer Überschrift stehen; mehrere Bereiche je Zeile sind durch Semikolon getrennt)
+
+| Frage oder Stichwort | Zeilen | Wörter | Inhalt |
+|---|---|---|---|
+| Wortstellen z₀ bis z₃₂ (Nummerierung der Stellen eines Maschinenwortes) | 1765-1773 | 211 | Ein Maschinenwort hat 33 Bit z₀ bis z₃₂, elf Triaden |
+| Parameter q, D, V, N, M: Wortstellen im Einsprungbefehl und im Externbefehl | 1391-1399; 4243-4254; 4371-4371 | 385 | Tabelle 25 (D, V, N im Einsprungbefehl), Lage von p₃ p₂ p₁ und q (Triade), zusammenfassende Anmerkung unter Tabelle 37 |
+| Wertebereich der Parameter V, N, D, M, q | 4360-4369 | 45 | Tabelle 37 |
+| Externbefehle des BIS: Code, Maschinenbefehl, Funktion (Tabellen 30 bis 36) | 4256-4356 | 848 | Transporte, Rechen-, Ausgabe-, Eingabe- und Anwahlbefehle; Befehle der Eingabe mit K₁ = + |
+| Anschlusszellen 0203 bis 0211, 0220, 0222, 0224 der Kennzeichen K₁ = 3 bis 9, +, B, D | 1016-1050 | 909 | Zuordnung K₁ zur Anschlusszelle (Tabelle 10), Aufruf der Zelle mit 025 |
+| Ansprungzellen 7540 bis 7575 der Rechen-, Ausgabe- und Satzeingabeprogramme (Tabelle 27) | 1543-1580 | 610 | Tabelle 27: Baustein, Programm, Ansprungzelle, Anschlussbedingung |
+| Funktionen des BIS-Minimalprogramms: Ansprungadresse, Parameterversorgung, Testscript (Tabelle 28) | 1582-1601 | 377 | Tabelle 28 und Erläuterung |
+| Anschlusszellen der Eingabe- und Hilfsprogramme (Tabelle 26) | 1512-1541 | 580 | Tabelle 26: Baustein, Programm, Anschlusszelle, Anschlussbedingung (Zellen 201 bis 430) |
+| Register R₁, R₂, R₃ und Arbeitsbereich 7600 bis 7777 | 1158-1180 | 365 | Definitionen der Arbeitszellen, Register und des Arbeitsbereichs |
+| Sperrtabelle (gesperrte Arbeitszellen), Tabelle 11, Sperrregeln | 1054-1054; 1058-1107 | 1332 | einzige Stelle mit den Adressen der gesperrten Arbeitszellen; Sperrregeln, essentielle Zellen |
+| Bausteine assemblieren: --BAUSTEIN, ;#VERSCHIEBEGRENZE=07540 (Festlegung 02.12.2026) | 1056-1056 | 41 | jeder Baustein außer B 1.1 |
+| Eingabe im Satz (K₁ = 8 und 9): Regeln | 698-704 | 97 | Regeln des Satzes, Satzende, Satzmarke |
+| Programm laden: bitweise über das KEP oder Objektdatei über das Minimalprogramm | 844-888 | 686 | Weg 1 über das KEP, Weg 2 über das Minimalprogramm |
+
+**Tabellenverzeichnis** (42 Tabellen; Nummer: Zeile der Beschriftung `*Tabelle n*`, die Tabelle folgt gleich danach): 1: 299 · 2: 555 · 3: 579 · 4: 724 · 5: 745 · 6: 810 · 7: 915 · 8: 981 · 9: 1000 · 10: 1023 · 11: 1058 · 12: 1113 · 13: 1122 · 14: 1184 · 15: 1209 · 16: 1223 · 17: 1237 · 18: 1252 · 19: 1268 · 20: 1286 · 21: 1320 · 22: 1342 · 23: 1353 · 24: 1372 · 25: 1393 · 26: 1519 · 27: 1545 · 28: 1584 · 29: 4175 · 30: 4258 · 31: 4269 · 32: 4283 · 33: 4299 · 34: 4319 · 35: 4333 · 36: 4346 · 37: 4360 · 38: 4391 · 39: 4430 · 40: 4443 · 41: 4500 · 42: 4522
 
 ## 1 Bausteininterpretiersystem BIS
 
@@ -182,7 +202,7 @@ Anmerkung (zentrales Prinzip des BIS, steht so nicht im Wortlaut der Quelle):
 - **Ausgangslage:** Ein eigenständiges Programm (Standalone-Programm, einfaches Testprogramm) braucht nur seinen Assemblercode. Im Praxiseinsatz werden dagegen zuerst ein oder mehrere Programme, die Bausteine, über das Minimalprogramm geladen und zuletzt das eigentliche, zum Beispiel zu testende Programm. Jeder Baustein liefert bestimmte Programmfunktionen, die aufeinander abgestimmt sind; das zu testende Programm benötigt diese Funktionen. Die Bausteine dürfen in gewissen Grenzen frei im Speicher liegen.
 - **Das Problem:** Das Programm kann nicht wissen, wo ein Baustein im Speicher liegt, und braucht doch die Einsprungstelle seiner Unterprogramme.
 - **Die Lösung, die Anschlusszellen:** Für jede Funktion, die ein Baustein anbietet, gibt es eine Zelle mit **fester, dauerhaft definierter Adresse**, die Anschlusszelle (beim Aufruf durch ein Programm auch Ansprungzelle genannt). Die Adressen stehen in Abschnitt 1.6.3 „Eingabe- und Hilfsprogramme“ (Anschlusszellen 201 bis 430), in „Rechen-, Ausgabe- und Satzeingabeprogramme“ (Ansprungzellen 7540 bis 7575) und für die Unterprogramme des Minimalprogramms selbst in „Funktionen des Minimalprogramms“. Sie sind auch für Bausteine festgelegt, die noch nicht programmiert sind.
-- **Pflicht des Bausteins:** Beim Laden schreibt der Baustein in seine Anschlusszelle einen **Unterprogrammaufruf auf den Beginn seines Unterprogramms** (z. B. `025 <UP-Beginn>`); das Minimalprogramm führt den Inhalt der Anschlusszelle aus, das Rückkehrwort des Aufrufs führt ins Minimalprogramm zurück (bei K₁ = 3 bis 9 und + wird der AC als Wort gespeichert, bei B und D nicht), dann folgt das nächste Kennzeichen (ein unbedingter Sprung `000 <UP-Beginn>` statt des Aufrufs geht dagegen weiter, es gibt dann keine Rückkehr zum Minimalprogramm). Mehr braucht er nicht zu tun.
+- **Pflicht des Bausteins:** Beim Laden schreibt der Baustein in seine Anschlusszelle einen **unbedingten Sprung auf den Beginn seines Unterprogramms** (`000 <UP-Beginn>`; Festlegung des Inhabers, 05.12.2026; bis dahin stand dort ein Aufruf `025 <UP-Beginn>`). Das Minimalprogramm ruft die Anschlusszelle selbst mit `025 <Anschlusszelle>` auf: im AC steht das Rückkehrwort, mit dem der Baustein eintritt; er sichert es und führt am Ende ins Minimalprogramm zurück (bei K₁ = 3 bis 9 und + wird der AC als Wort gespeichert, bei B und D nicht), dann folgt das nächste Kennzeichen. Mehr braucht er nicht zu tun.
 - **Aufruf:** Das Programm springt die Anschlusszelle mit Rückkehrabsicht an (`025 <Anschlusszelle>`) und landet über den eingetragenen Sprung im Unterprogramm, ohne zu wissen, wo der Baustein liegt. Aufrufer kann auch das Minimalprogramm sein (Kennzeichen K₁, siehe Abschnitt 1.6.3 „Eingabe- und Hilfsprogramme“).
 - **Baustein nicht geladen:** Wird ein Baustein nicht benötigt oder nicht geladen, ist seine Anschlusszelle **undefiniert**. Das muß der Bediener des Rechners koordinieren: Er lädt alle Bausteine, deren Funktionen das Programm aufruft. Das Programm prüft das nicht.
 - **Minimalprogramm:** Es liegt fest und braucht keinen Eintrag. Seine sechs Ansprungzellen sind 0276, 0100 und 0053 (Triaden-, Adreß- und Befehlsdruck, Zellen nach der Quelle; in `BIS-Minimalprogramm.asm` steht bei 0276 ein unbedingter Sprung `000 et`, bei 0100 und 0053 beginnt das Unterprogramm selbst) sowie 0262, 0263 und 0316 (Eingabe eines Wortes mit Kennzeichen, Eingabe eines Programmstückes, Adresseneingabe; bei 0262 steht `000 up2`, bei 0316 `000 adr_eingab`, bei 0263 beginnt UP-LPR selbst). Die Zelle 0001 (Sprung zum Druck von BZ und AC) ist kein Unterprogrammaufruf, sondern wird über die Tastenfolge angesprungen.
@@ -435,7 +455,7 @@ Die Trommel verwirft dann dieses eine Schreiben (im Ende-Protokoll `gesperrte_sc
 $ ./c8205_grafik.sh --ohne-fenster --STUMM --entwickler-tasten "H G M+ E E M- K1 R" --trommelzeit schnell --LS-LESER-TYP=FS751 --BASP 000000
 ```
 
-Die Stellung wird in der Schalterdatei neben der Trommel (`Trommel/trommel.basp`, eine Zeile mit sechs Ziffern) **dauerhaft** gespeichert und gilt bei den folgenden Läufen weiter; ohne `--BASP` nimmt GRAFIK die Stellung aus dieser Datei. Der Auslieferungsstand der Datei ist `100000` (Spur 0 gesperrt). Soll das KEP nach dem Laden wieder geschützt sein, ist die Datei auf `100000` zurückzusetzen oder der nächste Lauf mit `--BASP 100000` zu starten. Der TEST-Interpreter setzt die Sperre nicht um (`--LOADONLY` schreibt unabhängig davon); die Sperre wirkt nur in GRAFIK.
+Die Stellung wird in der Schalterdatei neben der Trommel (`Trommel/trommel.basp`, eine Zeile mit sechs Ziffern) **dauerhaft** gespeichert und gilt bei den folgenden Läufen weiter; ohne `--BASP` nimmt GRAFIK die Stellung aus dieser Datei. Der Auslieferungsstand der Datei ist `100000` (Spur 0 gesperrt). Soll das KEP nach dem Laden wieder geschützt sein, ist die Datei auf `100000` zurückzusetzen oder der nächste Lauf mit `--BASP 100000` zu starten. Der TEST-Interpreter setzt die Sperre seit 0.95-023 ebenfalls um (`--BASP`, Schreibbefehle auf gesperrte Bahnen werden verworfen und im Protokoll gezählt); `--LOADONLY` schreibt unabhängig davon.
 
 **Schritt 5: das KEP liest den Lochstreifen.** Auf Kanal 1 liegt der binär codierte Lochstreifen mit dem Leitbefehl am Anfang (`… 240:`)
 und den Programmworten (`….`). Das KEP liest den Leitbefehl, speichert ihn in der Zelle 7723 und überträgt jedes folgende Wort in die
@@ -450,17 +470,21 @@ steht als `21 …`-Zeile in der Datei oder wird vorher von Hand eingegeben. Das 
 nach K₂ aus; ein relativ adressiertes Programm kann deshalb auf eine beliebige Hauptleitadresse geladen werden. Voraussetzung
 ist, dass das Minimalprogramm selbst bereits auf der Trommel steht.
 
-**Bahnsperre beim Laden eines Objektcode-Lochstreifens über das BIS-Minimalprogramm.** Jeder BIS-Objektcode-Lochstreifen (`.obj`), der mit Hilfe des auf der Trommel stehenden BIS-Minimalprogramms geladen wird, sollte mit `--BASP 111100` geladen werden:
+**Bahnsperre beim Laden eines Objektcode-Lochstreifens über das BIS-Minimalprogramm.** Jeder BIS-Objektcode-Lochstreifen (`.obj`), der **kein Baustein** ist und mit Hilfe des auf der Trommel stehenden BIS-Minimalprogramms geladen wird, wird (Festlegung des Inhabers, 06.12.2026) mit `--BASP 111111` geladen, getestet und ausgeführt; `111100` gilt nur noch für das BIS-Minimalprogramm selbst (Bänder unter 02000, also Bausteine: Ladestellung `100000`, siehe den Absatz „Bänder im BIS-Format“ unten):
 
 ```
-$ ./c8205_grafik.sh <übrige Parameter> --BASP 111100
+$ ./c8205_grafik.sh <übrige Parameter> --BASP 111111
 ```
 
-Die Stellung sperrt die Zellen 0000 bis 0377 (Bahnen 0 bis 7: Hauptschalter 0001 und Zusatzschalter 0040, 0100, 0200 EIN, 0400 und 1000 AUS) und schützt damit das KEP und das BIS-Minimalprogramm (Code in 0040 bis 0377) gegen Überschreiben durch ein falsch adressiertes Programm.
-Alternativ lassen sich die Bahnsperrenschalter in der Datei `Trommel/trommel.basp` mit einem Editor auf `111100` setzen (eine Zeile, sechs Ziffern); GRAFIK übernimmt die Stellung beim Start der Trommel und behält sie bis zur nächsten Änderung.
+Die Stellung `111111` sperrt alle Zellen unter 02000 (Spuren 0000 bis 1740). Die frühere Stellung `111100` sperrte nur die Zellen 0000 bis 0377 (Bahnen 0 bis 7: Hauptschalter 0001 und Zusatzschalter 0040, 0100, 0200 EIN, 0400 und 1000 AUS) und schützte damit das KEP und das BIS-Minimalprogramm (Code in 0040 bis 0377) gegen Überschreiben durch ein falsch adressiertes Programm.
+Alternativ lassen sich die Bahnsperrenschalter in der Datei `Trommel/trommel.basp` mit einem Editor auf `111111` setzen (eine Zeile, sechs Ziffern); GRAFIK übernimmt die Stellung beim Start der Trommel und behält sie bis zur nächsten Änderung.
 Das Laden des BIS-Minimalprogramms selbst über das KEP braucht dagegen `--BASP 000000` (Weg 1, Schritt 4); die Stellung wird zwischen zwei GRAFIK-Starts gewechselt.
 
+**Bänder im BIS-Format (Festlegung des Inhabers, 06.12.2026, am selben Tag ergänzt):** Jedes `.obj`-Band wird mit `--BASP 111111` getestet und ausgeführt; `111100` gilt nur noch für das BIS-Minimalprogramm selbst. Ein Band, das unter 02000 geladen wird (alle Bausteine), wird mit `--BASP 100000` geladen (nur Spur 0 gesperrt). `111111` sperrt alle Spuren 0000 bis 1740, also alle Adressen unter 02000 (Bahnen ab 02000 sind nie sperrbar); ein Band ab 02000 läuft ebenfalls unter `111111`, seine eigenen Zellen bleiben beschreibbar, ein Schreibzugriff auf eine Zelle unter 02000 wird verworfen. Ein Band ist deshalb so zu programmieren, dass es zur Laufzeit nie in eine Zelle unter 02000 schreibt; sein Hilfscode (Initialisierung, POSTCOMMAND) läuft zur Ladezeit und darf dicht am Bausteincode stehen bleiben. Umlegen mitten im Lauf ohne Neustart: `Hilfsprogramme/c8205_basp_setzen.py` (Bedien-Commander-Beschreibung, Abschnitt 7; Beispiel `Commanderablaeufe/bst2_2_nach_b25_satztest.commander`, dort bisher noch mit `111100`, auf `111111` zu ändern, sobald die Bausteine unter `111111` gezeigt sind). Alle Regeln für die Bänder im Ordner `Lochstreifen/`: Programmierhandbuch, Abschnitt 3.
+
 #### 1.5.2 BIS-Minimalprogramm (Baustein 1.1)
+
+Die Neuprogrammierung (Belegung, Unterprogramme, Kennzeichen, Zeichentabellen, Bahnsperre, wie programmiert) beschreibt die Datei `Aufgabenstellung_BIS-Minimalprogramm.md` im selben Ordner; Quelltext: `Assembler/Claude/BIS-Minimalprogramm/BIS-Minimalprogramm.asm` (siehe 1.5.2.5).
 
 **Allgemeine Eingaberegeln**
 
@@ -705,6 +729,8 @@ verarbeitet nicht das Minimalprogramm selbst, sondern die zugehörigen Eingabeba
 | D | 6, 7 | 0 a. b. c.<br>1<br>2<br>3 | Protokollieren | Protokollieren eines Programms ab Adresse a bis Adresse c; der Druck des AC-Inhalts nach jedem Befehl erfolgt erst ab Adresse b. Der AC-Inhalt wird gedruckt: K₂ = 6: als Gleitkommazahl oder in Triaden; K₂ = 7: als Festkommazahl oder in Triaden. Die auf K₂ folgende Ziffer bewirkt: 0: alle UP werden protokolliert; 1: UP werden nicht protokolliert; 2: BIS-UP werden nicht protokolliert; 3: alle UP, die durch den Operationsteil 025 angesprungen werden, werden nicht protokolliert. Beispiel: `D 6 2 6000.6020.6150.` | 6.1; K₂ = 6: 4.2; K₂ = 7: 4.5 |
 | D | 8 | A. E. | Bereichsausstanzen | Ausstanzen der Speicherinhalte zwischen den Adressen A und E in Triaden mit K₁ = K₂ = 0 und Hauptleitadresse. Beispiel: `D 8 4200.4477.` | 4.1 |
 
+Anmerkung (Abgleich mit Abschnitt 1.6.3 und den Seitenbildern der Quelle, Entscheidung des Inhabers vom 19.11.2026; nicht Wortlaut der Quelle): Die Angabe „4.5“ in der Spalte BSt für K₂ = 5 (D 5) und K₂ = 7 (D 7) widerspricht Abschnitt 1.6.3: D 5 und D 7 verlangen das UP „Festkommaausgabe, Variante I“, das ist B 4.4 (Ansprungzelle 7557). Maßgeblich ist B 4.4; der Wortlaut der Tabelle bleibt unverändert stehen.
+
 Die Anschlusszellen der Hilfsprogramme (D3 bis D8 auf 403 bis 410) stehen in Abschnitt 1.6.3 „Eingabe- und Hilfsprogramme“ und 2.2.5 „Anschlusszellen der Kennzeichen K₁ = 3 bis 9, +, B und D“.
 
 ##### 1.5.2.1 Eingabeunterprogramme des Minimalprogramms
@@ -761,7 +787,7 @@ Anmerkung: Die Eingabe eines Wortes mit Kennzeichen (0262) liest ein Wort und li
 - **Abschluss einer Eingabe:** Nach der letzten Ziffer muss ein Wortende-Zeichen (Punkt, Doppelpunkt, BM oder Tab) folgen. Die Ziffernschleife prüft die Zahl der Ziffern nicht; überzählige Ziffern laufen zyklisch durch das Wort (Abschnitt 1.5.2.5 „Lage und Aufbau“).
 - **Schlusszeichen:** Das Kennzeichen „/“ (Lochbandschlußzeichen) beendet UP-LPR sofort, ohne K₂ und ohne Punkt, und kehrt zum Aufrufer zurück. Doppelpunkt, BM und Tab wirken als Wortende wie der Punkt.
 - **Zeichen mit besonderer Wirkung:** ZR löscht K₁, K₂ und das Wort und führt zu einem neuen K₁. Ein Komma wird überlesen. K₂ = „/“ verwirft die angefangene Eingabe und verlässt UP-LPR. `+` als K₂ wird überlesen. WR, GB, KB, ZV und IS gibt es auf der Bedienpulttastatur nicht und sind nicht enthalten.
-- **Kennzeichen K₁ = 3 bis 9, +, B und D:** Das Minimalprogramm springt sofort nach dem Lesen von K₁ auf die Anschlusszelle 0200 + K₁ (Abschnitt 1.5.2.5 „Anschlusszellen der Kennzeichen K₁ = 3 bis 9, +, B und D“). Es liest kein K₂ und keine Ziffern; die weitere Eingabe, das Eingabeende und die Rückkehr gehören zum angesprungenen Programm. Ein Wortende-Zeichen (Punkt, Doppelpunkt, BM, Tab) an der Stelle von K₁ speichert das Wort 0.
+- **Kennzeichen K₁ = 3 bis 9, +, B und D:** Das Minimalprogramm ruft sofort nach dem Lesen von K₁ die Anschlusszelle 0200 + K₁ mit `025` auf (Abschnitt 1.5.2.5 „Anschlusszellen der Kennzeichen K₁ = 3 bis 9, +, B und D“). Es liest kein K₂ und keine Ziffern; die weitere Eingabe, das Eingabeende und die Rückkehr gehören zum aufgerufenen Programm. Ein Wortende-Zeichen (Punkt, Doppelpunkt, BM, Tab) an der Stelle von K₁ speichert das Wort 0.
 
 ##### 1.5.2.2 Ausgabeunterprogramme des Minimalprogramms
 
@@ -936,14 +962,14 @@ Das Programm enthält keine Testanweisungen, die Tests (a bis l) liegen in `Asse
 - **Code:** vollständig im Bereich 0040 bis 0377 (224 Zellen; Stand 30.11.2026: 223 belegt, frei 0360). Der Bereich gilt als Festwertbereich (read only); das Programm schreibt dort nie.
   Einzige Ausnahme sind die zehn Anschlusszellen der Kennzeichen (Abschnitt 1.5.2.5 „Anschlusszellen der Kennzeichen K₁ = 3 bis 9, +, B und D“), in die ein Baustein seinen Aufruf einträgt.
   Die Zellen liegen nach Sektoren optimiert (Nachspielmodell der Trommelzeit, `testscripte/bis_platzierung.py`), nicht nach Aufgaben geordnet; die Adresse jeder Zelle steht in der `.sym`.
-- **Bahnsperre:** Alle Tests des Minimalprogramms müssen mit den Bahnsperrenschaltern BASP = 111100 bestanden werden; beim Laden gilt dagegen BASP = 000000, erst beim Starten 111100 (Aufgabenstellung Abschnitt 8; Laden mit GRAFIK und `--BASP`: Abschnitt 1.5.1). Im TEST-Modus des Simulators wirkt BASP nicht; die Einhaltung von 0040 bis 0377 wird dort durch die statische Prüfung der Speicherbefehle belegt: das Minimalprogramm schreibt zur Laufzeit nur Zellen aus 7600 bis 7777.
+- **Bahnsperre:** Alle Tests des Minimalprogramms müssen mit den Bahnsperrenschaltern BASP = 111100 bestanden werden; beim Laden gilt dagegen BASP = 000000, erst beim Starten 111100 (Aufgabenstellung Abschnitt 8; Laden mit GRAFIK und `--BASP`: Abschnitt 1.5.1). Im TEST-Modus wirkt BASP seit 0.95-023 (`--BASP=111100`); die Einhaltung von 0040 bis 0377 ist bisher durch die statische Prüfung der Speicherbefehle belegt: das Minimalprogramm schreibt zur Laufzeit nur Zellen aus 7600 bis 7777.
 - **Zelle 0000:** `000 0263` (Sprung nach 0263, UP-LPR). Die Zellen 0001 bis 0037 sind freigehalten (Spur 0 gehört dem KEP). Die KEP-Konstanten dürfen lesend benutzt werden von 0014 bis 0037, Schreiben ist nicht zulässig (Aufgabenstellung Abschnitt 0); gelesen werden nur die KEP-Zellen 0020 (0), 0025 (01000) und 0037 (014000). Ein Druck von BZ und AC ist nicht enthalten.
 - **Zeichentabelle** `tab` auf 0300 bis 0375 (Eingabeadresse = 0300 + Zeichencode): Die Eingabebefehle `111 tab` (K₁, K₂) und `016 tab` (Ziffernschleife) lesen ein Zeichen und addieren den Tabellenwert; Zeichen mit Sprungumstellung (ZR, `.`, `:`, BM, Tab, Komma) springen dagegen auf die Tabellenzelle und führen dort einen Befehl aus (ZR und Komma einen Sprung, die vier Wortende-Zeichen `006 k1h`).
   Die Werte der Ziffern 0 bis 7 sind d · 2²⁸ (die Ziffernschleife braucht dann keine Rechenbefehle); die Werte für 8, 9, `+`, B, D und `/` sind so gewählt, dass `616 nz_14` den Versatz 010, 011, 020, 022, 024 und 021 (mal 01000) liefert, also K₁ · 01000 für die Anschlusszelle 0200 + K₁. Die Werte von `+`, B, D und `/` haben Bit 32 gesetzt (negativ).
 - **Ziffernschleife** `zs1` bis `zs3` (Eintritt der Adreßeingabe und nach K₂ ≠ 0: `eing` mit `341 wort`, das den AC löscht und V3 setzt): Das Wort bleibt im AC. Je Ziffer drei Befehle: `016 tab` (Zeichen lesen, Tabellenwert zum AC addieren, 1 Bit zyklisch links drehen; bei einem Sprungzeichen nur die Drehung) und zwei Sprungbefehle `006` (je 1 Bit links drehen); zusammen 3 Bit je Ziffer. Die Schleife prüft kein Zeichen (Festlegung des Inhabers 01.12.2026: kein Überlesen von `+` und `/`, keine Prüfung auf B, D, 8, 9). Das Wortende (Tabellenzellen 0315, 0333, 0372, 0375: `006 k1h`) dreht ein letztes Mal um 1 Bit und springt über `k1h`; zusammen mit der Drehung des Eingabebefehls steht die letzte Ziffer dann auf den Stellen t0. Die Zellen liegen nach Sektoren optimiert, nicht hintereinander (`eing`, `zs1` und `zs2` hintereinander, `zs3` einzeln).
   Sie prüft nicht: überzählige Ziffern laufen zyklisch durch das Wort. Ein Komma in den Ziffern wird über die Tabellenzelle 0373 (`kodisp`) erkannt: `016 tab` hat den AC bei dem Sprungzeichen um 1 Bit zu weit gedreht, `kodisp` dreht ihn mit zweimal `616 nz_16` um 32 Bit links (= 1 Bit zurück) und verzweigt dann nach dem Vergleicher; die Phase (K₁, K₂, Ziffern) steht im Vergleicher (V1, V2, V3).
 - **Speichern** über den mitlaufenden Leitbefehl `PS` (`240` auf LA1 + RA, also auf das nächste Wort) mit der Folgezelle `PS1` = `000 inc`: nach dem Speichern zählt `inc` die Relativadresse `RA` um 01000 weiter und baut `PS` aus `LAC` (= LA1 + 0240) und `RA` neu (Umbau G, 30.11.2026). `RA` ist deshalb nach jedem Wort aktuell.
-- **Unterprogrammaufruf der Anschlusszellen:** `251 0200` liest die Anschlusszelle 0200 + K₁, ihr Inhalt wird auf `PA` (K₁ = 3 bis 9, `+`) oder `PB` (B, D, `/`) ausgeführt; die Folgezellen `PA1` und `PB1` nehmen die Rückkehr auf (`000 pa_ret`, `000 rs0`).
+- **Unterprogrammaufruf der Anschlusszellen:** `210 c_az` bildet aus K₁ · 01000 den Befehl `025 (0200 + K₁)` (`c_az` = Befehlswort `025` mit Adresse 0200, Zelle 0345); er wird auf `PA` (K₁ = 3 bis 9, `+`) oder `PB` (B, D, `/`) ausgeführt und ruft die Anschlusszelle 0200 + K₁ auf, in der der Sprung des Bausteins steht; die Folgezellen `PA1` und `PB1` nehmen die Rückkehr auf (`000 pa_ret`, `000 rs0`).
 
 **Start über Zelle 0000.** Der Start (zum Beispiel `H G R`) führt über 0000 nach 0263 in das Unterprogramm UP-LPR (Marke `lpr`): Es werden Wörter mit Kennzeichen fortlaufend gelesen und verarbeitet (Sofortbefehl, z. B. `1 0 2000 000 .`, Speichern, Anschlusszellen); `/` beendet es. Der leere AC nach G dient als Rückkehrwort (Sprung nach 0000).
 Eine Schleife über mehrere Worte entsteht auch beim Aufruf von UP-LPR (0263) aus einem Programm. Die Rückkehr bei `/` springt auf die beim Eintritt im AC
@@ -965,7 +991,7 @@ Anmerkung: Das Ansprungverfahren mit Taste K1 und Leseraufruf `H K1 R` nach `HGR
 
 Die Druckunterprogramme sind eine Musterschleife (Vorlage: `Assembler/Claude/BIS-Druck_Entwurf/`): Jede Aktion nimmt ein Bit des Ablaufmusters `pm` (Bit 32 zuerst; 1 = Ziffer, 0 = Blank; Ende bei `pm` = 0). Für eine Ziffer wird die Arbeitskopie `pw` um 3 Bit gedreht (`616 nz_3`), die unterste Triade herausgelöst und daraus der Ausgabebefehl `030 <Zeichencode>` gebildet (Ziffer 1 bis 7: Code d, Ziffer 0: Code 16 = 020);
 er wird auf `ex` ausgeführt, die Folgezelle `ex1` = `000 step` führt in die Schleife zurück. Ein Blank gibt `dz $zr` aus. Adreß- und Befehlsdruck drehen das Wort vorher um 12 Bit, der Triadendruck nicht. Es gibt keine Ausgabetabelle.
-Die Anschlusszellen 0053, 0100 und 0276 liegen fest; die Druckcodes selbst dürfen verlegt werden.
+Die Anschlusszellen 0053, 0100 und 0276 liegen fest; die Druckcodes selbst dürfen verlegt werden. Ausnahme nach dem Quelltext (Stand 05.12.2026): Bei 0053 und 0100 beginnt das Unterprogramm in der Anschlusszelle (`240 pr`), die Zellen 0053 bis 0055 und 0100 bis 0102 gehören mit zum festen Teil (0055 = `000 ab`, 0102 = `ab`); nur bei 0276 steht ein Sprung (`000 et`).
 
 **Verarbeitete Kennzeichen.** Nach dem Lesen von K₁ (`011 tab`, dann `616 nz_14`: K₁ · 01000) verzweigt das Minimalprogramm: K₁ = 0 (der häufigste Fall) geht sofort zu K₂ (`k2x`); K₁ = 1 und 2 setzen vorher das Sprungziel des Wortendes (`k1h` := `hb0` + K₁) und lesen dann K₂;
 K₁ ≥ 3 (3 bis 9, +, B, D und `/`) springt ohne K₂ und ohne Ziffern nach `anschl`. K₂ ist 0 bis 9, `/` oder Wortende; `+` wird als K₂ überlesen. Ein Komma wird in jeder Phase überlesen (Tabellenzelle 0373, `kodisp`). Die Wortende-Zeichen sind `.`, `:`, BM und Tab; alle vier wirken wie der Punkt.
@@ -985,13 +1011,13 @@ Die vollständigen Tabellen aller Zeichen je Abteilung (K₁, K₂, Ziffern, Adr
 | , | Komma | Wird überlesen. |
 | . : BM Tab | Wortende ohne Kennzeichen | Als K₁ oder K₂ gelesen: das Wort 0 wird gespeichert (wie `0.`). |
 
-In den Ziffern prüft die Eingabe nicht (Festlegung des Inhabers 11.11.2026; am 01.12.2026 bestätigt): `+`, `/`, B, D, 8 und 9 haben dort keine festgelegte Wirkung, die Schleife addiert ihren Tabellenwert zum Wort. Dagegen wird `+` als K₂ überlesen (Festlegung des Inhabers 30.11.2026) und `/` ist als K₁ und als K₂ wirksam; ZR und Komma wirken in jeder Phase, auch in den Ziffern. Die Ziffern 8 und 9 sind in der Ziffernschleife unzulässig. Alle anderen Zeichen sind in der jeweiligen Abteilung nicht zulässig und werden nicht geprüft.
+In den Ziffern prüft die Eingabe nicht (Festlegung des Inhabers 11.11.2026): `+`, `/`, B, D, 8 und 9 haben dort keine festgelegte Wirkung, die Schleife addiert ihren Tabellenwert zum Wort. Dagegen wird `+` als K₂ überlesen (Festlegung des Inhabers 30.11.2026) und `/` ist als K₁ und als K₂ wirksam; ZR und Komma wirken in jeder Phase, auch in den Ziffern. Die Ziffern 8 und 9 sind in der Ziffernschleife unzulässig. Alle anderen Zeichen sind in der jeweiligen Abteilung nicht zulässig und werden nicht geprüft.
 
-**Anschlusszellen der Kennzeichen K₁ = 3 bis 9, +, B und D.** Nach dem Lesen von K₁ ≥ 3 (`616 nz_14` ergibt K₁ · 01000, `330 c_3000`, `150 anschl`) liest das Minimalprogramm in `anschl` die Zelle 0200 + K₁ mit dem R-Lesebefehl `251 0200` (der AC trägt dabei K₁ · 01000, die Adresse ist 0200 ODER K₁) und führt ihren Inhalt aus.
+**Anschlusszellen der Kennzeichen K₁ = 3 bis 9, +, B und D.** Nach dem Lesen von K₁ ≥ 3 (`616 nz_14` ergibt K₁ · 01000, `330 c_3000`, `150 anschl`) bildet das Minimalprogramm in `anschl` mit `210 c_az` aus K₁ · 01000 den Befehl `025 (0200 + K₁)` (`c_az` = Wort 0200025, also `025` mit Adresse 0200, auf Zelle 0345) und führt ihn aus: Es ruft die Anschlusszelle 0200 + K₁ selbst auf. (Bis 04.12.2026 las `251 0200` den Inhalt der Anschlusszelle und führte ihn aus; ein Baustein trug deshalb `025 <UP-Beginn>` ein.)
 Bei K₁ = 3 bis 9 und + geschieht das auf der Ausführungszelle `PA`; das Rückkehrwort des Aufrufs führt auf die Folgezelle `PA1` = `000 pa_ret`: der AC (Ergebnis des Bausteins) wird gemerkt, die Nullzellen und ZR werden neu belegt, der AC wird als Wort über `PS` gespeichert (RA + 01000), dann folgt das nächste Kennzeichen.
-Bei K₁ = B, D und `/` (K₁ · 01000 ≥ 021000) geschieht dasselbe auf `PB`; `PB1` = `000 rs0` führt ohne Speichern zum nächsten Kennzeichen (`rs0` setzt Nullzellen, ZR und den Leitbefehl neu). Die Zelle 0221 für `/` enthält `000 ende_c` und beendet UP-LPR.
-K₂, Ziffern, Eingabeende und Rückkehr gehören zum angesprungenen Programm; das Minimalprogramm merkt nichts davon. Jede der zehn Anschlusszellen ist mit `dbn 1` reserviert und enthält 0;
-ein Eingabebaustein trägt dort `025 <Beginn seines Unterprogramms>` ein. Eine leere Zelle (Inhalt 0) ist der Sprung nach 0000 (Folgerung aus dem Befehlscode 000, nicht getestet).
+Bei K₁ = B, D und `/` (K₁ · 01000 ≥ 021000) geschieht dasselbe auf `PB`; `PB1` = `000 rs0` führt ohne Speichern zum nächsten Kennzeichen (`rs0` setzt Nullzellen, ZR und den Leitbefehl neu). Die Zelle 0221 für `/` enthält `000 ende_c` und beendet UP-LPR; sie wird wie die anderen aufgerufen, das Rückkehrwort im AC bleibt unbenutzt.
+K₂, Ziffern, Eingabeende und Rückkehr gehören zum aufgerufenen Programm; das Minimalprogramm merkt nichts davon. In jeder der zehn Anschlusszellen steht nach dem Laden `.STOP <eigene Adresse>` (`020 aaaa`; bis 04.12.2026 `dbn 1`, Inhalt 0): Fehlt der Baustein, hält das Minimalprogramm beim Aufruf in der Zelle (`BZ` = Adresse + 1, im AC das Rückkehrwort `000 PA1` beziehungsweise `000 PB1`).
+Ein Baustein trägt dort `000 <Beginn seines Unterprogramms>` ein, einen unbedingten Sprung und kein `025`; ein Aufruf `025` in der Zelle gäbe dem Baustein die Rückkehr in die Folgezelle der Anschlusszelle statt nach `PA1` oder `PB1`.
 Ein Baustein darf die essentiellen Zellen (Abschnitt 1.5.2.5 „Essentielle Zellen“) nicht ändern; alle anderen Arbeitszellen darf er verändern, denn jeder Eintritt belegt sie neu.
 
 *Tabelle 10*
@@ -1089,19 +1115,18 @@ R₂ und R₃ benutzt das Minimalprogramm nicht, R₁ nur lesend (Übergabezelle
 | Freie Zellen | 0271, 0367, 0376, 0377 |
 |---|---|
 
-In der Zahl der belegten Zellen sind enthalten: die zehn Anschlusszellen der Kennzeichen (Inhalt 0, reserviert) und die Tabellenzelle 0300 (Ziffer 0, Inhalt 0). Laufzeitzellen, die das Programm zur Laufzeit beschreibt, liegen nicht im Programmbereich, sondern im Arbeitsbereich (Tabelle 11). Als frei zählen nur Zellen, die weder Befehl noch Konstante noch Anschlusszelle sind.
+In der Zahl der belegten Zellen sind enthalten: die zehn Anschlusszellen der Kennzeichen (Inhalt `020 <eigene Adresse>`, Stopp; bis 04.12.2026 Inhalt 0, reserviert) und die Tabellenzelle 0300 (Ziffer 0, Inhalt 0). Die Zahlen dieses Abschnitts sind nicht neu gezählt: seit 05.12.2026 belegt die Konstante `c_az` zusätzlich die Zelle 0345. Laufzeitzellen, die das Programm zur Laufzeit beschreibt, liegen nicht im Programmbereich, sondern im Arbeitsbereich (Tabelle 11). Als frei zählen nur Zellen, die weder Befehl noch Konstante noch Anschlusszelle sind.
 
-**Eingabegeschwindigkeit.** Gemessen im GRAFIK-Modus (Trommelzeit schnell) auf der Nulltrommel mit KEP mit dem Band `Lochstreifen/im_BIS-Format/Sonstige/geschwindigkeitstest.obj` (5353 Zeichen), gelesen über UP-LPR (Skript `testscripte/bis_messen.sh`, Stand 30.11.2026). Die Messlatte des Inhabers liegt bei über 130 Zeichen/s.
+**Eingabegeschwindigkeit.** Gemessen wird im GRAFIK-Modus (Trommelzeit schnell) auf der Nulltrommel mit KEP mit dem Band `Lochstreifen/im_BIS-Format/Selbststartprogramme/geschwindigkeitstest.obj`, gelesen über UP-LPR, mit dem Skript `testscripte/bis_messen.sh`. Die Ausgabe des Skripts nennt Zeichen, Wortzeiten und Zeichen je Sekunde. Diese Zahlen ändern sich mit jedem Stand von Programm und Band und stehen deshalb nicht in der Dokumentation. Die Messlatte des Inhabers liegt bei über 130 Zeichen/s, seine Untergrenze bei 90 Zeichen/s.
 
 *Tabelle 13*
 
 | Vorgang | Zeichen/s |
 |---|---|
-| Mittelwert über das ganze Band (geschwindigkeitstest.obj, 5353 Zeichen, 560 899 Wortzeiten) | 91,8 |
 | Lochbandleser 303 (Obergrenze des Lesers) | 130 |
 | Lochbandleser FS751 (Obergrenze des Lesers) | 750 |
 
-Das Programm liest im Mittel langsamer, als der Leser 303 liefert, und langsamer als der Leser FS751; die Messlatte des Inhabers (über 130 Zeichen/s) ist verfehlt, seine Untergrenze (90) knapp erreicht. Der Durchsatz hängt von der Wortlänge ab: Je kürzer die Worte, desto größer der Anteil der langsameren Wortenden. Vor der Fehlerbehebung (`241 lak` je Wort) lag der Wert bei 146,9 Zeichen/s, vor dem Überlesen von `+` zwischen den Ziffern (Wort in einer Speicherzelle, 7 statt 3 Befehle je Ziffer) bei 136,1 Zeichen/s.
+Das Programm kann nicht schneller lesen, als der Leser liefert; die Zahl des Messskripts ist die Geschwindigkeit des Programms ohne Leser. Der Durchsatz hängt von der Wortlänge ab: Je kürzer die Worte, desto größer der Anteil der langsameren Wortenden. Die Fehlerbehebung (`241 lak` je Wort) und das Überlesen von `+` zwischen den Ziffern (Wort in einer Speicherzelle, 7 statt 3 Befehle je Ziffer) haben den Durchsatz jeweils gesenkt.
 
 **Test.** Die Tests liegen in `Assembler/Claude/BIS-Minimalprogramm_Test/`. Das Test-Minimalprogramm bindet über den Generator `gen/<Name>_gen.py` eine Kopie `BIS-Minimalprogramm_ink.asm` des Minimalprogramms ohne die Zeile `LEITADRESSE` ein; die Bänder liegen in `Test-virtuelleGeraete/Leser1/`. Aufruf: `Assembler/asm_und_test.sh Claude/BIS-Minimalprogramm_Test <Name>`; die Sollwerte stehen im Block `;#PRUEFE` des Test-Quelltextes und sind von Hand aus Abschnitt 11 der Aufgabenstellung (früher `Zeichentabellen.md`) und der `.sym` hergeleitet. Alle elf Tests (`BIS-Minimalprogramm_Test` und `_Test_b` bis `_Test_k`) sind Test wahr (Stand 01.12.2026):
 
@@ -1281,6 +1306,8 @@ Anmerkung (Lesehilfe, nicht Wortlaut der Quelle): Die Adressen stehen in der Sch
 | B 6.1 | P Protokollieren D 6 und D 7 | 01 0000 – 01 0533<br>(0400 – 0437) | D 6: B 4.2<br>D 7: B 4.5 |
 | B 6.2 | P Bereichsausschreiben D 3, D 4 und D 5 | 01 0000 – 01 0067<br>(0400 – 0437) | D 4: B 4.2<br>D 5: B 4.5 |
 | B 6.3 | P Vergleichen | 01 0000 – 01 0037 | je nach Kz |
+
+Anmerkung (Abgleich mit Abschnitt 1.6.3 und den Seitenbildern der Quelle, Entscheidung des Inhabers vom 19.11.2026; nicht Wortlaut der Quelle): In der Spalte „Benötigte Bausteine“ nennen die Zeilen B 6.1 (D 7) und B 6.2 (D 5) den Baustein B 4.5. Nach Abschnitt 1.6.3 brauchen D 5 und D 7 das UP „Festkommaausgabe, Variante I“, also B 4.4 (Speicherbelegung 01 0000 – 01 0174); B 4.5 ist hier nicht gemeint. Der Wortlaut der Tabelle bleibt unverändert stehen.
 
 #### 1.6.2 Unterprogramme des BIS (Auszug)
 
@@ -1511,7 +1538,7 @@ Anmerkung: K₁ = D bezeichnet die Taste D der Bedienpult-Tastatur, nicht den Bu
 | B 6.3 | Vergleichsprogramm mit B0 | 430 | 02 … 000. (Wert fehlt in dieser Dokumentation) |
 
 
-Die Anschlusszellen 203 bis 211, 220, 222 und 224 liegen im Bereich 0040 bis 0377; das BIS-Minimalprogramm reserviert sie (`dbn 1`, Inhalt 0, Abschnitt 1.5.2.5 „Anschlusszellen der Kennzeichen K₁ = 3 bis 9, +, B und D“). Der Bereich 0400 bis 0477 mit den Anschlusszellen 403 bis 410 und 430 ist im BIS-Minimalprogramm frei.
+Die Anschlusszellen 203 bis 211, 220, 222 und 224 liegen im Bereich 0040 bis 0377; das BIS-Minimalprogramm belegt sie mit `.STOP <eigene Adresse>` (Inhalt `020 aaaa`; bis 04.12.2026 `dbn 1`, Inhalt 0, Abschnitt 1.5.2.5 „Anschlusszellen der Kennzeichen K₁ = 3 bis 9, +, B und D“). Der Bereich 0400 bis 0477 mit den Anschlusszellen 403 bis 410 und 430 ist im BIS-Minimalprogramm frei.
 
 **Rechen-, Ausgabe- und Satzeingabeprogramme (Ansprungzellen 7540 bis 7575)**
 
@@ -1993,59 +2020,59 @@ Zur Erläuterung der Wirkungsweise der Externbefehle werden einfache Beispiele a
 
 | Code | Befehl | Eingabebild | Zeilen |
 |---|---|---|---|
-| 01 | Lesebefehl | `4 K₂ 1 I a₁a₂a₃a₄ WM` | 2050-2054 |
-| 02 | Lesebefehl, negativ | `4 K₂ 2 I a₁a₂a₃a₄ WM` | 2073-2088 |
-| 03 | Transportbefehl | `4 K₂ 3 I a₁a₂a₃a₄ WM` | 2056-2071 |
-| 04 | Löschbefehl | `4 K₂ 4 I a₁a₂a₃a₄ WM` | 2090-2094 |
-| 05 | Addition | `4 K₂ 5 I a₁a₂a₃a₄ WM` | 2154-2169 |
-| 06 | Subtraktion | `4 K₂ 6 I a₁a₂a₃a₄ WM` | 2171-2194 |
-| 07 | Konjunktion, binär | `4 K₂ 7 I a₁a₂a₃a₄ WM` | 2196-2214 |
-| 10 | Vergleichen | `4 K₂ 10 I a₁a₂a₃a₄ WM` | 2216-2220 |
-| 12 | Betragsbildung | `4 K₂ 12 I a₁a₂a₃a₄ WM` | 2285-2300 |
-| 13 | Verschiebung links | `4 K₂ 13 I a₁a₂a₃a₄ WM v` | 2302-2326 |
-| 14 | Verschiebung rechts | `4 K₂ 14 I a₁a₂a₃a₄ WM v` | 2328-2346 |
-| 15 | Multiplikation | `4 K₂ 15 I a₁a₂a₃a₄ WM v` | 2348-2370 |
-| 16 | Division | `4 K₂ 16 I a₁a₂a₃a₄ WM v` | 2372-2392 |
-| 17 | Konjunktion, dezimal | `4 K₂ 17 I a₁a₂a₃a₄ WM p₂p₁` | 2394-2413 |
-| 20 | Ausgabe einer Dezimalzahl, Variante 1 | `4 K₂ 20 I a₁a₂a₃a₄ WM p₃p₂p₁` | 2756-2795 |
-| 21 | Ausgabe einer Dezimalzahl, Variante 2 | `4 K₂ 21 I a₁a₂a₃a₄ WM p₃p₂p₁` | 2797-2801 |
-| 22 | Ausgabe einer Dezimalzahl, Variante 3 | `4 K₂ 22 I a₁a₂a₃a₄ WM p₃p₂p₁` | 2803-2904 |
-| 23 | Ausgabe von Triaden mit Eingabekennzeichen | `4 K₂ 23 I a₁a₂a₃a₄ WM` | 2906-2938 |
-| 24 | Textausgabe | `4 K₂ 24 I a₁a₂a₃a₄ WM` | 2940-3001 |
-| 25 | Eingabe einer Dezimalzahl | `4 K₂ 25 I a₁a₂a₃a₄ WM` | 2611-2636 |
-| 26 | Eingabe von Dezimalzahlen im Satz | `4 K₂ 26 I a₁a₂a₃a₄ WM` | 2638-2670 |
-| 27 | Eingabe eines Wortes mit Kennzeichen | `4 K₂ 27 I a₁a₂a₃a₄ WM` | 2672-2697 |
-| 30 | Eingabe eines Programmteiles | `4 K₂ 30 I a₁a₂a₃a₄ WM` | 2699-2718 |
-| 31 | Vergleichersprung 1 | `4 K₂ 31 I a₁a₂a₃a₄ WM` | 2434-2456 |
-| 32 | Vergleichersprung 2 | `4 K₂ 32 I a₁a₂a₃a₄ WM` | 2458-2475 |
-| 33 | Bedingter Sprung – Registerinhalt negativ | `4 K₂ 33 I a₁a₂a₃a₄ WM` | 2477-2481 |
-| 34 | Bedingter Sprung – Registerinhalt gleich Null | `4 K₂ 34 I a₁a₂a₃a₄ WM` | 2483-2487 |
-| 35 | Bedingter Sprung – Registerinhalt nicht negativ | `4 K₂ 35 I a₁a₂a₃a₄ WM` | 2489-2514 |
-| 36 | Überlaufsprung | `4 K₂ 36 I a₁a₂a₃a₄ WM` | 2548-2571 |
-| 37 | Selektorsprung | `4 K₂ 37 I a₁a₂a₃a₄ WM` | 2573-2577 |
-| 40 | unbedingter Sprung | `4 K₂ 40 I a₁a₂a₃a₄ WM` | 2415-2432 |
-| 41 | Unterprogrammsprung | `4 K₂ 41 I a₁a₂a₃a₄ WM` | 3003-3030 |
-| 42 | Bedingter Stop | `4 K₂ 42 I a₁a₂a₃a₄ WM` | 2579-2585 |
-| 43 | Unbedingter Stop | `4 K₂ 43 I a₁a₂a₃a₄ WM` | 2587-2591 |
-| 50 | Anwahl Kanal Null | `4 K₂ 50 I a₁a₂a₃a₄ WM` | 2593-2597 |
-| 51 | Anwahl Kanal Eins | `4 K₂ 51 I a₁a₂a₃a₄ WM` | 2599-2603 |
-| 52 | Anwahl Kanal Zwei | `4 K₂ 52 I a₁a₂a₃a₄ WM` | 2605-2609 |
-| 53 | Wagenrücklauf | `4 K₂ 53 I a₁a₂a₃a₄ WM` | 2720-2726 |
-| 54 | Wagenrücklauf mit Zeilenvorschub | `4 K₂ 54 I a₁a₂a₃a₄ WM` | 2728-2734 |
-| 55 | Zeilenvorschub | `4 K₂ 55 I a₁a₂a₃a₄ WM` | 2736-2740 |
-| 56 | Zwischenraum | `4 K₂ 56 I a₁a₂a₃a₄ WM` | 2742-2746 |
-| 57 | Tabulator | `4 K₂ 57 I a₁a₂a₃a₄ WM` | 2748-2754 |
-| 60 | Bedingter Sprung – Indexregisterinhalt negativ | `4 K₂ 60 I a₁a₂a₃a₄ WM` | 2516-2520 |
-| 61 | Bedingter Sprung – Indexregisterinhalt gleich Null | `4 K₂ 61 I a₁a₂a₃a₄ WM` | 2522-2526 |
-| 62 | Bedingter Sprung – Indexregisterinhalt nicht negativ | `4 K₂ 62 I a₁a₂a₃a₄ WM` | 2528-2546 |
-| 63 | Indexregister-Vergleichen | `4 K₂ 63 I a₁a₂a₃a₄ WM` | 2279-2283 |
-| 71 | Indexregister-Lesebefehl | `4 K₂ 71 I a₁a₂a₃a₄ WM` | 2096-2121 |
-| 72 | Indexregister-Lesebefehl, negativ | `4 K₂ 72 I a₁a₂a₃a₄ WM` | 2140-2146 |
-| 73 | Indexregister-Transportbefehl | `4 K₂ 73 I a₁a₂a₃a₄ WM` | 2123-2138 |
-| 74 | Indexregister-Löschbefehl | `4 K₂ 74 I a₁a₂a₃a₄ WM` | 2148-2152 |
-| 75 | Indexregister-Addition | `4 K₂ 75 I a₁a₂a₃a₄ WM` | 2222-2236 |
-| 76 | Indexregister-Subtraktion | `4 K₂ 76 I a₁a₂a₃a₄ WM` | 2238-2253 |
-| 77 | Indexregister-Konjunktion, binär | `4 K₂ 77 I a₁a₂a₃a₄ WM` | 2255-2277 |
+| 01 | Lesebefehl | `4 K₂ 1 I a₁a₂a₃a₄ WM` | 2077-2081 |
+| 02 | Lesebefehl, negativ | `4 K₂ 2 I a₁a₂a₃a₄ WM` | 2100-2115 |
+| 03 | Transportbefehl | `4 K₂ 3 I a₁a₂a₃a₄ WM` | 2083-2098 |
+| 04 | Löschbefehl | `4 K₂ 4 I a₁a₂a₃a₄ WM` | 2117-2121 |
+| 05 | Addition | `4 K₂ 5 I a₁a₂a₃a₄ WM` | 2181-2196 |
+| 06 | Subtraktion | `4 K₂ 6 I a₁a₂a₃a₄ WM` | 2198-2221 |
+| 07 | Konjunktion, binär | `4 K₂ 7 I a₁a₂a₃a₄ WM` | 2223-2241 |
+| 10 | Vergleichen | `4 K₂ 10 I a₁a₂a₃a₄ WM` | 2243-2247 |
+| 12 | Betragsbildung | `4 K₂ 12 I a₁a₂a₃a₄ WM` | 2312-2327 |
+| 13 | Verschiebung links | `4 K₂ 13 I a₁a₂a₃a₄ WM v` | 2329-2353 |
+| 14 | Verschiebung rechts | `4 K₂ 14 I a₁a₂a₃a₄ WM v` | 2355-2373 |
+| 15 | Multiplikation | `4 K₂ 15 I a₁a₂a₃a₄ WM v` | 2375-2397 |
+| 16 | Division | `4 K₂ 16 I a₁a₂a₃a₄ WM v` | 2399-2419 |
+| 17 | Konjunktion, dezimal | `4 K₂ 17 I a₁a₂a₃a₄ WM p₂p₁` | 2421-2440 |
+| 20 | Ausgabe einer Dezimalzahl, Variante 1 | `4 K₂ 20 I a₁a₂a₃a₄ WM p₃p₂p₁` | 2783-2822 |
+| 21 | Ausgabe einer Dezimalzahl, Variante 2 | `4 K₂ 21 I a₁a₂a₃a₄ WM p₃p₂p₁` | 2824-2828 |
+| 22 | Ausgabe einer Dezimalzahl, Variante 3 | `4 K₂ 22 I a₁a₂a₃a₄ WM p₃p₂p₁` | 2830-2931 |
+| 23 | Ausgabe von Triaden mit Eingabekennzeichen | `4 K₂ 23 I a₁a₂a₃a₄ WM` | 2933-2965 |
+| 24 | Textausgabe | `4 K₂ 24 I a₁a₂a₃a₄ WM` | 2967-3028 |
+| 25 | Eingabe einer Dezimalzahl | `4 K₂ 25 I a₁a₂a₃a₄ WM` | 2638-2663 |
+| 26 | Eingabe von Dezimalzahlen im Satz | `4 K₂ 26 I a₁a₂a₃a₄ WM` | 2665-2697 |
+| 27 | Eingabe eines Wortes mit Kennzeichen | `4 K₂ 27 I a₁a₂a₃a₄ WM` | 2699-2724 |
+| 30 | Eingabe eines Programmteiles | `4 K₂ 30 I a₁a₂a₃a₄ WM` | 2726-2745 |
+| 31 | Vergleichersprung 1 | `4 K₂ 31 I a₁a₂a₃a₄ WM` | 2461-2483 |
+| 32 | Vergleichersprung 2 | `4 K₂ 32 I a₁a₂a₃a₄ WM` | 2485-2502 |
+| 33 | Bedingter Sprung – Registerinhalt negativ | `4 K₂ 33 I a₁a₂a₃a₄ WM` | 2504-2508 |
+| 34 | Bedingter Sprung – Registerinhalt gleich Null | `4 K₂ 34 I a₁a₂a₃a₄ WM` | 2510-2514 |
+| 35 | Bedingter Sprung – Registerinhalt nicht negativ | `4 K₂ 35 I a₁a₂a₃a₄ WM` | 2516-2541 |
+| 36 | Überlaufsprung | `4 K₂ 36 I a₁a₂a₃a₄ WM` | 2575-2598 |
+| 37 | Selektorsprung | `4 K₂ 37 I a₁a₂a₃a₄ WM` | 2600-2604 |
+| 40 | unbedingter Sprung | `4 K₂ 40 I a₁a₂a₃a₄ WM` | 2442-2459 |
+| 41 | Unterprogrammsprung | `4 K₂ 41 I a₁a₂a₃a₄ WM` | 3030-3057 |
+| 42 | Bedingter Stop | `4 K₂ 42 I a₁a₂a₃a₄ WM` | 2606-2612 |
+| 43 | Unbedingter Stop | `4 K₂ 43 I a₁a₂a₃a₄ WM` | 2614-2618 |
+| 50 | Anwahl Kanal Null | `4 K₂ 50 I a₁a₂a₃a₄ WM` | 2620-2624 |
+| 51 | Anwahl Kanal Eins | `4 K₂ 51 I a₁a₂a₃a₄ WM` | 2626-2630 |
+| 52 | Anwahl Kanal Zwei | `4 K₂ 52 I a₁a₂a₃a₄ WM` | 2632-2636 |
+| 53 | Wagenrücklauf | `4 K₂ 53 I a₁a₂a₃a₄ WM` | 2747-2753 |
+| 54 | Wagenrücklauf mit Zeilenvorschub | `4 K₂ 54 I a₁a₂a₃a₄ WM` | 2755-2761 |
+| 55 | Zeilenvorschub | `4 K₂ 55 I a₁a₂a₃a₄ WM` | 2763-2767 |
+| 56 | Zwischenraum | `4 K₂ 56 I a₁a₂a₃a₄ WM` | 2769-2773 |
+| 57 | Tabulator | `4 K₂ 57 I a₁a₂a₃a₄ WM` | 2775-2781 |
+| 60 | Bedingter Sprung – Indexregisterinhalt negativ | `4 K₂ 60 I a₁a₂a₃a₄ WM` | 2543-2547 |
+| 61 | Bedingter Sprung – Indexregisterinhalt gleich Null | `4 K₂ 61 I a₁a₂a₃a₄ WM` | 2549-2553 |
+| 62 | Bedingter Sprung – Indexregisterinhalt nicht negativ | `4 K₂ 62 I a₁a₂a₃a₄ WM` | 2555-2573 |
+| 63 | Indexregister-Vergleichen | `4 K₂ 63 I a₁a₂a₃a₄ WM` | 2306-2310 |
+| 71 | Indexregister-Lesebefehl | `4 K₂ 71 I a₁a₂a₃a₄ WM` | 2123-2148 |
+| 72 | Indexregister-Lesebefehl, negativ | `4 K₂ 72 I a₁a₂a₃a₄ WM` | 2167-2173 |
+| 73 | Indexregister-Transportbefehl | `4 K₂ 73 I a₁a₂a₃a₄ WM` | 2150-2165 |
+| 74 | Indexregister-Löschbefehl | `4 K₂ 74 I a₁a₂a₃a₄ WM` | 2175-2179 |
+| 75 | Indexregister-Addition | `4 K₂ 75 I a₁a₂a₃a₄ WM` | 2249-2263 |
+| 76 | Indexregister-Subtraktion | `4 K₂ 76 I a₁a₂a₃a₄ WM` | 2265-2280 |
+| 77 | Indexregister-Konjunktion, binär | `4 K₂ 77 I a₁a₂a₃a₄ WM` | 2282-2304 |
 
 **S₁S₂ = 01: Lesebefehl**
 
@@ -4205,7 +4232,7 @@ V, N gewünschte Anzahl von Dezimalstellen vor bzw. nach dem Komma.
 
 ### 5.2 Externbefehle des BIS (BSt 2.5)
 
-Jedem Externbefehl ist ein Maschinenbefehl zugeordnet. Bei der Eingabe mit K₁ = + wird er aus der Liste des Bausteins B 2.5 herausgesucht und abgespeichert (Abschnitt 1.5.2 „K₁ = +, B, D, ZR, /“). Die zugehörigen Unterprogramme stehen in Abschnitt 1.6.2. Die Spalte „Zugeordneter Maschinenbefehl“ steht in der Schreibweise der Quelle: Adressteil und Operationsteil, davor gegebenenfalls ein Parameterwort (`q000`, `0„VN“`, `„DVN“`, `„M“`).
+Jedem Externbefehl ist ein Maschinenbefehl zugeordnet. Bei der Eingabe mit K₁ = + wird er aus der Liste des Bausteins B 2.5 herausgesucht und abgespeichert (Abschnitt 1.5.2 „K₁ = +, B, D, ZR, /“). Die zugehörigen Unterprogramme stehen in Abschnitt 1.6.2. Wie ein Externbefehl vom Lochstreifen bis zum Funktionsbaustein abläuft, zeigt am Beispiel `+73.` die Datei `Funktionale Nachprogrammierung BIS-Bausteine.md` (selber Ordner), Unterabschnitt „Aufrufkette am Beispiel +73.“. Die Spalte „Zugeordneter Maschinenbefehl“ steht in der Schreibweise der Quelle: Adressteil und Operationsteil, davor gegebenenfalls ein Parameterwort (`q000`, `0„VN“`, `„DVN“`, `„M“`).
 
 Anmerkung (Lesehilfe, nicht Wortlaut der Quelle): Gk bedeutet Gleitkomma, Fk Festkomma; R1, R2 und R3 sind die Register 7773, 7776 und 7774 (Abschnitt 1.5.2.5 „Arbeitszellen des Minimalprogramms“).
 
@@ -4340,6 +4367,8 @@ Die Parameter können die folgenden Werte annehmen:
 | q | 0(1)7 |
 
 Anmerkung (Lesehilfe, nicht Wortlaut der Quelle): „0(1)15“ bedeutet: von 0 bis 15 in Schritten von 1.
+
+Anmerkung (Wortstellen der Parameter; Zusammenfassung aus Tabelle 25 in 1.6.2.2 und „Lage der Parameter im Maschinenbefehl“ am Anfang von 5.2): q steht als Triade auf z₀ z₁ z₂ (nur bei +15, +16, +25, +26). D steht auf z₀ bis z₃ (Tetrade p₃), V auf z₄ bis z₇ (Tetrade p₂), N auf z₈ bis z₁₁ (Tetrade p₁). M steht allein auf z₈ bis z₁₁ (Tetrade p₁); p₃ und p₂ sind 0 (Schreibweise `„M“`).
 
 Anmerkung (Abgleich mit dem BIS-Handbuch, Abschnitt „Externbefehle“, Abb. 7 und Übersichtstabellen; nicht Wortlaut der Quelle von 5.2): Das BIS-Handbuch enthält dieselben Externbefehle mit denselben Maschinenbefehlen und beschreibt Parameter, Tetraden und Triade wie oben. Es weicht an drei Stellen von den Tabellen 30 bis 37 ab; alle drei sind geklärt (Auskunft des Projektinhabers und Anlagen 2 bis 4 sowie Berichtigungszettel zu Seite 70 des Handbuchs, 19.11.2026):
 

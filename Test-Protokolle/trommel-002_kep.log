@@ -1,0 +1,53 @@
+C8205-Interpreter-Version: 0.95-022
+
+Test trommel-002_kep
+
+== 1. Ausgangsbedingungen ==
+Trommeldatei (uebernommen, Ausschnitt; nicht genannte Zellen = 0):
+  2000: 00000000020
+  2001: 00000000777
+  #DOK-0001 #TROMMEL=KEP: Die Trommel wird vor dem Test geleert und das KEP in Spur 0 geladen (Zellen 0002 bis 0037 aus Trommel/Trommelvorlagen/KEP.txt); alle übrigen Zellen bleiben 0, auch 0000, 0001, 7723 und 7724.
+  #DOK-0002 Start ohne G bei #BZ=2000 (G setzt BZ := 0), damit der Test die Zellen 0000 und 0001 nicht selbst belegt; Zelle 2000 ist der Stopp.
+  #BZ=2000
+  #TROMMEL=KEP (Trommel vor dem Test geleert und das KEP in Spur 0 geladen: Zellen 0002 bis 0037 aus KEP.txt, alle uebrigen Zellen = 0; danach die Zeilen von Trommeldatei:)
+  #PROT STUFE=2
+Tastenfolge: H R
+  H  : Schalter H-R -> "H", Flag H := 1
+  R  : Schalter H-R -> "R", Flag H := 0, US := 0; Interpretation beginnt bei Konnektor B
+  Anfangswerte: AC = 0 (kein #AC), BZ = 2000 (#BZ)
+  Nicht spezifizierte Register (AR, OR, ...) starten mit 0.
+
+== 2. Zustaende des Knotenautomaten ==
+  BR=0000 000  (vor Knoten 002)  BZ=2000 AC=00000000000 FÜ=0 V1=0 V2=0 V3=0
+
+== Ende ==
+Unbedingter Stop (US:=1)
+BZ=2001 AC=00000000000 AR=0000 FE=0 FUE=0 BS=0 US=1 E=0 A=0 V1=0 V2=0
+
+== 3. Ergebnispruefung ==
+Ergebnispruefung:
+  BZ: soll=2001 ist=2001 OK
+  AC: soll=00000000000 ist=00000000000 OK
+  AR: soll=0000 ist=0000 OK
+  FE: soll=0 ist=0 OK
+  FUE: soll=0 ist=0 OK
+  BS: soll=0 ist=0 OK
+  US: soll=1 ist=1 OK
+  E: soll=0 ist=0 OK
+  A: soll=0 ist=0 OK
+  V1: soll=0 ist=0 OK
+  V2: soll=0 ist=0 OK
+  0000: soll=00000000000 ist=00000000000 OK
+  0001: soll=00000000000 ist=00000000000 OK
+  0002: soll=00000022000 ist=00000022000 OK
+  0014: soll=00007723211 ist=00007723211 OK
+  0021: soll=40000000000 ist=40000000000 OK
+  0025: soll=00000001000 ist=00000001000 OK
+  0033: soll=00007723000 ist=00007723000 OK
+  0037: soll=00000014000 ist=00000014000 OK
+  0040: soll=00000000000 ist=00000000000 OK
+  2001: soll=00000000777 ist=00000000777 OK
+  7723: soll=00000000000 ist=00000000000 OK
+  7724: soll=00000000000 ist=00000000000 OK
+  7777: soll=00000000000 ist=00000000000 OK
+Test wahr

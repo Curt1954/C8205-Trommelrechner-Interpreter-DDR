@@ -1,0 +1,25 @@
+=== Stand 07.12.2026, vor Entwurf ablauf.commander von mt-0001 (Zip 0.98.5-031) ===
+Arbeitsstand 07.12.2026 (Zip 0.98.5-030), Checkpoint 2 von Mini-Test mt-0001_leitadressen_1_2 (Entwurf, noch nicht freigegeben)
+
+AUFTRAG des Inhabers (Mini-Test Aufgabenstellung 0001, Zweck: Test des Zusammenspiels 1. und 2. Leitadresse):
+ A) PRG0001a: Feld fk_feld mit dwf (110 120 130 140 150 161 171 -181 -192 -99999), BIS-Objektcode ohne PRE/POST, Laden mit 21yyyy.
+ B) PRG0001b: gibt das Feld unter der 2. Leitadresse auf SW und Stanzer aus bis -99999, ohne PRE/POST, Laden mit 21xxxx. und 22yyyy.
+ C) Commander-Script: A laden, B laden, B starten, Stanzer-Ausgabe gegen Vergleichsdatei pruefen.
+ Reihenfolge laut Inhaber: ZUERST .asm und Commander-Script zeigen, erst nach seinem OK die Aufgabenstellung schreiben und den Mini-Test-Ordner vollstaendig anlegen.
+
+ERLEDIGT
+1. Programmierung: asm/PRG0001a.asm (Daten ab Rel 0, 10 Zellen) und asm/PRG0001b.asm (25 Zellen, Feldzugriff ueber 2§p_feld: da fk_feld mit ;#SYMFILE2=PRG0001a.sym, Ausgabe mit BST_FK_AUS_I V=10 N=0 erst K2 SW, dann K1 Stanzer, je WRZL). Beide assemblieren fehlerfrei (c82ass 1.04-025); Warnung "fk_feld nie verwendet" bei A ist gewollt. B braucht beim Assemblieren die PRG0001a.sym: zuerst PRG0001a assemblieren, dann PRG0001b (.sym und .obj liegen nicht in der Lieferung, der Packer nimmt sie nicht mit).
+2. Eigenprobe im TEST-Interpreter (Scratchpad, nicht im Lieferumfang): Trommel MP + B 4.4 auf 0400, Band 21 3000 . A / 21 2000 . 22 3000 . B / 10 2000 000 ./ : Test wahr (US=1), SW und Stanzer zeigen neun Zeilen (110 bis 192-, -99999 wird nicht ausgegeben). soll/PRG0001b_stanzer_soll.txt = diese Stanzer-Ausgabe (108 Zeilen, je Zeile 11 Zeichen + WRZL), Form gleich den Faellen 20/13 von bst4_4_test.
+
+FESTLEGUNGEN 07.12.2026 04:32 (vermerkt in CLAUDE.md 0.90-026, Commander-Beschreibung 0.97-017 Abschnitt 7, Mini-Tests-README): (1) ruft ein Programm Anschlusszellen auf, ist der Baustein vorher zu laden, ggf. auch B 2.5; (2) Speicherbelegung von unten nach oben: KEP, Minimalprogramm, B 2.5, uebrige Bausteine dicht gepackt, Programme (keine Ueberlappung), Datenbereich, Anschlusszellen 07540 und Arbeitszellen. mt-0001 passt dazu: B 4.4 auf 0400, B auf 2000, Feld auf 3000; B 2.5 wird hier nicht gebraucht (Annahme).
+
+ANNAHMEN (Inhaber bitte bestaetigen oder korrigieren)
+ a) Adressen: xxxx = 2000 (B), yyyy = 3000 (A und 2. Leitadresse); B 4.4 auf 0400.
+ b) Dein "2§fk_feld: db 01000" habe ich als Zeiger mit dem dokumentierten Weg umgesetzt (;#SYMFILE2 und 2§p_feld: da fk_feld); db 01000 haette 512 Zellen reserviert.
+ c) Ausgabe: das Minimalprogramm druckt nur auf dem SW (Triadendruck, Stanzer verwirft Ziffern 3, 5, 6 wegen Paritaet). Fuer den Stanzer braucht B deshalb B 4.4; das Script muss B 4.4 vor A laden (Zusatz zu "erst A dann B").
+ d) "starten" = Sofortbefehl 10 2000 000 . am Pult nach H G K0 R (Startzeile im Commander noch nicht nachgemessen, steht so auch in der Commander-Beschreibung).
+
+OFFEN
+ 1. ablauf.commander (Entwurf) schreiben und zeigen; nach dem OK: Aufgabenstellung (mt-0001_leitadressen_1_2_Aufgabenstellung.md), start.sh, start.bat, Testzweck-Satz.
+ 2. start.sh --nur-pruefen --system windows; Lauf mit echtem GRAFIK-Fenster nur beim Inhaber moeglich.
+

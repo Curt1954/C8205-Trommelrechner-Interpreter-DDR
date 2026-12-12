@@ -1,0 +1,271 @@
+; Quellliste (--QLISTE) von bst2_5.asm, c82ass 1.04-025: nach Adressen sortiert, Textzeilen als dt/dto/dtm/dz (Rueckfall dw)
+; Wieder assemblierbar mit --no-opt (Speicherbild gleich dem des Originals; die .obj hat die Wortfolge nach Adressen)
+;#; LEITADRESSE 00
+;#PRECOMMAND=210000.
+;#POSTCOMMAND=11"init_25"025.
+ausf:            abs     07751          ; Ausfuehrungszelle (enthaelt 025 <Dienstzelle>), Arbeitsbereich
+rs_bd:           abs     07752          ; Folgezelle von ausf: Rueckkehrwort von B 1.1 (000 7705), Arbeitsbereich
+anschlp:         abs     0220           ; 
+anschlB:         abs     0222           ; 
+anschlD:         abs     0224           ; 
+                 start  
+                 equ     00400          ; Luecke
+                 000     einspr_D0      ; 0400 00000441000 ; 0400 D0: Druck 7777 als Triaden
+                 000     einspr_D1      ; 0401 00000445000 ; 0401 D1: Druck 7777 als Gk-Zahl
+                 000     einspr_D2      ; 0402 00000451000 ; 0402 D2: Druck 7777 als ganze Dezimalzahl
+                 dbn     6              ; 0403 00000000000 ; 0403 bis 0410: D3 bis D8 (init_25 fuellt mit Stopp; B 6.2, B 6.1, B 4.1 tragen beim Laden ein)
+einspr_D:        240     rs_bd          ; 0411 00007752240 ; 0411 K1 = D: Rueckkehrwort von B 1.1 sichern (nach 7752)
+                 211     c_D            ; 0412 00000424211 ; Basis 0400 (Adresse * 01000)
+                 000     wahl           ; 0413 00000416000
+einspr_B:        240     rs_bd          ; 0414 00007752240 ; K1 = B: Rueckkehrwort von B 1.1 sichern (nach 7752)
+                 211     c_B            ; 0415 00000425211 ; Basis 0430
+wahl:            010     tabK2          ; 0416 00000500010 ; K2 lesen: AC := Basis + K2 * 01000 (Adresse der Dienstzelle); Punkt (kein K2) springt nach rs_bd
+                 210     c_025          ; 0417 00000426210 ; AC := Aufruf 025 <Dienstzelle> (Festlegung des Inhabers 05.12.2026: die Dienstzelle enthaelt einen Sprung 000, der Aufruf ist immer 025)
+                 240     ausf           ; 0420 00007751240 ; in die Ausfuehrungszelle 7751 (Arbeitsbereich)
+                 000     ausf           ; 0421 00007751000 ; ausfuehren: 025 legt das Rueckkehrwort 000 7752 in den AC und springt auf die Dienstzelle; deren Rueckkehr fuehrt ueber rs_bd (7752) nach B 1.1 (B und D speichern nichts)
+                 equ     00424          ; Luecke
+c_D:             dw      0400000        ; 0424 00000400000 ; 0400 * 01000
+c_B:             dw      0430000        ; 0425 00000430000 ; 0430 * 01000
+c_025:           dw      025            ; 0426 00000000025 ; Operationscode 025 (Aufruf), wird zur Adresse der Dienstzelle addiert
+                 equ     00430          ; Luecke
+                 dbn     8              ; 0430 00000000000 ; 0430 bis 0437: B0 bis B7 (init_25 fuellt mit Stopp)
+dz_B8:           000     rs_bd          ; 0440 00007752000 ; 0440 B8: als Dienstzelle aufgerufen (025 0440, K2 = 8 bei B) Sprung auf rs_bd (7752) = Rueckkehr nach B 1.1
+einspr_D0:       211     07777          ; 0441 00007777211 ; D0: 7777 nach R1 (das Minimalprogramm aendert 7777 nicht)
+                 240     07773          ; 0442 00007773240
+                 025     0276           ; 0443 00000276025 ; Triadendruck
+                 000     rs_bd          ; 0444 00007752000
+einspr_D1:       211     07777          ; 0445 00007777211 ; D1: 7777 nach R1, Gk-Ausgabe (B 4.2)
+                 240     07773          ; 0446 00007773240
+                 025     07562          ; 0447 00007562025
+                 000     rs_bd          ; 0450 00007752000
+einspr_D2:       211     07777          ; 0451 00007777211 ; D2: 7777 nach R1, Fk-Ausgabe Variante I (B 4.4) mit V = 10, N = 0 (Festlegung des Inhabers 06.12.2026: ganze Zahl ohne Komma, 2^31 hat 10 Stellen)
+                 240     07773          ; 0452 00007773240
+                 dw      02407557025    ; 0453 02407557025 ; Aufruf 025 07557 mit Parameterwort: V = 10 (z4 bis z7) = 10 * 2^25 = 02400000000, N = 0 (z8 bis z11); wie BST_FK_AUS_I (kein Befehl, nie verschoben, 7557 liegt ueber 07540)
+                 000     rs_bd          ; 0454 00007752000
+                 equ     00500          ; Luecke
+tabK2:           dw      0              ; 0500 00000000000
+                 dw      01000          ; 0501 00000001000
+                 dw      02000          ; 0502 00000002000
+                 dw      03000          ; 0503 00000003000
+                 dw      04000          ; 0504 00000004000
+                 dw      05000          ; 0505 00000005000
+                 dw      06000          ; 0506 00000006000
+                 dw      07000          ; 0507 00000007000
+                 dw      010000         ; 0510 00000010000
+                 dw      011000         ; 0511 00000011000
+                 equ     00533          ; Luecke
+                 000     rs_bd          ; 0533 00007752000 ; 0533: Punkt als K2: zurueck, nichts ausfuehren
+                 equ     00534          ; Adressmarke
+init_25:         240     rs_init        ; 0534 00000563240 ; Rueckkehrwort sichern
+                 211     befp           ; 0535 00000614211
+                 240     anschlp        ; 0536 00000220240 ; 0220 := 000 einspr_plus (unbedingter Sprung)
+                 211     befB           ; 0537 00000615211
+                 240     anschlB        ; 0540 00000222240 ; 0222 := 000 einspr_B (unbedingter Sprung)
+                 211     befD           ; 0541 00000616211
+                 240     anschlD        ; 0542 00000224240 ; 0224 := 000 einspr_D (unbedingter Sprung)
+                 211     st1            ; 0543 00000606211 ; Stopp 020 07540 (Wort mit Adresse in Zelle 07540)
+                 240     cnt            ; 0544 00000602240
+                 211     lm1            ; 0545 00000607211 ; letzter Wert 020 07577
+                 240     lim            ; 0546 00000603240
+                 025     fuell          ; 0547 00000564025 ; 07540 bis 07577
+                 211     st2            ; 0550 00000610211
+                 240     cnt            ; 0551 00000602240
+                 211     lm2            ; 0552 00000611211
+                 240     lim            ; 0553 00000603240
+                 025     fuell          ; 0554 00000564025 ; 0403 bis 0410
+                 211     st3            ; 0555 00000612211
+                 240     cnt            ; 0556 00000602240
+                 211     lm3            ; 0557 00000613211
+                 240     lim            ; 0560 00000603240
+                 025     fuell          ; 0561 00000564025 ; 0430 bis 0437
+                 000     rs_init        ; 0562 00000563000 ; Rueckkehr (Folgezelle der Ausfuehrungszelle des Sofortbefehls)
+rs_init:         db      1              ; 0563 
+fuell:           240     rs_f           ; 0564 00000601240 ; Unterprogramm: Zellen von cnt bis lim mit Stopp fuellen
+f1:              211     cnt            ; 0565 00000602211 ; AC := Stoppwort (Adresse der Zelle * 01000 + 020)
+                 210     c_220          ; 0566 00000604210 ; AC := Befehl 240 <Adresse>
+                 240     ex             ; 0567 00000572240
+                 211     cnt            ; 0570 00000602211
+                 000     ex             ; 0571 00000572000 ; <Adresse> := Stoppwort
+ex:              db      1              ; 0572 
+                 211     cnt            ; 0573 00000602211 ; Folgezelle von ex
+                 210     c_inc          ; 0574 00000605210 ; naechste Zelle
+                 240     cnt            ; 0575 00000602240
+                 330     lim            ; 0576 00000603330 ; AC <= lim ?
+                 140     f1             ; 0577 00000565140 ; ja: weiter
+                 000     rs_f           ; 0600 00000601000
+rs_f:            db      1              ; 0601 
+cnt:             db      1              ; 0602 
+lim:             db      1              ; 0603 
+c_220:           dw      0220           ; 0604 00000000220 ; 0240 - 020
+c_inc:           dw      01000          ; 0605 00000001000 ; naechste Adresse
+st1:             dw      00007540020    ; 0606 00007540020 ; 020 07540
+lm1:             dw      00007577020    ; 0607 00007577020 ; 020 07577
+st2:             dw      00000403020    ; 0610 00000403020 ; 020 0403
+lm2:             dw      00000410020    ; 0611 00000410020 ; 020 0410
+st3:             dw      00000430020    ; 0612 00000430020 ; 020 0430
+lm3:             dw      00000437020    ; 0613 00000437020 ; 020 0437
+befp:            000     einspr_plus    ; 0614 00007174000 ; Inhalt der Anschlusszelle 0220: unbedingter Sprung (das Minimalprogramm ruft sie mit 025 auf)
+befB:            000     einspr_B       ; 0615 00000414000 ; Inhalt der Anschlusszelle 0222
+befD:            000     einspr_D       ; 0616 00000411000 ; Inhalt der Anschlusszelle 0224
+                 equ     07174          ; Luecke
+einspr_plus:     240     rs             ; 7174 00007245240 ; Rueckkehrwort sichern
+                 011     tabC           ; 7175 00007500011 ; O1 lesen: AC := O1 * 01000
+                 006     r2             ; 7176 00007177006 ; dreimal links: O1 * 8
+r2:              006     r3             ; 7177 00007200006
+r3:              006     r4             ; 7200 00007201006
+r4:              010     tabC           ; 7201 00007500010 ; O2 addieren: AC := (O1 * 8 + O2) * 01000
+                 330     c_77           ; 7202 00007252330 ; Ziffern 8 und 9 ergeben mehr als 077 * 01000
+                 140     g_ok           ; 7203 00007210140 ; gueltiger Index
+bad:             011     tabC           ; 7204 00007500011 ; ungueltig: Zeichen bis zum Punkt ueberlesen
+                 000     bad            ; 7205 00007204000
+b_end:           211     c_leer         ; 7206 00007251211 ; Leerbefehl 164 0000 (ohne Loeschen des AC)
+                 000     rs             ; 7207 00007245000
+g_ok:            251     tsrc           ; 7210 00007300251 ; AC := Zeiger auf die Quellzelle (negativ bei q-Befehlen)
+                 330     p_leer         ; 7211 00007256330 ; ungueltiger Code (Zeiger auf c_leer)?
+                 170     bad            ; 7212 00007204170 ; ja: Rest bis zum Punkt ueberlesen, keine Parameter addieren
+                 240     tp             ; 7213 00007246240
+                 200     c_op           ; 7214 00007253200 ; Operationscode des Zeigers (Ansprungzellen 7540 bis 7577: 025, Konstanten in B 2.5: 0)
+                 330     c_nul          ; 7215 00007254330
+                 170     g_ind          ; 7216 00007222170 ; 0: Zeiger zeigt auf eine Konstante in B 2.5
+                 211     tp             ; 7217 00007246211 ; Ansprungzelle: der Zeiger mit 025 ist schon der Befehl 025 <Ansprungzelle> (Aufruf, nicht Inhalt der Zelle)
+                 200     c_nvz          ; 7220 00007255200 ; q-Kennzeichen (Vorzeichen) entfernen
+                 000     g_w            ; 7221 00007224000
+g_ind:           211     tp             ; 7222 00007246211
+                 251     0              ; 7223 00000000251 ; AC := Quellzelle (Maschinenbefehl)
+g_w:             240     w              ; 7224 00007247240
+                 001     pl             ; 7225 00007226001 ; AC loeschen, Parameterschleife
+pl:              010     tabP           ; 7226 00007400010 ; Parameterziffer * 2^17 addieren; Punkt springt nach pk
+                 006     pl2            ; 7227 00007230006 ; viermal links (eine Tetrade)
+pl2:             006     pl3            ; 7230 00007231006
+pl3:             006     pl4            ; 7231 00007232006
+pl4:             006     pl             ; 7232 00007226006
+pk:              240     pv             ; 7233 00007250240 ; Punkt: Parameter p3 p2 p1 in z0 bis z11
+                 211     tp             ; 7234 00007246211
+                 040     pk_q           ; 7235 00007241040 ; q-Befehl
+                 211     pv             ; 7236 00007250211
+                 210     w              ; 7237 00007247210
+                 000     rs             ; 7240 00007245000
+pk_q:            211     pv             ; 7241 00007250211
+                 616     07653          ; 7242 00007653616 ; 9 mal zyklisch links: q * 2^30
+                 210     w              ; 7243 00007247210
+                 000     rs             ; 7244 00007245000
+rs:              db      1              ; 7245  ; Rueckkehrwort von B 1.1 (000 7750)
+tp:              db      1              ; 7246 
+w:               db      1              ; 7247 
+pv:              db      1              ; 7250 
+c_leer:          dw      0164           ; 7251 00000000164 ; Leerbefehl 164 0000
+c_77:            dw      077000         ; 7252 00000077000 ; 077 * 01000
+c_op:            dw      0777           ; 7253 00000000777 ; Operationscode-Feld (3 Oktalziffern)
+c_nul:           dw      0              ; 7254 00000000000 ; Null (Vergleich)
+c_nvz:           dw      03777777777    ; 7255 03777777777 ; alle Bits ausser dem Vorzeichen (q-Kennzeichen des Zeigers)
+p_leer:          da      c_leer         ; 7256 00007251000 ; Zeiger auf c_leer (so stehen die ungueltigen Codes in tsrc)
+                 equ     07257          ; Adressmarke
+cst01:           dw      00007773240    ; 7257 00007773240 ; +01 R1 := AC
+cst02:           dw      00007776240    ; 7260 00007776240 ; +02 R2 := AC
+cst03:           dw      00007774240    ; 7261 00007774240 ; +03 R3 := AC
+cst04:           dw      00007745240    ; 7262 00007745240 ; +04 7745 := AC
+cst31:           dw      00000276025    ; 7263 00000276025 ; +31 Triadendruck
+cst32:           dw      00000100025    ; 7264 00000100025 ; +32 Adressendruck
+cst33:           dw      00000053025    ; 7265 00000053025 ; +33 Befehlsdruck
+cst51:           dw      00000262025    ; 7266 00000262025 ; +51 Wort mit Kz
+cst52:           dw      00000316025    ; 7267 00000316025 ; +52 Adresse
+cst53:           dw      00000263025    ; 7270 00000263025 ; +53 Programmstueck
+cst70:           dw      00004700030    ; 7271 00004700030 ; +70 Anwahl Kanal 0
+cst71:           dw      00004600030    ; 7272 00004600030 ; +71 Anwahl Kanal 1
+cst72:           dw      00004500030    ; 7273 00004500030 ; +72 Anwahl Kanal 2
+cst73:           dw      00002720030    ; 7274 00002720030 ; +73 WRZL
+cst74:           dw      00001720030    ; 7275 00001720030 ; +74 Zeilenvorschub
+cst75:           dw      00001550030    ; 7276 00001550030 ; +75 Tabulator
+cst76:           dw      00000320030    ; 7277 00000320030 ; +76 Zwischenraum
+tsrc:                                   ; 7300
+                 da      c_leer         ; 7300 00007251000 ; 00 ungueltig
+                 da      cst01          ; 7301 00007257000 ; 01
+                 da      cst02          ; 7302 00007260000 ; 02
+                 da      cst03          ; 7303 00007261000 ; 03
+                 da      cst04          ; 7304 00007262000 ; 04
+                 da      c_leer         ; 7305 00007251000 ; 05 ungueltig
+                 da      c_leer         ; 7306 00007251000 ; 06 ungueltig
+                 da      c_leer         ; 7307 00007251000 ; 07 ungueltig
+                 da      c_leer         ; 7310 00007251000 ; 10 ungueltig
+                 dw      00007552025    ; 7311 00007552025 ; 11 Ansprungzelle 7552
+                 dw      00007550025    ; 7312 00007550025 ; 12 Ansprungzelle 7550
+                 dw      00007546025    ; 7313 00007546025 ; 13 Ansprungzelle 7546
+                 dw      00007544025    ; 7314 00007544025 ; 14 Ansprungzelle 7544
+                 dw      040007542025   ; 7315 40007542025 ; 15 Ansprungzelle 7542 (q)
+                 dw      040007540025   ; 7316 40007540025 ; 16 Ansprungzelle 7540 (q)
+                 da      c_leer         ; 7317 00007251000 ; 17 ungueltig
+                 da      c_leer         ; 7320 00007251000 ; 20 ungueltig
+                 dw      00007553025    ; 7321 00007553025 ; 21 Ansprungzelle 7553
+                 dw      00007551025    ; 7322 00007551025 ; 22 Ansprungzelle 7551
+                 dw      00007547025    ; 7323 00007547025 ; 23 Ansprungzelle 7547
+                 dw      00007545025    ; 7324 00007545025 ; 24 Ansprungzelle 7545
+                 dw      040007543025   ; 7325 40007543025 ; 25 Ansprungzelle 7543 (q)
+                 dw      040007541025   ; 7326 40007541025 ; 26 Ansprungzelle 7541 (q)
+                 da      c_leer         ; 7327 00007251000 ; 27 ungueltig
+                 da      c_leer         ; 7330 00007251000 ; 30 ungueltig
+                 da      cst31          ; 7331 00007263000 ; 31
+                 da      cst32          ; 7332 00007264000 ; 32
+                 da      cst33          ; 7333 00007265000 ; 33
+                 dw      00007562025    ; 7334 00007562025 ; 34 Ansprungzelle 7562
+                 dw      00007560025    ; 7335 00007560025 ; 35 Ansprungzelle 7560
+                 dw      00007561025    ; 7336 00007561025 ; 36 Ansprungzelle 7561
+                 da      c_leer         ; 7337 00007251000 ; 37 ungueltig
+                 da      c_leer         ; 7340 00007251000 ; 40 ungueltig
+                 dw      00007563025    ; 7341 00007563025 ; 41 Ansprungzelle 7563
+                 da      c_leer         ; 7342 00007251000 ; 42 ungueltig
+                 da      c_leer         ; 7343 00007251000 ; 43 ungueltig
+                 dw      00007557025    ; 7344 00007557025 ; 44 Ansprungzelle 7557
+                 dw      00007555025    ; 7345 00007555025 ; 45 Ansprungzelle 7555
+                 dw      00007556025    ; 7346 00007556025 ; 46 Ansprungzelle 7556
+                 dw      00007554025    ; 7347 00007554025 ; 47 Ansprungzelle 7554
+                 da      c_leer         ; 7350 00007251000 ; 50 ungueltig
+                 da      cst51          ; 7351 00007266000 ; 51
+                 da      cst52          ; 7352 00007267000 ; 52
+                 da      cst53          ; 7353 00007270000 ; 53
+                 dw      00007575025    ; 7354 00007575025 ; 54 Ansprungzelle 7575
+                 dw      00007574025    ; 7355 00007574025 ; 55 Ansprungzelle 7574
+                 dw      00007567025    ; 7356 00007567025 ; 56 Ansprungzelle 7567
+                 dw      00007566025    ; 7357 00007566025 ; 57 Ansprungzelle 7566
+                 da      c_leer         ; 7360 00007251000 ; 60 ungueltig
+                 dw      00007573025    ; 7361 00007573025 ; 61 Ansprungzelle 7573
+                 dw      00007570025    ; 7362 00007570025 ; 62 Ansprungzelle 7570
+                 dw      00007571025    ; 7363 00007571025 ; 63 Ansprungzelle 7571
+                 dw      00007572025    ; 7364 00007572025 ; 64 Ansprungzelle 7572
+                 dw      00007565025    ; 7365 00007565025 ; 65 Ansprungzelle 7565
+                 dw      00007564025    ; 7366 00007564025 ; 66 Ansprungzelle 7564
+                 da      c_leer         ; 7367 00007251000 ; 67 ungueltig
+                 da      cst70          ; 7370 00007271000 ; 70
+                 da      cst71          ; 7371 00007272000 ; 71
+                 da      cst72          ; 7372 00007273000 ; 72
+                 da      cst73          ; 7373 00007274000 ; 73
+                 da      cst74          ; 7374 00007275000 ; 74
+                 da      cst75          ; 7375 00007276000 ; 75
+                 da      cst76          ; 7376 00007277000 ; 76
+                 da      c_leer         ; 7377 00007251000 ; 77 ungueltig
+                 equ     07400          ; Adressmarke
+tabP:            dw      0              ; 7400 00000000000 ; Ziffer 0: Parameter (d * 2^17; nach 4 Linksverschiebungen in z0 bis z11)
+                 dw      0400000        ; 7401 00000400000 ; Ziffer 1
+                 dw      01000000       ; 7402 00001000000 ; Ziffer 2
+                 dw      01400000       ; 7403 00001400000 ; Ziffer 3
+                 dw      02000000       ; 7404 00002000000 ; Ziffer 4
+                 dw      02400000       ; 7405 00002400000 ; Ziffer 5
+                 dw      03000000       ; 7406 00003000000 ; Ziffer 6
+                 dw      03400000       ; 7407 00003400000 ; Ziffer 7
+                 dw      04000000       ; 7410 00004000000 ; Ziffer 8
+                 dw      04400000       ; 7411 00004400000 ; Ziffer 9
+                 dbn     021            ; 7412 00000000000 ; Luecke (Codes 012 bis 032)
+                 000     pk             ; 7433 00007233000 ; Punkt (Code 033)
+                 equ     07500          ; Luecke
+tabC:            dw      00             ; 7500 00000000000 ; Ziffer 0: Code O1 O2 (d * 01000; 8 und 9 ergeben Index ueber 077)
+                 dw      01000          ; 7501 00000001000 ; Ziffer 1
+                 dw      02000          ; 7502 00000002000 ; Ziffer 2
+                 dw      03000          ; 7503 00000003000 ; Ziffer 3
+                 dw      04000          ; 7504 00000004000 ; Ziffer 4
+                 dw      05000          ; 7505 00000005000 ; Ziffer 5
+                 dw      06000          ; 7506 00000006000 ; Ziffer 6
+                 dw      07000          ; 7507 00000007000 ; Ziffer 7
+                 dw      0100000        ; 7510 00000100000 ; Ziffer 8
+                 dw      0100000        ; 7511 00000100000 ; Ziffer 9
+                 dbn     021            ; 7512 00000000000 ; Luecke (Codes 012 bis 032)
+                 000     b_end          ; 7533 00007206000 ; Punkt (Code 033)
+                 end

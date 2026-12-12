@@ -1,0 +1,4 @@
+=== Lieferung 017 (08.12.2026, Checkpoint, kumulativ seit 015) ===
+Anweisung des Inhabers (Wortlaut): "stelle sofort einen checkpoint zum download, das limit ist alle. mache erst danach weiter."
+Stand: zusaetzlich zu 016 gebaut lochstreifen_basp_pruefen.bat, pj2-bis_minimalprogramm_test.bat, qliste_pruefen.bat (+ .py), bst2_5_d2_test.bat; bat_hilfe.py 0.01-004; bst_testhilfe.py 0.01-001 (noch ohne Aufrufer). Fehlend: vier Ladetests und bst2_2_nach_b25_satztest.
+

@@ -18,5 +18,5 @@ haupt:          211     wa           ; AC := a
                 FK_MATH alle         ; alle vier UP
 ende:           end                  ; Ende
 ;#PRUEFE-START
-; BZ=0133 AC=77777777774 FUE=1 US=0   # Halt wegen Ueberlauf in fk_div
+; BZ=0166 AC=40000000000 FUE=1 US=0   # Halt wegen Ueberlauf in fk_div (Quotient >= 2^32, nach der Schleife in fkm_fue)
 ;#PRUEFE-ENDE

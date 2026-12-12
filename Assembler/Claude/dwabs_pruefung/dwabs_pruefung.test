@@ -1,0 +1,24 @@
+Trommeldatei:
+#DOK-0001
+#SPEI-0001 0000-0000
+#PROT STUFE=2
+#TROMMEL=LEER
+0000: 00000004000 # 000 haupt ; Zelle 0000: Sprung zum Hauptprogramm
+0001: 00000007700 # k_adr: dw arb ; Zelle 0001: absolute Adresskonstante 07700 (keine Leitadresse addiert)
+0002: 00000007701 # k_adr2: dw arb+1 ; Zelle 0002: absolute Adresskonstante 07701
+0003: 00000000001 # k_dif: dw k_adr2-k_adr ; Zelle 0003: Differenz zweier Adressen = 1
+0004: 00000001211 # haupt: 211 k_adr ; AC := 07700
+0005: 00007700240 # 240 arb ; Arbeitszelle 7700 := AC (K1K2=00, absolut)
+0006: 00000002211 # 211 k_adr2 ; AC := 07701
+0007: 00007701240 # 240 arb2 ; Arbeitszelle 7701 := AC (absolut)
+0010: 00007700211 # 211 arb ; AC := Zelle 7700 (zurueckgelesen)
+0011: 00000000020 # 020 0 ; Halt
+Tastenfolge:
+H G R
+Prüfungen:
+BZ=0012 AC=00000007700 US=1
+0001: 00000007700   # k_adr
+0002: 00000007701   # k_adr2
+0003: 00000000001   # k_dif
+7700: 00000007700   # Arbeitszelle arb
+7701: 00000007701   # Arbeitszelle arb2

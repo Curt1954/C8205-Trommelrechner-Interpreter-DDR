@@ -1,0 +1,282 @@
+Trommeldatei:
+#PROT STUFE=2
+--sw-ausgabe Test-virtuelleGeraete/SW-Ausgabe/kette520
+0000: 00000200000 # 000 anf ; Zelle 0000: Sprung zum Anfang
+0100: 00000000000 # z0: dwf 0 ; Zahl Z = 0 (Wort = 2 * Z)
+0101: 00000000002 # z1: dwf 1 ; Zahl Z = 1 (Wort = 2 * Z)
+0102: 00000000022 # z2: dwf 9 ; Zahl Z = 9 (Wort = 2 * Z)
+0103: 00000000024 # z3: dwf 10 ; Zahl Z = 10 (Wort = 2 * Z)
+0104: 01655715052 # z4: dwf 123456789 ; Zahl Z = 123456789 (Wort = 2 * Z)
+0105: 37777777776 # z5: dwf 2147483647 ; Zahl Z = 2147483647 (Wort = 2 * Z)
+0106: 16715312000 # z6: dwf 1000000000 ; Zahl Z = 1000000000 (Wort = 2 * Z)
+0107: 35632624000 # z7: dwf 2000000000 ; Zahl Z = 2000000000 (Wort = 2 * Z)
+0110: 01374357330 # z8: dwf 100200300 ; Zahl Z = 100200300 (Wort = 2 * Z)
+0111: 16715311776 # z9: dwf 999999999 ; Zahl Z = 999999999 (Wort = 2 * Z)
+0112: 00000000050 # z10: dwf 20 ; Zahl Z = 20 (Wort = 2 * Z)
+0113: 35632623776 # z11: dwf 1999999999 ; Zahl Z = 1999999999 (Wort = 2 * Z)
+0114: 11145401322 # z12: dwf 617283945 ; Zahl Z = 617283945 (Wort = 2 * Z)
+0115: 00000205000 # w0: 000 r0 ; Rueckkehrwort: Sprung nach r0 (Ende der Kette)
+0116: 00000212000 # w1: 000 r1 ; Rueckkehrwort: Sprung nach r1 (Ende der Kette)
+0117: 00000217000 # w2: 000 r2 ; Rueckkehrwort: Sprung nach r2 (Ende der Kette)
+0120: 00000224000 # w3: 000 r3 ; Rueckkehrwort: Sprung nach r3 (Ende der Kette)
+0121: 00000231000 # w4: 000 r4 ; Rueckkehrwort: Sprung nach r4 (Ende der Kette)
+0122: 00000236000 # w5: 000 r5 ; Rueckkehrwort: Sprung nach r5 (Ende der Kette)
+0123: 00000243000 # w6: 000 r6 ; Rueckkehrwort: Sprung nach r6 (Ende der Kette)
+0124: 00000250000 # w7: 000 r7 ; Rueckkehrwort: Sprung nach r7 (Ende der Kette)
+0125: 00000255000 # w8: 000 r8 ; Rueckkehrwort: Sprung nach r8 (Ende der Kette)
+0126: 00000262000 # w9: 000 r9 ; Rueckkehrwort: Sprung nach r9 (Ende der Kette)
+0127: 00000267000 # w10: 000 r10 ; Rueckkehrwort: Sprung nach r10 (Ende der Kette)
+0130: 00000274000 # w11: 000 r11 ; Rueckkehrwort: Sprung nach r11 (Ende der Kette)
+0131: 00000301000 # w12: 000 r12 ; Rueckkehrwort: Sprung nach r12 (Ende der Kette)
+0200: 00004500030 # anf: 030 04500 ; K2 (Schreibwerk) anwaehlen
+0201: 00000115211 # 211 w0 ; AC := Rueckkehrwort
+0202: 00000722240 # 240 j9 ; J9 patchen: Ende der Kette fuehrt nach r0
+0203: 00000100211 # 211 z0 ; AC := Betrag
+0204: 00000654000 # 000 b0 ; Sprung in die Stufe 0
+0205: 00002720030 # r0: 030 02720 ; Zeilenschaltung (dz $wrzl)
+0206: 00000116211 # 211 w1 ; AC := Rueckkehrwort
+0207: 00000722240 # 240 j9 ; J9 patchen: Ende der Kette fuehrt nach r1
+0210: 00000101211 # 211 z1 ; AC := Betrag
+0211: 00000654000 # 000 b0 ; Sprung in die Stufe 0
+0212: 00002720030 # r1: 030 02720 ; Zeilenschaltung (dz $wrzl)
+0213: 00000117211 # 211 w2 ; AC := Rueckkehrwort
+0214: 00000722240 # 240 j9 ; J9 patchen: Ende der Kette fuehrt nach r2
+0215: 00000102211 # 211 z2 ; AC := Betrag
+0216: 00000654000 # 000 b0 ; Sprung in die Stufe 0
+0217: 00002720030 # r2: 030 02720 ; Zeilenschaltung (dz $wrzl)
+0220: 00000120211 # 211 w3 ; AC := Rueckkehrwort
+0221: 00000722240 # 240 j9 ; J9 patchen: Ende der Kette fuehrt nach r3
+0222: 00000103211 # 211 z3 ; AC := Betrag
+0223: 00000654000 # 000 b0 ; Sprung in die Stufe 0
+0224: 00002720030 # r3: 030 02720 ; Zeilenschaltung (dz $wrzl)
+0225: 00000121211 # 211 w4 ; AC := Rueckkehrwort
+0226: 00000722240 # 240 j9 ; J9 patchen: Ende der Kette fuehrt nach r4
+0227: 00000104211 # 211 z4 ; AC := Betrag
+0230: 00000654000 # 000 b0 ; Sprung in die Stufe 0
+0231: 00002720030 # r4: 030 02720 ; Zeilenschaltung (dz $wrzl)
+0232: 00000122211 # 211 w5 ; AC := Rueckkehrwort
+0233: 00000722240 # 240 j9 ; J9 patchen: Ende der Kette fuehrt nach r5
+0234: 00000105211 # 211 z5 ; AC := Betrag
+0235: 00000654000 # 000 b0 ; Sprung in die Stufe 0
+0236: 00002720030 # r5: 030 02720 ; Zeilenschaltung (dz $wrzl)
+0237: 00000123211 # 211 w6 ; AC := Rueckkehrwort
+0240: 00000722240 # 240 j9 ; J9 patchen: Ende der Kette fuehrt nach r6
+0241: 00000106211 # 211 z6 ; AC := Betrag
+0242: 00000654000 # 000 b0 ; Sprung in die Stufe 0
+0243: 00002720030 # r6: 030 02720 ; Zeilenschaltung (dz $wrzl)
+0244: 00000124211 # 211 w7 ; AC := Rueckkehrwort
+0245: 00000722240 # 240 j9 ; J9 patchen: Ende der Kette fuehrt nach r7
+0246: 00000107211 # 211 z7 ; AC := Betrag
+0247: 00000654000 # 000 b0 ; Sprung in die Stufe 0
+0250: 00002720030 # r7: 030 02720 ; Zeilenschaltung (dz $wrzl)
+0251: 00000125211 # 211 w8 ; AC := Rueckkehrwort
+0252: 00000722240 # 240 j9 ; J9 patchen: Ende der Kette fuehrt nach r8
+0253: 00000110211 # 211 z8 ; AC := Betrag
+0254: 00000654000 # 000 b0 ; Sprung in die Stufe 0
+0255: 00002720030 # r8: 030 02720 ; Zeilenschaltung (dz $wrzl)
+0256: 00000126211 # 211 w9 ; AC := Rueckkehrwort
+0257: 00000722240 # 240 j9 ; J9 patchen: Ende der Kette fuehrt nach r9
+0260: 00000111211 # 211 z9 ; AC := Betrag
+0261: 00000654000 # 000 b0 ; Sprung in die Stufe 0
+0262: 00002720030 # r9: 030 02720 ; Zeilenschaltung (dz $wrzl)
+0263: 00000127211 # 211 w10 ; AC := Rueckkehrwort
+0264: 00000722240 # 240 j9 ; J9 patchen: Ende der Kette fuehrt nach r10
+0265: 00000112211 # 211 z10 ; AC := Betrag
+0266: 00000654000 # 000 b0 ; Sprung in die Stufe 0
+0267: 00002720030 # r10: 030 02720 ; Zeilenschaltung (dz $wrzl)
+0270: 00000130211 # 211 w11 ; AC := Rueckkehrwort
+0271: 00000722240 # 240 j9 ; J9 patchen: Ende der Kette fuehrt nach r11
+0272: 00000113211 # 211 z11 ; AC := Betrag
+0273: 00000654000 # 000 b0 ; Sprung in die Stufe 0
+0274: 00002720030 # r11: 030 02720 ; Zeilenschaltung (dz $wrzl)
+0275: 00000131211 # 211 w12 ; AC := Rueckkehrwort
+0276: 00000722240 # 240 j9 ; J9 patchen: Ende der Kette fuehrt nach r12
+0277: 00000114211 # 211 z12 ; AC := Betrag
+0300: 00000654000 # 000 b0 ; Sprung in die Stufe 0
+0301: 00002720030 # r12: 030 02720 ; Zeilenschaltung (dz $wrzl)
+0302: 00000000020 # fin: 020 0 ; Halt
+0400: 01372741000 # dwf 100000000 ; Potenz 2 * 10^8 (Stufe 1, Fenster B, Zelle 6 von 11)
+0401: 35632624000 # t0: dwf 2000000000 ; Konstante 2p der Stufe 0 (Wort = 4 * 10^9)
+0403: 16715312000 # a0: dwf 1000000000 ; Potenz 2 * 10^9 (Stufe 0, Fenster A, Zelle 0 von 11)
+0404: 16715312000 # dwf 1000000000 ; Potenz 2 * 10^9 (Stufe 0, Fenster A, Zelle 5 von 11)
+0405: 16715312000 # dwf 1000000000 ; Potenz 2 * 10^9 (Stufe 0, Fenster A, Zelle 10 von 11)
+0406: 01372741000 # dwf 100000000 ; Potenz 2 * 10^8 (Stufe 1, Fenster B, Zelle 4 von 11)
+0407: 01372741000 # dwf 100000000 ; Potenz 2 * 10^8 (Stufe 1, Fenster B, Zelle 9 von 11)
+0412: 16715312000 # dwf 1000000000 ; Potenz 2 * 10^9 (Stufe 0, Fenster A, Zelle 3 von 11)
+0413: 16715312000 # dwf 1000000000 ; Potenz 2 * 10^9 (Stufe 0, Fenster A, Zelle 8 von 11)
+0414: 01372741000 # dwf 100000000 ; Potenz 2 * 10^8 (Stufe 1, Fenster B, Zelle 2 von 11)
+0415: 01372741000 # dwf 100000000 ; Potenz 2 * 10^8 (Stufe 1, Fenster B, Zelle 7 von 11)
+0416: 02765702000 # t1: dwf 200000000 ; Konstante 2p der Stufe 1 (Wort = 4 * 10^8)
+0420: 16715312000 # dwf 1000000000 ; Potenz 2 * 10^9 (Stufe 0, Fenster A, Zelle 1 von 11)
+0421: 16715312000 # dwf 1000000000 ; Potenz 2 * 10^9 (Stufe 0, Fenster A, Zelle 6 von 11)
+0422: 01372741000 # a1: dwf 100000000 ; Potenz 2 * 10^8 (Stufe 1, Fenster B, Zelle 0 von 11)
+0423: 01372741000 # dwf 100000000 ; Potenz 2 * 10^8 (Stufe 1, Fenster B, Zelle 5 von 11)
+0424: 01372741000 # dwf 100000000 ; Potenz 2 * 10^8 (Stufe 1, Fenster B, Zelle 10 von 11)
+0427: 16715312000 # dwf 1000000000 ; Potenz 2 * 10^9 (Stufe 0, Fenster A, Zelle 4 von 11)
+0430: 16715312000 # dwf 1000000000 ; Potenz 2 * 10^9 (Stufe 0, Fenster A, Zelle 9 von 11)
+0431: 01372741000 # dwf 100000000 ; Potenz 2 * 10^8 (Stufe 1, Fenster B, Zelle 3 von 11)
+0432: 01372741000 # dwf 100000000 ; Potenz 2 * 10^8 (Stufe 1, Fenster B, Zelle 8 von 11)
+0435: 16715312000 # dwf 1000000000 ; Potenz 2 * 10^9 (Stufe 0, Fenster A, Zelle 2 von 11)
+0436: 16715312000 # dwf 1000000000 ; Potenz 2 * 10^9 (Stufe 0, Fenster A, Zelle 7 von 11)
+0437: 01372741000 # dwf 100000000 ; Potenz 2 * 10^8 (Stufe 1, Fenster B, Zelle 1 von 11)
+0440: 00007502200 # dwf 1000000 ; Potenz 2 * 10^6 (Stufe 3, Fenster B, Zelle 6 von 11)
+0441: 00230455000 # t2: dwf 20000000 ; Konstante 2p der Stufe 2 (Wort = 4 * 10^7)
+0443: 00114226400 # a2: dwf 10000000 ; Potenz 2 * 10^7 (Stufe 2, Fenster A, Zelle 0 von 11)
+0444: 00114226400 # dwf 10000000 ; Potenz 2 * 10^7 (Stufe 2, Fenster A, Zelle 5 von 11)
+0445: 00114226400 # dwf 10000000 ; Potenz 2 * 10^7 (Stufe 2, Fenster A, Zelle 10 von 11)
+0446: 00007502200 # dwf 1000000 ; Potenz 2 * 10^6 (Stufe 3, Fenster B, Zelle 4 von 11)
+0447: 00007502200 # dwf 1000000 ; Potenz 2 * 10^6 (Stufe 3, Fenster B, Zelle 9 von 11)
+0452: 00114226400 # dwf 10000000 ; Potenz 2 * 10^7 (Stufe 2, Fenster A, Zelle 3 von 11)
+0453: 00114226400 # dwf 10000000 ; Potenz 2 * 10^7 (Stufe 2, Fenster A, Zelle 8 von 11)
+0454: 00007502200 # dwf 1000000 ; Potenz 2 * 10^6 (Stufe 3, Fenster B, Zelle 2 von 11)
+0455: 00007502200 # dwf 1000000 ; Potenz 2 * 10^6 (Stufe 3, Fenster B, Zelle 7 von 11)
+0456: 00017204400 # t3: dwf 2000000 ; Konstante 2p der Stufe 3 (Wort = 4 * 10^6)
+0460: 00114226400 # dwf 10000000 ; Potenz 2 * 10^7 (Stufe 2, Fenster A, Zelle 1 von 11)
+0461: 00114226400 # dwf 10000000 ; Potenz 2 * 10^7 (Stufe 2, Fenster A, Zelle 6 von 11)
+0462: 00007502200 # a3: dwf 1000000 ; Potenz 2 * 10^6 (Stufe 3, Fenster B, Zelle 0 von 11)
+0463: 00007502200 # dwf 1000000 ; Potenz 2 * 10^6 (Stufe 3, Fenster B, Zelle 5 von 11)
+0464: 00007502200 # dwf 1000000 ; Potenz 2 * 10^6 (Stufe 3, Fenster B, Zelle 10 von 11)
+0467: 00114226400 # dwf 10000000 ; Potenz 2 * 10^7 (Stufe 2, Fenster A, Zelle 4 von 11)
+0470: 00114226400 # dwf 10000000 ; Potenz 2 * 10^7 (Stufe 2, Fenster A, Zelle 9 von 11)
+0471: 00007502200 # dwf 1000000 ; Potenz 2 * 10^6 (Stufe 3, Fenster B, Zelle 3 von 11)
+0472: 00007502200 # dwf 1000000 ; Potenz 2 * 10^6 (Stufe 3, Fenster B, Zelle 8 von 11)
+0475: 00114226400 # dwf 10000000 ; Potenz 2 * 10^7 (Stufe 2, Fenster A, Zelle 2 von 11)
+0476: 00114226400 # dwf 10000000 ; Potenz 2 * 10^7 (Stufe 2, Fenster A, Zelle 7 von 11)
+0477: 00007502200 # dwf 1000000 ; Potenz 2 * 10^6 (Stufe 3, Fenster B, Zelle 1 von 11)
+0500: 00000047040 # dwf 10000 ; Potenz 2 * 10^4 (Stufe 5, Fenster B, Zelle 6 von 11)
+0501: 00001415200 # t4: dwf 200000 ; Konstante 2p der Stufe 4 (Wort = 4 * 10^5)
+0503: 00000606500 # a4: dwf 100000 ; Potenz 2 * 10^5 (Stufe 4, Fenster A, Zelle 0 von 11)
+0504: 00000606500 # dwf 100000 ; Potenz 2 * 10^5 (Stufe 4, Fenster A, Zelle 5 von 11)
+0505: 00000606500 # dwf 100000 ; Potenz 2 * 10^5 (Stufe 4, Fenster A, Zelle 10 von 11)
+0506: 00000047040 # dwf 10000 ; Potenz 2 * 10^4 (Stufe 5, Fenster B, Zelle 4 von 11)
+0507: 00000047040 # dwf 10000 ; Potenz 2 * 10^4 (Stufe 5, Fenster B, Zelle 9 von 11)
+0512: 00000606500 # dwf 100000 ; Potenz 2 * 10^5 (Stufe 4, Fenster A, Zelle 3 von 11)
+0513: 00000606500 # dwf 100000 ; Potenz 2 * 10^5 (Stufe 4, Fenster A, Zelle 8 von 11)
+0514: 00000047040 # dwf 10000 ; Potenz 2 * 10^4 (Stufe 5, Fenster B, Zelle 2 von 11)
+0515: 00000047040 # dwf 10000 ; Potenz 2 * 10^4 (Stufe 5, Fenster B, Zelle 7 von 11)
+0516: 00000116100 # t5: dwf 20000 ; Konstante 2p der Stufe 5 (Wort = 4 * 10^4)
+0520: 00000606500 # dwf 100000 ; Potenz 2 * 10^5 (Stufe 4, Fenster A, Zelle 1 von 11)
+0521: 00000606500 # dwf 100000 ; Potenz 2 * 10^5 (Stufe 4, Fenster A, Zelle 6 von 11)
+0522: 00000047040 # a5: dwf 10000 ; Potenz 2 * 10^4 (Stufe 5, Fenster B, Zelle 0 von 11)
+0523: 00000047040 # dwf 10000 ; Potenz 2 * 10^4 (Stufe 5, Fenster B, Zelle 5 von 11)
+0524: 00000047040 # dwf 10000 ; Potenz 2 * 10^4 (Stufe 5, Fenster B, Zelle 10 von 11)
+0527: 00000606500 # dwf 100000 ; Potenz 2 * 10^5 (Stufe 4, Fenster A, Zelle 4 von 11)
+0530: 00000606500 # dwf 100000 ; Potenz 2 * 10^5 (Stufe 4, Fenster A, Zelle 9 von 11)
+0531: 00000047040 # dwf 10000 ; Potenz 2 * 10^4 (Stufe 5, Fenster B, Zelle 3 von 11)
+0532: 00000047040 # dwf 10000 ; Potenz 2 * 10^4 (Stufe 5, Fenster B, Zelle 8 von 11)
+0535: 00000606500 # dwf 100000 ; Potenz 2 * 10^5 (Stufe 4, Fenster A, Zelle 2 von 11)
+0536: 00000606500 # dwf 100000 ; Potenz 2 * 10^5 (Stufe 4, Fenster A, Zelle 7 von 11)
+0537: 00000047040 # dwf 10000 ; Potenz 2 * 10^4 (Stufe 5, Fenster B, Zelle 1 von 11)
+0540: 00000000310 # dwf 100 ; Potenz 2 * 10^2 (Stufe 7, Fenster B, Zelle 6 von 11)
+0541: 00000007640 # t6: dwf 2000 ; Konstante 2p der Stufe 6 (Wort = 4 * 10^3)
+0543: 00000003720 # a6: dwf 1000 ; Potenz 2 * 10^3 (Stufe 6, Fenster A, Zelle 0 von 11)
+0544: 00000003720 # dwf 1000 ; Potenz 2 * 10^3 (Stufe 6, Fenster A, Zelle 5 von 11)
+0545: 00000003720 # dwf 1000 ; Potenz 2 * 10^3 (Stufe 6, Fenster A, Zelle 10 von 11)
+0546: 00000000310 # dwf 100 ; Potenz 2 * 10^2 (Stufe 7, Fenster B, Zelle 4 von 11)
+0547: 00000000310 # dwf 100 ; Potenz 2 * 10^2 (Stufe 7, Fenster B, Zelle 9 von 11)
+0552: 00000003720 # dwf 1000 ; Potenz 2 * 10^3 (Stufe 6, Fenster A, Zelle 3 von 11)
+0553: 00000003720 # dwf 1000 ; Potenz 2 * 10^3 (Stufe 6, Fenster A, Zelle 8 von 11)
+0554: 00000000310 # dwf 100 ; Potenz 2 * 10^2 (Stufe 7, Fenster B, Zelle 2 von 11)
+0555: 00000000310 # dwf 100 ; Potenz 2 * 10^2 (Stufe 7, Fenster B, Zelle 7 von 11)
+0556: 00000000620 # t7: dwf 200 ; Konstante 2p der Stufe 7 (Wort = 4 * 10^2)
+0560: 00000003720 # dwf 1000 ; Potenz 2 * 10^3 (Stufe 6, Fenster A, Zelle 1 von 11)
+0561: 00000003720 # dwf 1000 ; Potenz 2 * 10^3 (Stufe 6, Fenster A, Zelle 6 von 11)
+0562: 00000000310 # a7: dwf 100 ; Potenz 2 * 10^2 (Stufe 7, Fenster B, Zelle 0 von 11)
+0563: 00000000310 # dwf 100 ; Potenz 2 * 10^2 (Stufe 7, Fenster B, Zelle 5 von 11)
+0564: 00000000310 # dwf 100 ; Potenz 2 * 10^2 (Stufe 7, Fenster B, Zelle 10 von 11)
+0567: 00000003720 # dwf 1000 ; Potenz 2 * 10^3 (Stufe 6, Fenster A, Zelle 4 von 11)
+0570: 00000003720 # dwf 1000 ; Potenz 2 * 10^3 (Stufe 6, Fenster A, Zelle 9 von 11)
+0571: 00000000310 # dwf 100 ; Potenz 2 * 10^2 (Stufe 7, Fenster B, Zelle 3 von 11)
+0572: 00000000310 # dwf 100 ; Potenz 2 * 10^2 (Stufe 7, Fenster B, Zelle 8 von 11)
+0575: 00000003720 # dwf 1000 ; Potenz 2 * 10^3 (Stufe 6, Fenster A, Zelle 2 von 11)
+0576: 00000003720 # dwf 1000 ; Potenz 2 * 10^3 (Stufe 6, Fenster A, Zelle 7 von 11)
+0577: 00000000310 # dwf 100 ; Potenz 2 * 10^2 (Stufe 7, Fenster B, Zelle 1 von 11)
+0600: 00000000002 # dwf 1 ; Potenz 2 * 10^0 (Stufe 9, Fenster B, Zelle 6 von 11)
+0601: 00000000050 # t8: dwf 20 ; Konstante 2p der Stufe 8 (Wort = 4 * 10^1)
+0603: 00000000024 # a8: dwf 10 ; Potenz 2 * 10^1 (Stufe 8, Fenster A, Zelle 0 von 11)
+0604: 00000000024 # dwf 10 ; Potenz 2 * 10^1 (Stufe 8, Fenster A, Zelle 5 von 11)
+0605: 00000000024 # dwf 10 ; Potenz 2 * 10^1 (Stufe 8, Fenster A, Zelle 10 von 11)
+0606: 00000000002 # dwf 1 ; Potenz 2 * 10^0 (Stufe 9, Fenster B, Zelle 4 von 11)
+0607: 00000000002 # dwf 1 ; Potenz 2 * 10^0 (Stufe 9, Fenster B, Zelle 9 von 11)
+0612: 00000000024 # dwf 10 ; Potenz 2 * 10^1 (Stufe 8, Fenster A, Zelle 3 von 11)
+0613: 00000000024 # dwf 10 ; Potenz 2 * 10^1 (Stufe 8, Fenster A, Zelle 8 von 11)
+0614: 00000000002 # dwf 1 ; Potenz 2 * 10^0 (Stufe 9, Fenster B, Zelle 2 von 11)
+0615: 00000000002 # dwf 1 ; Potenz 2 * 10^0 (Stufe 9, Fenster B, Zelle 7 von 11)
+0616: 00000000004 # t9: dwf 2 ; Konstante 2p der Stufe 9 (Wort = 4 * 10^0)
+0620: 00000000024 # dwf 10 ; Potenz 2 * 10^1 (Stufe 8, Fenster A, Zelle 1 von 11)
+0621: 00000000024 # dwf 10 ; Potenz 2 * 10^1 (Stufe 8, Fenster A, Zelle 6 von 11)
+0622: 00000000002 # a9: dwf 1 ; Potenz 2 * 10^0 (Stufe 9, Fenster B, Zelle 0 von 11)
+0623: 00000000002 # dwf 1 ; Potenz 2 * 10^0 (Stufe 9, Fenster B, Zelle 5 von 11)
+0624: 00000000002 # dwf 1 ; Potenz 2 * 10^0 (Stufe 9, Fenster B, Zelle 10 von 11)
+0627: 00000000024 # dwf 10 ; Potenz 2 * 10^1 (Stufe 8, Fenster A, Zelle 4 von 11)
+0630: 00000000024 # dwf 10 ; Potenz 2 * 10^1 (Stufe 8, Fenster A, Zelle 9 von 11)
+0631: 00000000002 # dwf 1 ; Potenz 2 * 10^0 (Stufe 9, Fenster B, Zelle 3 von 11)
+0632: 00000000002 # dwf 1 ; Potenz 2 * 10^0 (Stufe 9, Fenster B, Zelle 8 von 11)
+0635: 00000000024 # dwf 10 ; Potenz 2 * 10^1 (Stufe 8, Fenster A, Zelle 2 von 11)
+0636: 00000000024 # dwf 10 ; Potenz 2 * 10^1 (Stufe 8, Fenster A, Zelle 7 von 11)
+0637: 00000000002 # dwf 1 ; Potenz 2 * 10^0 (Stufe 9, Fenster B, Zelle 1 von 11)
+0640: 00000603520 # b8: 520 a8 ; Stufe 8: AC := Rest - (d+2) * p, Blatt nach d+3 Zellen
+0641: 00000000000 # dw 0 ; wird uebersprungen (frei)
+0642: 00000601210 # 210 t8 ; Rest herstellen: AC := AC + 2p
+0643: 00000717000 # j8: 000 b9 ; J8: Sprung zur Stufe 9 (Anfangswert; wird fuer Komma und Ende gepatcht)
+0644: 00000020030 # dw 020030 ; Blatt Ziffer 2: 030 <Ziffer> (Sektor 4, Position 20)
+0645: 00000070030 # dw 070030 ; Blatt Ziffer 7: 030 <Ziffer> (Sektor 5, Position 25)
+0646: 00000503520 # b4: 520 a4 ; Stufe 4: AC := Rest - (d+2) * p, Blatt nach d+3 Zellen
+0647: 00000000000 # dw 0 ; wird uebersprungen (frei)
+0650: 00000501210 # 210 t4 ; Rest herstellen: AC := AC + 2p
+0651: 00000725000 # j4: 000 b5 ; J4: Sprung zur Stufe 5 (Anfangswert; wird fuer Komma und Ende gepatcht)
+0652: 00000200030 # dw 0200030 ; Blatt Ziffer 0: 030 <Ziffer> (Sektor 10, Position 18)
+0653: 00000250030 # dw 0250030 ; Blatt Ziffer 5: 030 <Ziffer> (Sektor 11, Position 23)
+0654: 00000403520 # b0: 520 a0 ; Stufe 0: AC := Rest - (d+2) * p, Blatt nach d+3 Zellen
+0655: 00000000000 # dw 0 ; wird uebersprungen (frei)
+0656: 00000401210 # 210 t0 ; Rest herstellen: AC := AC + 2p
+0657: 00000733000 # j0: 000 b1 ; J0: Sprung zur Stufe 1 (Anfangswert; wird fuer Komma und Ende gepatcht)
+0661: 00000230030 # dw 0230030 ; Blatt Ziffer 3: 030 <Ziffer> (Sektor 17, Position 21)
+0662: 00000100030 # dw 0100030 ; Blatt Ziffer 8: 030 <Ziffer> (Sektor 18, Position 26)
+0663: 00000543520 # b6: 520 a6 ; Stufe 6: AC := Rest - (d+2) * p, Blatt nach d+3 Zellen
+0664: 00000000000 # dw 0 ; wird uebersprungen (frei)
+0665: 00000541210 # 210 t6 ; Rest herstellen: AC := AC + 2p
+0666: 00000702000 # j6: 000 b7 ; J6: Sprung zur Stufe 7 (Anfangswert; wird fuer Komma und Ende gepatcht)
+0667: 00000010030 # dw 010030 ; Blatt Ziffer 1: 030 <Ziffer> (Sektor 23, Position 19)
+0670: 00000260030 # dw 0260030 ; Blatt Ziffer 6: 030 <Ziffer> (Sektor 24, Position 24)
+0671: 00000443520 # b2: 520 a2 ; Stufe 2: AC := Rest - (d+2) * p, Blatt nach d+3 Zellen
+0672: 00000000000 # dw 0 ; wird uebersprungen (frei)
+0673: 00000441210 # 210 t2 ; Rest herstellen: AC := AC + 2p
+0674: 00000710000 # j2: 000 b3 ; J2: Sprung zur Stufe 3 (Anfangswert; wird fuer Komma und Ende gepatcht)
+0676: 00000040030 # dw 040030 ; Blatt Ziffer 4: 030 <Ziffer> (Sektor 30, Position 22)
+0677: 00000310030 # dw 0310030 ; Blatt Ziffer 9: 030 <Ziffer> (Sektor 31, Position 27)
+0700: 00000230030 # dw 0230030 ; Blatt Ziffer 3: 030 <Ziffer> (Sektor 0, Position 0)
+0701: 00000100030 # dw 0100030 ; Blatt Ziffer 8: 030 <Ziffer> (Sektor 1, Position 5)
+0702: 00000562520 # b7: 520 a7 ; Stufe 7: AC := Rest - (d+2) * p, Blatt nach d+3 Zellen
+0703: 00000000000 # dw 0 ; wird uebersprungen (frei)
+0704: 00000556210 # 210 t7 ; Rest herstellen: AC := AC + 2p
+0705: 00000640000 # j7: 000 b8 ; J7: Sprung zur Stufe 8 (Anfangswert; wird fuer Komma und Ende gepatcht)
+0706: 00000010030 # dw 010030 ; Blatt Ziffer 1: 030 <Ziffer> (Sektor 6, Position 30)
+0707: 00000260030 # dw 0260030 ; Blatt Ziffer 6: 030 <Ziffer> (Sektor 7, Position 3)
+0710: 00000462520 # b3: 520 a3 ; Stufe 3: AC := Rest - (d+2) * p, Blatt nach d+3 Zellen
+0711: 00000000000 # dw 0 ; wird uebersprungen (frei)
+0712: 00000456210 # 210 t3 ; Rest herstellen: AC := AC + 2p
+0713: 00000646000 # j3: 000 b4 ; J3: Sprung zur Stufe 4 (Anfangswert; wird fuer Komma und Ende gepatcht)
+0715: 00000040030 # dw 040030 ; Blatt Ziffer 4: 030 <Ziffer> (Sektor 13, Position 1)
+0716: 00000310030 # dw 0310030 ; Blatt Ziffer 9: 030 <Ziffer> (Sektor 14, Position 6)
+0717: 00000622520 # b9: 520 a9 ; Stufe 9: AC := Rest - (d+2) * p, Blatt nach d+3 Zellen
+0720: 00000000000 # dw 0 ; wird uebersprungen (frei)
+0721: 00000616210 # 210 t9 ; Rest herstellen: AC := AC + 2p
+0722: 00000302000 # j9: 000 fin ; J9: Sprung zum Ende (Anfangswert)
+0723: 00000020030 # dw 020030 ; Blatt Ziffer 2: 030 <Ziffer> (Sektor 19, Position 31)
+0724: 00000070030 # dw 070030 ; Blatt Ziffer 7: 030 <Ziffer> (Sektor 20, Position 4)
+0725: 00000522520 # b5: 520 a5 ; Stufe 5: AC := Rest - (d+2) * p, Blatt nach d+3 Zellen
+0726: 00000000000 # dw 0 ; wird uebersprungen (frei)
+0727: 00000516210 # 210 t5 ; Rest herstellen: AC := AC + 2p
+0730: 00000663000 # j5: 000 b6 ; J5: Sprung zur Stufe 6 (Anfangswert; wird fuer Komma und Ende gepatcht)
+0731: 00000200030 # dw 0200030 ; Blatt Ziffer 0: 030 <Ziffer> (Sektor 25, Position 29)
+0732: 00000250030 # dw 0250030 ; Blatt Ziffer 5: 030 <Ziffer> (Sektor 26, Position 2)
+0733: 00000422520 # b1: 520 a1 ; Stufe 1: AC := Rest - (d+2) * p, Blatt nach d+3 Zellen
+0734: 00000000000 # dw 0 ; wird uebersprungen (frei)
+0735: 00000416210 # 210 t1 ; Rest herstellen: AC := AC + 2p
+0736: 00000671000 # j1: 000 b2 ; J1: Sprung zur Stufe 2 (Anfangswert; wird fuer Komma und Ende gepatcht)
+Tastenfolge:
+H G R
+Prüfungen:
+US=1
+--pruefe-sw-ausgabe Assembler/BIS-Bausteine/Bst4.4/kette520/kette520_sw_soll.txt

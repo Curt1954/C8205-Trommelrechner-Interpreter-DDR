@@ -14,10 +14,10 @@ erg2:          dw             0              ; Zelle 0014: Ergebnis SCHIEBE_RE
 eins:          dw             1              ; Zelle 0015: Konstante 1
 bit31:         dw             020000000000   ; Zelle 0016: 2 hoch 31
 haupt:         211            eins           ; AC := 1
-               644            07671          ; 3 mal Linksverschiebung (Operand nach Festlegung 026)
+               644            ML0001VCJ      ; 3 mal Linksverschiebung
                240            erg1           ; Ergebnis ablegen
                211            bit31          ; AC := 2 hoch 31
-               642            07670          ; 8 mal Rechtsverschiebung (Operand nach Festlegung 026)
+               642            ML0001YFM      ; 8 mal Rechtsverschiebung
                240            erg2           ; Ergebnis ablegen
                164            0001           ; Diagnoseausgabe (nur im Test)
                020            0              ; Halt

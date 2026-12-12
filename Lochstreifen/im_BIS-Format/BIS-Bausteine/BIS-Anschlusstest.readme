@@ -1,0 +1,32 @@
+BIS-Anschlusstest - Testprogramm für die Anschlusszellen des BIS-Minimalprogramms (Karte)
+Stand: 05.12.2026, Quelle BIS-Anschlusstest.asm, c82ass 1.04-025, Streifen BIS-Anschlusstest.obj (2315 Zeichen)
+Alle Adressen oktal; relativ = Abstand von der Leitadresse LA1.
+Art:          Baustein (Bausteinersatz und zugleich Test für Bausteine, Festlegung des Inhabers 09.12.2026); Initialisierungszweig fill_anschl
+
+Zweck:        Belegt alle zehn Anschlusszellen des Minimalprogramms; jede ruft einen Einsprung, der `K1 = <Zeichen>`
+              auf dem Schreibwerk druckt und zurückkehrt
+Aufruf:       Kennzeichen K1 = 3 bis 9, +, B, D in der Programmstückeingabe (Anschlusszellen 0203 bis 0211, 0220,
+              0222, 0224, je `000 <Einsprung>`; bis 04.12.2026 `025 <Einsprung>`)
+Leitadresse:  kein PRECOMMAND (Festlegung des Inhabers 05.12.2026: Bänder im Ordner Lochstreifen sind frei ladbar); der Bediener
+              tippt vor dem Streifen `212000.` (LA1 = 02000, jede durch 0100 teilbare Leitadresse geht); Hauptprogramm nach LA1
+POSTCOMMAND: Pflicht (Initialisierungszweig)
+              Ein Baustein braucht einen Initialisierungszweig, dessen Start immer ein POSTCOMMAND ist: das Band endet mit `110226025.`
+              (Start von fill_anschl, Befehl `025`) vor dem `/`; das Prüfskript lochstreifen_regeln_pruefen.py erlaubt es und verlangt es (R2, R2b)
+Übersetzung:  relativ ab Rel 0 (das .asm beginnt mit Befehlen; das Band beginnt ohne Adreßsetzwort)
+Einsprung:    keiner (Bausteinersatz, nur über Anschlusszellen; der vom POSTCOMMAND `110226025.` gestartete
+              Hilfscode fill_anschl zählt nicht)
+Lage:         relativ 0000 bis 0225 (Einsprünge einsprung3 bis einsprung_D, Rückkehrwort rs 0225), Hilfscode
+              fill_anschl 0226, Ablenkzelle muell 0334, Befehlswörter bef3 bis befd 0335 bis 0346
+Arbeitszellen:rs 0225 (Rückkehrwort)
+Braucht:      B 1.1 (Minimalprogramm) auf der Trommel, KEP geladen
+Laden:        `212000.` tippen, dann den Streifen lesen; POSTCOMMAND `11"fill_anschl"025.` (im Streifen `110226025.`) startet
+              am Ende fill_anschl: belegt die Anschlusszellen und schreibt `Kennzeichen 3 .. 9 oder + B D eintippen`;
+              der Streifen endet mit `/`
+Tasten:       Laden: H G K0 SW R, `212000.` tippen, K1 (Streifen in Leser 1); Eingabe: H G K0 SW R, Kennzeichen tippen (4 druckt `K1 = 4`), `/`
+              beendet; danach K1 drücken, sonst wirkt das `/` des Streifens nicht
+Benutzer-Script:anschlusszellentest-BIS.sh (Trommel leeren, KEP und B 1.1 laden, Anschlusstest frisch assemblieren,
+              GRAFIK mit Pult); anschlusszellentest-BIS_vom_LS.sh (Automatik ohne Pult: Lauf A Streifen in Leser 1 mit
+              H G K1 R, Lauf B Kennzeichenband kennzeichen_alle.ls in Leser 2 mit H G K2 R, Auswertung mit diff)
+Assemblieren: `--BAUSTEIN` (so im Script)
+Besonderheiten:Wegen der Kanalanwahl im Programm geht die Eingabe nur über K0; Streifen byte-gleich mit frischer
+              Assemblierung (05.12.2026)

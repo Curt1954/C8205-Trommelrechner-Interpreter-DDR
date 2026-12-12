@@ -1,0 +1,31 @@
+=== Stand 07.12.2026, Checkpoint 1 der PAUSE-Anweisung (Zip 0.98.5-033), ersetzt durch Checkpoint 1 des Befehlsprotokolls ===
+Arbeitsstand 07.12.2026 (Zip 0.98.5-033), Checkpoint 1 der PAUSE-Anweisung: Programmierung fertig (bedien_commander.py 0.97-004 -> 0.97-005), Rauchtest in Ordnung; Doku und Tests folgen erst nach dem Download dieses Checkpoints
+
+FORDERUNG des Inhabers (07.12.2026): Seine Anweisungen werden in Zukunft in der aufgabe_historie protokolliert (Abschnitt "Protokoll der Anweisungen" ganz oben).
+FORDERUNG des Inhabers (07.12.2026): Fuer JEDEN Mini-Test eigene .sh- und .bat-Startscripte, die bei -h den ZWECK nennen.
+
+AUFTRAG des Inhabers (07.12.2026): "der bediencommander soll in seinem script eine pause-anweisung haben die auf Tastendruck den script weiter bearbeitet. geht das ?" und danach "die eingabe kann ueber terminal kommen".
+ANTWORT: ja, geht. Umgesetzt als Anweisung PAUSE (eine Zeile im .commander-Script).
+
+ERLEDIGT (dieser Checkpoint, nur Programmierung)
+1. Bedien-Commander/bedien_commander.py 0.97-004 -> 0.97-005: neue Anweisung PAUSE und PAUSE:<text>.
+   - Ablauf: der optionale Text steht vorher hell im Fenster (wie PRINT, <n> wird ersetzt); dann die Zeile 'PAUSE: weiter mit einer Taste im Terminal'; nach dem Tastendruck wird sie durch 'PAUSE -> Taste nach <ms> ms' ersetzt, das Script arbeitet weiter. Auch hinter IF erlaubt (IF:$X=EIN PAUSE:...).
+   - Taste kommt aus dem TERMINAL (Konsole, aus der der Commander gestartet wurde), nicht aus dem Anzeigefenster. Linux: Standardeingabe im Zeichenmodus (ohne Echo, Strg+C wirkt weiter und bricht ab), Windows: msvcrt. Vorher getippte Tasten zaehlen nicht (werden verworfen); der Rest einer Sondertaste (Pfeil, F-Taste) wird verworfen. Schliessen des Fensters oder Strg+C bricht die Pause ab (rc 16).
+   - Ist die Standardeingabe kein Terminal (Pipe, Datei), zaehlt das naechste gelesene Zeichen; ist sie zu Ende, endet das Script mit Fehlermeldung und rc 16.
+   - Vorabpruefung: PAUSE ohne Parameter und mit Text gueltig; 'PAUSE text' (ohne Doppelpunkt) meldet 'unbekanntes Kommando'.
+2. RAUCHTEST (Programmierstand, kein Prueflauf der Tests): --nur-pruefen ok; Lauf mit --ohne-fenster: Pipe mit 2 Zeichen (beide Pausen laufen durch), Pipe leer (rc 16 mit Meldung), Pseudo-Terminal (vorher getippte Tasten verworfen, Taste nach 963 ms, Pfeiltaste nach 500 ms zaehlt einmal, Rest verworfen), rc 0.
+
+OFFEN (neu, PAUSE)
+ A. Doku nach dem Download dieses Checkpoints: Commander-Beschreibung (Anweisungstabelle Abschnitt 3, Annahmen Abschnitt 8, Pruefstand Abschnitt 9, Version 0.97-018 -> 0.97-019), Anforderungen_Pult_Signalschnittstelle.md 9.11 (Wunsch des Inhabers mit Wortlaut), Mini-Tests_README falls dort Anweisungen aufgelistet sind.
+ B. Tests nach dem Download: Tabelle in der Doku-Beschreibung 'kein Pruefprogramm fuer den Commander', also gezielte Laeufe (--nur-pruefen linux und windows der vorhandenen Ablaeufe, PAUSE-Laeufe wie im Rauchtest, Pseudo-Terminal).
+ C. Nicht in der Cloud messbar: Windows (msvcrt) und das Anzeigefenster (tkinter) mit PAUSE; beides beim Inhaber zu pruefen.
+ D. Annahme: Die Taste wird nur im Terminal gelesen; reagiert das Anzeigefenster nicht auf Tasten. Wenn der Inhaber auch eine Taste im Fenster will, ist das eine Erweiterung (nicht gebaut, nicht geraten).
+
+WEITER UNVERAENDERT OFFEN aus mt-0001 (Einzelheiten: aufgabe_historie, 'Stand 07.12.2026, Checkpoint 5 von mt-0001 (Zip 0.98.5-032)'; hier die Liste dieses Stands)
+OFFEN
+ 1. Inhaber: run_all.sh und run_all.bat nennen bei -h noch keinen Zweck (sie starten alle Tests, es gibt keinen einzelnen Zweck). Soll -h dort die Zweckzeilen aller Mini-Tests auflisten? Bisher nicht umgesetzt (nicht verlangt, nicht geraten).
+ 2. Inhaber: ablauf.commander von mt-0001 ansehen, OK oder Korrekturen. Nach dem OK: mt-0001_leitadressen_1_2_Aufgabenstellung.md (Testzweck-Satz unter Zweck), danach start.sh --nur-pruefen --system windows.
+ 3. Inhaber: Lauf mit dem neuen ablauf.commander (ohne KLICK:SW) wiederholen (ablauf.log bitte mitschicken). Meldet er einen ABBRUCH, bitte die letzte Zeile aus dem Commander-Fenster und den Inhalt von Bedien-Commander/grafik_ausgabe.txt schicken (sagt, an welchem Schritt es steht).
+ 4. Inhaber: Soll der Ablauf SW vor dem Start von PRG0001b (Schritt 7) setzen, damit die Ausgabe im SW-Fenster erscheint? Das geht nur mit H, dann SW, dann R (Muster bis-laden_namen_raten Schritt 5) und tippen kann der Commander dann nicht mehr; Sofortbefehl 11. waere vorher zu tippen. Nicht geraten, nicht eingebaut.
+ 5. Offen aus Checkpoint 4: Doku (Commander-Beschreibung Abschnitt 7, Mini-Tests_README) auf den Hinweis 'SW nicht vor dem Tippen am Pult' pruefen; erst nach deinem Download dieses Checkpoints. Lauf mit echtem GRAFIK-Fenster nur beim Inhaber moeglich; die Punkte unter Annahme d) sind dort zu messen.
+

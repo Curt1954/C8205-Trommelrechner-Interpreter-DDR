@@ -1,0 +1,25 @@
+Trommeldatei:
+#TROMMEL=LEER
+#BZ=0002
+0000: 00000001000 # 000 haupt ; Zelle 0000: Sprung zum Halt
+0001: 00000000020 # haupt: 020 0 ; Zelle 0001: Halt, BZ danach 0002
+0503: 00000000503 # dw 0503 ; 0503
+0544: 00000000544 # dw 0544 ; 0544
+0601: 00000000601 # dw 0601 ; 0601
+0745: 00000000745 # dw 0745 ; 0745
+1145: 00000001145 # dw 01145 ; 01145
+1203: 00000001203 # dw 01203 ; 01203
+1343: 00000001343 # dw 01343 ; 01343
+1402: 00000001402 # dw 01402 ; 01402
+Tastenfolge:
+H M+ E M- R
+Prüfungen:
+BZ=0002 US=1
+0503: 00000000503   # A: equ100 *, spa 003
+0544: 00000000544   # A: obere Spur desselben Blocks
+0601: 00000000601   # A: naechster Block
+0745: 00000000745   # B: spa 045 ohne equ davor
+1145: 00000001145   # B: equ100 * davor, landet im naechsten Block
+1203: 00000001203   # C: spa zurueck
+1343: 00000001343   # D: equ40 *, spa mit adr
+1402: 00000001402   # D: neue Spur mit equ40 *

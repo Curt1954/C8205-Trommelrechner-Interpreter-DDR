@@ -1,0 +1,495 @@
+=== VORHERIGER AUFTRAG (unveraendert offen, Wortlaut des Standes vom 07.12.2026) ===
+Arbeitsstand 07.12.2026 (Zip 0.98.5-040), Checkpoint 1 (nur Programmierung, Lieferung 001 zu 0.98.5-040): die Verweise auf die aufgeloeste Anforderungsdatei in den Quelltexten sind berichtigt (5 Dateien, Syntax geprueft). Doku (Erhaltenswertes ins Commander-Handbuch, Verweise in den .md, PDF) und Tests folgen nach dem Download.
+
+AUFGABE (Inhaber, 07.12.2026, auf Zip 0.98.5-040 wiederholt):
+ "die anforderungen_an_die_signalschnittstelle sollen gelöscht werden. übernimm erhaltenswertes mit ins commander handbuch" (Bedien-Commander/Dokumentation/Anforderungen_Pult_Signalschnittstelle.md samt PDF C8205-Pult_Signalschnittstelle_Anforderungen_A4.pdf und PDF-Skript erzeuge_pult_signalschnittstelle_anforderungen_pdf.py; Commander-Handbuch = Bedien-Commander/Dokumentation/C8205_Bedien-Commander_Beschreibung.md, seit 040 mit eigenem PDF-Skript und Eintrag in make_all_pdf.sh).
+
+STAND IN 040 (gelesen, nicht vermutet)
+ - Die Programmierung der PDF-Aufgabe (Lieferung 001 zu 039) ist in Teil 1 von 040 enthalten: erzeuge_bedien_commander_beschreibung_pdf.py, make_all_pdf.sh ohne den Pult-Eintrag, PDF der Beschreibung (Stand 0.97-022).
+ - Teil 1 enthaelt noch das PDF-Skript und das PDF der Anforderungsdatei: der Inhaber loescht sie (im Zip nicht ausdrueckbar).
+ - Die Anforderungsdatei (Version 0.97-005, Status umgesetzt, 8.805 Woerter) ist vollstaendig gelesen: Abschnitte 1 bis 8 (Ziel, Abgrenzung, Bedienelemente, Signale, Abfragen, Eingang, AL-01 bis AL-08), 9.1 (Protokolltabelle), 9.2 bis 9.8 (Startoption, Bedienarten, Echtzeit, SW-Zeichen, Flag-Lampen, Klick-Tasten, --ohne-fenster), 9.9 bis 9.11 (Shellbefehle, Pfad, Anweisungen 1 bis 8, PRINT, LOG, NOLOG, MKLICK, Beispielablauf), 10 und 11 (erledigt beziehungsweise unverbindliche Hinweise).
+
+ERLEDIGT (Programmierung, Lieferung 001 zu 040)
+ 1. grafik-interpreter-module/grafik_pultport.py PP-002 -> PP-003: Quellenverweis im Kopf auf Beschreibung Abschnitt 11.5 (Protokolltabelle).
+ 2. Bedien-Commander/bedien_commander.py 0.97-005 -> 0.97-006 (Zeile Version, Konstante VERSION_COMMANDER, Aenderungsvermerk): Quellenverweis auf 11.5 und 11.7. Verhalten unveraendert.
+ 3. c8205_grafik.py G4-035 -> G4-036: Kommentar bei --PULTPORT (11.6, alt 9.2 und 9.8) und Versionskennung. Verhalten und Knotenablauf unveraendert.
+ 4. testscripte/grafik_pultport_tests.py (11.5 und 11.6) und testscripte/grafik_al02_messung.py (AL-02, 11.4): nur Quellenverweise im Kopf (keine Versionsnummer).
+ 5. NICHT angefasst: testscripte/bedien_commander_tests.py (Verweis auf 9.1 und 9.11 steht noch drin). Die Beschreibung 0.97-022 (Abschnitt 9) und CLAUDE.md sagen, dass dieses Pruefprogramm entfaellt; es liegt aber noch im Zip 040. Entscheidung nach dem Lesen von Beschreibung Abschnitt 9 (Doku-Schritt); dem Inhaber in einer Zeile nennen.
+
+ZIELABSCHNITTE (so in den Quelltexten schon verwiesen; ab hier bindend)
+ Neuer Abschnitt 11 der Commander-Beschreibung "Signalschnittstelle des Pults (Port): Anforderungen und Festlegungen des Inhabers" mit einer Umrechnungstabelle "alte Nummer der Anforderungsdatei -> hier" am Anfang (Kommentare im Code und in aufgabe_historie behalten ihre alten Nummern 9.x, AL-, AS-, ZS-, AF-, EI-; die Kennungen AL-01 bis AL-08, AS-01 bis AS-03, ZS-01 bis ZS-06, AF-01 bis AF-03, EI-01 bis EI-06 bleiben unveraendert erhalten):
+  11.1 Grundsatz und Abgrenzung (alt 1, 2, Grundsatz "VOELLIG UNABHAENGIG")
+  11.2 Bedienelemente und Bedienarten, Klick-Tasten (alt 3, 9.3, 9.7)
+  11.3 Signale vom Pult, Abfragen, Eingang (alt 4, 5, 6)
+  11.4 Allgemeine Anforderungen AL-01 bis AL-08 (alt 7, 8, 9.4, 9.5, 9.6)
+  11.5 Protokoll: Transport, Zeilenformat, Namen, Protokolltabelle (alt 9.1)
+  11.6 Startoption --PULTPORT, Fehlerfaelle, Ausschluesse (alt 9.2, 9.8)
+  11.7 Anweisungen des Scripts, Shellbefehle, Ablage: nur was in Abschnitt 3 und 8 noch fehlt (alt 9.9 bis 9.11)
+ Nicht uebernommen: Aenderungsprotokoll im Kopf der Anforderungsdatei (Zeile "Stand"), Abschnitt 10 (nichts offen), Abschnitt 11 (Umsetzungshinweise, umgesetzt), Mehrfachwiederholungen. Bestehende Abschnitte 1 bis 10 der Beschreibung behalten ihre Nummern (CLAUDE.md verweist auf 2, 7 und 10).
+
+NAECHSTER SCHRITT (nach dem Download, Doku und Tests)
+ a) Beschreibung lesen (176 Zeilen), Abschnitt 11 schreiben, Kopf (Version, Stand, Gegenstand, Verweise auf die Anforderungsdatei) bereinigen; Version 0.97-022 -> 0.97-023.
+ b) Verweise in markdown-dateien/C8205-Interpreter-PDF.md (4.6 und 6a), C8205-Projektstruktur.md, C8205-Interpreter-Projektueberblick.md, C8205-Interpreter-GRAFIK_Beschreibung.md (3.10), C8205-Versionierung.md (Satz zu den beiden .md unter Bedien-Commander/Dokumentation) berichtigen; Teil-1-Fassungen dieser .md mit der Claude-Fassung vergleichen (Trefferzahlen weichen ab).
+ c) PDF der Beschreibung neu erzeugen (reportlab ist da) und pruefen; Tests: grafik_pultport_tests.py, grafik_al02_messung.py nur Syntax/Aufruf, GRAFIK-Module nach Tabelle (--schnell), md_namen_pruefen.py.
+ d) Lieferung: gelöscht beim Inhaber: Anforderungen_Pult_Signalschnittstelle.md, C8205-Pult_Signalschnittstelle_Anforderungen_A4.pdf, erzeuge_pult_signalschnittstelle_anforderungen_pdf.py (alle drei in Teil 1 beziehungsweise Claude-Zip).
+
+ANNAHMEN
+ a) Basis ist Zip 0.98.5-040 (Claude und Teil 1); die Lieferungsnummer zaehlt ab diesem Zip neu (001).
+ b) Abschnitt 11 wird an die Beschreibung angehaengt (keine Umnummerierung 1 bis 10), damit CLAUDE.md und die Mini-Tests ihre Verweise behalten.
+ c) Die Anforderungsdatei traegt selbst die Festlegungen des Inhabers (Wortlaut): sie bleiben im Wortlaut erhalten; Vorschlaege des Assistenten sind als solche gekennzeichnet.
+
+OFFEN (unveraendert aus dem Stand davor)
+ C. Andere Programme und Ablaeufe mit Ausgabe auf K2 ohne dz $inkb (grep: 030 04500 / ANWAHL SW1O ohne $inkb in Assembler/Claude und Commanderablaeufe) durchsehen - nur auf Anweisung des Inhabers aendern.
+ E. Die 12 Fehlschlaege von bedien_commander_tests.py in der schlanken Claude-Fassung (nicht von diesen Aenderungen) auf Wunsch des Inhabers untersuchen (siehe aber Punkt 5: das Pruefprogramm soll laut Beschreibung 9 entfallen).
+ B. Aus Checkpoint I weiter offen: SW-Ausgabe im Commander-Ablauf pruefbar machen, Schutz im Commander (ablauf.log bei ABWEICHUNG), Commander vor dem Schliessen auf eine Antwort warten lassen, Punkte F bis G aus Checkpoint G (aufgabe_historie).
+ D. INHABER: andere Ablaeufe mit rm und cp in den Leserordner (Punkt A aus Checkpoint N) unveraendert offen.
+WEITER UNVERAENDERT OFFEN: O2/O3 aus Checkpoint C, PAUSE-Punkte P1 bis P4 und mt-0001 Punkte 1 bis 5 (aufgabe_historie). Frueherer Stand (Checkpoint 1 der PDF-Aufgabe und davor) steht in aufgabe_historie.
+BASIS: Zip 0.98.5-040 plus Lieferung 001.
+
+===== aufgabe vom Stand Checkpoint 1 der PDF-Aufgabe (07.12.2026, Zip 0.98.5-039 plus Lieferung 001, Stand im Zip 0.98.5-040), abgeloest durch Checkpoint 1 der Aufgabe "Anforderungsdatei Pult-Signalschnittstelle aufloesen" (Zip 0.98.5-040) =====
+Arbeitsstand 07.12.2026 (Zip 0.98.5-039), Checkpoint 1 (nur Programmierung): Commander-Handbuch als PDF in make_all_pdf eingebunden; die Anforderungsdatei zur Pult-Signalschnittstelle wird aufgeloest. Doku (Erhaltenswertes ins Commander-Handbuch uebernehmen, Verweise berichtigen) und Tests folgen im naechsten Schritt.
+
+AUFGABE (Inhaber, 07.12.2026):
+ 1. "das commanderhandbuch braucht ein pdf in make_all_pdf" (Commander-Handbuch = Bedien-Commander/Dokumentation/C8205_Bedien-Commander_Beschreibung.md).
+ 2. "die anforderungen_an_die_signalschnittstelle sollen gelöscht werden. nimm erhaltenswertes mit ins commander handbuch" (Anforderungen_Pult_Signalschnittstelle.md samt PDF und PDF-Skript).
+
+ERLEDIGT (Programmierung, Lieferung 001)
+ 1. NEU Bedien-Commander/Dokumentation/pdf-layout-scripte/erzeuge_bedien_commander_beschreibung_pdf.py: Muster des bisherigen Pult-Skripts; Quelle die Commander-Beschreibung, Ausgabe C8205-Bedien-Commander_Beschreibung_A4.pdf neben der .md (Art HANDBUCH, Bereich INTERPRETER); der Absatz "Stand ..." wird in einer temporaeren Kopie in Listenpunkte je Version geteilt, "Gegenstand: ..." wieder eigener Absatz, Wortlautpruefung (ohne Listenzeichen, Klammern, Strichpunkte). NOCH NICHT AUSGEFUEHRT (Reihenfolge: Programmierung, Checkpoint, dann Doku und Tests).
+ 2. make_all_pdf.sh: Eintrag erzeuge_bedien_commander_beschreibung_pdf.py (vor erzeuge_bedienpult_peripherie_pdf.py), Eintrag erzeuge_pult_signalschnittstelle_anforderungen_pdf.py entfernt.
+ 3. Bedien-Commander/Dokumentation/pdf-layout-scripte/erzeuge_pult_signalschnittstelle_anforderungen_pdf.py im Arbeitsbereich geloescht.
+
+LOESCHUNGEN BEIM INHABER (im Zip nicht ausdrueckbar)
+ - sofort: Bedien-Commander/Dokumentation/pdf-layout-scripte/erzeuge_pult_signalschnittstelle_anforderungen_pdf.py
+ - erst nach Uebernahme des Erhaltenswerten (naechster Schritt): Bedien-Commander/Dokumentation/Anforderungen_Pult_Signalschnittstelle.md und Bedien-Commander/Dokumentation/C8205-Pult_Signalschnittstelle_Anforderungen_A4.pdf
+
+NAECHSTER SCHRITT (Doku und Tests)
+ a) Anforderungsdatei lesen (rund 64 KB), Erhaltenswertes in die Commander-Beschreibung uebernehmen (dort bisher nur Verweise: Protokolltabelle 9.1, Ablage 9.10, Anweisungen 9.11, Wortlaut des Inhabers).
+ b) Verweise auf die Anforderungsdatei berichtigen (Fundstellen: C8205-Interpreter-PDF.md 4.6 und 6a, C8205-Projektstruktur.md, C8205-Interpreter-Projektueberblick.md, C8205-Interpreter-GRAFIK_Beschreibung.md, Bedien-Commander/bedien_commander.py, grafik-interpreter-module/grafik_pultport.py, c8205_grafik.py, testscripte/grafik_pultport_tests.py, testscripte/grafik_al02_messung.py, die Beschreibung selbst); PDF.md 4.6: Zeile fuer das neue PDF statt der Pult-Zeile.
+ c) PDF erzeugen (./make_pdf.sh erzeuge_bedien_commander_beschreibung_pdf.py) und pruefen.
+
+ANNAHMEN
+ a) Basis ist Zip 0.98.5-039 (neuester Bau) mit Teil 1 (liefert make_all_pdf.sh, make_pdf.sh, md2pdf.py); Lieferungsnummer zaehlt ab diesem Zip neu (001).
+ b) Die hochgeladenen Lieferungen 019 bis 021 (Linie Zip 038 plus 001 bis 016, mit Abschnitt 10 der Commander-Beschreibung, k2_zeichenlage_pruefen.py, md_namen_pruefen.py) sind in 039 NICHT enthalten; die Beschreibung in 039 (0.97-022) hat keinen Abschnitt 10. Hier nicht vermischt; wer beide Linien zusammenfuehrt, vergleicht die Beschreibung, CLAUDE.md, aufgabe und aufgabe_historie vorher.
+ c) Art HANDBUCH und Bereich INTERPRETER fuer das neue PDF (wie die Bedienungsanleitung des Interpreters); Aenderung auf Wunsch.
+
+OFFEN (unveraendert aus Stand Checkpoint P von mt-0001)
+ C. Andere Programme und Ablaeufe mit Ausgabe auf K2 ohne dz $inkb (grep: 030 04500 / ANWAHL SW1O ohne $inkb in Assembler/Claude und Commanderablaeufe) durchsehen - nur auf Anweisung des Inhabers aendern.
+ E. Die 12 Fehlschlaege von bedien_commander_tests.py in der schlanken Claude-Fassung (nicht von diesen Aenderungen) auf Wunsch des Inhabers untersuchen.
+ B. Aus Checkpoint I weiter offen: SW-Ausgabe im Commander-Ablauf pruefbar machen, Schutz im Commander (ablauf.log bei ABWEICHUNG), Commander vor dem Schliessen auf eine Antwort warten lassen, Punkte F bis G aus Checkpoint G (aufgabe_historie).
+ D. INHABER: andere Ablaeufe mit rm und cp in den Leserordner (Punkt A aus Checkpoint N) unveraendert offen.
+WEITER UNVERAENDERT OFFEN: O2/O3 aus Checkpoint C, PAUSE-Punkte P1 bis P4 und mt-0001 Punkte 1 bis 5 (aufgabe_historie). Frueherer Stand (Checkpoint P und davor) steht in aufgabe_historie.
+BASIS: Zip 0.98.5-039 plus Lieferung 001.
+
+===== aufgabe vom Stand Checkpoint P von mt-0001 (07.12.2026, Zip 0.98.5-038 plus Lieferungen 001 bis 017, Stand im Zip 0.98.5-039), abgeloest durch Checkpoint 1 der PDF-Aufgabe (Commander-Handbuch) =====
+Arbeitsstand 07.12.2026 (Zip 0.98.5-038), Checkpoint P von mt-0001: Programmierung (Lieferung 017), Doku und Tests fertig; das Schreibwerk zeigt wieder Ziffern (PRG0001b schaltet mit dz $inkb auf KB); offen nur Durchsicht anderer Programme mit K2-Ausgabe (Punkt C)
+
+MELDUNG (Inhaber, 07.12.2026): "laeuft durch, aber jetzt kommen im SW statt ziffern ploetzlich wieder sonderzeichen. das hattest du doch schon mal durch eine KB umschaltung geloest ???"
+URSACHE: Zeichenlage des Schreibwerks (Machine.sw_lage, KB/GB) ist im GRAFIK-Lauf beim Start zufaellig (der Testinterpreter setzt fest KB, daher zeigte kein Test ohne GRAFIK den Fehler); PRG0001b setzte sie nicht, B 4.4 auch nicht. Loesung wie in Assembler/Projekt_2/pj2-bis-minimalprogramm-alle-druck-up.asm: nach 030 04500 ein dz $inkb.
+ANNAHMEN: a) $inkb einmal am Programmanfang (die Lage bleibt am SW stehen). b) Dafuer K2 am Start einmal angewaehlt (2 Zellen mehr; die Schleife waehlt K2 je Element weiter neu an, K1 zuletzt: Falle 5 unveraendert). c) Falle 6 in CLAUDE.md, Absatz in Commander-Beschreibung Abschnitt 7 und Punkt in Mini-Tests_README ergaenzt (Wortlaut in der Lieferung, kein Wunsch des Inhabers: bei Nichtgefallen streichen).
+
+ERLEDIGT
+1. Programmierung (Lieferung 017): asm/PRG0001b.asm (nach 241 i: 030 a_k2 und dz $inkb; Stopp BZ 2022 -> 2024, Band 2079 -> 2259 Byte); testscripte/mt0001_nachstellung_ohne_fenster.py (Option --sw-lage=KB|GB).
+2. Doku (Lieferung 018): Bedien-Commander/Dokumentation/C8205_Bedien-Commander_Beschreibung.md 0.97-021 -> 0.97-022 (Abschnitt 7 "Zeichenlage des Schreibwerks", Stand-Zeile); Bedien-Commander/Mini-Tests/Mini-Tests_README.md (Punkt "Zeichenlage des Schreibwerks", ohne Versionszeile); CLAUDE.md 0.90-029 -> 0.90-030 (Falle 6, Ueberschrift "Sechs Fallen"); ablauf.commander Zeile 108 (Kommentar Bandlaenge 2259 Byte, rund 2,3 s; keine Anweisung geaendert, 92 Anweisungen).
+
+PRUEFUNG (Cloud)
+ - Nachstellung --band-spaet (je 26 s): alter Stand mit --sw-lage=GB zeigt den Fehler (116 Zeichen "<<# $" statt Ziffern); neuer Stand mit GB und mit KB: Schreibwerk 108 Zeichen in 9 Zeilen mit Ziffern, SW-Ausgabe beider Laeufe byteweise gleich, stanzer.ls gleich soll/PRG0001b_stanzer_soll.txt (cmp rc 0), Stopp BZ 2024.
+ - Mini-Tests/run_all.sh --nur-pruefen (linux und --system windows): 92 Anweisungen, 0 Fehler, 1 von 1 bestanden.
+ - testscripte/bedien_commander_tests.py: 78 Tests, 5 Fehler und 7 Fehlerlaeufe, mit dem alten Doku-Stand (Gegenprobe) identisch: nicht von dieser Aenderung (fehlende Dateien der schlanken Claude-Fassung, nicht untersucht).
+ - NICHT gemessen: Lauf des Commanders mit echtem Pult-Fenster (dort ist die Lage zufaellig: bitte mehrere Laeufe), Windows, Leser-Typ FS751. Kein Gesamtlauf (weder Interpreter noch Assembler geaendert).
+
+OFFEN
+ C. Andere Programme und Ablaeufe mit Ausgabe auf K2 ohne dz $inkb (grep: 030 04500 / ANWAHL SW1O ohne $inkb in Assembler/Claude und Commanderablaeufe) durchsehen - nur auf Anweisung des Inhabers aendern.
+ E. Die 12 Fehlschlaege von bedien_commander_tests.py in der schlanken Claude-Fassung (vorhanden, nicht von dieser Aenderung) auf Wunsch des Inhabers untersuchen.
+ B. Aus Checkpoint I weiter offen: SW-Ausgabe im Commander-Ablauf pruefbar machen, Schutz im Commander (ablauf.log bei ABWEICHUNG), Commander vor dem Schliessen auf eine Antwort warten lassen, Punkte F bis G aus Checkpoint G (aufgabe_historie).
+ D. INHABER: andere Ablaeufe mit rm und cp in den Leserordner (Punkt A aus Checkpoint N) unveraendert offen.
+WEITER UNVERAENDERT OFFEN: O2/O3 aus Checkpoint C, PAUSE-Punkte P1 bis P4 und mt-0001 Punkte 1 bis 5 (aufgabe_historie). Frueherer Stand (Checkpoint O und davor) steht in aufgabe_historie.
+BASIS: Zip 0.98.5-038 plus Lieferungen 001 bis 017 (der Reihe nach angewendet; 004 liegt als C8205_Lieferung_004__1_.zip vor).
+
+===== aufgabe vom Stand Checkpoint O von mt-0001 (07.12.2026, Lieferung 017, nur Programmierung), abgeloest durch Checkpoint P =====
+Arbeitsstand 07.12.2026 (Zip 0.98.5-038), Checkpoint O von mt-0001: Programmierung fertig (PRG0001b schaltet das Schreibwerk auf KB, die SW-Ausgabe zeigt wieder Ziffern); Doku und Tests folgen erst nach dem Download
+
+MELDUNG (Inhaber, 07.12.2026): "laeuft durch, aber jetzt kommen im SW statt ziffern ploetzlich wieder sonderzeichen. das hattest du doch schon mal durch eine KB umschaltung geloest ???"
+URSACHE: Die Zeichenlage des Schreibwerks (Machine.sw_lage, KB/GB) ist im GRAFIK-Lauf beim Start zufaellig (random.choice in c8205_interp.py; der Testinterpreter setzt sie fest auf KB, deshalb zeigte dort nie ein Test den Fehler). PRG0001b gibt auf K2 aus, ohne die Lage zu setzen, und B 4.4 setzt sie auch nicht. Bei GB druckt das Schreibwerk fuer die Ziffern Sonderzeichen. Die frueher gefundene Loesung steht in Assembler/Projekt_2/pj2-bis-minimalprogramm-alle-druck-up.asm: nach 030 04500 ein dz $inkb (Assemblerdokumentation 3.3.22/3.3.23: $inkb = Umschalten auf Kleinbuchstaben).
+NACHSTELLUNG des Fehlers (Cloud, alter Stand, --sw-lage=GB): Schreibwerk-Ausgabe 116 Zeichen "<<# $" usw. statt Ziffern; Stanzer unberuehrt (die Lage betrifft nur K2).
+ANNAHMEN: a) $inkb einmal am Programmanfang (nicht je Element in der Schleife): die Lage bleibt am SW stehen, B 4.4 schaltet sie nicht um. b) Dafuer wird K2 am Start einmal angewaehlt (030 a_k2, 2 Zellen mehr; die Schleife waehlt K2 weiter je Element neu an, K1 zuletzt wie bisher: Falle 5 unveraendert). c) Aenderung nur in PRG0001b; andere Programme mit Ausgabe auf K2 nicht durchgesehen (siehe OFFEN C).
+
+ERLEDIGT
+1. Programmierung (Lieferung 017): Bedien-Commander/Mini-Tests/mt-0001_leitadressen_1_2/asm/PRG0001b.asm: nach "241 i" die Zeilen "030 a_k2" und "dz $inkb" eingefuegt (Stopp BZ 2022 -> 2024, Band 2079 -> 2259 Byte).
+2. Testskript: testscripte/mt0001_nachstellung_ohne_fenster.py: neue Option --sw-lage=KB|GB (erzwingt die Zeichenlage des Schreibwerks beim Start; ohne Option zufaellig wie am Geraet).
+
+PRUEFUNG (Cloud, Nachstellung --band-spaet, je 26 s)
+ - --sw-lage=GB: beide Baender geladen, 11. angenommen, Stopp BZ 2024, Schreibwerk 108 Zeichen in 9 Zeilen mit Ziffern (z. B. " 110 $"), stanzer.ls gleich soll/PRG0001b_stanzer_soll.txt (cmp rc 0).
+ - --sw-lage=KB: gleiches Ergebnis, SW-Ausgabe von GB- und KB-Lauf byteweise gleich.
+ - NICHT gemessen: Lauf des Commanders mit echtem Pult-Fenster, Windows, Leser-Typ FS751. Kein Gesamtlauf (weder Interpreter noch Assembler geaendert).
+
+OFFEN
+ A. (naechster Schritt, nach dem Download) Doku: ablauf.commander Zeile 108 (Kommentar "rund 2,0 s lang (2079 Byte)" -> 2259 Byte, rund 2,2 s); Mini-Tests_README.md und Commander-Beschreibung (Hinweis: Programme mit Ausgabe auf dem Schreibwerk setzen die Zeichenlage selbst, am Geraet ist sie beim Start zufaellig; Option --sw-lage); CLAUDE.md (Falle oder Zeile: Zeichenlage SW beim Start zufaellig, dz $inkb); Versionsbuild der geaenderten .md um 1.
+ B. (Test, nach der Doku) Nachstellung bleibt der Nachweis; Pruefung, ob die SW-Ausgabe im Commander-Ablauf selbst pruefbar gemacht werden soll (alter Punkt B aus Checkpoint I) - Entscheidung des Inhabers.
+ C. Andere Programme und Ablaeufe mit Ausgabe auf K2 ohne dz $inkb (grep: 030 04500 ohne $inkb in Assembler/Claude und Commanderablaeufe) durchsehen - nur auf Anweisung des Inhabers aendern.
+ D. INHABER: andere Ablaeufe mit rm und cp in den Leserordner (Punkt A aus Checkpoint N) unveraendert offen.
+WEITER UNVERAENDERT OFFEN: Punkt B aus Checkpoint I (Schutz im Commander, ablauf.log bei ABWEICHUNG, Antwort vor dem Schliessen, Punkte F bis G aus Checkpoint G), O2/O3 aus Checkpoint C, PAUSE-Punkte P1 bis P4 und mt-0001 Punkte 1 bis 5 (aufgabe_historie). Frueherer Stand (Checkpoint N und davor) steht in aufgabe_historie.
+BASIS: Zip 0.98.5-038 plus Lieferungen 001 bis 016 (der Reihe nach angewendet; 004 liegt als C8205_Lieferung_004__1_.zip vor).
+
+===== aufgabe vom Stand Checkpoint N von mt-0001 (07.12.2026, Lieferung 016, Doku und Tests), abgeloest durch Checkpoint O =====
+Arbeitsstand 07.12.2026 (Zip 0.98.5-038), Checkpoint N von mt-0001: Doku und Tests zum Checkpoint M fertig; mt-0001 legt zwischen den Baendern kein rm mehr; offen nur die Entscheidung des Inhabers zu den anderen Ablaeufen (Punkt A)
+
+KLAERUNG (Inhaber, 07.12.2026, Antwort auf die Rueckfrage aus Checkpoint L): "das macht doch der leser allein, wenn das band am ende ist, rollt es raus und faellt in den korb. praktisch nach dem letzten gelesenen zeichen, parallel dazu kommt das naechste kommando. wenn es nuetzt mache WARTEN:5". Der Leser verschiebt eine Datei in den LOCHSTREIFENKORB, sobald ihr letztes Lochbild geliefert ist (grafik_geraete.py, Standardannahme a); ein rm des alten Bandes im Ablauf ist ueberfluessig.
+ANNAHMEN: a) "das" = das rm des alten Bandes; Reihenfolge Neustart, Leitadressen, BANDPAUSE, Band ablegen, K1 zuletzt unveraendert (Rueckfrage "Band schon nach H G K0 R ablegen?" erledigt). b) Das rm am Anfang des Ablaufs (vor B 4.4) bleibt, gegen Reste eines frueher abgebrochenen Laufs. c) WARTEN:5 in mt-0001 nicht eingefuegt (nuetzt dort nicht: E EIN 5 s, Neustart, Tippen und BANDPAUSE 3000 ms liegen davor; WARTEN:<ms> waeren 5 ms); die Doku nennt es als Option fuer Ablaeufe ohne Bandende-Erkennung.
+
+ERLEDIGT
+1. Programmierung (Lieferung 015): ablauf.commander ohne die beiden rm zwischen den Baendern (92 Anweisungen).
+2. Doku (diese Lieferung): Bedien-Commander/Dokumentation/C8205_Bedien-Commander_Beschreibung.md 0.97-020 -> 0.97-021 (Abschnitt 7 "Band erst vor K1 einlegen": kein rm des alten Bandes, Leser raeumt selbst, rm nur am Anfang, WARTEN:5 als Option; Stand-Zeile); Bedien-Commander/Mini-Tests/Mini-Tests_README.md (Punkt "Band erst vor K1", ohne Versionszeile); CLAUDE.md 0.90-028 -> 0.90-029 (Falle 5).
+3. Test-Skript: testscripte/mt0001_nachstellung_ohne_fenster.py: leser_neu(..., raeumen=False) fuer Band 2 und 3 (wie der Ablauf), meldet den Leserordner vor dem Ablegen.
+
+PRUEFUNG (Cloud)
+ - Mini-Tests/run_all.sh --nur-pruefen (linux und --system windows): 92 Anweisungen, 0 Fehler, 1 von 1 bestanden.
+ - Nachstellung mit --band-spaet (26 s): Leserordner vor dem Ablegen von PRG0001a und von PRG0001b LEER (der Leser hat das alte Band selbst in den Korb gelegt), beide Baender geladen, 11. angenommen, Stopp BZ 2022, AC 77777171302, Schreibwerk 108 Zeichen in 9 Zeilen, stanzer.ls gleich soll/PRG0001b_stanzer_soll.txt (cmp rc 0).
+ - Kein Gesamtlauf (weder Interpreter noch Assembler geaendert). NICHT gemessen: Lauf des Commanders mit echtem Pult-Fenster, GRAFIK, Windows, Leser-Typ FS751.
+
+OFFEN
+ A. INHABER: andere Ablaeufe mit rm und cp in den Leserordner (Commanderablaeufe/bis-laden_namen_raten.commander, Commanderablaeufe_fuer_Tests/bst2_5_d2_test.commander und bst2_2_nach_b25_satztest.commander) nicht geaendert: Commanderablaeufe entstehen gemeinsam mit dem Inhaber, und ein rm vor einem Band, das noch nicht gelesen wurde (K1 nicht angewaehlt), kann dort einen Zweck haben; die Doku sagt jetzt: rm nur am Anfang eines Ablaufs.
+ B. Aus Checkpoint I weiter offen: optionaler Schutz im Commander (mt_lauf.py gibt bei ABWEICHUNG die letzten Zeilen von ablauf.log aus), Commander vor dem Schliessen auf eine Antwort warten lassen, SW-Ausgabe pruefbar machen, Punkte F bis G aus Checkpoint G (aufgabe_historie).
+WEITER UNVERAENDERT OFFEN: O2/O3 aus Checkpoint C, PAUSE-Punkte P1 bis P4 und mt-0001 Punkte 1 bis 5 (aufgabe_historie). Frueherer Stand (Checkpoint M und davor) steht in aufgabe_historie.
+BASIS: Zip 0.98.5-038 plus Lieferungen 001 bis 015 (der Reihe nach angewendet).
+
+===== aufgabe vom Stand Checkpoint M von mt-0001 (07.12.2026, Lieferung 015, nur Programmierung), abgeloest durch Checkpoint N =====
+Arbeitsstand 07.12.2026 (Zip 0.98.5-038), Checkpoint M von mt-0001: Programmierung fertig (rm zwischen den Baendern entfernt), Doku und Tests folgen erst nach dem Download
+
+KLAERUNG (Inhaber, 07.12.2026, Antwort auf die Rueckfrage aus Checkpoint L, wo das Band abgelegt werden soll): "das macht doch der leser allein, wenn das band am ende ist, rollt es raus und faellt in den korb. praktisch nach dem letzten gelesenen zeichen, parallel dazu kommt das naechste kommando. wenn es nuetzt mache WARTEN:5".
+Gegenprobe im Code: grafik-interpreter-module/grafik_geraete.py verschiebt eine Datei in den LOCHSTREIFENKORB, sobald ihr letztes Lochbild geliefert ist (Standardannahme a); ein rm des alten Bandes im Ablauf ist deshalb ueberfluessig (und haette bei einem Zugriff genau in diesem Augenblick das Verschieben stoeren koennen).
+
+ANNAHMEN (eine Zeile je Annahme)
+a) "das" = das rm des alten Bandes im Leserordner; die Reihenfolge Neustart, Leitadressen, BANDPAUSE, Band ablegen, K1 zuletzt bleibt (die Rueckfrage "Band schon nach H G K0 R ablegen?" ist damit erledigt, nichts umgestellt).
+b) Das rm am Anfang des Ablaufs (vor B 4.4, Zeile 34) bleibt: es raeumt Reste eines frueher abgebrochenen Laufs, bei dem noch kein Leser etwas verschoben hat.
+c) WARTEN:5 nicht eingefuegt: es nuetzt hier nicht, denn zwischen dem Bandende des alten und dem cp des neuen Bandes liegen schon E=EIN 5 s ununterbrochen, Neustart, Tippen und BANDPAUSE (3000 ms); WARTEN:<ms> waeren ausserdem nur 5 ms.
+
+PROGRAMMIERUNG (dieser Checkpoint)
+1. Bedien-Commander/Mini-Tests/mt-0001_leitadressen_1_2/ablauf.commander (jetzt 92 Anweisungen, vorher 94): die beiden rm -f <LESER1>/... vor dem cp von PRG0001a (Schritt 5) und PRG0001b (Schritt 6) entfernt; in den zwei Kommentarzeilen "Band erst einlegen ..." steht dazu ein Satz (Leser raeumt selbst, Inhaber 07.12.2026). cp und test -f bleiben, KLICK:K1 weiter zuletzt.
+
+PRUEFUNG (Cloud)
+ - start.sh --nur-pruefen: 92 Anweisungen, 0 Fehler, rc 0 (bestanden).
+ - Noch nicht gelaufen: Nachstellung (testscripte/mt0001_nachstellung_ohne_fenster.py --band-spaet) und Lauf des Commanders mit echtem Pult-Fenster, GRAFIK, Windows.
+
+OFFEN
+ A. Doku nach dem Download: Bedien-Commander/Dokumentation/C8205_Bedien-Commander_Beschreibung.md Abschnitt 7 (Absatz "Band erst vor K1 einlegen": "rm des alten und cp des neuen Bandes" -> der Leser raeumt das gelesene Band selbst in den Korb, rm nur am Anfang eines Ablaufs; Version 0.97-020 -> 0.97-021, Stand-Zeile); Bedien-Commander/Mini-Tests/Mini-Tests_README.md (Punkt "Band erst vor K1", ohne Versionszeile); CLAUDE.md Falle 5 (Satz mit rm/cp/test -f; 0.90-028 -> 0.90-029). Die Karte in CLAUDE.md muss mit der Beschreibung uebereinstimmen.
+ B. Tests nach der Doku: Mini-Tests/run_all.sh --nur-pruefen (linux und windows), Nachstellung mit --band-spaet (cmp rc 0). Kein Gesamtlauf (weder Interpreter noch Assembler geaendert).
+ C. Aus Checkpoint L unveraendert offen: andere Ablaeufe mit cp in den Leserordner (Commanderablaeufe/bis-laden_namen_raten.commander, Commanderablaeufe_fuer_Tests/bst2_5_d2_test.commander und bst2_2_nach_b25_satztest.commander); sie haben dort ihr eigenes rm; Entscheidung beim Inhaber, nicht geaendert (Commanderablaeufe entstehen gemeinsam mit dem Inhaber).
+ D. Aus Checkpoint I weiter offen: optionaler Schutz im Commander (mt_lauf.py gibt bei ABWEICHUNG die letzten Zeilen von ablauf.log aus), Commander vor dem Schliessen auf eine Antwort warten lassen, SW-Ausgabe pruefbar machen, Punkte F bis G aus Checkpoint G (aufgabe_historie).
+WEITER UNVERAENDERT OFFEN: O2/O3 aus Checkpoint C, PAUSE-Punkte P1 bis P4 und mt-0001 Punkte 1 bis 5 (aufgabe_historie). Frueherer Stand (Checkpoint L und davor) steht in aufgabe_historie.
+BASIS: Zip 0.98.5-038 plus Lieferungen 001 bis 014 (der Reihe nach angewendet; Lieferung 014 lag doppelt hoch, beide gleich).
+
+===== aufgabe vom Stand Checkpoint L von mt-0001 (07.12.2026, Zip 0.98.5-038, Lieferung 014), abgeloest durch Checkpoint M =====
+Arbeitsstand 07.12.2026 (Zip 0.98.5-038), Checkpoint L von mt-0001: mt-0001 bestaetigt (Checkpoint K); die Erkenntnis "Leser liest sofort, Kanal zuletzt anwaehlen" ist als Falle 5 in CLAUDE.md (0.90-028) dokumentiert; keine Aenderung an Ablauf, Commander oder Simulator
+
+KLAERUNG (Inhaber, 07.12.2026): Das Lesen des Bandes sofort nach dem Ablegen war RICHTIG vom Leser; im Ablauf muss der Kanal spaeter angewaehlt werden (K1 zuletzt). Der Ablauf tut das seit Lieferung 011: Neustart H G K0 R (K1 abgewaehlt), Leitadressen, Band ablegen, KLICK:K1. Offene Rueckfrage an den Inhaber: Band lieber schon direkt nach H G K0 R ablegen (vor dem Tippen der Leitadressen)? Wirkung gleich, nur Verschiebung um zwei Zeilen; nicht geaendert.
+DOKUMENTIERT (Checkpoint L): CLAUDE.md 0.90-027 -> 0.90-028, Abschnitt "Fuenf Fallen" (frueher "Vier Fallen"), neue Falle 5. Die Commander-Beschreibung Abschnitt 7 (0.97-020) enthaelt die Einzelheiten und bleibt unveraendert.
+
+ERGEBNIS (Inhaber, 07.12.2026): "hat scheinbar geklappt, sw war die richtige Ausgabe, stanzer lade ich hoch". Die hochgeladene Stanzerausgabe (108 Zeilen zu je 8 Zeichen 0/1) ist Byte fuer Byte gleich Bedien-Commander/Mini-Tests/mt-0001_leitadressen_1_2/soll/PRG0001b_stanzer_soll.txt (cmp rc 0, 972 Byte mit Zeilenende). Damit ist die Ursache (Band zu frueh im Leserordner) behoben; Ablauf ohne PAUSE hat funktioniert.
+
+AUFTRAG des Inhabers (frueherer Stand, Checkpoint J, 07.12.2026): Meldung "klappt nicht": 1. Lauf rc 16, 2. Lauf "bestanden", aber keine SW- oder Stanzerausgabe; dazu ablauf.log des 1. Laufs (12:29) und ein Trommelauszug ab 2000. Danach: "dem Geraeusch nach wird Programm-B vom Band gelesen" und "mache die PAUSE raus, brauchen wir jetzt nicht mehr".
+BASIS: Zip 0.98.5-038 plus Lieferungen 001 bis 010 (der Reihe nach angewendet).
+
+BEFUND (Ursache)
+1. Nach dem Bandende von PRG0001a wartet das BIS auf Eingabe (E an, kein Stopp), der Kanal K1 (Leser) ist noch angewaehlt. Der Leser wartet dann AKTIV auf eine Datei (grafik_geraete.py: leer -> Schleife mit Warte-Haken). Der Ablauf legte PRG0001b schon VOR dem Neustart (H G K0 R) und vor dem Tippen der Leitadressen in den Leserordner (rm/cp/test in Schritt 6): der Leser nahm die Datei sofort, das BIS las sie mit den alten Leitadressen, das Band wanderte in den LOCHSTREIFENKORB. Nach Neustart, 212000., 223000. und K1 war der Leser leer: das BIS wartete auf ein Band, E ging nie AUS ("E=AUS ... Zeit abgelaufen nach 20001 ms" im ablauf.log), PRG0001b stand nicht auf 2000.
+2. Der Trommelauszug des Inhabers ab 2000 (2000: 00000000002, 2001: 00000537440, 2041: 00002044211 ...) ist Code von B 4.4 (Vergleich mit Assembler/Claude/bst4_4_test/trommel_mp_b44.txt: 20 von 26 Zellen gleich bei Abstand 01500), nicht PRG0001b (das waere 2000: 00002022241). Das PRG0001b wurde dort nie ordentlich geladen.
+3. Die "Denkpause" der PAUSE (im Log 13,9 s zwischen Ablegen und Tastendruck) macht das Zeitfenster gross; ohne PAUSE waere es klein. Beim ersten Lauf lag der Tastendruck weit hinter der Lesezeit des Bandes (rund 3 s), beim 2. Lauf offenbar knapp davor: deshalb zwei verschiedene Ergebnisse bei gleichem Ablauf.
+4. Gegenprobe in der Cloud (testscripte/mt0001_nachstellung_ohne_fenster.py, Zeitmodell schnell): (a) Band ablegen, 15 s warten, dann Neustart: "E wurde nach K1 nie AUS", Schreibwerk 0 Zeichen = derselbe Fehler wie im Log des Inhabers. (b) Band erst nach dem Tippen der Leitadressen ablegen (Option --band-spaet), ebenfalls 15 s Wartezeit vor dem Neustart: PRG0001b geladen (E AUS nach K1), 11. angenommen, Stopp bei BZ 2022, AC 77777171302, Schreibwerk 108 Zeichen in 9 Zeilen, stanzer.ls 972 Byte gleich soll/PRG0001b_stanzer_soll.txt (cmp rc 0).
+
+PROGRAMMIERUNG (dieser Checkpoint)
+1. Bedien-Commander/Mini-Tests/mt-0001_leitadressen_1_2/ablauf.commander (jetzt 94 Anweisungen): das Band (rm/cp/test) wird nicht mehr vor dem Neustart abgelegt, sondern erst nach dem Tippen der Leitadressen und der BANDPAUSE, unmittelbar vor KLICK:K1 (Schritt 5 PRG0001a und Schritt 6 PRG0001b; Kommentarzeile erklaert den Grund). Alle PAUSE-Zeilen entfernt (Bitte Taste druecken, Messung A, B, C; 8 Zeilen samt Kommentar der Messpausen); die PRINT-Zeilen bleiben.
+2. testscripte/mt0001_nachstellung_ohne_fenster.py: Optionen --pause-nach-leser=N (Wartezeit nach dem Ablegen von PRG0001b, simuliert die Denkpause) und --band-spaet (Reihenfolge des neuen Ablaufs).
+
+PRUEFUNG (Cloud)
+ - start.sh --nur-pruefen (linux und --system windows): 94 Anweisungen, 0 Fehler, rc 0.
+ - Nachstellung: Fehler reproduziert (a), mit neuer Reihenfolge behoben (b), cmp rc 0.
+ - NICHT gemessen: Lauf des Commanders mit echtem Pult-Fenster, GRAFIK, Windows, Leser-Typ FS751.
+
+OFFEN
+ A. (erledigt, Inhaber 07.12.2026) Lauf mit Checkpoint J: SW-Ausgabe richtig, Stanzerausgabe gleich der Vergleichsdatei. Nicht beantwortet bzw. nicht gemeldet: ob der Ablauf ohne jeden Tastendruck bis "bestanden" durchlief und wie lange er dauerte; unter Windows nicht gelaufen. Die SW-Ausgabe prueft der Ablauf nicht (nur per Augenschein des Inhabers).
+ B. Gleiche Gefahr anderswo: jeder Ablauf, der ein Band in den Leserordner legt, waehrend das BIS nach einem Bandende auf K1 wartet (E an), wird vom Leser sofort bedient. Andere Abläufe (Commanderablaeufe, Mini-Tests, bst*-Tests) auf diese Reihenfolge pruefen; Regel in die Commander-Beschreibung Abschnitt 7 (Band erst vor K1 einlegen). Andere Ablaeufe mit cp in den Leserordner (nicht geaendert, nur gelistet): Commanderablaeufe/bis-laden_namen_raten.commander (1 cp), Commanderablaeufe_fuer_Tests/bst2_5_d2_test.commander (2 cp), bst2_2_nach_b25_satztest.commander (3 cp); die Gefahr besteht nur, wenn das BIS nach dem vorigen Band auf K1 wartet (E an) statt im Stopp zu stehen; Commanderablaeufe entstehen mit dem Inhaber gemeinsam, deshalb Entscheidung beim Inhaber. Die Regel steht jetzt in der Doku (siehe C).
+ C. (erledigt, Lieferung 012) Doku: Bedien-Commander/Dokumentation/C8205_Bedien-Commander_Beschreibung.md 0.97-019 -> 0.97-020 (Abschnitt 7 "Band erst vor K1 einlegen", Stand-Zeile); Bedien-Commander/Mini-Tests/Mini-Tests_README.md (ein Punkt bei den Regeln fuer das Commander-Script, README ohne Versionszeile).
+ C2. (erledigt) Tests: Mini-Tests/run_all.sh --nur-pruefen: 1 von 1 bestanden, 94 Anweisungen, 0 Fehler (linux und windows); Nachstellung (a) Fehler reproduziert, (b) mit --band-spaet behoben, cmp rc 0. Kein Gesamtlauf (weder Interpreter noch Assembler geaendert).
+ D. Aus Checkpoint I weiter offen: optionaler Schutz im Commander (mt_lauf.py gibt bei ABWEICHUNG die letzten Zeilen von ablauf.log aus; ablauf.log.vorher), Commander vor dem Schliessen auf eine Antwort warten lassen (B aus Checkpoint H), SW-Ausgabe pruefbar machen (C aus Checkpoint H), Punkte F bis G aus Checkpoint G (aufgabe_historie).
+WEITER UNVERAENDERT OFFEN: O2/O3 aus Checkpoint C, PAUSE-Punkte P1 bis P4 (die PAUSE-Anweisung selbst bleibt im Commander, nur der Ablauf mt-0001 nutzt sie nicht mehr) und mt-0001 Punkte 1 bis 5 (aufgabe_historie).
+
+===== aufgabe vom Stand Checkpoint K von mt-0001 (07.12.2026, Lieferung 013), abgeloest durch Checkpoint L =====
+Arbeitsstand 07.12.2026 (Zip 0.98.5-038), Checkpoint K von mt-0001: BESTAETIGT durch den Inhaber (Lauf mit der Behebung aus Lieferung 011/012: SW-Ausgabe richtig, Stanzerausgabe gleich der Vergleichsdatei); keine weitere Aenderung an Ablauf, Commander oder Simulator
+
+ERGEBNIS (Inhaber, 07.12.2026): "hat scheinbar geklappt, sw war die richtige Ausgabe, stanzer lade ich hoch". Die hochgeladene Stanzerausgabe (108 Zeilen zu je 8 Zeichen 0/1) ist Byte fuer Byte gleich Bedien-Commander/Mini-Tests/mt-0001_leitadressen_1_2/soll/PRG0001b_stanzer_soll.txt (cmp rc 0, 972 Byte mit Zeilenende). Damit ist die Ursache (Band zu frueh im Leserordner) behoben; Ablauf ohne PAUSE hat funktioniert.
+
+AUFTRAG des Inhabers (frueherer Stand, Checkpoint J, 07.12.2026): Meldung "klappt nicht": 1. Lauf rc 16, 2. Lauf "bestanden", aber keine SW- oder Stanzerausgabe; dazu ablauf.log des 1. Laufs (12:29) und ein Trommelauszug ab 2000. Danach: "dem Geraeusch nach wird Programm-B vom Band gelesen" und "mache die PAUSE raus, brauchen wir jetzt nicht mehr".
+BASIS: Zip 0.98.5-038 plus Lieferungen 001 bis 010 (der Reihe nach angewendet).
+
+BEFUND (Ursache)
+1. Nach dem Bandende von PRG0001a wartet das BIS auf Eingabe (E an, kein Stopp), der Kanal K1 (Leser) ist noch angewaehlt. Der Leser wartet dann AKTIV auf eine Datei (grafik_geraete.py: leer -> Schleife mit Warte-Haken). Der Ablauf legte PRG0001b schon VOR dem Neustart (H G K0 R) und vor dem Tippen der Leitadressen in den Leserordner (rm/cp/test in Schritt 6): der Leser nahm die Datei sofort, das BIS las sie mit den alten Leitadressen, das Band wanderte in den LOCHSTREIFENKORB. Nach Neustart, 212000., 223000. und K1 war der Leser leer: das BIS wartete auf ein Band, E ging nie AUS ("E=AUS ... Zeit abgelaufen nach 20001 ms" im ablauf.log), PRG0001b stand nicht auf 2000.
+2. Der Trommelauszug des Inhabers ab 2000 (2000: 00000000002, 2001: 00000537440, 2041: 00002044211 ...) ist Code von B 4.4 (Vergleich mit Assembler/Claude/bst4_4_test/trommel_mp_b44.txt: 20 von 26 Zellen gleich bei Abstand 01500), nicht PRG0001b (das waere 2000: 00002022241). Das PRG0001b wurde dort nie ordentlich geladen.
+3. Die "Denkpause" der PAUSE (im Log 13,9 s zwischen Ablegen und Tastendruck) macht das Zeitfenster gross; ohne PAUSE waere es klein. Beim ersten Lauf lag der Tastendruck weit hinter der Lesezeit des Bandes (rund 3 s), beim 2. Lauf offenbar knapp davor: deshalb zwei verschiedene Ergebnisse bei gleichem Ablauf.
+4. Gegenprobe in der Cloud (testscripte/mt0001_nachstellung_ohne_fenster.py, Zeitmodell schnell): (a) Band ablegen, 15 s warten, dann Neustart: "E wurde nach K1 nie AUS", Schreibwerk 0 Zeichen = derselbe Fehler wie im Log des Inhabers. (b) Band erst nach dem Tippen der Leitadressen ablegen (Option --band-spaet), ebenfalls 15 s Wartezeit vor dem Neustart: PRG0001b geladen (E AUS nach K1), 11. angenommen, Stopp bei BZ 2022, AC 77777171302, Schreibwerk 108 Zeichen in 9 Zeilen, stanzer.ls 972 Byte gleich soll/PRG0001b_stanzer_soll.txt (cmp rc 0).
+
+PROGRAMMIERUNG (dieser Checkpoint)
+1. Bedien-Commander/Mini-Tests/mt-0001_leitadressen_1_2/ablauf.commander (jetzt 94 Anweisungen): das Band (rm/cp/test) wird nicht mehr vor dem Neustart abgelegt, sondern erst nach dem Tippen der Leitadressen und der BANDPAUSE, unmittelbar vor KLICK:K1 (Schritt 5 PRG0001a und Schritt 6 PRG0001b; Kommentarzeile erklaert den Grund). Alle PAUSE-Zeilen entfernt (Bitte Taste druecken, Messung A, B, C; 8 Zeilen samt Kommentar der Messpausen); die PRINT-Zeilen bleiben.
+2. testscripte/mt0001_nachstellung_ohne_fenster.py: Optionen --pause-nach-leser=N (Wartezeit nach dem Ablegen von PRG0001b, simuliert die Denkpause) und --band-spaet (Reihenfolge des neuen Ablaufs).
+
+PRUEFUNG (Cloud)
+ - start.sh --nur-pruefen (linux und --system windows): 94 Anweisungen, 0 Fehler, rc 0.
+ - Nachstellung: Fehler reproduziert (a), mit neuer Reihenfolge behoben (b), cmp rc 0.
+ - NICHT gemessen: Lauf des Commanders mit echtem Pult-Fenster, GRAFIK, Windows, Leser-Typ FS751.
+
+OFFEN
+ A. (erledigt, Inhaber 07.12.2026) Lauf mit Checkpoint J: SW-Ausgabe richtig, Stanzerausgabe gleich der Vergleichsdatei. Nicht beantwortet bzw. nicht gemeldet: ob der Ablauf ohne jeden Tastendruck bis "bestanden" durchlief und wie lange er dauerte; unter Windows nicht gelaufen. Die SW-Ausgabe prueft der Ablauf nicht (nur per Augenschein des Inhabers).
+ B. Gleiche Gefahr anderswo: jeder Ablauf, der ein Band in den Leserordner legt, waehrend das BIS nach einem Bandende auf K1 wartet (E an), wird vom Leser sofort bedient. Andere Abläufe (Commanderablaeufe, Mini-Tests, bst*-Tests) auf diese Reihenfolge pruefen; Regel in die Commander-Beschreibung Abschnitt 7 (Band erst vor K1 einlegen). Andere Ablaeufe mit cp in den Leserordner (nicht geaendert, nur gelistet): Commanderablaeufe/bis-laden_namen_raten.commander (1 cp), Commanderablaeufe_fuer_Tests/bst2_5_d2_test.commander (2 cp), bst2_2_nach_b25_satztest.commander (3 cp); die Gefahr besteht nur, wenn das BIS nach dem vorigen Band auf K1 wartet (E an) statt im Stopp zu stehen; Commanderablaeufe entstehen mit dem Inhaber gemeinsam, deshalb Entscheidung beim Inhaber. Die Regel steht jetzt in der Doku (siehe C).
+ C. (erledigt, Lieferung 012) Doku: Bedien-Commander/Dokumentation/C8205_Bedien-Commander_Beschreibung.md 0.97-019 -> 0.97-020 (Abschnitt 7 "Band erst vor K1 einlegen", Stand-Zeile); Bedien-Commander/Mini-Tests/Mini-Tests_README.md (ein Punkt bei den Regeln fuer das Commander-Script, README ohne Versionszeile).
+ C2. (erledigt) Tests: Mini-Tests/run_all.sh --nur-pruefen: 1 von 1 bestanden, 94 Anweisungen, 0 Fehler (linux und windows); Nachstellung (a) Fehler reproduziert, (b) mit --band-spaet behoben, cmp rc 0. Kein Gesamtlauf (weder Interpreter noch Assembler geaendert).
+ D. Aus Checkpoint I weiter offen: optionaler Schutz im Commander (mt_lauf.py gibt bei ABWEICHUNG die letzten Zeilen von ablauf.log aus; ablauf.log.vorher), Commander vor dem Schliessen auf eine Antwort warten lassen (B aus Checkpoint H), SW-Ausgabe pruefbar machen (C aus Checkpoint H), Punkte F bis G aus Checkpoint G (aufgabe_historie).
+WEITER UNVERAENDERT OFFEN: O2/O3 aus Checkpoint C, PAUSE-Punkte P1 bis P4 (die PAUSE-Anweisung selbst bleibt im Commander, nur der Ablauf mt-0001 nutzt sie nicht mehr) und mt-0001 Punkte 1 bis 5 (aufgabe_historie).
+
+===== aufgabe vom Stand Checkpoint J von mt-0001 (07.12.2026, Zip 0.98.5-038, Lieferungen 011 und 012), abgeloest durch Checkpoint K =====
+Arbeitsstand 07.12.2026 (Zip 0.98.5-038), Checkpoint J von mt-0001: URSACHE GEFUNDEN UND BEHOBEN (Wettlauf zwischen Ablegen des Bandes im Leserordner und BIS-Neustart); PAUSE-Zeilen entfernt; Programmierung fertig (Lieferung 011), Doku und Tests erledigt (diese Lieferung 012)
+
+AUFTRAG des Inhabers (07.12.2026): Meldung "klappt nicht": 1. Lauf rc 16, 2. Lauf "bestanden", aber keine SW- oder Stanzerausgabe; dazu ablauf.log des 1. Laufs (12:29) und ein Trommelauszug ab 2000. Danach: "dem Geraeusch nach wird Programm-B vom Band gelesen" und "mache die PAUSE raus, brauchen wir jetzt nicht mehr".
+BASIS: Zip 0.98.5-038 plus Lieferungen 001 bis 010 (der Reihe nach angewendet).
+
+BEFUND (Ursache)
+1. Nach dem Bandende von PRG0001a wartet das BIS auf Eingabe (E an, kein Stopp), der Kanal K1 (Leser) ist noch angewaehlt. Der Leser wartet dann AKTIV auf eine Datei (grafik_geraete.py: leer -> Schleife mit Warte-Haken). Der Ablauf legte PRG0001b schon VOR dem Neustart (H G K0 R) und vor dem Tippen der Leitadressen in den Leserordner (rm/cp/test in Schritt 6): der Leser nahm die Datei sofort, das BIS las sie mit den alten Leitadressen, das Band wanderte in den LOCHSTREIFENKORB. Nach Neustart, 212000., 223000. und K1 war der Leser leer: das BIS wartete auf ein Band, E ging nie AUS ("E=AUS ... Zeit abgelaufen nach 20001 ms" im ablauf.log), PRG0001b stand nicht auf 2000.
+2. Der Trommelauszug des Inhabers ab 2000 (2000: 00000000002, 2001: 00000537440, 2041: 00002044211 ...) ist Code von B 4.4 (Vergleich mit Assembler/Claude/bst4_4_test/trommel_mp_b44.txt: 20 von 26 Zellen gleich bei Abstand 01500), nicht PRG0001b (das waere 2000: 00002022241). Das PRG0001b wurde dort nie ordentlich geladen.
+3. Die "Denkpause" der PAUSE (im Log 13,9 s zwischen Ablegen und Tastendruck) macht das Zeitfenster gross; ohne PAUSE waere es klein. Beim ersten Lauf lag der Tastendruck weit hinter der Lesezeit des Bandes (rund 3 s), beim 2. Lauf offenbar knapp davor: deshalb zwei verschiedene Ergebnisse bei gleichem Ablauf.
+4. Gegenprobe in der Cloud (testscripte/mt0001_nachstellung_ohne_fenster.py, Zeitmodell schnell): (a) Band ablegen, 15 s warten, dann Neustart: "E wurde nach K1 nie AUS", Schreibwerk 0 Zeichen = derselbe Fehler wie im Log des Inhabers. (b) Band erst nach dem Tippen der Leitadressen ablegen (Option --band-spaet), ebenfalls 15 s Wartezeit vor dem Neustart: PRG0001b geladen (E AUS nach K1), 11. angenommen, Stopp bei BZ 2022, AC 77777171302, Schreibwerk 108 Zeichen in 9 Zeilen, stanzer.ls 972 Byte gleich soll/PRG0001b_stanzer_soll.txt (cmp rc 0).
+
+PROGRAMMIERUNG (dieser Checkpoint)
+1. Bedien-Commander/Mini-Tests/mt-0001_leitadressen_1_2/ablauf.commander (jetzt 94 Anweisungen): das Band (rm/cp/test) wird nicht mehr vor dem Neustart abgelegt, sondern erst nach dem Tippen der Leitadressen und der BANDPAUSE, unmittelbar vor KLICK:K1 (Schritt 5 PRG0001a und Schritt 6 PRG0001b; Kommentarzeile erklaert den Grund). Alle PAUSE-Zeilen entfernt (Bitte Taste druecken, Messung A, B, C; 8 Zeilen samt Kommentar der Messpausen); die PRINT-Zeilen bleiben.
+2. testscripte/mt0001_nachstellung_ohne_fenster.py: Optionen --pause-nach-leser=N (Wartezeit nach dem Ablegen von PRG0001b, simuliert die Denkpause) und --band-spaet (Reihenfolge des neuen Ablaufs).
+
+PRUEFUNG (Cloud)
+ - start.sh --nur-pruefen (linux und --system windows): 94 Anweisungen, 0 Fehler, rc 0.
+ - Nachstellung: Fehler reproduziert (a), mit neuer Reihenfolge behoben (b), cmp rc 0.
+ - NICHT gemessen: Lauf des Commanders mit echtem Pult-Fenster, GRAFIK, Windows, Leser-Typ FS751.
+
+OFFEN
+ A. INHABER (wichtigste Frage): ./start.sh mit diesem Checkpoint laufen lassen. Soll jetzt ohne Tastendruck durchlaufen und mit "bestanden" enden; SW-Fenster und Stanzerfenster beobachten (die Stanzerdatei ist per cmp geprueft, das SW wird nicht geprueft). Bleibt etwas aus: ablauf.log und die Frage, wo.
+ B. Gleiche Gefahr anderswo: jeder Ablauf, der ein Band in den Leserordner legt, waehrend das BIS nach einem Bandende auf K1 wartet (E an), wird vom Leser sofort bedient. Andere Abläufe (Commanderablaeufe, Mini-Tests, bst*-Tests) auf diese Reihenfolge pruefen; Regel in die Commander-Beschreibung Abschnitt 7 (Band erst vor K1 einlegen). Andere Ablaeufe mit cp in den Leserordner (nicht geaendert, nur gelistet): Commanderablaeufe/bis-laden_namen_raten.commander (1 cp), Commanderablaeufe_fuer_Tests/bst2_5_d2_test.commander (2 cp), bst2_2_nach_b25_satztest.commander (3 cp); die Gefahr besteht nur, wenn das BIS nach dem vorigen Band auf K1 wartet (E an) statt im Stopp zu stehen; Commanderablaeufe entstehen mit dem Inhaber gemeinsam, deshalb Entscheidung beim Inhaber. Die Regel steht jetzt in der Doku (siehe C).
+ C. (erledigt, Lieferung 012) Doku: Bedien-Commander/Dokumentation/C8205_Bedien-Commander_Beschreibung.md 0.97-019 -> 0.97-020 (Abschnitt 7 "Band erst vor K1 einlegen", Stand-Zeile); Bedien-Commander/Mini-Tests/Mini-Tests_README.md (ein Punkt bei den Regeln fuer das Commander-Script, README ohne Versionszeile).
+ C2. (erledigt) Tests: Mini-Tests/run_all.sh --nur-pruefen: 1 von 1 bestanden, 94 Anweisungen, 0 Fehler (linux und windows); Nachstellung (a) Fehler reproduziert, (b) mit --band-spaet behoben, cmp rc 0. Kein Gesamtlauf (weder Interpreter noch Assembler geaendert).
+ D. Aus Checkpoint I weiter offen: optionaler Schutz im Commander (mt_lauf.py gibt bei ABWEICHUNG die letzten Zeilen von ablauf.log aus; ablauf.log.vorher), Commander vor dem Schliessen auf eine Antwort warten lassen (B aus Checkpoint H), SW-Ausgabe pruefbar machen (C aus Checkpoint H), Punkte F bis G aus Checkpoint G (aufgabe_historie).
+WEITER UNVERAENDERT OFFEN: O2/O3 aus Checkpoint C, PAUSE-Punkte P1 bis P4 (die PAUSE-Anweisung selbst bleibt im Commander, nur der Ablauf mt-0001 nutzt sie nicht mehr) und mt-0001 Punkte 1 bis 5 (aufgabe_historie).
+
+===== aufgabe vom Stand Checkpoint I von mt-0001 (07.12.2026, Zip 0.98.5-038, Lieferung 010), abgeloest durch Checkpoint J =====
+Arbeitsstand 07.12.2026 (Zip 0.98.5-038), Checkpoint I von mt-0001: Lauf des Inhabers mit dem Ablauf aus Lieferung 009 ausgewertet; Ursache der fehlenden Anzeige NOCH NICHT gefunden, Rueckfrage an den Inhaber; keine Aenderung an Ablauf, Commander oder Simulator
+
+MELDUNG des Inhabers (07.12.2026, Rechner hp7, Linux, ./start.sh im Mini-Test): 1. Lauf "ABWEICHUNG, ablauf.commander rc 16, erwartet 0"; 2. Lauf "bestanden (Lauf: ablauf.commander rc 0, wie erwartet) aber keine SW oder Stanzerausgabe erfolgt".
+
+BEFUND
+1. 2. Lauf: bestanden heisst, dass alle Kontrollen des Ablaufs erfuellt waren: nach "11." ging E aus (Kontrolle 1), das BIS hielt im Stopp (US EIN, Kontrolle 2), und cmp -s stanzer.ls gegen soll/PRG0001b_stanzer_soll.txt endete mit rc 0. Die Stanzerdatei wurde vor dem Lauf geloescht (rm -f im Schritt 0) und erst von GRAFIK beim Netz-Aus neu geschrieben; sie ist also gleich der Vergleichsdatei (972 Byte, 108 Zeichen). Die Stanzer-Ausgabe hat damit stattgefunden, wenigstens in der Datei. Was der Inhaber vermisst, ist demnach die Anzeige in den Fenstern von GRAFIK (SW-Fenster, Stanzerfenster) oder etwas anderes, das aus der Meldung nicht hervorgeht.
+2. Nachstellung (Cloud, ohne Fenster): die Schreibwerk-Ausgabe von PRG0001b ist da: 116 Zeichen in 9 Zeilen (r.sw.alles(), neu im Treiber, Datei sw_ausgabe.txt im Arbeitsordner), die Stanzerdatei ist gleich der Vergleichsdatei. Beide Ausgaben entstehen im Simulator.
+3. 1. Lauf, rc 16: die Meldung steht nicht in der Mitteilung. rc 16 kommt von einer der Kontrollen (z. B. "11. nicht angenommen", "PRG0001b hat nicht gehalten", "Bandende nicht erreicht", "B 4.4 nicht geladen") oder vom cmp (Abweichung der Stanzerdatei). Der 1. Lauf ist verloren, weil ablauf.log bei jedem Lauf neu geschrieben wird. Zwei Laeufe mit verschiedenem Ergebnis bei gleichem Ablauf zeigen einen Zeitfehler (Wettlauf), keinen festen Fehler.
+
+NICHT BEKANNT / FRAGEN AN DEN INHABER
+ A. Welche Meldung stand beim 1. Lauf (rc 16) in der letzten Zeile des Commander-Fensters oder in ablauf.log?
+ B. Der ablauf.log des 2. Laufs (steht jetzt im Mini-Test-Ordner): die Zeilen ab MKLICK "11." mit den Zeiten (wartet auf E=AUS, US=EIN ... erfuellt nach N ms).
+ C. Wo fehlt die Ausgabe: im SW-Fenster, im Stanzerfenster, in der Datei virtuelle_Geraete/Stanzer1/stanzer.ls (sollte nach dem 2. Lauf 972 Byte haben), oder im Terminal? Waren die Fenster waehrend des Laufs offen und sichtbar?
+ D. Dauerte der 2. Lauf nach "11." etwa 20 s (echter Trommeltakt) oder nur Sekunden?
+
+NAECHSTER SCHRITT (nach den Antworten): je nach Antwort A: Abhilfe fuer den Wettlauf; C: Anzeige der Ausgabe in den Fenstern pruefen (SW-Fenster G4-008, Stanzerfenster); optional: mt_lauf.py gibt bei ABWEICHUNG die letzten Zeilen von ablauf.log aus, damit die Meldung nicht von Hand kopiert werden muss, und ablauf.log des vorigen Laufs bleibt als ablauf.log.vorher (nicht gebaut, Entscheidung des Inhabers).
+
+OFFEN aus Checkpoint H unveraendert: B (Commander vor dem Schliessen auf eine Antwort warten lassen; wegen der Vermutung "letzter Klick verloren" nach dem Schliessen jetzt weniger wahrscheinlich, weil der Ablauf bis zum Ende verbunden bleibt), C (SW-Ausgabe in eine Datei schreiben, damit der Ablauf sie pruefen kann), F (Punkte aus Checkpoint G, Block in aufgabe_historie). Doku und Tests von Checkpoint H sind erledigt (Lieferung 009).
+WEITER UNVERAENDERT OFFEN: O2/O3 aus Checkpoint C, PAUSE-Punkte P1 bis P4 und mt-0001 Punkte 1 bis 5 (aufgabe_historie).
+
+===== aufgabe vom Stand Checkpoint H von mt-0001 (07.12.2026, Zip 0.98.5-038, Lieferung 009), abgelöst durch Checkpoint I =====
+Arbeitsstand 07.12.2026 (Zip 0.98.5-038), Checkpoint H von mt-0001: Programmierung fertig (Lieferung 008: ablauf.commander wartet nach "11." auf Programmende und prueft die Stanzerdatei), Doku und Tests erledigt (diese Lieferung 009)
+
+AUFTRAG des Inhabers (07.12.2026): "klappt nicht, rc ist zwar null, aber keine SW-ausgabe und keine Stanzer-Ausgabe !!" (dazu die Standardanweisungen: CLAUDE.md lesen, erst Programmierung, 7 Minuten bis zum Checkpoint, nur Aenderungen in der Pfadstruktur des Zips, aufgabe nach jedem Schritt).
+BASIS: Zip 0.98.5-038 plus Lieferungen 001 bis 007 (der Reihe nach angewendet; massgeblich fuer den Ablauf ist Lieferung 007).
+
+BEFUND
+1. Der Ablauf mt-0001 endete unmittelbar nach MKLICK:"11." mit Rueckkehrcode 0: die Zeilen danach (Warten auf US, Netz aus, Warten auf das Ende von GRAFIK, cmp der Stanzerdatei, EXIT:0) standen als Kommentar. Der Rueckkehrcode 0 sagt also nichts ueber die Ausgabe; der Ablauf pruefte nach dem Tippen von 11. gar nichts. Beleg: der alte ablauf.log im Zip (Lauf des Inhabers) endet in derselben Sekunde mit "MKLICK:"11."" und "Ende, Rueckkehrcode 0"; die Quelle bedien_commander.py schliesst nach der letzten Anweisung die Pult-Verbindung und beendet den Lauf (GRAFIK laeuft weiter).
+2. Das Schreibwerk (SW) sieht der Ablauf nicht: es gibt keine Datei, nur das SW-Fenster. Nur die Stanzerdatei laesst sich per cmp pruefen, und die entsteht erst beim Netz-Aus.
+3. Nachstellung in der Cloud (testscripte/mt0001_nachstellung_ohne_fenster.py, ohne Pult-Fenster, Zeitmodell schnell): 11. nach dem BIS-Neustart wird angenommen (E geht aus), PRG0001b laeuft und haelt bei BZ 2022 (US EIN), stanzer.ls gleich soll/PRG0001b_stanzer_soll.txt (cmp rc 0, 972 Byte, 108 Zeichen). Am Simulator und an PRG0001b liegt es in der Nachstellung also nicht.
+4. VERMUTUNG (nicht gemessen, nicht belegt): der Schlusspunkt von 11. kann verloren gehen, weil der Commander die Klicks ohne Quittung sendet (sendall) und die Verbindung gleich danach schliesst (shutdown und close); ungelesene Meldungen des Pults koennen beim Schliessen zu einem Abbruch der Verbindung fuehren, auf Windows wirft der Empfaenger dann ungelesene Daten weg. Ohne Punkt startet das BIS nicht: keine SW-Ausgabe, keine Stanzer-Ausgabe, Rueckkehrcode 0. Nicht nachstellbar in der Cloud (Pult-Port braucht das Pult-Fenster, tkinter fehlt).
+
+PROGRAMMIERUNG (dieser Checkpoint)
+1. Bedien-Commander/Mini-Tests/mt-0001_leitadressen_1_2/ablauf.commander (jetzt 101 Anweisungen): nach MKLICK:"11." (a) Kontrolle 1: WARTENBIS E=AUS MAX=5000, bleibt E an, Meldung "11. nicht angenommen" und EXIT:16; (b) Kontrolle 2: WARTENBIS US=EIN WEILE=300 MAX=180000 (PRG0001b braucht im echten Trommeltakt rund 20 s), bleibt US aus, Meldung und EXIT:16; (c) Schritte 8 und 9 wieder aktiv: WARTEN 3000, NETZ:AUS, Warten bis GRAFIK weg (sh -c pgrep, wie bst4_4_test), cmp -s stanzer.ls gegen soll/PRG0001b_stanzer_soll.txt, PRINT, EXIT:0. Messpausen A/B/C und alles davor unveraendert. Der Ablauf bleibt damit bis zum Ende mit dem Pult verbunden (der letzte Klick wird nicht mehr durch sofortiges Schliessen gefaehrdet).
+2. testscripte/mt0001_nachstellung_ohne_fenster.py: nach 11. wartet der Treiber auf E=AUS (hoechstens 5 s) und notiert es: dieselbe Kontrolle wie Kontrolle 1 des Ablaufs.
+
+PRUEFUNG (Cloud, nur Nachstellung)
+ - start.sh --nur-pruefen (linux) und --nur-pruefen --system windows: 101 Anweisungen, 0 Fehler, rc 0.
+ - Nachstellung: 11. angenommen (E AUS), Stopp BZ 2022, AC 77777171302, stanzer.ls gleich der Vergleichsdatei (cmp), rc 0 (zwei Laeufe).
+ - NICHT gemessen: Lauf des Commanders mit echtem Pult-Fenster und GRAFIK, Windows, die SW-Ausgabe.
+
+OFFEN
+ A. INHABER (wichtigste Frage): Ablauf mt-0001 mit diesem Checkpoint neu laufen lassen. Bleibt er bei "11. nicht angenommen", ablauf.log und Bedien-Commander/grafik_ausgabe.txt schicken (dann liegt es am Tippen oder am BIS, nicht am Ende des Ablaufs). Laeuft er durch bis "Stanzer-Ausgabe gleich der Vergleichsdatei", ist die Ursache das zu fruehe Ende. Dazu die Frage: ist der Ablauf unter Windows gelaufen?
+ B. Falls der Schlusspunkt verloren ging (Punkt 4): Commander haertet das Ende (vor pult.schliessen() eine Rueckfrage frage_gesamt senden und die Antwort abwarten, dann sind alle vorherigen Klicks verarbeitet); aenderte bedien_commander.py (Version +1) und die Commander-Beschreibung. Nicht gebaut, nicht geraten: Entscheidung des Inhabers nach A.
+ C. SW-Ausgabe pruefbar machen: eine Option von GRAFIK, die den Schreibwerk-Text beim Netz-Aus in eine Datei schreibt (wie die Stanzerdatei), dann kann der Ablauf auch die SW-Ausgabe per cmp pruefen. Nicht gebaut; Entscheidung des Inhabers.
+ D. (erledigt) Doku: Bedien-Commander/Dokumentation/C8205_Bedien-Commander_Beschreibung.md 0.97-018 -> 0.97-019 (Abschnitt 7 "Ende des Ablaufs: auf das Programm warten", Kopfzeile Stand); Mini-Tests/Mini-Tests_README.md (ein Satz im Punkt zu GRAFIK, README ohne Versionszeile). Die Datei mt-0001_leitadressen_1_2_Aufgabenstellung.md gibt es im Zip nicht (nichts zu aendern). Weiter offen aus der Doku von Checkpoint G und den PAUSE-Punkten: siehe F und die Punkte unten.
+ E. (erledigt) Tests: Vorabpruefung aller Mini-Tests (Mini-Tests/run_all.sh --nur-pruefen: 1 von 1 bestanden, 101 Anweisungen, 0 Fehler), start.sh --nur-pruefen linux und --system windows: 0 Fehler; Nachstellung zweimal: 11. angenommen (E AUS), Stopp BZ 2022, stanzer.ls gleich Vergleichsdatei. Kein Gesamtlauf (weder Interpreter noch Assembler geaendert).
+ F. Aus Checkpoint G unveraendert offen: Punkt C (Testzweck-Satz mt-0001 und Aufgabenstellung), Punkt D (Gegenprobe B 4.4 mit 001 lpr in bis_band_laden_und_starten.sh), Punkt E (Doku BIS 1.5.2.5 Zelle 0000), Punkt F (Trommel/Trommelvorlagen/trommel.txt traegt noch 000 lpr), Punkt G (BIS-Anschlusstest und BIS-Anschlusstest_vom_LS laufen schon mit dem alten BIS nicht durch). Einzelheiten: aufgabe_historie, Block "Checkpoint G".
+
+WEITER UNVERAENDERT OFFEN: O2/O3 aus Checkpoint C, PAUSE-Punkte P1 bis P4 und mt-0001 Punkte 1 bis 5 (aufgabe_historie).
+
+===== aufgabe vom Stand Checkpoint G von mt-0001 (07.12.2026, Zip 0.98.5-038, Lieferung 007), abgelöst durch Checkpoint H =====
+Arbeitsstand 07.12.2026 (Zip 0.98.5-038), Checkpoint G von mt-0001: Programmierung fertig (Lieferung 006), Tests gelaufen (diese Lieferung 007); Doku folgt erst nach dem Download
+
+AUFTRAG / HINWEIS des Inhabers (07.12.2026): "001 lpr, ja das klingt sehr gut" (Punkt A bestaetigt); "da müßte ja das minimalprogramm angepaßt werden?"; MP.txt von Hand geaendert; Lauf: "sieht besser aus, keine stanzerausgabe, aber ein unendlicher Halt"; Log: nach PRG0001a Wartestelle "US=EIN WEILE=300 MAX=60000" lief ab, "kein US zu sehen, aber warten auf US".
+
+ANTWORT AUF "MUSS DAS MINIMALPROGRAMM ANGEPASST WERDEN?": ja, und es ist seit Lieferung 004 geschehen: BIS-Minimalprogramm.asm Zelle 0000 = 001 lpr, Trommel/Trommelvorlagen/MP.txt Zelle 0000 = 00000263001 (geprueft, MP.basp unveraendert 000000), BIS-Minimalprogramm.dmp neu. Noch den alten Wert (00000263000) tragen nur Trommel/Trommelvorlagen/trommel.txt (Programm namen_raten, Punkt F unten) und die erzeugte Trommel/trommel.txt (Nullzellen). Der Ablauf mt-0001 kopiert MP.txt, nicht trommel.txt.
+
+BEFUND: Das "Haengen" ist kein Hang des Bandlesens, sondern die Wartestelle des Ablaufs. Mit 001 lpr kehrt das / am Bandende nach 0000 zurueck, das BIS wartet auf Eingabe (E an, US aus). Der Ablauf wartete aber noch auf US EIN; das war die alte Wirkung des Fehlers (fremder Code endete zufaellig im Stopp). Das ist der offene Punkt B aus Checkpoint E.
+
+PROGRAMMIERUNG (dieser Checkpoint)
+1. Bedien-Commander/Mini-Tests/mt-0001_leitadressen_1_2/ablauf.commander: nach PRG0001a (Schritt 5) und PRG0001b (Schritt 6) statt "US=EIN WEILE=300 MAX=60000" jetzt "E=AUS MAX=20000", dann "E=EIN WEILE=5000 MAX=60000" (Muster der Commander-Beschreibung Abschnitt 7, Ende eines Bandes ohne Sofortbefehl), danach Gegenprobe US: steht das BIS im Stopp, bricht der Ablauf mit Meldung und Rueckkehrcode 16 ab. Kommentare und Messung-C-Text angepasst ("BIS wartet auf Eingabe" statt "Stopp"). Neustart H G K0 R vor dem Tippen bleibt (Ablauf bleibt). Messpausen A/B/C bleiben stehen (vorlaeufig, der Inhaber entscheidet, wann sie entfallen).
+2. testscripte/mt0001_nachstellung_ohne_fenster.py: bis_wartet stellt dieselbe Bedingung nach (E aus nach K1, dann E 5 s ununterbrochen an, US aus) und zeichnet die E-Wechsel mit einem 2-ms-Abtaster auf.
+
+PRUEFUNG (nur Nachstellung in der Cloud, ohne Pult-Fenster)
+ - ablauf.commander: Vorabpruefung des Commanders (start.sh --nur-pruefen): 87 Anweisungen, 0 Fehler.
+ - Nachstellung mt0001: Schritt 3 B 4.4 Stopp BZ 0041; PRG0001a: E AUS nach 0,04 s, 2 E-Wechsel (aus, ein), danach 5 s ruhig, US AUS, AC = 0, BZ 0236; PRG0001b ebenso (E AUS nach 0,05 s); Programmlauf: Stopp BZ 2022, AC 77777171302; Stanzerdatei gleich soll/PRG0001b_stanzer_soll.txt (cmp rc 0).
+ - TESTS (Checkpoint G, Cloud): BIS-Minimalprogramm_Test bis _n (14 Programme): alle Test wahr (rc 0). BIS-Anschlusstest_ablauf: Test wahr. BIS-Minimalprogramm allein (asm_und_test ohne PRUEFE-Block): rc 6, weil nur US=1 geprueft wird; das BIS haelt nie von selbst, es endet korrekt im Eingabewarten (BZ 0236, E=1) und ist KEIN Fehler (im Lauf ergaenztes `Pruefungen: US=1` wieder aus BIS-Minimalprogramm.test entfernt).
+ - BIS-Anschlusstest (rc 8, Knotenlimit bei BZ 0226) und BIS-Anschlusstest_vom_LS (rc 6, Knotenlimit bei BZ 0214): fallen auch mit dem alten Wert 000 lpr (Gegenprobe in Kopie) an derselben Stelle aus, sind also NICHT von 001 lpr verursacht; Ursache nicht untersucht (neuer offener Punkt G).
+ - Abgeleitete Dateien neu erzeugt (nur Zelle 0000 aendert sich, je 2 Diffzeilen): BIS-Minimalprogramm.test, BIS-Minimalprogramm.qlst (mit --QLISTE neu erzeugt, vorher stand dort noch 000 lpr), BIS-Minimalprogramm_Test(_b bis _n).dmp/.test, BIS-Minimalprogramm_ink.asm, BIS-Anschlusstest_ablauf.dmp/.test.
+ - NICHT gemessen: echtes Pult-Fenster, Commander mit GRAFIK, Windows. Die Nachstellung laeuft im Zeitmodell "schnell" (E-Weile 5 s ist dort Wanduhrzeit).
+
+LISTE DER BETROFFENEN ABLAEUFE (Punkt B aus Checkpoint E, jetzt erstellt; grep ueber alle sechs .commander)
+ - mt-0001: Schritte 5 und 6 (Bandende mit /, kein Sofortbefehl) -> geaendert in diesem Checkpoint.
+ - bst2_2_nach_b25_satztest: B 2.5 und B 2.2 enden mit Sofortbefehl (Stopp, US=EIN bleibt richtig); das Satzband laeuft ueber E=AUS / E=EIN WEILE=5000 -> unveraendert.
+ - bst2_5_d2_test: B 2.5, B 4.4 (Sofortbefehl) und Testband (endet mit 110000000., Stopp) -> unveraendert; nicht neu gemessen.
+ - bst4_4_test: B 4.4 und Testband (Startbefehl am Bandende, Stopp) -> unveraendert; nicht neu gemessen.
+ - bis-laden_namen_raten: wartet schon ueber E=AUS / E=EIN -> unveraendert.
+ - Mini-Tests/_vorlage: kein Band -> unberuehrt.
+ Annahme: Ein Band mit Sofortbefehl erreicht sein / nie, der Stopp kommt vom Programm; nur der K0-Pultstart ueber Zelle 0000 aendert sich (AC leer). Nachmessen steht aus (Punkt D).
+
+OFFEN
+ A. (erledigt) Weg 001 lpr vom Inhaber bestaetigt.
+ B. (erledigt, soweit Nachstellung) Abblaeufe nach Band mit /: nur mt-0001 betroffen und angepasst. Echter Lauf mit dem Pult steht beim Inhaber aus.
+ C. Testzweck-Satz mt-0001 (O1) und mt-0001_leitadressen_1_2_Aufgabenstellung.md: Hinweis auf BIS-Wartezustand nach dem Band; cmp gegen die Vergleichsdatei bleibt moeglich.
+ D. Tests: erledigt (siehe PRUEFUNG, Checkpoint G): Reihe _Test bis _n, Anschlusstest_ablauf, Nachstellung (in Lieferung 006). Offen aus D: bis_band_laden_und_starten.sh fuer ein Band mit Sofortbefehl (Gegenprobe, dass 001 lpr den Start nicht stoert, z. B. B 4.4; in der Nachstellung ist B 4.4 mit 001 lpr gelaufen, Stopp BZ 0041). Kein Gesamtlauf.
+ E. Doku nach dem Download: BIS-Doku 1.5.2.5 (Start ueber Zelle 0000: 001 loescht den AC; Bandende / = Rueckkehr nach 0000 und Eingabewartezustand), Aufgabenstellung_BIS-Minimalprogramm.md (Zelle 0000), Mini-Tests_README, Commander-Beschreibung Abschnitt 7 (Bandende mit / ist jetzt der Normalfall fuer Baender ohne Sofortbefehl); Versionen +1 der geaenderten .md.
+ F. Trommel/Trommelvorlagen/trommel.txt (namen_raten) enthaelt den aelteren BIS-Stand (Zelle 0000 = 000 0263); nicht angefasst; Entscheidung des Inhabers, ob nachgezogen wird. (BIS-Minimalprogramm.qlst ist jetzt neu erzeugt.)
+ G. NEU: BIS-Anschlusstest und BIS-Anschlusstest_vom_LS laufen schon mit dem alten BIS nicht durch (Knotenlimit, rc 8 und 6); ob bekannt oder ein alter Fehler der Tests, ist offen; Entscheidung des Inhabers, ob untersucht wird.
+
+WEITER UNVERAENDERT OFFEN: O2/O3 aus Checkpoint C (aufgabe_historie), PAUSE-Punkte P1 bis P4 und mt-0001 Punkte 1 bis 5 (aufgabe_historie).
+
+===== aufgabe vom Stand Checkpoint F von mt-0001 (07.12.2026, Zip 0.98.5-038, Lieferung 006), abgelöst durch Checkpoint G (in Lieferung 007 war die Historie nicht nachgezogen; hier aus Lieferung 006 ergänzt) =====
+Arbeitsstand 07.12.2026 (Zip 0.98.5-038), Checkpoint F von mt-0001: Programmierung fertig, ablauf.commander wartet nach PRG0001a und PRG0001b auf E statt auf den Stopp; Nachstellung gelaufen; Doku und Tests folgen erst nach dem Download
+
+AUFTRAG / HINWEIS des Inhabers (07.12.2026): "001 lpr, ja das klingt sehr gut" (Punkt A bestaetigt); "da müßte ja das minimalprogramm angepaßt werden?"; MP.txt von Hand geaendert; Lauf: "sieht besser aus, keine stanzerausgabe, aber ein unendlicher Halt"; Log: nach PRG0001a Wartestelle "US=EIN WEILE=300 MAX=60000" lief ab, "kein US zu sehen, aber warten auf US".
+
+ANTWORT AUF "MUSS DAS MINIMALPROGRAMM ANGEPASST WERDEN?": ja, und es ist seit Lieferung 004 geschehen: BIS-Minimalprogramm.asm Zelle 0000 = 001 lpr, Trommel/Trommelvorlagen/MP.txt Zelle 0000 = 00000263001 (geprueft, MP.basp unveraendert 000000), BIS-Minimalprogramm.dmp neu. Noch den alten Wert (00000263000) tragen nur Trommel/Trommelvorlagen/trommel.txt (Programm namen_raten, Punkt F unten) und die erzeugte Trommel/trommel.txt (Nullzellen). Der Ablauf mt-0001 kopiert MP.txt, nicht trommel.txt.
+
+BEFUND: Das "Haengen" ist kein Hang des Bandlesens, sondern die Wartestelle des Ablaufs. Mit 001 lpr kehrt das / am Bandende nach 0000 zurueck, das BIS wartet auf Eingabe (E an, US aus). Der Ablauf wartete aber noch auf US EIN; das war die alte Wirkung des Fehlers (fremder Code endete zufaellig im Stopp). Das ist der offene Punkt B aus Checkpoint E.
+
+PROGRAMMIERUNG (dieser Checkpoint)
+1. Bedien-Commander/Mini-Tests/mt-0001_leitadressen_1_2/ablauf.commander: nach PRG0001a (Schritt 5) und PRG0001b (Schritt 6) statt "US=EIN WEILE=300 MAX=60000" jetzt "E=AUS MAX=20000", dann "E=EIN WEILE=5000 MAX=60000" (Muster der Commander-Beschreibung Abschnitt 7, Ende eines Bandes ohne Sofortbefehl), danach Gegenprobe US: steht das BIS im Stopp, bricht der Ablauf mit Meldung und Rueckkehrcode 16 ab. Kommentare und Messung-C-Text angepasst ("BIS wartet auf Eingabe" statt "Stopp"). Neustart H G K0 R vor dem Tippen bleibt (Ablauf bleibt). Messpausen A/B/C bleiben stehen (vorlaeufig, der Inhaber entscheidet, wann sie entfallen).
+2. testscripte/mt0001_nachstellung_ohne_fenster.py: bis_wartet stellt dieselbe Bedingung nach (E aus nach K1, dann E 5 s ununterbrochen an, US aus) und zeichnet die E-Wechsel mit einem 2-ms-Abtaster auf.
+
+PRUEFUNG (nur Nachstellung in der Cloud, ohne Pult-Fenster)
+ - ablauf.commander: Vorabpruefung des Commanders (start.sh --nur-pruefen): 87 Anweisungen, 0 Fehler.
+ - Nachstellung mt0001: Schritt 3 B 4.4 Stopp BZ 0041; PRG0001a: E AUS nach 0,04 s, 2 E-Wechsel (aus, ein), danach 5 s ruhig, US AUS, AC = 0, BZ 0236; PRG0001b ebenso (E AUS nach 0,05 s); Programmlauf: Stopp BZ 2022, AC 77777171302; Stanzerdatei gleich soll/PRG0001b_stanzer_soll.txt (cmp rc 0).
+ - NICHT gemessen: echtes Pult-Fenster, Commander mit GRAFIK, Windows. Die Nachstellung laeuft im Zeitmodell "schnell" (E-Weile 5 s ist dort Wanduhrzeit).
+
+LISTE DER BETROFFENEN ABLAEUFE (Punkt B aus Checkpoint E, jetzt erstellt; grep ueber alle sechs .commander)
+ - mt-0001: Schritte 5 und 6 (Bandende mit /, kein Sofortbefehl) -> geaendert in diesem Checkpoint.
+ - bst2_2_nach_b25_satztest: B 2.5 und B 2.2 enden mit Sofortbefehl (Stopp, US=EIN bleibt richtig); das Satzband laeuft ueber E=AUS / E=EIN WEILE=5000 -> unveraendert.
+ - bst2_5_d2_test: B 2.5, B 4.4 (Sofortbefehl) und Testband (endet mit 110000000., Stopp) -> unveraendert; nicht neu gemessen.
+ - bst4_4_test: B 4.4 und Testband (Startbefehl am Bandende, Stopp) -> unveraendert; nicht neu gemessen.
+ - bis-laden_namen_raten: wartet schon ueber E=AUS / E=EIN -> unveraendert.
+ - Mini-Tests/_vorlage: kein Band -> unberuehrt.
+ Annahme: Ein Band mit Sofortbefehl erreicht sein / nie, der Stopp kommt vom Programm; nur der K0-Pultstart ueber Zelle 0000 aendert sich (AC leer). Nachmessen steht aus (Punkt D).
+
+OFFEN
+ A. (erledigt) Weg 001 lpr vom Inhaber bestaetigt.
+ B. (erledigt, soweit Nachstellung) Abblaeufe nach Band mit /: nur mt-0001 betroffen und angepasst. Echter Lauf mit dem Pult steht beim Inhaber aus.
+ C. Testzweck-Satz mt-0001 (O1) und mt-0001_leitadressen_1_2_Aufgabenstellung.md: Hinweis auf BIS-Wartezustand nach dem Band; cmp gegen die Vergleichsdatei bleibt moeglich.
+ D. Tests nach dem Download (nur diese): asm_und_test.sh Claude/BIS-Minimalprogramm BIS-Minimalprogramm; BIS-Minimalprogramm_Test bis _n (Reihe); BIS-Anschlusstest; bis_band_laden_und_starten.sh fuer ein Band mit Sofortbefehl (Gegenprobe, dass 001 lpr den Start nicht stoert, z. B. B 4.4); Nachstellung testscripte/mt0001_nachstellung_ohne_fenster.py <Projektstamm> <Arbeitsordner>. Kein Gesamtlauf.
+ E. Doku nach dem Download: BIS-Doku 1.5.2.5 (Start ueber Zelle 0000: 001 loescht den AC; Bandende / = Rueckkehr nach 0000 und Eingabewartezustand), Aufgabenstellung_BIS-Minimalprogramm.md (Zelle 0000), Mini-Tests_README, Commander-Beschreibung Abschnitt 7 (Bandende mit / ist jetzt der Normalfall fuer Baender ohne Sofortbefehl); Versionen +1 der geaenderten .md.
+ F. Trommel/Trommelvorlagen/trommel.txt (namen_raten) enthaelt den aelteren BIS-Stand (Zelle 0000 = 000 0263); nicht angefasst; Entscheidung des Inhabers, ob nachgezogen wird. BIS-Minimalprogramm.qlst nicht neu erzeugt.
+
+WEITER UNVERAENDERT OFFEN: O2/O3 aus Checkpoint C (aufgabe_historie), PAUSE-Punkte P1 bis P4 und mt-0001 Punkte 1 bis 5 (aufgabe_historie).
+
+===== aufgabe vom Stand Checkpoint E von mt-0001 (07.12.2026, Zip 0.98.5-038), abgelöst durch Checkpoint F =====
+Arbeitsstand 07.12.2026 (Zip 0.98.5-038), Checkpoint E von mt-0001: BIS-Pultstart `001 lpr` wirkt, das Bandlesen verirrt sich nicht mehr; das "Haengen" aus Checkpoint D war keins; Doku und Tests folgen erst nach dem Download
+
+AUFTRAG / HINWEIS des Inhabers (07.12.2026): "du mußt immer mit bedenken: irgend etwas wird gestartet, obwohl eigentlich bandlesen ausgefuehrt wird. ! das bandlesen stolpert also und verirrt sich"; (c): Ablauf bleibt, kein Zustand wird gesetzt, den der echte Rechner nicht setzen kann; "finde den fehler"; zuletzt "stelle sofort einen checkpoint zum download, das limit ist alle" (dieser Checkpoint).
+
+FEHLER (gefunden, behoben im BIS): Das Bandende (/) verirrte sich. Zelle 0000 war `000 lpr`; nach dem Laden eines Bandes steht im AC der Relativadresszaehler RA (z. B. 0607000 = Sprung `000 0607`), H G K0 R laesst ihn stehen, lpr sichert ihn als Rueckkehrwort (7715), das / am Bandende sprang dorthin in den Bausteinbereich und startete fremden Code (die Fremdzeichen). Auch der Ruecksprung nach 0000 hatte einen nicht leeren AC.
+
+PROGRAMMIERUNG
+1. (Checkpoint D, in Lieferung 004) BIS-Minimalprogramm.asm Zelle 0000: `001 lpr` (Sprung mit Loeschen, keine zusaetzliche Zelle); MP.txt nur Zelle 0000 (00000263001); BIS-Minimalprogramm.dmp neu.
+2. (dieser Checkpoint) testscripte/mt0001_nachstellung_ohne_fenster.py: AC-Spur zeilengepuffert (die Spur war bis Checkpoint D blockgepuffert und endete zu frueh; meine Aussage in Checkpoint D "Spur bis zum Stillstand gleich" war deshalb falsch und ist hiermit zurueckgenommen); Schritte 5 und 6 warten nach dem Band auf den Eingabewartezustand des BIS (E an, kein Stopp) statt auf Stopp (US).
+
+MESSUNG (Nachstellung, Cloud, ohne Fenster, MP.txt neu = BIS mit 001 lpr)
+ - Die Zeitueberschreitung in Schritt 5 (E=AUS) war kein Haengen: mit vollstaendiger Spur liest das BIS das Band, das / am Bandende geht ueber 0221, ende_c, 7715 nach 0000, 001 lpr loescht den AC, das BIS wartet auf Eingabe (BZ 0236, `111 tab`, E an). Mit dem alten BIS fuehrte derselbe Sprung ueber 0607 in fremden Code, der zufaellig im Stopp 0041 endete; der Stopp, auf den die Abblaeufe warteten, war eine Wirkung des Fehlers.
+ - Gesamter Ablauf mit dem geaenderten Treiber: B 4.4 geladen (Stopp, wie vorher, Sofortbefehl), PRG0001a und PRG0001b geladen (AC = 0, BIS wartet), Programmlauf zu Ende: Stopp, AC = 77777171302, BZ = 2022 (wie mit dem alten BIS). Stanzerdatei (972 Byte) ist gleich soll/PRG0001b_stanzer_soll.txt (cmp rc 0).
+ - NICHT gemessen: Lauf mit echtem Pult-Fenster, Commander, Windows; der geaenderte Treiber ist nach dem Umbau nicht noch einmal gelaufen (py_compile ok; dieselbe Aenderung lief als Kopie).
+
+OFFEN
+ A. INHABER: Weg `001 lpr` (eine Zelle) bestaetigen.
+ B. Folge fuer Abblaeufe (NICHT geaendert, Entscheidung des Inhabers): Nach einem Band, das mit / endet, steht das BIS jetzt im Eingabewartezustand (E an, US aus) und nicht mehr im Stopp. ablauf.commander von mt-0001 (WARTENBIS nach PRG0001a und PRG0001b, Schritte 5 und 6) und alle anderen Abblaeufe, die nach einem /-Bandende auf Stopp (US) warten, muessen auf E/Bandende umgestellt werden; die Liste der betroffenen Abblaeufe ist NICHT erstellt (grep ueber Commanderablaeufe und Mini-Tests auf WARTENBIS/US steht aus).
+ C. Testzweck-Satz mt-0001 (O1) und mt-0001_leitadressen_1_2_Aufgabenstellung.md: Hinweis auf BIS-Wartezustand nach dem Band; cmp gegen die Vergleichsdatei bleibt moeglich (gemessen gleich).
+ D. Tests nach dem Download (nur diese): asm_und_test.sh Claude/BIS-Minimalprogramm BIS-Minimalprogramm; BIS-Minimalprogramm_Test bis _n (Reihe); BIS-Anschlusstest; Nachstellung testscripte/mt0001_nachstellung_ohne_fenster.py <Projektstamm> <Arbeitsordner> [--ac-spur]; Lochstreifen-Regeln nicht beruehrt. Kein Gesamtlauf.
+ E. Doku nach dem Download: BIS-Doku 1.5.2.5 (Start ueber Zelle 0000: 001 loescht den AC; Bandende / = Rueckkehr nach 0000 und Eingabewartezustand), Aufgabenstellung_BIS-Minimalprogramm.md (Zelle 0000), Mini-Tests_README; Versionen +1 der geaenderten .md.
+ F. Trommel/Trommelvorlagen/trommel.txt (Programm namen_raten) enthaelt einen aelteren BIS-Stand (Zelle 0000 = 000 0263); nicht angefasst. BIS-Minimalprogramm.qlst nicht neu erzeugt (liegt im Zip, der Assembler hat es im Arbeitsbereich nicht neu geschrieben).
+
+WEITER UNVERAENDERT OFFEN: O2/O3 aus Checkpoint C (aufgabe_historie), PAUSE-Punkte P1 bis P4 und mt-0001 Punkte 1 bis 5 (aufgabe_historie).
+
+===== aufgabe vom Stand Checkpoint D von mt-0001 (07.12.2026, Zip 0.98.5-038), abgelöst durch Checkpoint E =====
+Arbeitsstand 07.12.2026 (Zip 0.98.5-038), Checkpoint D von mt-0001: Programmierung, BIS-Pultstart auf `001 lpr` umgestellt; die Nachstellung haengt damit aber in Schritt 5 (Ursache NOCH NICHT geklaert); Doku und Tests folgen erst nach dem Download
+
+AUFTRAG / HINWEIS des Inhabers (07.12.2026): "du mußt immer mit bedenken: irgend etwas wird gestartet, obwohl eigentlich bandlesen ausgefuehrt wird. ! das bandlesen stolpert also und verirrt sich". Weiter gilt (c): der Ablauf bleibt wie er ist, kein Zustand wird gesetzt, den der echte Rechner nicht setzen kann (Stanzerdatei darf beliebigen Zustand haben); "finde den fehler".
+
+BEFUND (aus Checkpoint C, jetzt im Quelltext bestaetigt): Quelltext Assembler/Claude/BIS-Minimalprogramm/BIS-Minimalprogramm.asm: Zelle 0000 war `000 lpr`; lpr (0263) sichert den AC in rueck_kz (7715), das "/" am Bandende springt ueber 0221, ende_c (7710) nach 7715. Bei H G K0 R bleibt der Rest-AC (RA, z. B. 0607000 = Sprung `000 0607`) stehen und wird zum Rueckkehrwort: das Bandlesen verirrt sich am "/" in den Bausteinbereich. Auch der Rueckprung des "/" nach 0000 trifft auf einen nicht leeren AC.
+
+PROGRAMMIERUNG (dieser Checkpoint)
+1. BIS-Minimalprogramm.asm Zelle 0000: `001 lpr` statt `000 lpr` (Sprung mit Loeschen, kostet keine Zelle, Handbuch 4.1; setzt den Vergleicher nicht). Der AC ist beim Eintritt in lpr dann 0, das Rueckkehrwort ist `000 0000`. Kommentarzeile angepasst (unter 255 Zeichen).
+2. Trommel/Trommelvorlagen/MP.txt: nur Zelle 0000 geaendert (00000263000 -> 00000263001); gemessen: neu assemblierte BIS-Trommel (KEP-Nulltrommel + BIS) und MP.txt unterscheiden sich sonst in keiner Zelle (vorher identisch).
+3. Mit-geliefert, vom Assembler neu erzeugt: BIS-Minimalprogramm.dmp (Zelle 0000), ggf. .qlst.
+
+MESSUNG MIT DER NACHSTELLUNG (testscripte/mt0001_nachstellung_ohne_fenster.py --ac-spur, Cloud, ohne Fenster)
+ - Alter BIS (MP.txt alt): alle Schritte bis "Programmlauf zu Ende, Stopp" in Ordnung.
+ - Neuer BIS (001 lpr), zwei Laeufe: B 4.4 laden in Ordnung; Schritt 5 (PRG0001a laden nach H G K0 R, 213000.) bleibt haengen: ABBRUCH Zeitueberschreitung E=AUS (20 s). Die AC-Spur ist bis zum Stillstand Befehl fuer Befehl gleich der des alten BIS (nur der Opcode in Zeile 2 anders); der neue Lauf endet nach 28756 Zeilen mitten in der Ziffernschleife (0047, 0050, 0162, AC = lauter Einsen, Zeichen mit allen Loechern), der alte laeuft dort weiter. Der Rechner wartet also auf ein Zeichen, das nicht mehr kommt. Ob das an der Aenderung, an Leser1 (Lochstreifenkorb, Zeichenfolge) oder an der Nachstellung liegt, ist NICHT geklaert; nicht geraten.
+
+OFFEN
+ A. Ursache des Haengens in Schritt 5 klaeren (Leser1 und Zeichenfolge des Bandes PRG0001a, Zeitpunkt der Zeichenabgabe im Vergleich alt/neu; ob ein Lauf mit altem BIS zufaellig durchgeht). Danach entscheiden, ob 001 lpr bleibt.
+ B. INHABER: Weg (i') `001 lpr` (eine Zelle, Zelle 0000) statt (ii) AC-Loeschen am Ladeende bestaetigen; beruehrt MP.txt, BIS-Minimalprogramm_Test (Reihe a bis n), Abblaeufe mit BIS.
+ C. Trommelvorlagen/trommel.txt (Programm namen_raten) enthaelt einen aelteren BIS-Stand mit Zelle 0000 = 000 0263; NICHT angefasst.
+ D. Tests nach dem Download: BIS-Minimalprogramm (asm_und_test.sh), BIS-Minimalprogramm_Test bis _n, Mini-Test mt-0001 (Nachstellung), nur diese, kein Gesamtlauf.
+ E. Doku nach dem Download: BIS-Doku 1.5.2.5 (Start ueber Zelle 0000: AC := 0 durch 001), Aufgabenstellung_BIS-Minimalprogramm.md (Zelle 0000), Testzweck-Satz mt-0001 (O1), Versionen +1.
+
+WEITER UNVERAENDERT OFFEN: F6/O1 bis O3 aus Checkpoint C (Einzelheiten aufgabe_historie, Abschnitt Checkpoint C), PAUSE-Punkte P1 bis P4 und mt-0001 Punkte 1 bis 5 (aufgabe_historie).
+
+
+===== aufgabe vom Stand Checkpoint C von mt-0001 (07.12.2026, Zip 0.98.5-038), abgelöst durch Checkpoint D =====
+Arbeitsstand 07.12.2026 (Zip 0.98.5-038), Checkpoint C von mt-0001: Fehlersuche, Ursache der Rest-AC im BIS GEMESSEN und im Quelltext gefunden; KEINE Aenderung an Simulator, BIS, Commander oder Ablauf (Entscheidung ueber den Fehlerort steht aus); Doku und Tests folgen erst danach
+
+AUFTRAG des Inhabers (07.12.2026): "die stanzerdatei kann einen belibigen zustand haben, (a) behebt den fehler nicht (b) ist unzulaessig, weil das der echte rechner nicht macht. mache also (c) ! und finde den fehler"; dann zweimal "stelle sofort einen checkpoint zum download, das limit ist alle" (dieser Checkpoint, abgebrochen mitten in der Fehlersuche).
+FESTLEGUNG (Inhaber, in /projects/.../preferences.md vermerkt): Ein Test oder Ablauf darf keinen Rechnerzustand setzen, den der echte Rechner nicht setzen kann (z. B. AC := 0); die Stanzerdatei darf beliebigen Zustand haben. Damit entfallen (a) und (b) aus Checkpoint B; gewaehlt ist (c): Ablauf bleibt wie er ist. Der Testzweck-Satz im ablauf.commander ist noch NICHT um den Hinweis ergaenzt (offen, siehe unten).
+
+FEHLERSUCHE (Treiber testscripte/mt0001_nachstellung_ohne_fenster.py mit neuer Option --ac-spur, Datei acspur.txt: je Befehl BZ, AC, adr, OR; Lauf 15 s, rc 0)
+1. Woher kommt der Rest-AC? Er ist der Relativadresszaehler RA des BIS (Zelle 7717). Nach jedem gespeicherten Wort fuehrt das BIS aus: 0226 `211 7717` (AC := RA), 0227 `210 0025` (+ 01000, KEP-Zelle 0025), 0230 `240 7717` (RA := AC). Der AC behaelt danach den neuen RA-Wert und wird bis zum Stopp nicht mehr geloescht (Spur: Zeile 16554, AC = 00000607000 ab 0227). Nach dem letzten Wort von B 4.4 ist RA = 0607000, nach PRG0001a 01314000, nach PRG0001b unveraendert 01314000.
+2. Warum ist RA als AC ein "Sprungwort"? RA ist Relativadresse mal 01000, also Adressteil in Stelle 1 bis 4 und Operationscode 000 = unbedingter Sprung. 0607000 liest sich als Befehl `000 0607`, 01314000 als `000 1314`. Die Ziele 0607 und 1314 liegen im geladenen Bausteinbereich (B 4.4 ab 0400); das ist der Zufall, der die Fremdzeichen erzeugt.
+3. Wie wird der Rest-AC wirksam? Pultstart H G K0 R: G laesst den AC (Originaldoku Bedienpult); Zelle 0000 springt nach lpr (0263); `lpr: 240 rueck_kz` sichert den AC in 7715; das "/" am Bandende geht ueber die Anschlusszelle 0221 und ende_c (7710) nach 7715 und springt auf den Rest-AC (Kette 7704 -> 0221 -> 7710 -> 7715). Die Fremdzeichen (0 und Leerzeichen, 10 Zeichen aus dem Ausgabeteil von B 4.4) sind die Wirkung dieses Sprungs. Keine Taste ist beteiligt.
+4. Quelltext der Annahme: Assembler/Claude/BIS-Minimalprogramm/BIS-Minimalprogramm.asm Zeile 85: "anfang: 000 lpr ; 0000: Pultstart (H G R): Sprung nach UP-LPR 0263; der leere AC ist dann das Rueckkehrwort (Sprung nach 0000)". BIS-Doku Abschnitt 1.5.2.5 "Start ueber Zelle 0000": "Beim Start von der Pultbedienung ist dieser Wert nicht festgelegt; dieser Fall ist nicht geprueft." Die Annahme "leerer AC nach G" gilt nur frisch nach dem Einschalten oder wenn der vorige Lauf mit AC = 0 endete; nach dem Laden eines Bandes endet das BIS mit AC = RA.
+5. SCHLUSS (Befund, nicht als Fix umgesetzt): Der Simulator verhaelt sich nach der Originaldoku richtig. Der Fehler liegt im BIS-Minimalprogramm: der Pultstart verlaesst sich auf einen leeren AC, den G am echten Pult nicht herstellt, und das BIS selbst hinterlaesst nach dem Laden einen AC, der wie ein Sprungwort aussieht.
+
+NICHT GEMESSEN / NICHT GERATEN
+ - Behebung im BIS ist nicht programmiert. Moegliche Wege (nicht geprueft): (i) der Pultstart belegt den AC vor dem Sprung nach lpr mit dem Wort `000 anfang` (Rueckkehr nach 0000); dafuer fehlen Zellen: 0000 ist nur eine Zelle (die Zellen 0002 bis 0037 gehoeren dem KEP, 0001 ist als Einsprung der Taste M belegt, Handbuch/BIS-Doku 1.5.2.4); (ii) das BIS loescht den AC am Ende des Ladens (z. B. `241 RA` statt `240 RA` am Wortende, siehe h2z) -- dann ist der AC beim naechsten Pultstart 0, das "/" kehrt nach 0000 zurueck und das BIS wartet auf Eingabe; Folge: das Bandende endet nicht mehr im Stopp (US), die WARTENBIS-Zeilen von mt-0001 und anderer Abblaeufe muessten sich aendern; (iii) nichts aendern und die Fremdzeichen als gegebenes Verhalten dokumentieren (das ist (c) ohne Fix).
+ - Ob der Original-BIS-Stand (1968) den AC loescht, ist aus den Quellen nicht zu entnehmen.
+
+OFFEN / FRAGEN AN DEN INHABER
+ F6. Fehlerort bestaetigen: Liegt der Fehler fuer den Inhaber im BIS-Minimalprogramm (Rest-AC als Rueckkehrwort)? Falls ja, welcher Weg (i), (ii) oder (iii)? Eine Aenderung des BIS beruehrt MP.txt (Trommelvorlage), alle Tests unter Assembler/Claude/BIS-Minimalprogramm_Test und alle Abblaeufe, die sich auf das Bandende im Stopp verlassen.
+ O1. Testzweck-Satz von mt-0001 (ablauf.commander, PRINT-Zeile 1) und mt-0001_leitadressen_1_2_Aufgabenstellung.md um den Hinweis ergaenzen, dass nach dem BIS-Neustart Fremdzeichen entstehen koennen und die Stanzerdatei einen beliebigen Zustand hat (Wahl (c)); wie bei F6 steht noch aus, ob der Vergleich cmp mit der Vergleichsdatei dann entfaellt oder nur ab dem Start von PRG0001b gilt.
+ O2. Doku nach dem Download (D1 aus Checkpoint B bleibt): Hinweis zu H G K0 R und RA im AC in BIS-Doku 1.5.2.5 oder Mini-Tests_README; Versionen +1 der geaenderten .md.
+ O3. Tests: der Treiber laeuft nur von Hand; Einhaengen in testscripte entscheidet der Inhaber.
+
+Naechster Schritt (nach F6): bei Weg (ii) oder (i) zuerst Programmierung im BIS-Minimalprogramm (.asm, Lauf BIS-Minimalprogramm_Test, Trommelvorlage MP.txt neu), Checkpoint, dann Doku und Tests; bei (iii) nur O1 und O2.
+
+WEITER UNVERAENDERT OFFEN aus dem PAUSE-Checkpoint (Zip 0.98.5-033; Einzelheiten: aufgabe_historie, 'Stand 07.12.2026, Checkpoint 1 der PAUSE-Anweisung')
+ P1. Doku PAUSE: Commander-Beschreibung (Anweisungstabelle Abschnitt 3, Annahmen Abschnitt 8, Pruefstand Abschnitt 9, Version 0.97-018 -> 0.97-019), Anforderungen_Pult_Signalschnittstelle.md 9.11, Mini-Tests_README falls dort Anweisungen aufgelistet sind.
+ P2. Tests PAUSE: gezielte Laeufe (--nur-pruefen linux und windows der vorhandenen Ablaeufe, PAUSE-Laeufe wie im Rauchtest, Pseudo-Terminal).
+ P3. Nicht in der Cloud messbar: Windows (msvcrt) und das Anzeigefenster (tkinter) mit PAUSE; beim Inhaber zu pruefen.
+ P4. Annahme: Die Taste wird nur im Terminal gelesen; eine Taste im Fenster waere eine Erweiterung (nicht gebaut).
+
+WEITER UNVERAENDERT OFFEN aus mt-0001 (Einzelheiten: aufgabe_historie, 'Stand 07.12.2026, Checkpoint 5 von mt-0001 (Zip 0.98.5-032)')
+ 1. Inhaber: run_all.sh und run_all.bat nennen bei -h noch keinen Zweck; sollen sie die Zweckzeilen aller Mini-Tests auflisten? Nicht umgesetzt (nicht verlangt, nicht geraten).
+ 2. Inhaber: ablauf.commander von mt-0001 ansehen, OK oder Korrekturen; danach mt-0001_leitadressen_1_2_Aufgabenstellung.md (Testzweck-Satz) und start.sh --nur-pruefen --system windows.
+ 3. Inhaber: Lauf mit dem neuen ablauf.commander (ohne KLICK:SW) wiederholen (ablauf.log mitschicken); bei ABBRUCH die letzte Zeile aus dem Commander-Fenster und Bedien-Commander/grafik_ausgabe.txt schicken.
+ 4. Inhaber: Soll der Ablauf SW vor dem Start von PRG0001b (Schritt 7) setzen? Nicht geraten, nicht eingebaut.
+ 5. Doku (Commander-Beschreibung Abschnitt 7, Mini-Tests_README) auf den Hinweis 'SW nicht vor dem Tippen am Pult' pruefen; erst nach dem Download. Lauf mit echtem GRAFIK-Fenster nur beim Inhaber moeglich.
+
+

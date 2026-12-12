@@ -1,0 +1,81 @@
+LOG:bis-laden_nim21_bedienbar.log
+PRINT:Testzweck: Macht das Spiel Nim mit 21 Hoelzern am Pult spielbereit, sodass man danach nur noch im SW-Fenster die Zuege 1, 2 oder 3 tippen muss.
+# bis-laden_nim21_bedienbar.commander - Standard-Ablauf (kein Mini-Test): Streifen nim21.obj ueber das BIS laden, von Hand starten und das Spiel an das SW-Fenster uebergeben
+# Gegenstueck zu bis-laden_namen_raten_bedienbar.commander (gleiche Bedienfolge, anderes Band und andere Kontrolltexte); GRAFIK arbeitet auf der gemeinsamen Trommel/trommel.txt (Festlegung des Inhabers 08.12.2026).
+# Voraussetzung: KEP und BIS-Minimalprogramm stehen auf trommel.txt; der Ablauf prueft das vor dem GRAFIK-Start an den KEP-Zellen, Zelle 0000 und 0263 und bricht sonst gleich ab (Regel 18).
+# Ersetzt ein Benutzerscript trommel.txt vorher durch Trommelvorlagen/MP.txt, bleibt dieser Ablauf unveraendert.
+# Das Band traegt weder Leitadresse noch POSTCOMMAND (Karte nim21.readme): Leitadresse 212000. tippen, Band lesen, das BIS kehrt am / in die Eingabe zurueck, Start von Hand mit 102000000.
+# Das Spiel (Art Spiel, Lage Rel 0000 bis 1177, Einsprung Rel 0000) liegt ab 2000; es liest die Zuege 1, 2, 3 und den Punkt bei K0 mit Schalter SW und schreibt auf K2 (Zeichenlage setzt das Spiel selbst, Falle 6).
+# Der Ablauf endet absichtlich OHNE Netz aus (Regel 15): GRAFIK laeuft weiter, der Spieler tippt im SW-Fenster und schaltet das Netz am Pult selbst aus.
+# Alle Wartestellen warten auf Bedingungen und haben eine Hoechstzeit (MAX); Abbruch mit Meldung und Rueckkehrcode 16 statt ewigem Haengen.
+# Gemeinsame Bedienfolgen (Makros BIS_NEUSTART, UEBERGABE_SW): Datei neben diesem Ablauf
+EINBINDEN:bedienfolgen.inc
+<BASIS>=/home/shared_folder_1/scan/fertig/neu
+<TROMMEL>=<BASIS>/Trommel
+<LESER1>=<BASIS>/virtuelle_Geraete/Leser1
+<LOCHSTREIFEN>=<BASIS>/Lochstreifen
+# Papier des Schreibwerks (Ordner SW1) und der Text, den das Spiel als erstes druckt und mit Ziffern abschliesst (zeigt auch die richtige Zeichenlage); geprueft vom Commander selbst (DATEI:ENTHAELT), ohne Zusatzscript.
+# GRAFIK schreibt die juengste vorhandene Papierdatei weiter (GP-003): damit nur der Text dieses Laufs im Papier steht, legt der Ablauf das alte Papier vor dem Start von GRAFIK in den Papierkorb (PAPIER:KORB, Anweisung des Inhabers 08.12.2026).
+<PAPIER>=<BASIS>/virtuelle_Geraete/SW1
+<AUFFORDERUNG>=Dein Zug, 1 bis 3:
+# Bandpause (Inhaber 06.12.2026: 3000 ms) nach dem Eintippen der Leitadresse, vor dem Klick auf den Leser
+<BANDPAUSE>=3000
+# 1. Reste frueherer Laeufe im Leserordner weg und pruefen, dass das Band da ist (rc ungleich 0 bricht ab). Das Band kommt erst spaeter in den Leser (Falle 5: ein Leser liest sofort, sobald sein Kanal angewaehlt ist).
+LESER:KORB <LESER1>
+AUSFUEHREN:test -f <LOCHSTREIFEN>/im_BIS-Format/Spiele/nim21.obj
+# KEP und Minimalprogramm auf trommel.txt? (Sollwerte aus Trommelvorlagen/MP.txt: Zelle 0000 = Sprung ins BIS, KEP-Zellen 0002, 0014 bis 0017, 0021 bis 0025, 0027 bis 0031, 0035 bis 0037, BIS-Zelle 0263)
+$KEPMP=TROMMEL:ZELLE <TROMMEL>/trommel.txt 0000=00000263001 0002=00000022000 0014=00007723211,00000025210,00007723240,00000030001 0021=40000000000,00000037211,00007724240,00000030001,00000001000 0027=40000000000,00000020010,00000030006 0035=00000016000,00000016000,00000014000 0263=00007715240
+ABBRUCH:$KEPMP=FEHLT trommel.txt oder eine Zelle von KEP und Minimalprogramm nicht gefunden
+ABBRUCH:$KEPMP=NEIN auf trommel.txt stehen KEP und BIS-Minimalprogramm nicht (abweichende Zellen in der Anzeige darueber): Trommel/Trommelvorlagen/MP.txt und MP.basp ueber trommel.txt und trommel.basp kopieren, dann den Ablauf neu starten
+# 1a. Altes Papier weg, bevor GRAFIK startet: sonst steht in der juengsten Papierdatei auch der Text frueherer Laeufe und die Kontrolle 3 koennte durch alten Text erfuellt sein. Das Schreibwerk faengt mit einer neuen Datei an (Wagen am Anfang der ersten Zeile).
+PAPIER:KORB <PAPIER>
+# 2. GRAFIK starten (gemeinsame Trommel, Bahnsperre 111111 fuer Programm und Betrieb), Netz einmal EIN, warten bis der Rechner bereit ist (B gruen)
+AUSFUEHREN:cd <BASIS> && ./c8205_grafik.sh --trommel <TROMMEL>/trommel.txt --trommelzeit echt --LS-LESER-TYP=FS751 --BASP 111111 --leser1 <LESER1> --PULTPORT
+NETZ:EIN
+WARTENBIS:FLAGTEST:B=EIN MAX=60000
+$BFLAG=FLAGTEST:B
+ABBRUCH:$BFLAG=AUS der Rechner wird nicht bereit (B bleibt AUS)
+# 3. BIS starten (H G K0 R) in Stellung T, ohne SW: die Eingabetasten wirken nur in Stellung T (Befund des Inhabers 04.12. und 05.12.2026). Gewartet wird auf E, dann die Leitadresse tippen.
+PRINT:Leitadresse 212000. eintippen
+RUFE:BIS_NEUSTART
+$EFLAG=FLAGTEST:E
+ABBRUCH:$EFLAG=AUS das BIS wartet nicht auf Eingabe, steht das Minimalprogramm auf trommel.txt?
+MKLICK:"212000."
+WARTEN:<BANDPAUSE>
+# 4. Band erst jetzt in den Leser legen (Regel 4), dann Leser 1 anwaehlen und das Bandende erkennen: erst E AUS (der Streifen laeuft), dann E EIN 1 s lang (das BIS wartet wieder auf Eingabe, kein Stopp)
+AUSFUEHREN:cp <LOCHSTREIFEN>/im_BIS-Format/Spiele/nim21.obj <LESER1>/nim21.bin
+AUSFUEHREN:test -f <LESER1>/nim21.bin
+KLICK:K1
+WARTENBIS:FLAGTEST:E=AUS MAX=20000
+# Das Band hat im Echtzeit-Takt etwa die Laenge von namen_raten (Messung: testscripte/bis_messen.sh), deshalb grosszuegig 180 s
+WARTENBIS:FLAGTEST:E=EIN WEILE=1000 MAX=180000
+$EFLAG=FLAGTEST:E
+ABBRUCH:$EFLAG=AUS Bandende von nim21 nicht erreicht, Flag E bleibt AUS
+$HALTART=HALT:ART
+ABBRUCH:$HALTART=US nach nim21 steht das BIS im Stopp statt im Eingabe-Halt, das Bandlesen hat sich verirrt
+$HALTADR=HALT:ADRESSE
+ABBRUCH:$HALTADR=KEINE nach nim21 steht das BIS in keinem Eingabe-Halt, es wartet nicht auf Eingabe
+# 5. Spiel von Hand starten: BIS neu starten (K0 waehlt die Tastatur), auf E warten, dann Sprung nach LA1 + 0 = 2000 (Einsprung Rel 0000, Symbol start): 1 0 2000 000 .
+PRINT:Spiel starten mit 102000000.
+RUFE:BIS_NEUSTART
+$EFLAG=FLAGTEST:E
+ABBRUCH:$EFLAG=AUS das BIS wartet vor dem Startbefehl nicht auf Eingabe
+MKLICK:"102000000."
+# Kontrolle 1: hat das BIS den Startbefehl angenommen? Dann laeuft das Spiel und E geht aus.
+WARTENBIS:FLAGTEST:E=AUS MAX=5000
+$EFLAG=FLAGTEST:E
+ABBRUCH:$EFLAG=EIN 102000000. nicht angenommen, E bleibt EIN, das Spiel ist nicht gestartet
+# Kontrolle 2: das Spiel hat Regeln, Hoelzer und Aufforderung gedruckt und wartet auf den ersten Zug (Eingabe-Halt, E EIN)
+WARTENBIS:FLAGTEST:E=EIN WEILE=1000 MAX=120000
+$EFLAG=FLAGTEST:E
+ABBRUCH:$EFLAG=AUS das Spiel wartet nach der Aufforderung nicht auf Eingabe, Flag E bleibt AUS
+$HALTART=HALT:ART
+ABBRUCH:$HALTART=US das Spiel steht im Stopp statt im Eingabe-Halt
+# Kontrolle 3: die Aufforderung steht im Papier des Schreibwerks (Papierdatei in SW1, Regel 13; die Ziffern der Aufforderung zeigen auch die richtige Zeichenlage)
+$PAPIERERG=DATEI:ENTHAELT "<PAPIER>/SW1-ENDLOSPAPIER_*.txt" "<AUFFORDERUNG>"
+ABBRUCH:$PAPIERERG=FEHLT keine Papierdatei in SW1 (Zeile SW1-Endlospapier in Bedien-Commander/grafik_ausgabe.txt zeigt, wo GRAFIK sie anlegt), das Schreibwerk hat nichts geschrieben
+ABBRUCH:$PAPIERERG=NEIN die Aufforderung des Spiels steht nicht im Papier (falsche Zeichenlage oder Spiel nicht gelaufen)
+# 6. Uebergabe an den Spieler: H, dann SW (nur bei H bedienbar), dann R: der wartende Eingabebefehl liest jetzt aus dem SW-Fenster (GRAFIK_Beschreibung 3, Punkt 8, G4-016)
+RUFE:UEBERGABE_SW
+PRINT:Nim mit 21 Hoelzern laeuft: Fokus ins SW-Fenster setzen und die Zuege 1, 2 oder 3 tippen, ein Punkt beendet das Spiel, danach das Netz am Pult ausschalten.
+EXIT:0

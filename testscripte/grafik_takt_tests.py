@@ -1,10 +1,12 @@
 # -*- coding: utf-8 -*-
 """
 grafik_takt_tests.py - Prueft die abschaltbare Taktmitschrift (--taktprotokoll, grafik_takt.py TP-001, GRAFIK G4-025, grafik_trommel.py G5-002).
-Version: TT-001 (08.11.2026)
+Version: TT-002 (08.12.2026)
 
 Arbeitet auf einer Kopie der Trommel im Temp-Ordner (Trommel/trommel.txt bleibt unveraendert). Kleines Programm: Sprung, laden (211), speichern (240),
 Diagnose (164), Halt (020); feste Startlage (PERM-Index 5), damit die virtuelle Zeit genau gleich bleibt.
+Papierkorb (Aufgabe 025, A6 Folge 2): GRAFIK legt in jedem Lauf (auch ohne Fenster, auch im Aufruf von hauptprogramm) eine Papierdatei an; main() umschliesst
+alles mit papierkorb_sauber, das nur entfernt, was der Lauf neu angelegt hat (Dateien des Inhabers bleiben).
 
 Prueft:
   1. Mit und ohne Mitschrift sind vt, Wartezeitsumme, Zugriffe, BZ und AC gleich (die Mitschrift veraendert nichts).
@@ -19,10 +21,11 @@ Aufruf (aus dem Projektstamm):  python3 testscripte/grafik_takt_tests.py     End
 import contextlib, io, os, shutil, sys, tempfile
 
 HIER = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-sys.path[:0] = [HIER, os.path.join(HIER, 'grafik-interpreter-module'), os.path.join(HIER, 'c-module', 'python')]
+sys.path[:0] = [HIER, os.path.join(HIER, 'grafik-interpreter-module'), os.path.join(HIER, 'c-module', 'python'), os.path.join(HIER, 'testscripte')]
 import c8205_grafik as G
 import grafik_takt as TP
 import grafik_trommel as GT
+from papierkorb_sauber import papierkorb_sauber       # Aufgabe 025 A6: die Papierdatei der Laeufe (hauptprogramm ohne Fenster) wieder entfernen
 
 PROGRAMM = {0o0000: 0o00000003000, 0o0001: 0o17, 0o0002: 0, 0o0003: 0o1211, 0o0004: 0o2240, 0o0005: 0o1164, 0o0006: 0o20}
 FEHLER = []
@@ -89,7 +92,7 @@ def stetig(zeilen, vt0):
 
 
 def main():
-    with tempfile.TemporaryDirectory() as tmp:
+    with papierkorb_sauber(HIER), tempfile.TemporaryDirectory() as tmp:
         ohne = lauf(tmp, 'ohne')
         a = os.path.join(tmp, 'a.tsv')
         b = os.path.join(tmp, 'b.tsv')

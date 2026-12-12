@@ -1,0 +1,1076 @@
+=== Stand 07.12.2026, vor Mini-Test mt-0001 (Zip 0.98.5-030) ===
+Arbeitsstand 07.12.2026 (Zip 0.98.5-028 + Lieferungen 001 bis 004), Checkpoint 6 (Testzweck von mt-0001 nennt jetzt den Zweck: Programmierung, Doku und Tests fertig)
+
+MELDUNG des Inhabers: start.sh -h von mt-0001 zeigte nur die Funktion ("Schreibt zwei Zeilen ... gleich muss der Commander mit Rueckkehrcode 0 enden"). "Das ist kein Zweck, das ist die Funktion"; die Funktion darf beliebig bleiben, er will wissen, warum er das Script ueberhaupt starten soll.
+BEFUND: Der Satz beschrieb nur den Ablauf, nicht wozu man das Script startet (was man danach weiss). Die Regel "Testzweck in einem Satz" sagte das nicht ausdruecklich.
+
+ERLEDIGT
+1. Programmierung (Checkpoint 5, Lieferung 005): mt-0001/ablauf.commander, PRINT:Testzweck: neu. Zweck = Grundprobe des Bedien-Commanders vor den groesseren Tests (AUSFUEHREN fuehrt Kommandos aus, Platzhalter werden ersetzt, Rueckkehrcode 0 bei Gleichheit mit der Solldatei). Ablauf unveraendert. _vorlage/ablauf.commander: Platzhaltertext sagt, dass der Satz das Warum nennt, nicht den Ablauf.
+2. Doku: Regel "Zweck, nicht Funktion" (mit Beispiel schlecht/gut) in CLAUDE.md 0.90-024 -> 0.90-025 (Absatz Testzweck), C8205_Bedien-Commander_Beschreibung.md 0.97-015 -> 0.97-016 (Abschnitt 2), Mini-Tests_README.md und _vorlage/Aufgabenstellung.md (nicht versioniert); mt-0001_ausfuehren_vergleich_Aufgabenstellung.md traegt denselben neuen Satz.
+3. Tests: mt-0001/start.sh -h zeigt den neuen Satz zuerst; start.sh --ohne-fenster bestanden (rc 0); start.sh --nur-pruefen --system windows bestanden (6 Anweisungen, 0 Fehler); run_all.sh --ohne-fenster: 1 von 1 bestanden. mt_lauf.py unveraendert.
+
+OFFEN
+1. Gleiche Schwaeche, nicht geaendert: bst2_5_d2_test und bst4_4_test nennen den Ablauf (Laedt ..., vergleicht mit Soll-Datei), nicht das Pruefziel; der Satz steht je in .commander, .sh und .bat. Vorschlag bst4_4_test: "Prueft, ob B 4.4 die Fk-Ausgabe Variante I in allen 23 Faellen richtig ausgibt." Bei bst2_5_d2_test kenne ich das Pruefziel nicht sicher (was ist hier D2?): Inhaber nennt es oder bestaetigt einen Vorschlag. bis-laden_namen_raten und bst2_2_nach_b25_satztest nennen ein Pruefziel bzw. das Spiel und bleiben.
+2. Annahme: Zweck von mt-0001 = Grundprobe des Commanders vor groesseren Tests; sonst Satz in Ablauf und Aufgabenstellung gemeinsam korrigieren.
+3. Alt, von Hand loeschen: testscripte/bedien_commander_tests.py; Commanderablaeufe/bst2_2_nach_b25_satztest.commander (alte Kopie); Benutzerscripte_fuer_Tests/logfile1.log; mt-0001/ablauf_1_gleich.commander und ablauf_2_abweichend.commander. bst2_5_d2_test und bst4_4_test unter Windows nicht uebersetzbar (bash -c mit Shell-Variablen). Lauf unter echtem Windows und mit echtem GRAFIK-Fenster nicht geprueft. Benutzer-Scripte/bis-laden_namen_raten.sh und .bat (nur Gesamt-Zip) nennen den Zweck bei -h noch nicht.
+
+
+Arbeitsstand 07.12.2026 (Zip 0.98.5-028 + Lieferungen 001 bis 004), Checkpoint 5 (Testzweck von mt-0001 nannte die Funktion, nicht den Zweck: Programmierung fertig, Doku und Tests offen)
+
+MELDUNG des Inhabers: start.sh -h von mt-0001 zeigt "Schreibt zwei Zeilen mit AUSFUEHREN in eine Datei ... gleich muss der Commander mit Rueckkehrcode 0 enden". "Das ist kein Zweck, das ist die Funktion"; die Funktion darf beliebig bleiben, er will wissen, warum er das Script ueberhaupt starten soll.
+BEFUND: Der Satz beschrieb nur den Ablauf (was das Script tut), nicht wozu man es startet (was man danach weiss). Die Regel "Testzweck in einem Satz" sagte das nicht ausdruecklich.
+
+ERLEDIGT (Programmierung, Checkpoint)
+1. Mini-Tests/mt-0001_ausfuehren_vergleich/ablauf.commander: PRINT:Testzweck: neu formuliert. Zweck = Grundprobe des Bedien-Commanders vor den groesseren Tests (AUSFUEHREN fuehrt Kommandos aus, Platzhalter werden ersetzt, Rueckkehrcode 0 bei Gleichheit mit der Solldatei). Der Ablauf selbst ist unveraendert.
+2. Mini-Tests/_vorlage/ablauf.commander: Platzhaltertext der Zweckzeile sagt jetzt, dass der Satz das Warum nennt (was man danach weiss), nicht was der Test tut.
+
+OFFEN (naechster Schritt: Doku, dann Tests)
+1. Doku: derselbe neue Satz in mt-0001_ausfuehren_vergleich_Aufgabenstellung.md (Abschnitt Zweck); Regel "Zweck = warum man den Test startet, nicht was er tut" in CLAUDE.md (Absatz Testzweck), Beschreibung Abschnitt 2, Mini-Tests_README.md und _vorlage/Aufgabenstellung.md; Build +1 der geaenderten .md.
+2. Tests: start.sh -h und --ohne-fenster von mt-0001, run_all.sh --ohne-fenster.
+3. Gleiche Schwaeche, nicht geaendert: bst2_5_d2_test und bst4_4_test nennen den Ablauf (Laedt ..., vergleicht mit Soll-Datei), nicht das Pruefziel; der Satz steht je in .commander, .sh und .bat. Vorschlag bst4_4_test: "Prueft, ob B 4.4 die Fk-Ausgabe Variante I in allen 23 Faellen richtig ausgibt." Bei bst2_5_d2_test kenne ich das Pruefziel nicht sicher (was ist hier D2?): Inhaber nennt es oder bestaetigt einen Vorschlag.
+4. Annahme: Zweck von mt-0001 = Grundprobe des Commanders vor groesseren Tests; sonst Satz korrigieren.
+5. Alt, von Hand loeschen: testscripte/bedien_commander_tests.py; Commanderablaeufe/bst2_2_nach_b25_satztest.commander (alte Kopie); Benutzerscripte_fuer_Tests/logfile1.log; mt-0001/ablauf_1_gleich.commander und ablauf_2_abweichend.commander. bst2_5_d2_test und bst4_4_test unter Windows nicht uebersetzbar (bash -c mit Shell-Variablen). Lauf unter echtem Windows und mit echtem GRAFIK-Fenster nicht geprueft.
+
+Arbeitsstand 07.12.2026 (Zip 0.98.5-028 + Lieferungen 001 und 002), Checkpoint 4 (Zweck-Satz bei Mini-Tests: Programmierung und Doku fertig)
+
+AUFTRAG des Inhabers: Zweck-Satz als Pflicht auch bei den Mini-Tests, in der Doku verankert; das Pruefprogramm testscripte/bedien_commander_tests.py entfaellt.
+
+ERLEDIGT
+1. mt_lauf.py: schreibt vor jedem Lauf (auch -h, --nur-pruefen, --alle) '<Testname> - Testzweck: <Satz>' und verlangt genau eine Zeile PRINT:Testzweck: je ablauf*.commander (sonst FEHLER, Rueckgabewert 2). mt-0001 und _vorlage tragen die Zeile.
+2. Doku (nur Doku, kein Testlauf): CLAUDE.md 0.90-023 -> 0.90-024 (Regel gilt auch fuer Mini-Tests); C8205_Bedien-Commander_Beschreibung.md 0.97-014 -> 0.97-015 (Abschnitt 2: keine Ausnahme fuer Mini-Tests, Abschnitt 9: Pruefprogramm entfaellt); C8205-Projektstruktur.md 0.97-067 -> 0.97-068 (Verweis auf das Pruefprogramm entfernt); Mini-Tests_README.md (Pflicht, Verhalten von mt_lauf.py, Neuen Test anlegen); _vorlage/Aufgabenstellung.md; neu mt-0001_ausfuehren_vergleich_Aufgabenstellung.md.
+3. Geprueft: run_all.sh --ohne-fenster (1 von 1 bestanden), start.sh -h zeigt den Zweck zuerst.
+
+VON HAND LOESCHEN
+- testscripte/bedien_commander_tests.py
+- Bedien-Commander/Commanderablaeufe/bst2_2_nach_b25_satztest.commander (alte Kopie; die neue liegt in Commanderablaeufe_fuer_Tests/)
+- Bedien-Commander/Benutzerscripte/Benutzerscripte_fuer_Tests/logfile1.log
+- Bedien-Commander/Mini-Tests/mt-0001_ausfuehren_vergleich/ablauf_1_gleich.commander und ablauf_2_abweichend.commander (schaden nicht, ablauf.commander geht vor)
+
+OFFEN
+1. Die GRAFIK-Beschreibung (3.10.6, PP-002) nennt das geloeschte Pruefprogramm noch als Fundstelle eines damaligen Fehlers; als Geschichte belassen.
+2. bst2_5_d2_test und bst4_4_test sind unter Windows nicht uebersetzbar (bash -c mit Shell-Variablen); nur festgestellt.
+3. Lauf unter echtem Windows und mit echtem GRAFIK-Fenster: nicht geprueft.
+
+Arbeitsstand 07.12.2026 (Zip 0.98.5-028 + Lieferungen 001 und 002), Checkpoint 3 (Zweck-Satz bei Mini-Tests Pflicht)
+
+MELDUNG des Inhabers: ./start.sh und ./start.sh -h von mt-0001 zeigten keinen Zweck. Er hatte angewiesen, den Zweck-Satz als Pflicht in der Doku zu verankern; die Doku nahm die Mini-Tests aus (Zweck nur in der Aufgabenstellung.md), und die Aufgabenstellung.md fehlt bei mt-0001.
+
+ERLEDIGT (Programmierung, Checkpoint)
+1. mt_lauf.py: gibt vor dem ersten Lauf (auch bei -h, --nur-pruefen, --alle) je Script die Zeile '<Testname> - Testzweck: <Satz>' aus; fehlt in einem ablauf*.commander genau eine Zeile PRINT:Testzweck:, meldet es FEHLER und endet mit Rueckgabewert 2. Geprueft: start.sh -h, --ohne-fenster, Vorlage mit --system windows, Test ohne Zweck-Zeile.
+2. mt-0001/ablauf.commander und _vorlage/ablauf.commander tragen jetzt PRINT:Testzweck: statt der alten PRINT-Zeile.
+
+OFFEN (naechster Schritt: Doku)
+1. Doku: Mini-Tests_README.md (Pflicht und Verhalten von mt_lauf.py), Beschreibung Abschnitt 2 (Ausnahme der Mini-Tests streichen), CLAUDE.md (Regel gilt auch fuer Mini-Tests), _vorlage/Aufgabenstellung.md, Aufgabenstellung.md fuer mt-0001.
+2. Von Hand loeschen: testscripte/bedien_commander_tests.py; Commanderablaeufe/bst2_2_nach_b25_satztest.commander (alte Kopie); Benutzerscripte_fuer_Tests/logfile1.log; mt-0001/ablauf_1_gleich.commander und ablauf_2_abweichend.commander.
+3. Doku verweist noch auf bedien_commander_tests.py (Beschreibung 2 und 9, Projektstruktur).
+4. bst2_5_d2_test und bst4_4_test unter Windows nicht uebersetzbar; nur festgestellt.
+
+========================================
+
+Arbeitsstand 07.12.2026 (Zip 0.98.5-028 + Lieferung 001), Checkpoint 2 (Rueckmeldung des Inhabers zum Lauf von mt-0001)
+
+MELDUNG des Inhabers: start.sh von mt-0001 zeigte FEHLER: Kommando endete mit Rueckkehrcode 1: cmp -s ... ergebnis_2.txt.
+BEFUND: Das war Teil 2 (ablauf_2_abweichend), ein absichtlicher Fehlerfall (erwartet Rueckkehrcode 16, gilt als bestanden). Fuer den ersten Mini-Test nur verwirrend.
+
+ERLEDIGT
+1. mt-0001 hat nur noch einen Ablauf, ablauf.commander (Datei schreiben, cmp mit soll/ergebnis.txt, Rueckkehrcode 0). Lauf --ohne-fenster bestanden, Vorabpruefung mit --system windows in Ordnung.
+
+VON HAND LOESCHEN (zusaetzlich zu Checkpoint 1: testscripte/bedien_commander_tests.py, Commanderablaeufe/bst2_2_nach_b25_satztest.commander, Benutzerscripte_fuer_Tests/logfile1.log)
+- Bedien-Commander/Mini-Tests/mt-0001_ausfuehren_vergleich/ablauf_1_gleich.commander
+- Bedien-Commander/Mini-Tests/mt-0001_ausfuehren_vergleich/ablauf_2_abweichend.commander
+(bleiben sie liegen, schadet das nicht: mt_lauf.py nimmt ablauf.commander zuerst)
+
+OFFEN
+1. start.sh war im Zip 0755; beim Inhaber fehlte das X-Bit (chmod 755 noetig). Ursache beim Entpacken, nicht im Zip.
+2. Doku verweist noch auf bedien_commander_tests.py (Beschreibung Abschnitt 2 und 9, Projektstruktur): erst nach Bestaetigung entfernen.
+3. mt-0001_ausfuehren_vergleich_Aufgabenstellung.md fehlt noch.
+4. bst2_5_d2_test und bst4_4_test unter Windows nicht uebersetzbar (bash -c mit Shell-Variablen); nur festgestellt.
+
+========================================
+
+Arbeitsstand 07.12.2026 (Zip 0.98.5-028), Checkpoint 1 dieser Sitzung (Aufraeumen Bedien-Commander, erster Mini-Test)
+
+BEGRIFFE (Inhaber): Standard-Ablauf = Bedien-Commander/Benutzerscripte/ und Commanderablaeufe/; Standard-Test = die Ordner *_fuer_Tests darin (auch die Ordner Benutzerscripte_fuer_Tests.sh und .bat: gewollt); Mini-Tests = Bedien-Commander/Mini-Tests/.
+AUFTRAG: "korrigiere alles" zur Liste (kein Mini-Test, Pruefprogramm rot, Testzweck fehlt, Altlasten, falscher Pfad). Dazu: testscripte/bedien_commander_tests.py gehoert nicht in testscripte, das soll geloescht werden; ich pflege es nicht weiter.
+
+ERLEDIGT
+1. Satztest-Ablauf: die neuere Fassung (mit Testzweck, Wartevorgang H G K1 R) liegt jetzt in Commanderablaeufe/Commanderablaeufe_fuer_Tests/bst2_2_nach_b25_satztest.commander (<PRUEF> zeigt auf dasselbe Verzeichnis); Startscripte .sh und .bat des Satztests zeigen dorthin.
+2. bst2_5_d2_test und bst4_4_test: PRINT:Testzweck: als Zeile 2 im Ablauf; Startscripte .sh (jetzt #!/bin/sh, $0 statt BASH_SOURCE) und .bat nennen den Satz bei -h und --help; Version der Startscripte +1.
+3. Erster Mini-Test Bedien-Commander/Mini-Tests/mt-0001_ausfuehren_vergleich (ohne GRAFIK: Datei schreiben, cmp, Rueckkehrcode 0; Fehlerfall Rueckkehrcode 16). start.sh --nur-pruefen (Linux und windows) und --ohne-fenster bestanden.
+4. Vorabpruefung der drei Abläufe unter Linux in Ordnung.
+
+VON HAND LOESCHEN
+- testscripte/bedien_commander_tests.py
+- Bedien-Commander/Commanderablaeufe/bst2_2_nach_b25_satztest.commander (alte Kopie, die neue liegt in _fuer_Tests)
+- Bedien-Commander/Benutzerscripte/Benutzerscripte_fuer_Tests/logfile1.log
+
+OFFEN
+1. Doku verweist noch auf das Pruefprogramm (Beschreibung Abschnitt 2 und 9, Projektstruktur): Verweise entfernen, sobald der Inhaber das bestaetigt hat.
+2. bst2_5_d2_test und bst4_4_test sind unter Windows nicht uebersetzbar (bash -c mit Shell-Variablen im Vergleich am Ende); wie beim Satztest durch ein Python-Pruefprogramm ersetzbar. Nur festgestellt, nicht geaendert.
+3. Alt: Mini-Tests/Benutzerscripte und Mini-Tests/Commanderablaeufe sind leer (so von dir gewollt, bleiben).
+4. Bedien-Commander/Arbeit/ (Erzeugtes) habe ich aus der Lieferung genommen.
+5. Mini-Test mt-0001: die Datei mt-0001_ausfuehren_vergleich_Aufgabenstellung.md fehlt noch (Doku-Schritt nach dem Checkpoint).
+
+========================================
+
+Arbeitsstand 07.12.2026 (Zip 0.98.5-024 + Lieferungen 001 bis 015), Checkpoint 16 (Frage des Inhabers: wozu ist der Ordner Bedien-Commander/Arbeit da?)
+
+MELDUNG des Inhabers: "hier gibt es schon wieder so einen Arbeit-Ordner, wozu ist der da???" (ls von Bedien-Commander/: Arbeit, grafik_ausgabe.txt, ...).
+
+BEFUND
+- Bedien-Commander/Arbeit/ ist der Arbeitsordner der Commander-Ablaeufe (<ARBEIT> in den Ablaeufen): Der Satztest legt Arbeit/b22b25/ an (rm -rf, dann mkdir -p), assembliert dort B 2.2, baut die drei Baender, kopiert die Frisch-Trommel (damit Trommel/trommel.txt unveraendert bleibt) und schreibt pruefung.txt; ein Mini-Test nutzt Arbeit/<Testname>/. Der Inhalt ist Erzeugtes des letzten Laufs.
+- Erklaert war das nirgends: nicht in der Beschreibung, nicht in der Projektstruktur, nur im Kopf des Ablaufs und knapp in Mini-Tests_README.md. Das war eine Luecke von mir.
+- grafik_ausgabe.txt im selben Ordner ist die Textausgabe von GRAFIK (Beschreibung, Abschnitt zu --PULTPORT), bei jedem Start ueberschrieben.
+- Der Ordner steckt im Basis-Zip, in keiner meiner Lieferungen 001 bis 015.
+
+ERLEDIGT
+1. C8205-Projektstruktur.md 0.97-066 -> 0.97-067: Zeile Bedien-Commander um Arbeit/ und grafik_ausgabe.txt ergaenzt.
+2. C8205_Bedien-Commander_Beschreibung.md 0.97-013 -> 0.97-014: Ablage (Abschnitt 1) um Arbeit/ ergaenzt. Nur Doku, kein Testlauf.
+
+NICHT GEPRUEFT / OFFEN
+1. Ob der Ordner ins Gesamt-Zip gehoert (Erzeugtes): das entscheidet c8205_zip_packen.sh, das nicht im Claude-Zip liegt. Inhaber sagt, ob er raus soll; dann Packskript anpassen oder Ablage aendern (z. B. ausserhalb des Projektbaums).
+2. Von Hand loeschen: Bedien-Commander/Mini-Tests/README.md; Commanderablaeufe/bst2_2_nach_b25_satztest.sh und .bat.
+3. Benutzer-Scripte/bis-laden_namen_raten.sh und .bat hochladen (Zweck-Satz bei -h). Lauf mit echtem GRAFIK; Windows-Lauf. Alt: B 5.1, B 2.4, B 4.5, B 5.4, B 5.5.
+
+========================================
+
+Arbeitsstand 07.12.2026 (Zip 0.98.5-024 + Lieferungen 001 bis 014), Checkpoint 15 (Fehler beim Packen des Gesamt-Zips: gleichnamige README.md behoben)
+
+AUFTRAG / MELDUNG des Inhabers: ./c8205_zip_packen.sh (Gesamtversion 0.98.5 Build 027) bricht ab: "gleichnamige .md-Dateien mit verschiedenem Inhalt: ./Bedien-Commander/Mini-Tests/README.md und ./README.md".
+
+URSACHE (mein Fehler): Die Mini-Tests-README aus Lieferung 003 heisst README.md wie die im Projektstamm. c8205_zip_packen.sh liegt nicht im Claude-Zip; die Regel (jeder .md-Dateiname im Projekt nur einmal, es sei denn der Inhalt ist gleich) kenne ich nur aus der Fehlermeldung. In meinem Arbeitsbaum (Basis-Zip + Lieferungen 001 bis 014) war README.md das einzige gleichnamige .md-Paar mit verschiedenem Inhalt.
+
+ERLEDIGT
+1. Bedien-Commander/Mini-Tests/README.md -> Bedien-Commander/Mini-Tests/Mini-Tests_README.md (neu, Inhalt gleich, nicht versioniert; Hinweis auf den eindeutigen Namen im Dateibaum der Datei).
+2. Vorbeugung gegen denselben Fehler beim ersten Mini-Test: Die Vorlage _vorlage/Aufgabenstellung.md wird beim Kopieren in mt-NNNN_<Kurzname>_Aufgabenstellung.md umbenannt (Tabelle und Schritt 2 "Neuen Test anlegen" in Mini-Tests_README.md); sonst haetten mt-NNNN_x/Aufgabenstellung.md und _vorlage/Aufgabenstellung.md denselben Fehler ausgeloest, sobald ihr Inhalt verschieden ist. mt_lauf.py und run_all verlangen den Namen nicht (geprueft per grep).
+3. Verweise nachgezogen: C8205_Bedien-Commander_Beschreibung.md 0.97-012 -> 0.97-013 (Ablage, Mini-Tests_README.md), C8205-Projektstruktur.md 0.97-065 -> 0.97-066 (Zeile Bedien-Commander).
+4. Kontrolle im Arbeitsbaum: keine gleichnamige .md mit verschiedenem Inhalt mehr (eigener Lauf mit Python, nicht das Packskript).
+
+NICHT GEPRUEFT: ein Lauf von c8205_zip_packen.sh (nicht im Claude-Zip). Im Gesamt-Zip kann es weitere gleichnamige .md-Dateien geben, die ich nicht sehe; das Skript meldet vermutlich nur den ersten Fund.
+
+OFFEN / NAECHSTE SCHRITTE
+1. LOESCHEN beim Inhaber von Hand (im Zip nicht ausdrueckbar), sonst bleibt der Fehler: Bedien-Commander/Mini-Tests/README.md. Ausserdem noch: Bedien-Commander/Commanderablaeufe/bst2_2_nach_b25_satztest.sh und .bat.
+2. Inhaber: c8205_zip_packen.sh nach dem Loeschen erneut laufen lassen und eine weitere Meldung (falls vorhanden) melden.
+3. Benutzer-Scripte/bis-laden_namen_raten.sh und .bat hochladen (Zweck-Satz bei -h), siehe Checkpoint 14 in aufgabe_historie. Lauf mit echtem GRAFIK; Windows-Lauf. Alt: B 5.1, B 2.4, B 4.5, B 5.4, B 5.5.
+
+Arbeitsstand 07.12.2026 (Zip 0.98.5-024 + Lieferungen 001 bis 012, dazu Checkpoint 013), Checkpoint 14 (Zweck-Satz bei bis-laden_namen_raten.commander, Test fuer alle Ablaeufe und Doku fertig; offen nur das Startscript im Gesamt-Zip)
+
+AUFTRAG (Inhaber, 07.12.2026): Zweck-Satz bei bis-laden_namen_raten.commander und seinem Startscript, dazu ein Test, der alle Ablaeufe prueft (aus Checkpoint 11, Punkt 2). Arbeitsweise: erst Programmierung, Checkpoint, dann Tests und Doku; nur Aenderungen, in der Pfadstruktur des Zips.
+
+ERLEDIGT
+1. Programmierung (Checkpoint 013): bis-laden_namen_raten.commander beginnt mit PRINT:Testzweck: ... (ein Satz, ASCII); Vorabpruefung Linux und windows: 24 Anweisungen, 0 Fehler.
+2. Tests: testscripte/bedien_commander_tests.py: test_beispielscript_des_inhabers an das neue PRINT am Anfang angepasst (PRINT als erste Anweisung, Indizes +1); neue Klasse ZweckSatzAlle (4 Tests) mit der Funktion zweck_satz_fehler: jeder .commander unter Commanderablaeufe/ (auch Unterordner) hat genau eine Zeile PRINT:Testzweck:, ein Satz, ASCII, keine spitzen Klammern, keines der Zeichen ( ) & | ^ % !, vor der ersten AUSFUEHREN-Zeile; jedes Startscript unter Benutzerscripte/ nennt den Zweck-Satz seines Ablaufs (.sh und .bat, .bat in zwei for-Zeilen); -h der .sh beginnt mit "<name> - Testzweck:"; ein Test prueft die Pruefung selbst (acht Verstoesse werden erkannt). Ganze Testdatei: 78 Tests, alle in Ordnung (13 s). Negativprobe: ohne die PRINT-Zeile wird ZweckSatzAlle rot, mit ihr wieder gruen.
+3. Doku: C8205_Bedien-Commander_Beschreibung.md 0.97-011 -> 0.97-012: Kopf und Stand, Abschnitt 2 (Regel gilt fuer jeden Ablauf und jedes Startscript, Klasse ZweckSatzAlle, Ausnahme Mini-Tests, offenes Startscript), Abschnitt 9 (78 Tests, Klasse ZweckSatzAlle). Projektstruktur unveraendert (keine neuen Dateien).
+4. Alte Ablage bst2_2_nach_b25_satztest.sh und .bat in Commanderablaeufe/ in meinem Arbeitsbaum entfernt (nicht in der Lieferung; beim Inhaber von Hand loeschen).
+
+ANNAHMEN (bitte pruefen): Mini-Tests (Bedien-Commander/Mini-Tests/) sind von der Regel ausgenommen, weil jeder Mini-Test seinen Zweck in der eigenen Aufgabenstellung.md hat. Der Zweck-Satz bei bis-laden_namen_raten beginnt mit "Testzweck:", obwohl der Ablauf ein Spiel startet (einheitlicher Anfang fuer die Pruefung).
+
+NICHT GEPRUEFT: Lauf mit echtem GRAFIK; .bat unter Windows; das Startscript Benutzer-Scripte/bis-laden_namen_raten.sh und .bat (liegt nur im Gesamt-Zip, siehe unten).
+
+OFFEN / NAECHSTE SCHRITTE
+1. Inhaber: Benutzer-Scripte/bis-laden_namen_raten.sh und .bat (oder Gesamt-Zip Teil 1) hochladen; dann bei -h den Zweck-Satz ergaenzen (Muster bst2_2_nach_b25_satztest) und die Startscripte in Bedien-Commander/Benutzerscripte/ ablegen oder den Test auf Benutzer-Scripte/ ausdehnen. Bis dahin sieht ZweckSatzAlle dieses Startscript nicht.
+2. Inhaber: Lauf von bst2_2_nach_b25_satztest mit echtem GRAFIK (Wartevorgang, siehe Checkpoint 10 in aufgabe_historie) und von bis-laden_namen_raten (zeigt das PRINT den Satz?).
+3. LOESCHEN beim Inhaber von Hand: Commanderablaeufe/bst2_2_nach_b25_satztest.sh und .bat. Windows-Lauf. Alt: B 5.1, B 2.4, B 4.5, B 5.4, B 5.5.
+
+Arbeitsstand 07.12.2026 (Zip 0.98.5-024 + Lieferungen 001 bis 012), Checkpoint 12 (Programmierteil: Zweck-Satz bei bis-laden_namen_raten.commander; Test fuer alle Ablaeufe und Doku folgen nach dem Checkpoint)
+
+AUFTRAG (Inhaber, 07.12.2026): Offenen Punkt 2 aus Checkpoint 11 erledigen: (a) Zweck-Satz bei bis-laden_namen_raten.commander und seinem Startscript, (b) ein Test, der alle Ablaeufe auf den Zweck-Satz prueft. Arbeitsweise: erst Programmierung, dann Checkpoint zum Download (spaetestens nach 7 Minuten), dann Tests und Doku; nur Aenderungen, in der Pfadstruktur des Zips.
+
+ERLEDIGT (Programmierung)
+1. Bedien-Commander/Commanderablaeufe/bis-laden_namen_raten.commander: neue erste Zeile PRINT:Testzweck: ... (ein Satz, ASCII, ohne spitze Klammern und ohne ( ) & | ^ % !, steht vor der ersten AUSFUEHREN-Zeile, Muster bst2_2_nach_b25_satztest). Vorabpruefung unter Linux und mit --system windows: 24 Anweisungen, 0 Fehler. Sonst nichts am Ablauf geaendert (WARTEN:5000 und WARTEN:300 bleiben: Band ohne Leitadresse, anderer Fall).
+2. Alte Ablage bst2_2_nach_b25_satztest.sh und .bat in Commanderablaeufe/ in meinem Arbeitsbaum entfernt (die Tests verlangen ihr Fehlen); beim Inhaber noch von Hand loeschen.
+
+KORREKTUR einer fruehen Angabe: Das Startscript zu bis-laden_namen_raten liegt NICHT im Claude-Zip: Im Projektstamm liegen nur starte_Beispiel_Namenraten.sh und .bat, die auf Benutzer-Scripte/bis-laden_namen_raten.sh und .bat verweisen; diesen Ordner gibt es nur im Gesamt-Zip. Ich kann diese beiden Dateien nicht aendern, ohne sie zu kennen (feste Pfade des Inhabers).
+
+NICHT GEPRUEFT: Lauf mit echtem GRAFIK. Test test_beispielscript_des_inhabers erwartet noch die alte Anweisungsliste (ohne das neue PRINT am Anfang) und ist bis zur Anpassung nach dem Checkpoint rot.
+
+OFFEN / NAECHSTE SCHRITTE
+1. Tests (nach dem Checkpoint): test_beispielscript_des_inhabers anpassen (PRINT am Anfang); neuer Test ueber alle .commander in Commanderablaeufe/ (auch Commanderablaeufe_fuer_Tests/): genau eine PRINT:Testzweck-Zeile, ein Satz, keine spitzen Klammern, keines der cmd-Sonderzeichen, vor der ersten AUSFUEHREN-Zeile; dazu fuer jedes Startscript unter Benutzerscripte/: -h nennt den Zweck-Satz des gestarteten Ablaufs.
+2. Doku: Bedien-Commander-Beschreibung 0.97-011 -> 0.97-012 (Abschnitt 2: gilt fuer alle Ablaeufe, Test; Abschnitt 9: Testzahl).
+3. Inhaber: Benutzer-Scripte/bis-laden_namen_raten.sh und .bat (oder das Gesamt-Zip Teil 1) hochladen, dann ergaenze ich bei -h den Zweck-Satz (dieselben zwei Zeilen wie im Muster bst2_2_nach_b25_satztest: .sh Schleife ueber die Argumente mit echo, .bat zwei for-Zeilen).
+4. LOESCHEN beim Inhaber von Hand: Commanderablaeufe/bst2_2_nach_b25_satztest.sh und .bat. Lauf mit echtem GRAFIK und Windows-Lauf. Alt: B 5.1, B 2.4, B 4.5, B 5.4, B 5.5.
+
+Arbeitsstand 07.12.2026 (Zip 0.98.5-024 + Lieferungen 001 bis 011), Checkpoint 11 (Frage des Inhabers: ist die Regel "Testzweck in einem Satz" dokumentiert? Antwort: nur halb; jetzt in die Karte CLAUDE.md aufgenommen)
+
+AUFTRAG (Inhaber, 07.12.2026): Frage zum Startscript bst2_2_nach_b25_satztest (-h nennt den Testzweck in einem Satz): "hast du dokumentiert, dass es immer so gemacht werden soll?"
+
+BEFUND (vor der Aenderung)
+- Dokumentiert war die Regel nur in Bedien-Commander/Dokumentation/C8205_Bedien-Commander_Beschreibung.md 0.97-011, Abschnitt 2 (Lieferung 011), dort als Festlegung des Inhabers vom 07.12.2026 formuliert: "jedes Startscript" nennt bei -h zuerst den Testzweck, derselbe Satz steht als erste PRINT-Zeile im Ablauf.
+- NICHT dokumentiert war sie in der Karte CLAUDE.md (die ich in jeder Sitzung zuerst lese; dort stehen die Regeln des Projektinhabers) und nicht im Handbuch. Das Wort "immer" und die Pflicht fuer kuenftige Abläufe standen nirgends; nur als offener Punkt in der aufgabe.
+- Der Test (test_zweck_ein_satz_im_ablauf) prueft nur den Ablauf bst2_2_nach_b25_satztest, nicht jeden Ablauf.
+- Angewendet ist die Regel bisher nur bei bst2_2_nach_b25_satztest. bis-laden_namen_raten.commander hat noch keine PRINT:Testzweck-Zeile.
+
+ERLEDIGT
+1. CLAUDE.md 0.90-022 -> 0.90-023: neuer Absatz unter "Regeln des Projektinhabers" (vor "Dateiformat"): Testzweck in einem Satz bei jedem Test-Startscript (.sh, .bat bei -h) und jedem Commander-Ablauf (erste PRINT-Zeile), gilt fuer jeden neuen oder geaenderten Ablauf, anwenden statt nachfragen; dazu der Wartevorgang (H G K1 R, keine feste Pause nach R). Nur Doku, daher kein Testlauf.
+
+NICHT GEPRUEFT / NICHT GEMACHT: bis-laden_namen_raten.commander und sein Startscript nicht angepasst (das Startscript liegt nicht im Claude-Zip, nur im Gesamt-Zip); kein Test, der alle Ablaeufe auf den Zweck-Satz prueft.
+
+OFFEN / NAECHSTE SCHRITTE
+1. Inhaber: Lauf von bst2_2_nach_b25_satztest mit echtem GRAFIK; Rueckmeldung zum Wartevorgang (siehe Checkpoint 10 in aufgabe_historie).
+2. Den Zweck-Satz bei bis-laden_namen_raten.commander (und dessen Startscripten) nachziehen; die dortigen WARTEN:5000 und WARTEN:300 gesondert beurteilen (Band ohne Leitadresse, anderer Fall). Danach ein Test, der alle .commander in Commanderablaeufe/ auf eine erste PRINT:Testzweck-Zeile prueft (Entwurf, mit dem Inhaber abstimmen, ob Ausnahmen noetig sind).
+3. LOESCHEN beim Inhaber von Hand (im Zip nicht ausdrueckbar): Bedien-Commander/Commanderablaeufe/bst2_2_nach_b25_satztest.sh und .bat.
+4. Windows-Lauf; Alt: B 5.1, B 2.4, B 4.5, B 5.4, B 5.5.
+
+Arbeitsstand 07.12.2026 (Zip 0.98.5-024 + Lieferungen 001 bis 010), Checkpoint 10 (Tests und Doku zum Wartevorgang und zum Testzweck im Ablauf bst2_2_nach_b25_satztest; damit sind Programm, Tests und Doku dieses Auftrags fertig)
+
+AUFTRAG und Festlegungen des Inhabers: siehe aufgabe_historie (Checkpoint 9, oberster Eintrag). Kurz: Testzweck in einem Satz an 3 Stellen (.sh und .bat bei -h, PRINT im Commander-Script); kein festes WARTEN:5000 nach R, Wartevorgang wie bei B 2.5; Doku muss angewendet werden; nicht mit "Soll ich?" nachfragen.
+
+ERLEDIGT (seit Checkpoint 9)
+1. Tests: testscripte/bedien_commander_tests.py, Klasse Startscripte: -h der .sh nennt den Zweck-Satz des Ablaufs (und ohne -h keine Zusatzausgabe); .bat enthaelt die zwei -h-Zeilen mit demselben Satz (kein Sonderzeichen, das cmd.exe stoert); neu test_zweck_ein_satz_im_ablauf (genau eine PRINT-Zeile, ein Satz, keine spitzen Klammern, steht vor der ersten AUSFUEHREN-Zeile) und test_ablauf_wartevorgang_wie_b25 (kein WARTEN:5000, nur WARTEN:1000 nach dem Umlegen der Schalter, kein K0, H G K1 vor jedem R, nach R zuerst US=AUS, Band 1 und 2 dann US=EIN WEILE=120, Band 3 E=AUS und E=EIN WEILE=5000). Ergebnis der ganzen Testdatei: 74 Tests, alle in Ordnung (13 s). Import re ergaenzt.
+2. Doku: C8205_Bedien-Commander_Beschreibung.md 0.97-010 -> 0.97-011: Abschnitt 2 (Testzweck in einem Satz an drei Stellen), Abschnitt 7 (Band mit Leitadresse im Band: K1 vor R, keine feste Pause nach R, Wartebedingungen; der Weg K0, Leitadresse tippen, K1 nur fuer ein Band ohne Leitadresse), Abschnitt 9 (74 Tests, Klasse Startscripte). Projektstruktur unveraendert (keine neuen Dateien, Ordner gleich).
+3. Alte Startscripte in Commanderablaeufe/ in meinem Arbeitsbaum geloescht (die Tests verlangen ihr Fehlen); beim Inhaber noch von Hand loeschen (siehe unten).
+
+NICHT GEPRUEFT: Lauf mit echtem GRAFIK-Fenster (ob K1 vor R das Band sofort liest und US=AUS nach R eintritt; ob SW in Band 1 bei K1 vor R stoert); .bat unter Windows. Annahme (eine Zeile): "Wartevorgang wie bei B 2.5" = H G K1 R und Warten auf den Stopp, aus der Readme bst2_5.readme abgeleitet.
+
+OFFEN / NAECHSTE SCHRITTE
+1. Inhaber: Lauf des Ablaufs mit echtem GRAFIK; Rueckmeldung, ob der Wartevorgang so stimmt (sonst steht er an genau drei Blocks im .commander und im Test test_ablauf_wartevorgang_wie_b25).
+2. LOESCHEN beim Inhaber von Hand (im Zip nicht ausdrueckbar): Bedien-Commander/Commanderablaeufe/bst2_2_nach_b25_satztest.sh und .bat.
+3. Gleiche Regeln (Zweck-Satz, kein festes WARTEN nach R) bei bis-laden_namen_raten.commander (dort noch WARTEN:5000 und WARTEN:300; Band ohne Leitadresse, anderer Fall) und bei kuenftigen Ablaeufen anwenden; Mini-Tests mit dem Inhaber; Windows-Lauf.
+4. Alt: B 5.1, B 2.4, B 4.5, B 5.4, B 5.5.
+
+Arbeitsstand 07.12.2026 (Zip 0.98.5-024 + Lieferungen 001 bis 009), Checkpoint 9 (Programmierteil: Wartevorgang und Testzweck im Ablauf bst2_2_nach_b25_satztest; Tests und Doku folgen nach dem Checkpoint)
+
+AUFTRAG (Inhaber, 07.12.2026): Der Test laeuft stumm und man sieht nicht, was er tut. (1) Der Startscript (.sh und .bat) nennt bei -h den Testzweck in einem Satz. (2) Das Commander-Script gibt den Testzweck in einem Satz per PRINT aus. (3) Das feste WARTEN:5000 nach R ist falsch: der Wartevorgang wurde bei B 2.5 schon verbessert. Der Zweck-Satz steht an diesen 3 Stellen (.sh, .bat, .commander). Und: Doku, die nicht angewendet wird, ist sinnlos; nicht mit "Soll ich?" nachfragen, sondern machen. Arbeitsweise: erst Programmierung, dann Checkpoint zum Download (spaetestens nach 7 Minuten), dann Doku und Tests; nur Aenderungen, in der Pfadstruktur des Zips.
+
+ERLEDIGT (Programmierung)
+1. Bedien-Commander/Commanderablaeufe/bst2_2_nach_b25_satztest.commander: Zeile 2 PRINT:Testzweck ... (ein Satz, ASCII, ohne spitze Klammern, damit <n> nichts ersetzt). Alle drei Baender: KLICK:K1 steht jetzt VOR R (H G K1 R, bei Band 1 mit SW dazwischen), kein WARTEN:5000, kein K1 nach R mehr. Gewartet wird nur noch auf Bedingungen: US=AUS (der Stopp der vorigen Runde zaehlt nicht), dann bei Band 1 und 2 US=EIN WEILE=120, bei Band 3 unveraendert E=AUS und E=EIN WEILE=5000. WARTEN:1000 nach dem Umlegen der Schalter (BASP) bleibt. Kopfkommentar nachgezogen (Befund 04.12. gestrichen).
+   Quelle des Wartevorgangs: Readme von B 2.5 (Lochstreifen/im_BIS-Format/BIS-Bausteine/bst2_5.readme, Zeile Tasten: H G K1 R, nichts tippen, das Laden endet im Stopp sx). Die Baender 1 und 2 tragen ihre Leitadresse selbst (210000. bzw. 212000.), Band 3 214000. im Text.
+2. Benutzerscripte/Benutzerscripte_fuer_Tests/bst2_2_nach_b25_satztest.sh und .bat: bei -h oder --help erscheint zuerst der Testzweck in einem Satz, dann die Hilfe des Commanders. .sh 0755, .bat CRLF und ASCII.
+3. Geprueft (Cloud, Linux): -h zeigt Zweck-Satz und Hilfe (rc 0); --nur-pruefen mit und ohne --system windows: 47 Anweisungen, 0 Fehler, rc 0; falscher Schalter rc 2.
+
+ANNAHMEN (bitte pruefen)
+- "Wartevorgang wie bei B 2.5" = K1 vor R und Warten auf den Stopp (US=EIN), aus der Readme von B 2.5 abgeleitet; ein frueherer Commander-Ablauf zu B 2.5 liegt nicht vor.
+- Die drei Stellen des Zweck-Satzes sind .sh, .bat und .commander.
+
+NICHT GEPRUEFT: Lauf mit echtem GRAFIK-Fenster (ob K1 vor R das Band sofort liest und US=AUS nach R wirklich eintritt); .bat unter Windows.
+
+OFFEN / NAECHSTE SCHRITTE (nach dem Checkpoint)
+1. Tests: Klasse Startscripte in testscripte/bedien_commander_tests.py (.bat enthaelt jetzt zwei for-Zeilen fuer -h; -h der .sh nennt den Zweck; Ablauf enthaelt PRINT:Testzweck, kein WARTEN:5000, K1 vor R).
+2. Doku: Bedien-Commander-Beschreibung 0.97-010 -> 0.97-011 (Abschnitt 2: Zweck-Satz an 3 Stellen; Abschnitt 7: Band mit Leitadresse im Band = H G K1 R ohne Pause); Projektstruktur nur wenn noetig.
+3. LOESCHEN beim Inhaber von Hand: Bedien-Commander/Commanderablaeufe/bst2_2_nach_b25_satztest.sh und .bat (alte Ablage).
+4. Windows-Lauf, Mini-Tests mit dem Inhaber; Alt: B 5.1, B 2.4, B 4.5, B 5.4, B 5.5.
+
+Arbeitsstand 07.12.2026 (Zip 0.98.5-024 + Lieferungen 001 bis 007), Checkpoint 8 (Korrektur der Ablage der Startscripte; Limit des Inhabers erschoepft, sofort gestellt)
+
+AUFTRAG: siehe aufgabe_historie (Checkpoint 2 bis 7). Rueckmeldung des Inhabers zu Lieferung 006/007: die Startscripte lagen in Commanderablaeufe/ "falsch".
+
+ERLEDIGT
+1. Startscripte bst2_2_nach_b25_satztest.sh und .bat verlegt nach Bedien-Commander/Benutzerscripte/Benutzerscripte_fuer_Tests/ (Annahme: dorthin gehoeren Startscripte = Benutzerscripte; aus der Zeile in der Nachricht des Inhabers abgeleitet). Pfade angepasst (../../bedien_commander.sh/.bat, ../../Commanderablaeufe/<ablauf>.commander). Pruefprogramm _pruefung.py bleibt bei dem Ablauf in Commanderablaeufe/ (der Ablauf nennt es ueber <PRUEF>).
+2. Tests (Klasse Startscripte) auf den neuen Ort angepasst; Beschreibung 0.97-009 -> 0.97-010 (Abschnitt 2), Projektstruktur 0.97-064 -> 0.97-065.
+3. LOESCHEN beim Inhaber von Hand (im Zip nicht ausdrueckbar): Bedien-Commander/Commanderablaeufe/bst2_2_nach_b25_satztest.sh und bst2_2_nach_b25_satztest.bat.
+
+NICHT GEPRUEFT: .bat unter Windows; Lauf nur der Klasse Startscripte (nicht der ganzen Testdatei, wegen des Limits).
+
+OFFEN: Bestaetigung des Ortes durch den Inhaber (sonst wohin?); Mini-Tests mit dem Inhaber; Windows-Lauf; Alt: B 5.1, B 2.4, B 4.5, B 5.4, B 5.5.
+
+Arbeitsstand 07.12.2026 (Zip 0.98.5-024 + Lieferungen 001 bis 006), Checkpoint 7 (Tests und Doku zu den Startscripten und zum Pruefprogramm; damit sind Programm, Tests und Doku dieses Auftrags fertig)
+
+AUFTRAG und Festlegungen des Inhabers: siehe aufgabe_historie (Checkpoint 2 bis 6). Rueckmeldung zu Lieferung 004: "der startscript fehlt"; Version 0.97-001 des Pruefprogramms soll ich pruefen.
+
+ERLEDIGT (seit Checkpoint 6)
+1. Tests: testscripte/bedien_commander_tests.py, neue Klasse Startscripte (5 Tests): .sh aus fremdem Ordner mit --nur-pruefen (rc 0, 0 Fehler, auch mit --system windows), mehrere Schalter durchgereicht, falscher Schalter rc 2, -h, Ausfuehrbit; .bat nur im Aufbau (ASCII, nur CRLF, genau die Befehle @echo off / call ..\bedien_commander.bat %* Ablauf / exit /b %ERRORLEVEL%); .sh und .bat nennen denselben vorhandenen Ablauf. Ergebnis: 72 Tests, alle in Ordnung (12,2 s). Kopf der Testdatei nennt die Startscripte.
+2. Doku: C8205_Bedien-Commander_Beschreibung.md 0.97-008 -> 0.97-009: Abschnitt 2 (Startscripte der Ablaeufe), neu 3.2 (Pruefprogramme neben dem Ablauf: Aufruf, Rueckkehrcodes 0/1/2/3, vorhandenes Programm, Grenze bei Shellzeilen), 3.1 (beide Ablaeufe vollstaendig uebersetzbar, alter Satz mit den drei Shellzeilen ersetzt), Abschnitt 9 (72 Tests, Klassen Pruefprogramm und Startscripte, Nicht geprueft: .bat, Pruefprogramm unter Windows). markdown-dateien/C8205-Projektstruktur.md 0.97-063 -> 0.97-064 (Startscripte und Pruefprogramm in der Zeile Bedien-Commander/). Doku-Karten (BIS, Assembler) nicht betroffen, kein Gesamtlauf noetig (nur Tests und Doku des Commanders geaendert).
+3. Version 0.97-001 des Pruefprogramms geprueft (Muster: bc_shell.py, neue Datei der Linie 0.97, beginnt bei 001): stimmig; Entscheidung beim Inhaber.
+
+NICHT GEPRUEFT: .bat unter echtem Windows (cmd.exe); Lauf des Pruefprogramms mit _Windows\c82ass.exe; echter GRAFIK-Lauf des ganzen Ablaufs. Annahme (eine Zeile): "der startscript fehlt" als Startscript (.sh/.bat) fuer den Ablauf bst2_2_nach_b25_satztest verstanden; fuer das Pruefprogramm selbst kein Wrapper (reines Python, vom Ablauf aufgerufen).
+
+OFFEN / NAECHSTE SCHRITTE
+1. Rueckmeldung des Inhabers, ob "startscript" so gemeint war (sonst: Wrapper fuer das Pruefprogramm oder anderes Startscript).
+2. Erste Mini-Tests gemeinsam mit dem Inhaber (EXIT-Rueckgabecode, Vorabpruefung mit absichtlichem Fehler, PRINT/LOG/NOLOG; ohne GRAFIK).
+3. Windows-Lauf der Startscripte, der Uebersetzung und des Pruefprogramms beim Inhaber und Rueckmeldung.
+4. Alt: B-4.4-Stand der Lieferung 036 (siehe aufgabe_historie): offen B 5.1 (7707/jw2), weiteres Kuerzen nur auf Wunsch, B 2.4, B 4.5, B 5.4, B 5.5.
+
+Arbeitsstand 07.12.2026 (Zip 0.98.5-024 + Lieferungen 001 bis 005), Checkpoint 6 (Programmierteil: Startscripte fuer den Ablauf bst2_2_nach_b25_satztest; Doku und Tests folgen nach dem Checkpoint)
+
+AUFTRAG und Festlegungen des Inhabers: siehe aufgabe_historie (Checkpoint 2 bis 5). Neu (07.12.2026, Rueckmeldung zu Lieferung 004): "der startscript fehlt" (gesagt zur neuen Datei bst2_2_nach_b25_satztest_pruefung.py; Version 0.97-001 soll ich pruefen). Ablauf der Sitzung: erst Programmierung, dann Checkpoint zum Download, dann Doku und Tests; Checkpoint spaetestens nach 7 Minuten; nur Aenderungen, in der Pfadstruktur des Zips.
+
+ERLEDIGT (Programmierung)
+1. Neu: Bedien-Commander/Commanderablaeufe/bst2_2_nach_b25_satztest.sh (Linux, 0755) und bst2_2_nach_b25_satztest.bat (Windows, CRLF): duenne Wrapper nach dem Muster von bedien_commander.sh/.bat und Mini-Tests/_vorlage/start.sh/.bat; sie rufen ../bedien_commander.sh bzw. ..\bedien_commander.bat mit dem Ablauf bst2_2_nach_b25_satztest.commander (Pfad ueber den Ordner des Wrappers, Aufruf aus jedem Ordner) und reichen alle Schalter des Commanders durch (--nur-pruefen, --ohne-fenster, --system, ...); Rueckgabewert = der des Commanders.
+2. Version des Pruefprogramms geprueft: bc_shell.py (neue Datei der Linie 0.97, Commander 0.97-004) beginnt ebenfalls bei 0.97-001; 0.97-001 fuer bst2_2_nach_b25_satztest_pruefung.py ist damit stimmig. Entscheidung bleibt beim Inhaber. Die Startscripte tragen keine Versionszeile (wie die Mini-Test-Startscripte).
+3. Geprueft (Cloud, Linux): .sh aus einem fremden Ordner mit --nur-pruefen: 52 Anweisungen, 0 Fehler, rc 0; mit --system windows: 0 Fehler, rc 0; falscher Schalter: rc 2. Die .bat ist nicht ausgefuehrt (nur Aufbau geprueft: CRLF, ASCII).
+
+NICHT GEPRUEFT: .bat unter echtem Windows (cmd.exe); Lauf unter Windows (_Windows\c82ass.exe); echter GRAFIK-Lauf des ganzen Ablaufs. Annahme (eine Zeile): "der startscript fehlt" als Startscript (.sh/.bat) fuer den Ablauf verstanden; fuer das Pruefprogramm selbst (reines Python, vom Ablauf aufgerufen) habe ich keinen Wrapper angelegt, das waeren zwei Zeilen.
+
+OFFEN / NAECHSTE SCHRITTE (nach dem Checkpoint)
+1. Tests: testscripte/bedien_commander_tests.py: neue Pruefungen fuer die Startscripte (.sh aus fremdem Ordner: --nur-pruefen rc 0, falscher Schalter rc 2; .bat: CRLF, ruft ..\bedien_commander.bat, Ablaufpfad ueber %~dp0); Test-Zahl 67 -> 67 + n.
+2. Doku: C8205_Bedien-Commander_Beschreibung.md 0.97-008 -> 0.97-009 (Pruefprogramme neben dem Ablauf, Aufruf, Rueckkehrcodes 0/1/2/3, Grenzen bei Shellzeilen, Startscripte der Ablaeufe; Test-Zahl 61 -> neue Zahl); markdown-dateien/C8205-Projektstruktur.md 0.97-063 -> 0.97-064 (neue Dateien: bst2_2_nach_b25_satztest_pruefung.py, .sh, .bat). Kopf von testscripte/bedien_commander_tests.py nennt das Pruefprogramm 0.97-001.
+3. Erste Mini-Tests gemeinsam mit dem Inhaber (EXIT-Rueckgabecode, Vorabpruefung mit absichtlichem Fehler, PRINT/LOG/NOLOG; ohne GRAFIK).
+4. Windows-Lauf der Startscripte, der Uebersetzung und des Pruefprogramms beim Inhaber und Rueckmeldung.
+5. Alt: B-4.4-Stand der Lieferung 036 (siehe aufgabe_historie): offen B 5.1 (7707/jw2), weiteres Kuerzen nur auf Wunsch, B 2.4, B 4.5, B 5.4, B 5.5.
+
+Arbeitsstand 07.12.2026 (Zip 0.98.5-024 + Lieferungen 001 bis 004), Checkpoint 5 (Tests zum Pruefprogramm; auf Wunsch des Inhabers sofort gestellt, Doku fehlt noch)
+
+AUFTRAG, Festlegungen und Programmierteil: siehe aufgabe_historie, oberster Eintrag (Checkpoint 4, Lieferung 004).
+
+ERLEDIGT (seit Checkpoint 4)
+1. testscripte/bedien_commander_tests.py: test_vorhandene_ablaeufe_unter_windows erwartet jetzt fuer beide Ablaeufe keine Fehlerzeilen mehr (Satztest vorher [17, 18, 78]). Neue Klasse Pruefprogramm (6 Tests): Trommelpruefung in Ordnung (26 Zellen, Sollwerte von Hand aus dem Satz gerechnet), Abweichung und fehlende Zelle (rc 1, Protokoll), Eingabe fehlt (Symbol, Lage im Minimalprogramm, Datei; rc 3), Aufruf falsch (rc 2), Vergleich mit dem echten Assembler (Ablage fehlt/gleich/ein Byte mehr, Assembler-Fehler rc 16 in der Meldung, Assembler fehlt rc 3; nur Linux), Ablauf ruft das Programm statt Shellzeilen. Ergebnis: 67 Tests, alle in Ordnung (11,7 s).
+
+NICHT GEPRUEFT: Lauf unter echtem Windows (cmd.exe, _Windows\\c82ass.exe); echter GRAFIK-Lauf des ganzen Ablaufs.
+
+OFFEN / NAECHSTE SCHRITTE
+1. Doku (noch nicht gemacht): C8205_Bedien-Commander_Beschreibung.md 0.97-008 -> 0.97-009 (Pruefprogramme neben dem Ablauf, Aufruf, Rueckkehrcodes 0/1/2/3, Grenzen bei Shellzeilen; Test-Zahl 61 -> 67); markdown-dateien/C8205-Projektstruktur.md 0.97-063 -> 0.97-064 (neue Datei bst2_2_nach_b25_satztest_pruefung.py). Kopf von testscripte/bedien_commander_tests.py nennt das Pruefprogramm 0.97-001 (von mir vergeben, bitte pruefen).
+2. Erste Mini-Tests gemeinsam mit dem Inhaber (EXIT-Rueckgabecode, Vorabpruefung mit absichtlichem Fehler, PRINT/LOG/NOLOG; ohne GRAFIK).
+3. Windows-Lauf der Uebersetzung und des Pruefprogramms beim Inhaber und Rueckmeldung.
+4. Alt: B-4.4-Stand der Lieferung 036 (siehe aufgabe_historie): offen B 5.1 (7707/jw2), weiteres Kuerzen nur auf Wunsch, B 2.4, B 4.5, B 5.4, B 5.5.
+
+Arbeitsstand 07.12.2026 (Zip 0.98.5-024 + Lieferungen 001 bis 003), Checkpoint 4 (Programmierteil: Pruefung und Vergleich von bst2_2_nach_b25_satztest.commander als Python-Programm; Tests und Doku folgen nach dem Checkpoint)
+
+AUFTRAG und Festlegungen des Inhabers: siehe aufgabe_historie (Checkpoint 2 und 3). Neu (07.12.2026, Antwort auf die Frage nach dem Python-Programm): "Die Pruefung kann (ggf. immer) ein Python-Script machen, das betrifft ja keine originaeren Kommandos des Commanders." Ablauf der Sitzung: erst Programmierung, dann Checkpoint zum Download, dann Doku und Tests; Checkpoint spaetestens nach 7 Minuten; nur Aenderungen, in der Pfadstruktur des Zips.
+
+ERLEDIGT (Programmierung)
+1. Neu: Bedien-Commander/Commanderablaeufe/bst2_2_nach_b25_satztest_pruefung.py (Version 0.97-001, von mir vergeben, bitte pruefen). Zwei Unterbefehle, nur Standardbibliothek, laeuft unter Linux und Windows gleich: "vergleich --basis --arbeit --ablage" (B 2.2 mit dem Assembler des laufenden Systems assemblieren, Ausgabe nach asm/assembler.ausgabe, bst2_2.obj Byte fuer Byte mit der Ablage vergleichen; ersetzt die Zeilen 17 und 18) und "trommel --arbeit --mpasm" (Arbeitstrommel gegen die 26 Sollwerte pruefen, Protokoll Arbeit/pruefung.txt; ersetzt die Shellzeile 78). Rueckkehrcodes: 0 in Ordnung, 1 Abweichung oder Assembler-Fehler, 2 Aufruf falsch, 3 Eingabedatei oder Symbol fehlt.
+2. Geaendert: Bedien-Commander/Commanderablaeufe/bst2_2_nach_b25_satztest.commander: neuer Platzhalter <PRUEF>, Zeilen 17/18 und 78 durch AUSFUEHREN:python3 -I <PRUEF> vergleich ... bzw. trommel ... ersetzt (der Ablauf hat jetzt 52 Anweisungen, vorher 53), Kommentarzeilen 3 und 5 nachgefuehrt. Sonst unveraendert.
+3. Geprueft (Cloud, Linux): trommel gegen die vorhandene Arbeitstrommel des Inhabers (Bedien-Commander/Arbeit/b22b25): pruefung.txt Zeile fuer Zeile identisch mit der Shell-Fassung (26 Zellen, 0 abweichend); vergleich gegen die Ablage: gleich; Fehlerfaelle (zwei falsche Zellen, fehlendes Symbol, abweichende Ablage, Assembler-Fehler, falscher Aufruf) mit den erwarteten Rueckkehrcodes; Ausschnitt des Ablaufs (Vorbereitung und Pruefung) unter dem Commander gelaufen, Fehlerweg meldet "Kommando endete mit Rueckkehrcode 1" mit den abweichenden Zellen (Commander-rc 16); --nur-pruefen --system windows und --system linux: 52 Anweisungen, 0 Fehler (vorher unter Windows 3).
+
+NICHT GEPRUEFT: Lauf unter echtem Windows (cmd.exe, _Windows\c82ass.exe); echter GRAFIK-Lauf des ganzen Ablaufs (laeuft nur beim Inhaber). Annahmen: Vergleich (Zeilen 17/18) und Pruefung (Zeile 78) beide umgestellt, weil die Frage beides nannte; "ggf. immer" als Regel fuer kuenftige Ablaeufe verstanden (Pruefungen eines Ablaufs als Python-Programm neben dem Ablauf).
+
+OFFEN / NAECHSTE SCHRITTE (nach dem Checkpoint)
+1. Tests: testscripte/bedien_commander_tests.py, test_vorhandene_ablaeufe_unter_windows erwartet fuer den Satztest noch die Fehlerzeilen [17, 18, 78] -> jetzt []; neue Tests fuer das Pruefprogramm (Gleichheit, Abweichung, Symbol fehlt, Assembler-Fehler, Aufruf falsch) mit erzeugter Trommel in einem Temporaerordner.
+2. Doku: C8205_Bedien-Commander_Beschreibung.md 0.97-008 -> 0.97-009 (Pruefprogramme neben dem Ablauf, Aufruf, Rueckkehrcodes, Grenzen bei Shellzeilen); Projektstruktur 0.97-063 -> 0.97-064 (neue Datei).
+3. Erste Mini-Tests gemeinsam mit dem Inhaber (EXIT-Rueckgabecode, Vorabpruefung mit absichtlichem Fehler, PRINT/LOG/NOLOG; ohne GRAFIK).
+4. Windows-Lauf der Uebersetzung und des Pruefprogramms beim Inhaber und Rueckmeldung.
+5. Alt: B-4.4-Stand der Lieferung 036 (siehe aufgabe_historie): offen B 5.1 (7707/jw2), weiteres Kuerzen nur auf Wunsch, B 2.4, B 4.5, B 5.4, B 5.5.
+
+==========
+
+Arbeitsstand 07.12.2026 (Zip 0.98.5-024 + Lieferungen 001 und 002), Checkpoint 3 der Mini-Tests des Bedien-Commanders (Tests und Doku zur Kommando-Uebersetzung Linux -> Windows, README und Aufgabenstellungs-Vorlage der Mini-Tests; auf Wunsch des Inhabers sofort gestellt)
+
+AUFTRAG und Festlegungen des Inhabers: siehe aufgabe_historie, oberster Eintrag (Checkpoint 2). Kurz: AUSFUEHREN bleibt Linux-Syntax, der Commander uebersetzt unter Windows; die zwei Ordner *_fuer_Tests bleiben (fuer bedeutendere, nachnutzbare Tests); Mini-Tests nicht versioniert.
+
+ERLEDIGT (seit Checkpoint 2)
+1. testscripte/bedien_commander_tests.py: neue Klassen Uebersetzung (7 Tests: Linux unveraendert, Datei-/Hilfs-/Programmbefehle als Windows-Text, nicht uebersetzbare Zeilen, Vorabpruefung mit Zielsystem, die zwei vorhandenen Ablaeufe, Schalter --system) und Hilfsbefehle (3 Tests: rm, mkdir, test, cmp, printf, cpr, sleep mit Rueckkehrcodes). Alten Fehler behoben: test_beispielscript_des_inhabers erwartete die Anweisungsfolge ohne PRINT/MKLICK (Erwartung nachgefuehrt, Punkt der Leitadresse jetzt auch in MKLICK gezaehlt). Ergebnis: 61 Tests, alle in Ordnung (11,8 s).
+2. Bedien-Commander/Dokumentation/C8205_Bedien-Commander_Beschreibung.md 0.97-007 -> 0.97-008: neuer Abschnitt 3.1 (Linux-Syntax, Tabelle der Uebersetzung, nicht uebersetzbar, Grenzen), Schalter --system, Ablage (bc_shell.py, Mini-Tests, die zwei *_fuer_Tests-Ordner), Vorabpruefung, Abschnitt 9 (61 Tests).
+3. markdown-dateien/C8205-Projektstruktur.md 0.97-062 -> 0.97-063: bc_shell.py, Mini-Tests/, die zwei *_fuer_Tests-Ordner.
+4. Bedien-Commander/Mini-Tests/README.md (neu, ohne Version) und _vorlage/Aufgabenstellung.md (neu); _vorlage/ablauf.commander: Windows-Hinweis auf die Uebersetzung geaendert.
+
+NICHT GEPRUEFT: Lauf der uebersetzten Zeilen unter echtem Windows (cmd.exe); echter GRAFIK-Lauf; start.bat/run_all.bat unter Windows. Die Doku-Karten (BIS, Assembler) sind nicht betroffen. CLAUDE.md nicht geaendert (Zip-Stamm-Hinweise auf Mini-Tests/bc_shell.py waeren eine Ergaenzung nach Wunsch).
+
+OFFEN / NAECHSTE SCHRITTE
+1. Erste Mini-Tests gemeinsam mit dem Inhaber (CLAUDE.md: Commanderablaeufe entstehen Schritt fuer Schritt mit dem Inhaber); Vorschlag ohne GRAFIK (laufen auch in der Cloud): EXIT-Rueckgabecode, Vorabpruefung mit absichtlichem Fehler, PRINT/LOG/NOLOG; Vorschlag mit Windows-Pruefung: start.sh --nur-pruefen --system windows je Test.
+2. Entscheidung des Inhabers: bst2_2_nach_b25_satztest.commander ist unter Windows nicht ablauffaehig (Zeilen 17, 18, 78: || { ...; exit 1; } und bash -c mit Shell-Variablen); Vorschlag: Vergleich und Pruefung in ein kleines Python-Hilfsprogramm legen. Nur nach Wunsch.
+3. Windows-Lauf der Uebersetzung beim Inhaber (kleiner Test: ein Script mit cp, mkdir -p, rm -f, test -f, cmp -s, ./c8205_grafik.sh ...) und Rueckmeldung.
+4. Beschreibung des Commanders: Build-Nummern +1 erfolgten je Datei einmal (Commander 0.97-004, bc_shell.py 0.97-001 neu, Beschreibung 0.97-008, Projektstruktur 0.97-063).
+5. Alt: B-4.4-Stand der Lieferung 036 (siehe aufgabe_historie): offen B 5.1 (7707/jw2), weiteres Kuerzen nur auf Wunsch, B 2.4, B 4.5, B 5.4, B 5.5.
+
+==========
+
+Arbeitsstand 07.12.2026 (Zip 0.98.5-024 + Lieferung 001), Checkpoint 2 der Mini-Tests des Bedien-Commanders (Programmierteil: Kommando-Uebersetzung Linux -> Windows; README, Aufgabenstellung.md, Doku und Tests folgen nach dem Checkpoint)
+
+AUFTRAG (Inhaber, unveraendert): Ordner Bedien-Commander/Mini-Tests/ mit kleinen formalen Beispielen ohne fachliche Bedeutung (Commander, Tastenbedienung, Kanalanwahl, Leitadressen); Unterordner mt-NNNN_<Kurzname>; Mini-Tests werden NICHT versioniert. Neue Festlegungen des Inhabers (07.12.2026): (1) Die Commander-seitigen Befehle (AUSFUEHREN) bleiben in Linux-Syntax; der Commander macht intern je nach Betriebssystem, unter dem er laeuft, Linux- ODER Windows-Kommandos daraus. (2) Die zwei leeren Ordner Benutzerscripte/Benutzerscripte_fuer_Tests/ und Commanderablaeufe/Commanderablaeufe_fuer_Tests/ bleiben: sie sind fuer inhaltlich bedeutendere, nachnutzbare Tests von Bausteinen, Programmen usw. gedacht (Mini-Tests liegen in Mini-Tests/).
+
+ERLEDIGT (diese Sitzung, nur Programmierteil)
+1. Neu: Bedien-Commander/bc_shell.py (0.97-001): uebersetze(kommando, ziel) und Hilfsbefehle. Ziel linux: Kommando unveraendert. Ziel windows: je einfacher Befehl (getrennt durch &&, ||, |, ;): cd -> cd /d, cp -> copy /Y /B (je Quelle), cp -r -> Hilfsbefehl cpr, mv -> move /Y, cat -> type, echo, pwd -> cd, python3/python -> python.exe des Commanders, ./x.sh -> call x.bat, _Linux/c82ass -> _Windows\c82ass.exe, /dev/null -> nul, Pfade / -> \ (nur in den nativ uebersetzten Dateibefehlen, nicht in den Argumenten von Programmen). rm, mkdir, test, cmp, printf, sleep und die Warteschleife auf GRAFIK (sh -c 'while pgrep -f "[c]8205_grafik.py" ...') laufen ueber Hilfsbefehle von bc_shell.py (python bc_shell.py rm ...), weil cmd.exe dafuer keine gleichwertigen Rueckkehrcodes hat (rm -f, mkdir -p, test, cmp) und Platzhalter selbst aufzuloesen sind. Nicht uebersetzbar (Meldung in der Vorabpruefung, nur wenn das Zielsystem Windows ist): Shell-Variablen und $(...), `...`, { ... }, sh -c / bash -c (ausser der Warteschleife auf GRAFIK), Hintergrundstart mit &, Unterschalen.
+2. Geaendert: Bedien-Commander/bedien_commander.py 0.97-003 -> 0.97-004: importiert bc_shell; AUSFUEHREN wird beim Parsen uebersetzt (Fehler in der Vorabpruefung), ausgefuehrt wird die uebersetzte Zeile, die Erkennung des GRAFIK-Starts bleibt am Original; neuer Schalter --system linux|windows (Standard: das laufende System; mit --nur-pruefen prueft er die Uebersetzbarkeit auch in der Cloud).
+3. Geprueft (Cloud, Linux): Uebersetzung von zehn typischen Zeilen (Ausgabe angesehen), vier Fehlerfaelle, --nur-pruefen --system windows an den zwei vorhandenen Commanderablaeufen: bis-laden_namen_raten.commander uebersetzbar (23 Anweisungen, 0 Fehler); bst2_2_nach_b25_satztest.commander meldet unter Windows 3 Zeilen als nicht uebersetzbar (17 und 18: || { ...; exit 1; }, 78: bash -c mit Shell-Variablen) -> unter Linux unveraendert 0 Fehler. Nicht geprueft: Lauf der uebersetzten Kommandos unter echtem Windows (cmd.exe), echter GRAFIK-Lauf.
+
+OFFEN / NAECHSTE SCHRITTE
+1. Nach dem Checkpoint: Tests fuer die Uebersetzung (testscripte/bedien_commander_tests.py oder eigener Test), Beschreibung des Commanders (Abschnitt AUSFUEHREN, Schalter --system, Tabelle der Uebersetzung, Grenzen; Build +1), Projektstruktur (bc_shell.py, Mini-Tests), Mini-Tests/README.md und _vorlage/Aufgabenstellung.md, Hinweis im Standardkopf der _vorlage (Windows-Satz dort aendern: AUSFUEHREN bleibt Linux-Syntax).
+2. Bekannter Altfehler (nicht von dieser Aenderung): testscripte/bedien_commander_tests.py, test_beispielscript_des_inhabers (Zeile 58) erwartet die Anweisungsfolge von bis-laden_namen_raten.commander vor PRINT/MKLICK (0.97-002/003); die Erwartung ist zu aktualisieren (49 von 50 Tests laufen).
+3. Entscheidung des Inhabers: bst2_2_nach_b25_satztest.commander ist unter Windows nicht ablauffaehig (3 Zeilen); Vorschlag: die Pruefung (Zeile 78) und den Vergleich (Zeilen 17/18) in ein kleines Python-Hilfsprogramm legen, das auf beiden Systemen laeuft. Nur nach Wunsch.
+4. Erste Mini-Tests gemeinsam mit dem Inhaber (CLAUDE.md: Commanderablaeufe entstehen Schritt fuer Schritt mit dem Inhaber); Vorschlag ohne GRAFIK: EXIT-Rueckgabecode, Vorabpruefung mit absichtlichem Fehler, PRINT/LOG/NOLOG.
+5. Alt: B-4.4-Stand der Lieferung 036 (siehe aufgabe_historie): offen B 5.1 (7707/jw2), weiteres Kuerzen nur auf Wunsch, B 2.4, B 4.5, B 5.4, B 5.5.
+
+==========
+
+Arbeitsstand 07.12.2026 (Zip 0.98.5-024), Checkpoint 1 der Mini-Tests des Bedien-Commanders (Programmierteil; README und Aufgabenstellung.md folgen nach dem Checkpoint)
+
+AUFTRAG (Inhaber): Ordner Bedien-Commander/Mini-Tests/ mit kleinen formalen Beispielen ohne fachliche Bedeutung, die den Commander, Tastenbedienung, Kanalanwahl und Leitadressen testen und dokumentieren. Je Test ein Unterordner mt-NNNN_<Kurzname> mit Aufgabenstellung.md, Commander-Ablauf-Script(en), Assembler-Quelltexten und -Objektfiles, Lochstreifen, Benutzerscripten, Vergleichsdateien (soll/), start.sh und start.bat. Namensschema mt-NNNN (vierstellig) bestaetigt. Mini-Tests werden NICHT versioniert (keine Versionsnummer in Ordnername, Kopfzeilen oder Aufgabenstellung.md). Aufruf des Commanders wie in den Benutzerscripten: Bedien-Commander/bedien_commander.sh [Schalter] SCRIPT.commander.
+
+ERLEDIGT (diese Sitzung, nur Programmierteil)
+1. Neu: Bedien-Commander/Mini-Tests/mt_lauf.py (Starthelfer, Logik nur hier): arbeitet im Testordner, ersetzt in ablauf.commander (oder nacheinander ablauf_*.commander) die Platzhalter @BASIS@, @TESTORDNER@, @TESTNAME@ durch absolute Pfade (Kopie im Temporaerordner, Zeilennummern bleiben), startet bedien_commander.py mit den Schaltern hinter dem Testordner und vergleicht den Rueckkehrcode mit der Kommentarzeile "# ERWARTET-RC: n" (Standard 0; bei --nur-pruefen "# ERWARTET-VORPRUEFUNG: n"). Grund fuer die Platzhalter: c8205_grafik.sh wechselt selbst in den Projektstamm, GRAFIK braucht absolute Pfade, und <NAME>=wert im Commander kann keine Umgebungsvariable lesen.
+2. Neu: Mini-Tests/run_all.sh und run_all.bat (duenne Wrapper um mt_lauf.py --alle [--ab NNNN] [--bis NNNN] [--warte-max SEK]): Tests nur nacheinander; vor jedem Test wird gewartet, bis kein GRAFIK mehr laeuft (grafik_laeuft() des Commanders); nach --warte-max (Standard 600 s) Abbruch mit Rueckgabewert 3.
+3. Neu: Mini-Tests/_vorlage/start.sh, start.bat, ablauf.commander (Kopf, Platzhalter, auskommentierter Standardkopf mit GRAFIK nach bis-laden_namen_raten.commander, EXIT:0). Rueckgabewert der Startscripte: 0 bestanden, 1 Abweichung, 2 falscher Aufruf.
+4. Geprueft in der Cloud mit vier voruebergehenden Pruefordnern (wieder geloescht): Einzelstart und Sammellauf, Platzhalter (BASIS, TESTORDNER, ARBEIT, Arbeitsordner = Testordner), ERWARTET-RC 7, Fehlerfall (Vorabpruefung rc 16 = bestanden), Abweichung (rc 1), --nur-pruefen, Aufruffehler (rc 2), Warten auf GRAFIK mit einer Attrappe (rc 3 bei Zeitablauf, sonst Weiterlauf). Nicht geprueft: Windows (.bat), Lauf mit echtem GRAFIK-Fenster.
+
+OFFEN / NAECHSTE SCHRITTE
+1. Nach dem Checkpoint: Mini-Tests/README.md (Konzept wie besprochen, ohne Version) und _vorlage/Aufgabenstellung.md neu schreiben (die Fassungen aus dem frueheren Chat liegen im Zip nicht vor); Bedien-Commander-Beschreibung (Ablage) und Projektstruktur um Mini-Tests ergaenzen (Build +1).
+2. Erste Tests gemeinsam mit dem Inhaber (CLAUDE.md: Commanderablaeufe entstehen Schritt fuer Schritt mit dem Inhaber). Vorschlag ohne GRAFIK (laufen auch in der Cloud): EXIT-Rueckgabecode, Vorabpruefung mit absichtlichem Fehler, PRINT/LOG/NOLOG.
+3. Windows: AUSFUEHREN-Zeilen sind Shellbefehle des Systems (cp, mkdir, ./c8205_grafik.sh); fuer start.bat braucht ein Test mit GRAFIK eigene Zeilen oder ein eigenes ablauf_*-Script. Entscheidung des Inhabers.
+4. Die leeren Ordner Bedien-Commander/Benutzerscripte/Benutzerscripte_fuer_Tests/ und Commanderablaeufe/Commanderablaeufe_fuer_Tests/ liegen im Zip; mit Mini-Tests wohl ueberfluessig (Loeschen beim Inhaber).
+5. Alt: B-4.4-Stand der Lieferung 036 (siehe aufgabe_historie, oberster Eintrag): offen B 5.1 (7707/jw2), weiteres Kuerzen nur auf Wunsch, B 2.4, B 4.5, B 5.4, B 5.5.
+
+==========
+
+Arbeitsstand 06.12.2026 (Zip 0.98.5-023 + Lieferungen 021 bis 026 und 029 bis 035 einschliesslich 035 (1); die Lieferungen 025, 027 und 028 liegen nicht vor, ihre Dateien sind von spaeteren ueberdeckt), Lieferung 036 = Integration von B 4.4 (neuer Stand, 513 Zellen) in Ablage und Doku (geaendert gegenueber dem angenommenen Stand der Lieferung 034: Assembler/BIS-Bausteine/Bst4.4/bst4_4.asm, Assembler/BIS-Bausteine/Bst4.4/gen/bst4_4_gen.py 0.01-010 und Lochstreifen/im_BIS-Format/BIS-Bausteine/bst4_4.obj (diese drei Dateien byteidentisch mit Lieferung 035 (1), hier als Ablage nochmals mitgeliefert), Lochstreifen/im_BIS-Format/BIS-Bausteine/bst4_4.readme (nachgezogen), Bausteininterpretiersystem BIS/markdown-dateien/Funktionale Nachprogrammierung BIS-Bausteine.md 0.01-125 (nachgezogen), aufgabe, aufgabe_historie)
+
+AUFTRAG (Inhaber, 06.12.2026): "integriere den B 4.4 aus den Lieferungen". Ausgelegt als (a) Freigabe der Empfehlung aus Lieferung 035 (1): der neue Stand (513 Zellen) kommt in die Ablage, und (b) Auftrag, readme und Bausteindoku nachzuziehen (Liste "Fuer den Nachzug" der Lieferung 035 (1)). Falls (b) nicht gemeint war: die beiden Doku-Dateien (readme, Bausteindoku) bei der Uebernahme weglassen, der Rest bleibt gueltig.
+Arbeitsweise (Inhaber): erst Programmierung, dann Checkpoint zum Download, erst danach Doku und Tests; Checkpoint nach 8 Minuten; nur Aenderungen liefern, in der Pfadstruktur des Zips. Assembler (Anweisung des Inhabers): bei Aenderungen am Assembler immer die beiden aktualisierten Versionsdateien mitliefern; Assembler.odt hat das Primat vor der .md (im Claude-Zip liegt nur Assembler/Dokumentation/C8205_Assembler_Dokumentation.md, die .odt nicht: bei einer Aenderung nachfragen oder anfordern). Hier keine Aenderung am Assembler.
+
+ERLEDIGT (diese Sitzung)
+1. Arbeitsbaum: Simulator-Zip 0.98.5-023 (enthaelt die Lieferungen bis 020; die ebenfalls hochgeladenen Lieferungen 001 bis 020 wurden deshalb nicht nochmals aufgelegt) + Lieferungen 021, 022, 023, 024, 026, 029 bis 034, 035 und 035 (1) in dieser Reihenfolge (Python-zipfile, Rechte aus dem Zip nachgesetzt). Lieferung 025 (nur bst4_4_platz.json Plan 1) ist durch 029 und 034 ersetzt.
+2. Ablage geprueft, kein Eingriff noetig: gen/bst4_4_gen.py 0.01-010 erzeugt eine bst4_4.asm, die der Ablage gleicht (cmp); c82ass -WARN=ALLE --BAUSTEIN --OHNE-ENDEKZ: rc 0, 19 Warnungen (wie gemeldet); die erzeugte obj ist Byte fuer Byte die Ablage-obj (57213 Byte = 6357 Zeichen zu je 9 Byte; vorher 56430 Byte = 6270 Zeichen).
+3. Zellen aus der Assemblerliste (.dmp) selbst gezaehlt: 513 Zellen = 485 Zellen des Bausteins (256 in Befehlsform, 229 Datenworte) + 28 Zellen Hilfscode init_44 (1200 bis 1233); letzte Zelle des Bausteins 1177 (thrb 1175). KORREKTUR gegenueber Lieferung 035 (1): der Lagebereich beginnt bei 0001, nicht bei 0004 (die Konstante c_e9 liegt auf Zelle 0001); Einsprung einspr44 bleibt 0004, Spannweite von 0000 an 01200 (640) unveraendert. In readme und Bausteindoku so eingetragen.
+4. Tests mit dem Stand der Ablage (alle in Ordnung): direkter Testrahmen (asm_und_test.sh BIS-Bausteine/Bst4.4/direkt direkt) Test wahr; bst4_4_ladetest.sh ohne B44_ABLAGE_EGAL bei B44_HLA = 2000, 1000 und 0400: je rc 0, "513 Zellen geprueft, 0 abweichend, 0 fremde Aenderungen", Betrieb Test wahr, read-only 468 Schreibzugriffe der Maschine, davon 0 auf gesperrte Bahnen.
+5. Zeitmessung selbst nachgemessen (bst4_4_zeitmessung.py, GRAFIK, 23 Aufrufe, 180 Zeichen): Anlauf 47 bis 153 ms, Mittel 91 ms; Abstand kleinster 3, Mittel 16, Median 12, groesster 59 ms; Dauerleistung 64,4 Zeichen/s; Aufruf bis Zeilenschaltung 36 ms je Zeichen (28,1 Zeichen/s); 2801 Befehle, im Mittel 22,6 Wortzeiten je Befehl; Untergrenze 26 %. Gleich den Meldungen der Lieferungen 034 und 035 (1).
+6. Doku nachgezogen:
+   - bst4_4.readme: Kopf (Quelle 0.01-010, Streifen 6357 Zeichen, Hinweis auf den abgeloesten Stand Plan 4), Laenge 0745 (485) Zellen mit 256 Befehlen und 229 Datenworten, Lagebereich 0001 bis 1177, Arbeitszellen neu (dauerhaft nur jw0 bis jw9 mit den Adressen des neuen Plans; je Aufruf X, X1, aw, nsp, it, dfv, ptr, nz, iv, rs, nv, dum, r, lzc; X1 nicht mehr dauerhaft, ptr ohne Funktion), Hinweis zu 7707 (jetzt jw2, dauerhaft), Read-only 468 Schreibzugriffe, Laufzeit (Zahlen aus Punkt 5, Vergleich mit Plan 4), Pruefung 513 Zellen.
+   - Funktionale Nachprogrammierung BIS-Bausteine.md 0.01-124 auf 0.01-125: Tabelle 001 (B 4.4 nachprogrammiert 0745 (485)), Absatz "Laenge der Bausteine" (Punkt B 4.4: 485 Zellen, 256 + 229, Abloesung von Plan 4, Lagebereich 0001 bis 1177, 91 ms, 64,4 Zeichen/s), Hinweisliste (Punkt "B 4.4, Stand 06.12.2026": Freigabe, offene Punkte jetzt mit jw2 statt jw9, X1/ptr), Tabelle 027 (Arbeitszellen von B 4.4: dauerhaft jw0 bis jw9, je Aufruf X, X1 und 12 Merkzellen; Kollision jw2 mit B 5.1). Die Datei hat keine Karte.
+7. Nicht geaendert (bewusst): BIS-Dokumentation (ihre Tabellen geben die Werte des Originals wieder, wie in Lieferung 033 festgelegt), Projektstruktur, Bausteinmakros-Uebersicht, Externbefehlserfassung (nennen nur Ordner und die unveraenderte Schnittstelle 7557, +44VN).
+
+ANNAHMEN (bitte pruefen)
+- Der Wortlaut "Freigabe des neuen Stands, Inhaber" in readme und Bausteindoku folgt aus der Anweisung "integriere den B 4.4"; bitte bestaetigen oder den Satz aendern. Der neue Stand hat keine Plannummer (der erste abgenommene hiess "Plan 4"); in den Texten heisst er "Stand mit verkuerztem Patchweg".
+- Die Lieferung 036 enthaelt asm, gen und obj nochmals, damit die Ablage auch dann vollstaendig ist, wenn Lieferung 035 (1) noch nicht ausgepackt wurde (sie sind identisch, die Reihenfolge ist gleichgueltig).
+
+OFFEN / NAECHSTE SCHRITTE
+1. Bei B 5.1 entscheiden: Rueckkehrzelle 7707 ("ohne Speicherung") fuer B 5.1 und dauerhafte Sprungzelle jw2 (7707) von B 4.4 kollidieren; schreibt B 5.1 zwischen zwei Aufrufen von B 4.4 in 7707, ist jw2 zerstoert (Option im Plan, 7707 auszuschliessen, ist in gen/bst4_4_platz.py nicht vorhanden, nicht geprueft; B 5.1 darf laut Quelle auch zwei Zellen im Baustein nehmen).
+2. Weiter kuerzen nur auf ausdruecklichen Wunsch (nicht umgesetzt): tb schon bei iv und it addieren (6 Befehle je Aufruf; Konstanten tb + 1, tb + 10); feste Rueckkehrpaare (X, X1) je Patch (spart 2 Befehle je Patch, braucht freie Arbeitszellen in 7700 bis 7777); Komma-Abstand (26 bis 30 ms): komma_rtn kuerzen; Nachlauf bei V + N > 10; init_44 koennte das Anlegen von X1 (000 ptr) entfallen lassen (3 Zellen im Hilfscode, aendert die obj). Der groesste Abstand (59 ms) stammt aus dem Fall V > 0, N > 0 mit Leerschritt.
+3. Offen aus Lieferung 033: BIS-Dokumentation Tabellen 4 und 20 nennen noch B 4.5 fuer D5/D7; D2-Parameter V und N in B 2.5.
+4. Hinweis: asm_und_test.sh auf BIS-Bausteine/Bst4.4 (ohne ;#PRUEFE-Block) endet mit rc 8, die dort erzeugte bst4_4.obj ist NICHT das Band; das Band entsteht im Ladetest (Schritt 0) und liegt in der Ablage.
+- Nicht gelaufen: Gesamtlauf und Karten (Interpreter, Assembler und BIS-Dokumentation unveraendert; die Bausteindoku hat keine Karte), Zeitmessung mit anderen Mischungen der Faelle.
+
+Stand der Festkommabausteine: fertig B 2.2, B 2.3 (und B 2.5), B 4.4 (neuer Stand, 513 Zellen, in Ablage, readme und Bausteindoku); offen B 2.4, B 4.5 ("***" statt "zg"), B 5.4, B 5.5; mittelbar B 6.1 (D7), B 6.2 (D5).
+Weitere offene Punkte (Inhaber): D2-Parameter V und N in B 2.5, Tabellen 4 und 20 der BIS-Dokumentation nennen noch B 4.5 fuer D5/D7.
+
+==========
+
+Arbeitsstand 06.12.2026 (Zip 0.98.5-023 + Lieferungen 021 bis 026 und 029 bis 034; die Lieferungen 027 und 028 liegen nicht vor, ihre Dateien sind von spaeteren ueberdeckt), Lieferung 035 = Checkpoint 2 der Verbesserung von Dauerleistung und groesstem Abstand von B 4.4: Pruefung des neuen Standes (513 Zellen) fuer die Freigabe (geaendert gegenueber 034: Assembler/BIS-Bausteine/Bst4.4/gen/bst4_4_gen.py 0.01-010 (nur Kopf- und Kommentartext), Assembler/BIS-Bausteine/Bst4.4/bst4_4.asm (vom Generator erzeugt, neuer Stand), Lochstreifen/im_BIS-Format/BIS-Bausteine/bst4_4.obj (neuer Stand), aufgabe, aufgabe_historie)
+
+STAND (Inhaber, 06.12.2026): Lieferung 034 (Generator, Plan, aufgabe) angenommen. Die Ablage (bst4_4.asm und bst4_4.obj) ist noch der abgenommene Stand (Plan 4, 508 Zellen); der neue Stand belegt 513 Zellen. Der Inhaber fragt, ob er ihn in die Ablage legen soll; readme und Bausteindoku zieht er danach selbst nach (bewusst noch nicht gemacht).
+Arbeitsweise (Inhaber): erst Programmierung, dann Checkpoint zum Download, erst danach Doku und Tests; Checkpoint nach 8 Minuten; nur Aenderungen liefern, in der Pfadstruktur des Zips.
+
+EMPFEHLUNG: JA, den neuen Stand in die Ablage legen. Alle in Lieferung 034 als "nicht gelaufen" genannten Pruefungen sind gelaufen und in Ordnung (unten). Lieferung 035 enthaelt asm und obj bereits an den Ablagepfaden: Auspacken im Projektstamm legt den neuen Stand ab.
+- Gewinn: Dauerleistung 61,6 -> 64,4 Zeichen/s; groesster Abstand 77 -> 59 ms; Befehle im Messlauf 2919 -> 2801; Anlauf im Mittel 94 -> 91 ms (Ziel unter 99 ms eingehalten).
+- Preis: +5 Zellen (508 -> 513 mit Hilfscode, 480 -> 485 ohne); groesster Anlauf 143 -> 153 ms (Fall 0,0-: V = 1, N = 1, s = 0, dort kostet der N-Test 4 Befehle); der Fall V > 0, N > 0 mit Leerschritt wird kaum schneller (52 bis 57 -> 49 bis 59 ms), und aus ihm stammt der groesste Abstand von 59 ms.
+
+ERLEDIGT (Pruefung, Stand Lieferung 034; danach nur der Kopftext des Generators geaendert, siehe Punkt 6)
+1. Arbeitsbaum: Simulator-Zip + Lieferungen in Reihenfolge. Kontrolle: die abgenommene asm (Lieferung 032) liefert mit c82ass --BAUSTEIN --OHNE-ENDEKZ eine obj, die Byte fuer Byte der Ablage gleicht.
+2. Neuer Stand (Generator 0.01-009 mit neuem Plan): c82ass -WARN=ALLE --BAUSTEIN --OHNE-ENDEKZ rc 0; 19 Warnungen (alt 18; neu ist nur die ungenutzte Marke patk, dieselbe Art wie p2, ttj und j9 im alten Stand). Mehrbelegung netto +4 Befehle und +1 Datenwort (neue Symbole: Konstante c_e13, Marke patk).
+3. Direkter Testrahmen (asm_und_test.sh BIS-Bausteine/Bst4.4/direkt direkt): 71 Faelle (23 von Hand, 28 Grenzfaelle mit V = 0, N = 0, V oder V + N groesser 10, 20 Wiederholungen fuer das Zuruecksetzen der Sprungzellen): Test wahr.
+4. Ladetest bst4_4_ladetest.sh OHNE B44_ABLAGE_EGAL, die neue obj in der Ablage des Arbeitsbaums, bei B44_HLA = 2000, 1000 und 0400: je rc 0; "513 Zellen geprueft, 0 abweichend, 0 fremde Aenderungen"; Betrieb mit 23 Faellen: Test wahr; Read-only: 468 Schreibzugriffe der Maschine, davon 0 auf gesperrte Bahnen (Stand 032: 501).
+5. Zeitmessung (bst4_4_zeitmessung.py, GRAFIK, 23 Aufrufe, 180 Zeichen) selbst nachgemessen, gleich der Meldung in Lieferung 034: Aufruf bis Zeilenschaltung 36 ms je Zeichen = 28,1 Zeichen/s; Anlauf 47 bis 153 ms, Mittel 91 ms; Abstand Zeichen zu Zeichen kleinster 3, Mittel 16, Median 12, groesster 59 ms; Dauerleistung 64,4 Zeichen/s; 2801 Befehle, im Mittel 22,6 Wortzeiten je Befehl; Untergrenze bei bester Sektorlage 26 % der gemessenen Zeit.
+6. Kopftext: Der Kopf der erzeugten asm trug noch die Werte des alten Stands (94 ms, 77 ms, 61,6 Zeichen/s) und X1 als dauerhafte Zelle mit "Rueckkehr ueber X1 = 000 ptr". Korrigiert im Generator (0.01-010): Messwerte, X1/ptr, Hinweis auf den Wegfall des Komma-Patches bei V = 0 und N = 0, Kommentare der Patch- und init_44-Zeilen. Zwei Kopfzeilen mussten umgebrochen werden (der Assembler lehnt Zeilen ueber 255 Zeichen ab). Nach der Korrektur: obj Byte fuer Byte gleich, alle Code-Zeilen der asm gleich (nur Kommentare), Ladetest (HLA 2000) und direkter Testrahmen nochmals rc 0.
+
+FUER DEN NACHZUG VON readme UND BAUSTEINDOKU (Inhaber)
+- Laenge: belegt 0745 (485) Zellen: 256 Befehle, 229 Datenworte (vorher 0740 (480): 252 und 228); Einsprung einspr44 0004, letzte Zelle thrb 1175, Hilfscode init_44 1200 bis 1233 (28 Zellen) unveraendert, Lagebereich 0004 bis 1177 unveraendert; Pruefung: "508 Zellen" -> "513 Zellen"; Read-only-Nachweis "501" -> "468 Schreibzugriffe".
+- Laufzeit: Zahlen aus Punkt 5; der groesste Abstand (59 ms) liegt weiter ueber der Stanzerzeit (20 ms); Ausblick: nur im Fall V > 0, N > 0 mit Leerschritt noch zu kuerzen.
+- Arbeitszellen (der neue Plan hat sie umgesetzt, die Tabelle in readme und Bausteindoku aendert sich): dauerhaft nur noch jw0 7706, jw1 7714, jw2 7707, jw3 7703, jw4 7711, jw5 7712, jw6 7716, jw7 7713, jw8 7731, jw9 7732; je Aufruf X 7700, X1 7701 (jeder Patch beschreibt X1 neu mit dem Rueckkehrwort, nach einem Aufruf steht das letzte Rueckkehrwort darin; init_44 legt weiter 000 ptr an, ohne Funktion), aw 7733, nsp 7734, it 7735, dfv 7736, ptr 7737 (ohne Funktion, nur noch Operand der Konstanten cx1_44 in init_44), nz 7743, iv 7744, rs 7746, nv 7753, dum 7754, r 7760, lzc 7767. Alle Zellen weiter in 7700 bis 7767, R1 (7773) nur gelesen.
+- Die Ueberschneidung mit B 5.1 (Ruecksprungzelle 7707 "ohne Speicherung") besteht unveraendert, betrifft jetzt aber jw2 statt jw9 (readme und Bausteindoku nennen noch jw9). jw2 ist dauerhaft; schreibt B 5.1 zwischen zwei Aufrufen in 7707, ist die Sprungzelle jw2 zerstoert. Bei B 5.1 zu entscheiden (oder 7707 im Plan ausschliessen: gen/bst4_4_platz.py, eine Option dafuer habe ich dort nicht gefunden, nicht weiter geprueft).
+- Funktionale Nachprogrammierung BIS-Bausteine.md, Tabelle der Arbeitszellen (Zeile "B 4.4"): "dauerhaft X1 7701 und jw0 bis jw9, je Aufruf X 7700 und 12 Merkzellen" -> dauerhaft jw0 bis jw9, je Aufruf X, X1 und 12 Merkzellen (24 Zellen in 7700 bis 7767 bleibt).
+
+ANNAHMEN / HINWEISE
+- asm_und_test.sh auf BIS-Bausteine/Bst4.4 (ohne ;#PRUEFE-Block) assembliert ohne --BAUSTEIN --OHNE-ENDEKZ und endet mit rc 8 (der Baustein laeuft nur im BIS); die dabei im Ordner erzeugte bst4_4.obj (57222 Byte) ist NICHT das Band (Ablage: 57213 Byte). Das Band entsteht im Ladetest, Schritt 0, und liegt in Lieferung 035.
+- Die Messung nutzt wie bisher die 23 Faelle des Starters (10 mit N = 0, 7 mit V > 0, N > 0 und Leerschritt); wie viel der N-Test bringt, haengt von dieser Mischung ab.
+- Nicht gelaufen: Gesamtlauf (Interpreter und Assembler unveraendert), Doku (Inhaber).
+
+OFFEN / NAECHSTE SCHRITTE
+1. Freigabe durch den Inhaber (Ablage), danach readme und Bausteindoku (Liste oben).
+2. Weiter kuerzen nur auf ausdruecklichen Wunsch (nicht umgesetzt): tb schon bei iv und it addieren (210 tb je Tabellenzugriff entfaellt, 6 Befehle je Aufruf; Konstanten tb + 1, tb + 10 fuer die Vergleiche); feste Rueckkehrpaare (X, X1) je Patch statt Rueckkehrwort (spart 2 Befehle je Patch, braucht freie Arbeitszellen in 7700 bis 7777); Komma-Abstand (26 bis 30 ms): komma_rtn kuerzen; Nachlauf bei V + N > 10; init_44 koennte das Anlegen von X1 (000 ptr) entfallen lassen (3 Zellen im Hilfscode, aendert die obj).
+3. Offen aus Lieferung 033: BIS-Dokumentation Tabellen 4 und 20 nennen noch B 4.5 fuer D5/D7; D2-Parameter V und N in B 2.5.
+
+Stand der Festkommabausteine: fertig B 2.2, B 2.3 (und B 2.5); B 4.4 neuer Stand (513 Zellen) geprueft und zur Freigabe empfohlen, abgenommen ist weiter Plan 4 (508 Zellen); offen B 2.4, B 4.5 ("***" statt "zg"), B 5.4, B 5.5; mittelbar B 6.1 (D7), B 6.2 (D5).
+
+==========
+
+Arbeitsstand 06.12.2026 (Zip 0.98.5-023 + Lieferungen 021 bis 026, 029 und 031 bis 033; die Lieferungen 027, 028 und 030 liegen nicht vor, ihre Dateien sind von spaeteren ueberdeckt), Lieferung 034 = Checkpoint 1 der Verbesserung von Dauerleistung und groesstem Abstand von B 4.4 (geaendert: Assembler/BIS-Bausteine/Bst4.4/gen/bst4_4_gen.py 0.01-009, gen/bst4_4_platz.json (neuer Plan), aufgabe, aufgabe_historie)
+
+AUFTRAG (Inhaber, 06.12.2026): Dauerleistung (61,6 Zeichen/s) und groessten Abstand (77 ms) von B 4.4 durch eine Codeaenderung verbessern (Patchweg kuerzen/verteilen). Der Baustein bleibt read-only-faehig (kein Schreibzugriff auf eigene Spuren).
+ERLEDIGT (Inhaber, 06.12.2026): Die Schreibsperre von --BASP im Interpreter ist umgesetzt (c8205_interp.py 0.95-023, wirkt im TEST-Interpreter; Pruefung testscripte/basp_tests.sh). Der Vorschlag "Schreibsperre im Interpreter" aus Lieferung 033 ist damit erledigt und gestrichen; bst4_4_readonly.py (Eingriff in Machine.wr) bleibt vorerst als unabhaengige Kontrolle.
+Arbeitsweise (Inhaber): erst Programmierung, dann Checkpoint zum Download, erst danach Doku und Tests; Checkpoint nach 8 Minuten; nur Aenderungen liefern, in der Pfadstruktur des Zips.
+
+ERLEDIGT (Programmierung, gen/bst4_4_gen.py 0.01-009; Code geaendert, Plan neu berechnet)
+Ursache der langen Abstaende (Messung Stand Lieferung 033, Abstaende je Zeichen aus dem Taktprotokoll): zwischen erstem und zweitem Zeichen liegt der Patchweg (zwei Speicherbefehle ueber X, je 8 Befehle + X + X1 + ptr = 11 Befehle): 52 bis 57 ms bei Leerschritt als erstem Zeichen, 76 bis 77 ms bei V = 0 (Komma zuerst); weitere lange Abstaende: Komma bis naechste Ziffer 26 bis 28 ms, Nachlauf bei V + N > 10 bis 42 ms.
+Aenderungen:
+1. Rueckkehr der Arbeitszelle X direkt ueber X1 (Rueckkehrwort wird in X1 geschrieben, nicht in ptr): je Patch und je Ruecksetzen ein Sprung weniger.
+2. V = 0: kein Komma-Patch (J(-1) gibt es nicht, der Patch ging bisher in die Ersatzzelle dum): der Weg springt direkt zum Ende-Patch p1 (kostenlos, 11 Befehle gespart).
+3. N = 0: kein Komma-Patch (J(V-1) ist dieselbe Zelle wie J(T-1), der Ende-Patch ueberschrieb ihn): Test T - V - 1 < 0 mit 4 Befehlen vor dem ersten Patch; bei N > 0 kosten die 4 Befehle rund 4 ms im ersten Abstand, bei N = 0 spart es 11 Befehle (Anlauf bei s = 0 und N = 0 sinkt von 131 auf 111 ms).
+4. Platzierungsplan neu gerechnet (gen/bst4_4_platz.py unveraendert, --iter 300000 --seed 1, Grundlage = Zeitmessung des Stands ohne Plan; gen/bst4_4_platz.json neu, Hash des Codes passt): Modell Anlauf Mittel 842 WZ (88 ms), Patchweg Mittel 312 WZ, groesster 566 WZ.
+MESSUNG (bst4_4_zeitmessung.py, GRAFIK, 23 Aufrufe, 180 Zeichen; Basis = Stand Lieferung 033 neu gemessen, gleich der Meldung dort):
+- Dauerleistung 61,6 -> 64,4 Zeichen/s (Abstand Mittel 16 ms, Median 12 ms, kleinster 3 ms; Mittel genauer 16,2 -> 15,5 ms).
+- Groesster Abstand 77 -> 59 ms.
+- Anlauf Mittel 94 -> 91 ms (47 bis 153 ms; groesster Anlauf 143 -> 153 ms bei 0,0- (V = 1, N = 1, s = 0: der N-Test kostet dort 4 Befehle)). Ziel unter 99 ms im Mittel eingehalten.
+- Erster Abstand (Patchweg) nach Fall: N = 0 mit Leerschritt: 45 bis 52 -> 25 ms; V = 0: 76 bis 77 -> 40 bis 43 ms; V > 0, N > 0 mit Leerschritt: 52 bis 57 -> 49 bis 59 ms (kaum veraendert: der N-Test gleicht den gesparten Sprung aus).
+- Der Ladetest (bst4_4_ladetest.sh mit B44_ABLAGE_EGAL=1, ueber die Zeitmessung aufgerufen) lief fuer den Stand ohne Plan und fuer den Stand mit neuem Plan mit rc 0 (Laden, Vergleich mit der Assemblerliste, Betrieb mit 23 Faellen, read-only).
+ABLAGE: Assembler/BIS-Bausteine/Bst4.4/bst4_4.asm und Lochstreifen/im_BIS-Format/BIS-Bausteine/bst4_4.obj bleiben der ABGENOMMENE Stand (Plan 4, Lieferung 032); der Generator (0.01-009) erzeugt bei jedem Lauf (auch ueber asm_und_test.sh) den neuen Stand und ueberschreibt dabei bst4_4.asm: den neuen Stand erst nach Freigabe des Inhabers in die Ablage legen (asm und obj).
+
+ANNAHMEN (bitte pruefen)
+- X1 ist jetzt keine dauerhafte Zelle mehr (wird bei jedem Patch neu geschrieben, enthaelt nach einem Aufruf das letzte Rueckkehrwort); init_44 schreibt weiter 000 ptr hinein (harmlos), ptr hat keine Funktion mehr. Bausteindoku und readme muessen das nach der Freigabe nachziehen (X1 und ptr).
+- Die Messung nutzt wie bisher die 23 Faelle des Starters; die Mischung aus N = 0 und N > 0 bestimmt, wie viel der neue Test bringt (hier 10 Faelle mit N = 0, 7 mit V > 0, N > 0 und Leerschritt).
+
+OFFEN / NAECHSTE SCHRITTE
+1. Weiter kuerzen (noch nicht umgesetzt): tb schon bei iv und it addieren (210 tb je Tabellenzugriff entfaellt, 6 Befehle je Aufruf; dafuer Konstanten tb + 1, tb + 10 fuer die Vergleiche mit iv und it); feste Rueckkehrpaare (X, X1) je Patch statt Rueckkehrwort laden (spart 2 Befehle je Patch, braucht freie Arbeitszellen im Bereich 7700 bis 7777; Tabelle 11 der BIS-Dokumentation pruefen); Komma-Abstand (26 bis 30 ms): komma_rtn kuerzen; Nachlauf bei V + N > 10.
+2. Nach dem Checkpoint: Tests (direkter Testrahmen asm_und_test.sh BIS-Bausteine/Bst4.4/direkt direkt; bst4_4_ladetest.sh ohne B44_ABLAGE_EGAL bei B44_HLA = 2000, 1000, 0400; c82ass-Lauf; Zeitmessung mit der Ablage) und Doku (readme, Funktionale Nachprogrammierung BIS-Bausteine.md: Laufzeit, X1/ptr, Messwerte), Version +1 der geaenderten .md.
+3. Offen aus Lieferung 033: Arbeitszelle jw9 (7707) faellt mit der B-5.1-Arbeitszelle zusammen (bei B 5.1 entscheiden); BIS-Dokumentation Tabellen 4 und 20 nennen noch B 4.5 fuer D5/D7; D2-Parameter V und N in B 2.5.
+- Nicht gelaufen: direkter Testrahmen, Ladetest ohne B44_ABLAGE_EGAL, HLA 1000/0400, c82ass-Lauf der neuen asm, Gesamtlauf (Interpreter und Assembler unveraendert), Doku.
+
+Stand der Festkommabausteine: fertig B 2.2, B 2.3 (und B 2.5), B 4.4 (abgenommener Stand in der Ablage; Verbesserung der Dauerleistung in Arbeit, Checkpoint 1 geliefert); offen B 2.4, B 4.5 ("***" statt "zg"), B 5.4, B 5.5; mittelbar B 6.1 (D7), B 6.2 (D5).
+
+==========
+
+Arbeitsstand 06.12.2026 (Zip 0.98.5-023 + Lieferungen 021 bis 026, 029, 031 und 032), Lieferung 033 = Checkpoint 2 dieser Sitzung (Tests von B 4.4 gelaufen, Doku geschrieben; geaendert gegenueber 032: Lochstreifen/im_BIS-Format/BIS-Bausteine/bst4_4.readme (neu geschrieben), Bausteininterpretiersystem BIS/markdown-dateien/Funktionale Nachprogrammierung BIS-Bausteine.md 0.01-124, aufgabe, aufgabe_historie)
+
+ABNAHME (Inhaber, 06.12.2026): B 4.4 neu (Plan 4, Anlauf 94 ms, Ziel unter 99 ms) ist ABGENOMMEN; der alte Baustein (Lieferung 008) ist abgeloest. Programmierung und Checkpoint 1 (Lieferung 032) sind erledigt.
+Arbeitsweise (Inhaber): erst Programmierung, dann Checkpoint zum Download, erst danach Doku und Tests; Checkpoint nach 8 Minuten; nur Aenderungen liefern, in der Pfadstruktur des Zips.
+
+ERLEDIGT (nach Lieferung 032)
+- Tests (Interpreter und Assembler unveraendert, deshalb kein Gesamtlauf), Stand der Ablage-Dateien aus Lieferung 032:
+  - direkter Testrahmen (asm_und_test.sh BIS-Bausteine/Bst4.4/direkt direkt): Test wahr.
+  - bst4_4_ladetest.sh OHNE B44_ABLAGE_EGAL bei B44_HLA=2000, 1000 und 0400: je rc 0; Laden Test wahr, Vergleich mit der Assemblerliste 508 Zellen, 0 abweichend, 0 fremde Aenderungen; Betrieb Test wahr; read-only (BASP 111111) 501 Schreibzugriffe, 0 auf gesperrte Bahnen.
+  - bst4_4_zeitmessung.py: Anlauf Mittel 94 ms (44 bis 143), Abstand Mittel 16 ms (kleinster 3, Median 12, groesster 77), Dauerleistung 61,6 Zeichen/s; Kontrolle 94 ms bestanden, gleich den Messungen der Lieferung 029.
+  - c82ass-Lauf der Ablage-asm (Kopie, --BAUSTEIN --OHNE-ENDEKZ --WARN=ALLE): rc 0; die Warnungen "Sprungziel ist Datenwort" (6) betreffen die als dw abgelegten Ausgabebefehle (Entwurf des Generators, nicht einzeln nachgeprueft); erzeugte .obj gleich der Ablage-obj (cmp).
+- Doku:
+  - bst4_4.readme der Ablage neu geschrieben (Stand 06.12.2026: Einsprung relativ 0004, belegt 0740 (480) Zellen, Lagebereich relativ 0004 bis 1177 = 640 Zellen Spannweite, Hilfscode init_44 1200 bis 1233, Arbeitszellen X, X1, jw0 bis jw9 dauerhaft und die Merkzellen je Aufruf, Laufzeit, read-only, HLA Vielfaches von 040, Sofortbefehl 111200025., Pruefung).
+  - Funktionale Nachprogrammierung BIS-Bausteine.md 0.01-123 auf 0.01-124: Tabelle 001 (B 4.4 nachprogrammiert 0740 (480) statt 0154 (108)), Absatz "Laenge der Bausteine" (neuer Punkt B 4.4), Hinweisliste (Punkt "B 4.4, Stand 06.12.2026 (abgenommen, Inhaber)"), Tabelle 027 (Arbeitszellen von B 4.4).
+- Weitere Dokus mit B 4.4 (Externbefehlserfassung, BIS_Bausteinmakros_Uebersicht, Projektstruktur) beschreiben nur die unveraenderte Schnittstelle (7557, +44VN) und bleiben.
+
+ANNAHMEN (bitte pruefen)
+- BIS-Dokumentation NICHT geaendert: ihre Tabellen (Zeile 1256 "175 Zellen (4 Spuren)", Zeile 1294 "01 0000 - 01 0174") geben die Werte des Originals aus der Quelle wieder; die Bausteindoku zitiert sie als Spalte "Laenge Original". Karte und Version der BIS-Doku bleiben deshalb. Wenn die Tabellen doch den nachprogrammierten Baustein nennen sollen, bitte sagen.
+- Laenge in Tabelle 001: belegte Zellen 0740 (480) ("ohne Luecken", Regel des Absatzes "Laenge der Bausteine"), nicht die Spannweite 640; beide Zahlen stehen im Absatz und in der readme.
+
+OFFEN
+1. Arbeitszelle jw9 (7707) von B 4.4 faellt mit der Arbeitszelle zusammen, die die BIS-Dokumentation fuer B 5.1 nennt (Rueckkehrpaar 7707/7710, Tabelle 027); alle anderen 23 Zellen von B 4.4 kollidieren mit keiner dort genannten Zelle. Bei B 5.1 entscheiden (B 5.1 darf laut Quelle auch zwei Zellen im Baustein nehmen). In Bausteindoku und readme vermerkt.
+2. Dauerleistung (61,6 Zeichen/s) und groesster Abstand (77 ms): nur noch durch Codeaenderung (Patchen verteilen), nicht beauftragt; Platzierung allein bringt nichts (Lieferung 031).
+3. Vorschlag an den Inhaber (nicht beauftragt): Schreibsperre von --BASP im Interpreter selbst umsetzen.
+4. Nicht gelaufen: Gesamtlauf (nicht noetig), Prueftest der Karten (BIS-Doku unveraendert, Bausteindoku hat keine Karte).
+
+Stand der Festkommabausteine: fertig B 2.2, B 2.3 (und B 2.5), B 4.4 (neuer Baustein abgenommen, getestet, Ablage, readme und Bausteindoku auf Stand); offen B 2.4, B 4.5 ("***" statt "zg"), B 5.4, B 5.5; mittelbar B 6.1 (D7), B 6.2 (D5).
+Weitere offene Punkte (Inhaber): D2-Parameter V und N in B 2.5, Tabellen 4 und 20 der BIS-Dokumentation nennen noch B 4.5 fuer D5/D7.
+
+==========
+
+Arbeitsstand 06.12.2026 (Zip 0.98.5-023 + Lieferungen 021 bis 026, 029 und 031), Lieferung 032 = Checkpoint 1 nach der Abnahme von B 4.4 (geaendert: Assembler/BIS-Bausteine/Bst4.4/bst4_4.asm NEU (erzeugt), Lochstreifen/im_BIS-Format/BIS-Bausteine/bst4_4.obj NEU, gen/bst4_4_gen.py 0.01-008, aufgabe, aufgabe_historie)
+
+ABNAHME (Inhaber, 06.12.2026): B 4.4 neu (Plan 4, Anlauf 94 ms, Ziel unter 99 ms) ist ABGENOMMEN. Damit gilt der neue Baustein; der alte (Lieferung 008) ist abgeloest.
+Arbeitsweise (Inhaber): erst Programmierung, dann Checkpoint zum Download, erst danach Doku und Tests; Checkpoint nach 8 Minuten; nur Aenderungen liefern, in der Pfadstruktur des Zips.
+
+ERLEDIGT (Programmierung nach der Abnahme)
+- gen/bst4_4_gen.py 0.01-008: nur Kopf des erzeugten Quelltextes (Messwerte Anlauf 94 ms, Abstand Mittel 16 ms, groesster 77 ms, Dauerleistung 61,6 Zeichen/s; Read-only-Betrieb, Arbeitszellen, Patchen ueber X); Code und Plan 4 unveraendert.
+- bst4_4.asm erzeugt (Generator ohne Umgebungsvariablen, Plan 4) und in der Ablage Assembler/BIS-Bausteine/Bst4.4/bst4_4.asm (ersetzt den alten Baustein, 635 Zeilen).
+- bst4_4.obj assembliert (c82ass --BAUSTEIN --OHNE-ENDEKZ, rc 0) und in die Ablage Lochstreifen/im_BIS-Format/BIS-Bausteine/bst4_4.obj gelegt (6270 Zeichen, vorher 1305). Ladetest OHNE B44_ABLAGE_EGAL: Assembler rc 0, obj gleich der Ablage; Laden Test wahr; Vergleich mit der Assemblerliste 508 Zellen, 0 abweichend; Betrieb Test wahr; read-only (BASP 111111) 501 Schreibzugriffe, 0 auf gesperrte Bahnen; alles in Ordnung.
+
+OFFEN / NAECHSTE SCHRITTE (nach diesem Checkpoint, in dieser Reihenfolge)
+1. Tests: direkter Testrahmen (asm_und_test.sh BIS-Bausteine/Bst4.4/direkt direkt), Ladetest bei HLA 1000 und 0400 (B44_HLA=1000 / 0400), Zeitmessung mit der Ablage (Kontrolle 94 ms), c82ass-Lauf der Ablage-asm; kein Gesamtlauf (Interpreter und Assembler unveraendert).
+2. Doku: bst4_4.readme der Ablage (Stand, Laenge 640 Zellen = relativ 0 bis 1177, Lage, Arbeitszellen X, X1, jw0 bis jw9 dauerhaft, Laufzeit, read-only, HLA Vielfaches von 040, Pruefung); BIS-Dokumentation (B 4.4 in 5.x, Tabellen mit B 4.4: Zellenzahl 175 Zellen / 4 Spuren in Zeile 1256 und Adressen 01 0000 - 01 0174 in Zeile 1294 gelten fuer den alten Baustein; der neue belegt 640 Zellen) und Bausteindokumentation; Version +1 der geaenderten .md; Karte neu rechnen (testscripte/bis_doku_karte.py).
+3. Dauerleistung (61,6 Zeichen/s) und groesster Abstand (77 ms): nur noch durch Codeaenderung (Patchen verteilen), nicht beauftragt; Platzierung allein bringt nichts (Lieferung 031).
+4. Vorschlag an den Inhaber (nicht beauftragt): Schreibsperre von --BASP im Interpreter selbst umsetzen.
+- Nicht gelaufen: direkter Testrahmen, Ladetest bei HLA 1000/0400, Zeitmessung (Code und Plan gegenueber den Messungen der Lieferung 029 unveraendert), Doku.
+- Hinweis: Ablage-asm wurde mit dem Generator erzeugt; wer den Generator erneut ausfuehrt, ueberschreibt bst4_4.asm mit demselben Stand (Plan 4, Hash passt).
+
+Stand der Festkommabausteine: fertig B 2.2, B 2.3 (und B 2.5), B 4.4 (neuer Baustein abgenommen, in der Ablage; BIS-Doku, Bausteindoku und readme noch alt); offen B 2.4, B 4.5 ("***" statt "zg"), B 5.4, B 5.5; mittelbar B 6.1 (D7), B 6.2 (D5).
+Weitere offene Punkte (Inhaber): D2-Parameter V und N in B 2.5, Tabellen 4 und 20 der BIS-Dokumentation nennen noch B 4.5 fuer D5/D7.
+
+==========
+
+Arbeitsstand 06.12.2026 (Zip 0.98.5-023 + Lieferungen 021 bis 026 und 029), Lieferung 031 = Checkpoint 2 dieser Sitzung (ersetzt 030; geaendert gegenueber dem Stand nach Lieferung 029: gen/bst4_4_platz.py 0.01-006, aufgabe, aufgabe_historie; gen/bst4_4_platz.json und gen/bst4_4_gen.py unveraendert, Plan 4 bleibt)
+
+AUFTRAG (Inhaber): B 4.4 zeitoptimal neu schreiben (Ziel Stanzer 50 Zeichen/s, Anlauf unter 99 ms), Befehl 520 als Ziffernauswahl. Read-only-Spuren: geladen unter BASP 100000, ausgefuehrt unter BASP 111111. HINWEIS (Inhaber): init_44 laeuft zur LADEZEIT und darf dicht am Bausteincode stehen bleiben (noch nicht umgesetzt).
+Alter Baustein (bst4_4.asm, Lieferung 008) bleibt bis zur Abnahme unveraendert. Der Generator ueberschreibt ../bst4_4.asm: nach jedem Lauf den alten Stand wiederherstellen (Sicherung /home/claude/bst4_4_alt.asm), er gehoert nicht in die Lieferung.
+Arbeitsweise (Inhaber): erst Programmierung, dann Checkpoint zum Download, erst danach Doku und Tests; Checkpoint nach 8 Minuten; nur Aenderungen liefern, in der Pfadstruktur des Zips.
+
+ERLEDIGT (Programmierung dieser Sitzung; zu Punkt 2 der letzten Aufgabe: Patchweg zwischen erstem und zweitem Zeichen)
+- gen/bst4_4_platz.py 0.01-006 (Platzierer): bewertet jetzt zusaetzlich den PATCHWEG, das ist der Befehlsweg vom ersten zum zweiten 030 (Sprungzellen J(V-1), J(T-1) patchen, waehrend das Geraet das erste Zeichen ausgibt). Kosten nur fuer die Zeit ueber der Geraetezeit des Stanzers (GERAET = 192 Wortzeiten = 20 ms), Gewicht --gamma (Vorgabe 1,0). Neue Aufrufe: --gamma G, --start PLAN.json (Warmstart, dann --T0 60), --T0 T, --bewerte PLAN.json (nur bewerten, nichts suchen); --pruefen und die Ausgabe zeigen nun Anlauf und Patchweg (Modell gegen Messung).
+- Modellpruefung (Taktprotokoll der Zeitmessung, Stand ohne Plan): Patchweg Modell Mittel 580 WZ, gemessen 598 WZ, groesster 1037 WZ in beiden: das Modell trifft. Anlauf Modell 29868 WZ gegen gemessen 30092 WZ (Summe von 23 Aufrufen).
+- Plan 4 (Lieferung 029) im neuen Modell bewertet: Anlauf 857 WZ = 89 ms (stimmt mit der Angabe der Lieferung 029); Patchweg Mittel 393 WZ (41 ms), groesster 736 WZ (77 ms), 14 von 21 Aufrufen ueber der Geraetezeit, Summe der Ueberschreitung 4825 WZ.
+- ERGEBNIS: Eine reine Umplatzierung hilft nicht. Suche von Null mit Gewicht 1,0: Patchweg besser (Mittel 324 WZ, groesster 587 WZ), aber Anlauf 1020 WZ = 106 ms (Ziel verfehlt); Gewicht 0,2: 982 WZ; Gewicht 0,5: Patchweg nicht besser, Anlauf 1020 WZ. Warmstart aus Plan 4 (T0 60): Anlauf 863 WZ, Ueberschreitung nur 4535 WZ (minus 6 %), groesster 702 WZ, aber 704 statt 640 Zellen (2 Spuren mehr); mit staerkerem Groessenzuschlag (--lambda 12) faellt die Suche genau auf Plan 4 zurueck. Plan 4 bleibt deshalb unveraendert (kein neuer Plan geliefert). Grund: Der Patchweg hat 16 und mehr Befehle (zwei Mal 8 Befehle je Sprungzelle, dazu Schleifenkopf), auch bei idealen 5 WZ je Befehl sind das rund 80 WZ plus Sektorverluste; die Befehle teilen sich ihre Zellen mit dem Anlauf (Zielkonflikt).
+
+OFFEN / PROBLEME
+1. Abnahme durch den Inhaber (Anlauf 94 ms gemessen, Ziel unter 99 ms erreicht). Danach: neuen bst4_4.asm und bst4_4.obj in die Ablage (Lochstreifen/im_BIS-Format/BIS-Bausteine/bst4_4.obj), BIS-Doku (Tabellen mit B 4.4: Zellenzahl 175 Zellen / 4 Spuren in Zeile 1256 und Adressen 01 0000 - 01 0174 in Zeile 1294 gelten fuer den alten Baustein; der neue belegt 640 Zellen = 0 bis 1177 relativ) und Bausteindoku, Version +1 der geaenderten .md, Karte neu rechnen (testscripte/bis_doku_karte.py). Bewusst noch nicht geaendert: ausgeliefert ist bis zur Abnahme der alte Baustein.
+2. Dauerleistung (61,6 Zeichen/s) und groesster Abstand (77 ms): nur noch durch eine CODEAENDERUNG zu verbessern (nicht durch Platzierung): Patchen auf zwei Stellen verteilen: J(V-1) (Komma) nach dem ersten Zeichen, J(T-1) (Ende) erst nach dem zweiten Zeichen (bei s >= 2 in der Leerschritt-Schleife sl, bei s = 1 und s = 0 in der Kette oder vor dem ersten Zeichen), halbiert den Patchweg auf rund 8 Befehle. Preis: ein zusaetzlicher Zweig, mehr Zellen. Nicht beauftragt, nur wenn der Inhaber die Dauerleistung verbessern will (Ziel 50 Zeichen/s ist mit 61,6 im Mittel erreicht).
+3. Weitere Ansaetze (nicht noetig fuer das Ziel): Anlaufcode in freie Zellen der Kettenspuren, X und X1 frei waehlbar, init_44 dicht am Code, Nachlauf V + N > 10 und rst beschleunigen (rst je Sprungzelle 10 Befehle).
+4. Wird der Code geaendert: Plan neu rechnen (B44_OHNE_PLATZ=1 python3 gen/bst4_4_gen.py; bst4_4_zeitmessung.py --arbeit ORDNER --behalten (1 s); gen/bst4_4_platz.py --takt ORDNER/mess/takt.tsv --iter 300000 --seed 1, 50 s, nur im Vordergrund; 1 Rechenkern: Laeufe nacheinander), dann Generator, Ladetest (HLA 2000, 1000, 0400), direkten Testrahmen, Zeitmessung.
+5. Vorschlag an den Inhaber (nicht beauftragt): Schreibsperre von --BASP im Interpreter selbst umsetzen.
+- GEPRUEFT nach dem Checkpoint: py_compile des Platzierers in Ordnung; Generator mit Plan 4 laeuft ohne Hash-Meldung (630 Zeilen); bst4_4_ladetest.sh (B44_ABLAGE_EGAL=1) mit Plan 4: Laden Test wahr, Vergleich mit der Assemblerliste 508 Zellen 0 abweichend, Betrieb Test wahr, read-only (BASP 111111) 501 Schreibzugriffe, 0 auf gesperrte Bahnen (alles wie in Lieferung 029); Regression des Platzierers: --gamma 0 --seed 1 --iter 300000 erzeugt Plan 4 Byte fuer Byte (die Erweiterung aendert das alte Verhalten nicht).
+- DOKU: Aufrufbeschreibung und Stand im Kopf von gen/bst4_4_platz.py nachgezogen. BIS-Doku und Bausteindoku bewusst nicht geaendert (Abnahme B 4.4 offen; Zellenzahl und Adressen erst mit dem neuen Baustein).
+- Nicht gelaufen: direkter Testrahmen, Zeitmessung mit Plan 4 (Code und Plan sind gegenueber Lieferung 029 unveraendert, Messwerte 94 ms Anlauf und 61,6 Zeichen/s gelten weiter), Gesamtlaeufe. Nicht geliefert: erzeugtes bst4_4.asm und bst4_4.obj.
+
+Stand der Festkommabausteine: fertig B 2.2, B 2.3 (und B 2.5), B 4.4 (alter Algorithmus; neuer laeuft im BIS und im Ladetest, Anlauf 94 ms, Ziel erreicht, getestet, Abnahme und BIS-Doku offen); offen B 2.4, B 4.5 ("***" statt "zg"), B 5.4, B 5.5; mittelbar B 6.1 (D7), B 6.2 (D5).
+Weitere offene Punkte (Inhaber): D2-Parameter V und N in B 2.5, Tabellen 4 und 20 der BIS-Dokumentation nennen noch B 4.5 fuer D5/D7, Abnahme B 4.4.
+
+Arbeitsstand 06.12.2026 (Zip 0.98.5-023 + Lieferungen 021 bis 026 und 029), Lieferung 030 = Checkpoint 1 dieser Sitzung (geaendert: gen/bst4_4_platz.py 0.01-006, aufgabe, aufgabe_historie; gen/bst4_4_platz.json und gen/bst4_4_gen.py unveraendert, Plan 4 bleibt)
+
+AUFTRAG (Inhaber): B 4.4 zeitoptimal neu schreiben (Ziel Stanzer 50 Zeichen/s, Anlauf unter 99 ms), Befehl 520 als Ziffernauswahl. Read-only-Spuren: geladen unter BASP 100000, ausgefuehrt unter BASP 111111. HINWEIS (Inhaber): init_44 laeuft zur LADEZEIT und darf dicht am Bausteincode stehen bleiben (noch nicht umgesetzt).
+Alter Baustein (bst4_4.asm, Lieferung 008) bleibt bis zur Abnahme unveraendert. Der Generator ueberschreibt ../bst4_4.asm: nach jedem Lauf den alten Stand wiederherstellen (Sicherung /home/claude/bst4_4_alt.asm), er gehoert nicht in die Lieferung.
+Arbeitsweise (Inhaber): erst Programmierung, dann Checkpoint zum Download, erst danach Doku und Tests; Checkpoint nach 8 Minuten; nur Aenderungen liefern, in der Pfadstruktur des Zips.
+
+ERLEDIGT (Programmierung dieser Sitzung; zu Punkt 2 der letzten Aufgabe: Patchweg zwischen erstem und zweitem Zeichen)
+- gen/bst4_4_platz.py 0.01-006 (Platzierer): bewertet jetzt zusaetzlich den PATCHWEG, das ist der Befehlsweg vom ersten zum zweiten 030 (Sprungzellen J(V-1), J(T-1) patchen, waehrend das Geraet das erste Zeichen ausgibt). Kosten nur fuer die Zeit ueber der Geraetezeit des Stanzers (GERAET = 192 Wortzeiten = 20 ms), Gewicht --gamma (Vorgabe 1,0). Neue Aufrufe: --gamma G, --start PLAN.json (Warmstart, dann --T0 60), --T0 T, --bewerte PLAN.json (nur bewerten, nichts suchen); --pruefen und die Ausgabe zeigen nun Anlauf und Patchweg (Modell gegen Messung).
+- Modellpruefung (Taktprotokoll der Zeitmessung, Stand ohne Plan): Patchweg Modell Mittel 580 WZ, gemessen 598 WZ, groesster 1037 WZ in beiden: das Modell trifft. Anlauf Modell 29868 WZ gegen gemessen 30092 WZ (Summe von 23 Aufrufen).
+- Plan 4 (Lieferung 029) im neuen Modell bewertet: Anlauf 857 WZ = 89 ms (stimmt mit der Angabe der Lieferung 029); Patchweg Mittel 393 WZ (41 ms), groesster 736 WZ (77 ms), 14 von 21 Aufrufen ueber der Geraetezeit, Summe der Ueberschreitung 4825 WZ.
+- ERGEBNIS: Eine reine Umplatzierung hilft nicht. Suche von Null mit Gewicht 1,0: Patchweg besser (Mittel 324 WZ, groesster 587 WZ), aber Anlauf 1020 WZ = 106 ms (Ziel verfehlt); Gewicht 0,2: 982 WZ; Gewicht 0,5: Patchweg nicht besser, Anlauf 1020 WZ. Warmstart aus Plan 4 (T0 60): Anlauf 863 WZ, Ueberschreitung nur 4535 WZ (minus 6 %), groesster 702 WZ, aber 704 statt 640 Zellen (2 Spuren mehr); mit staerkerem Groessenzuschlag (--lambda 12) faellt die Suche genau auf Plan 4 zurueck. Plan 4 bleibt deshalb unveraendert (kein neuer Plan geliefert). Grund: Der Patchweg hat 16 und mehr Befehle (zwei Mal 8 Befehle je Sprungzelle, dazu Schleifenkopf), auch bei idealen 5 WZ je Befehl sind das rund 80 WZ plus Sektorverluste; die Befehle teilen sich ihre Zellen mit dem Anlauf (Zielkonflikt).
+
+OFFEN / PROBLEME
+1. Abnahme durch den Inhaber (Anlauf 94 ms gemessen, Ziel unter 99 ms erreicht). Danach: neuen bst4_4.asm und bst4_4.obj in die Ablage (Lochstreifen/im_BIS-Format/BIS-Bausteine/bst4_4.obj), BIS-Doku (Tabellen mit B 4.4: Zellenzahl 175 Zellen / 4 Spuren in Zeile 1256 und Adressen 01 0000 - 01 0174 in Zeile 1294 gelten fuer den alten Baustein; der neue belegt 640 Zellen = 0 bis 1177 relativ) und Bausteindoku, Version +1 der geaenderten .md, Karte neu rechnen (testscripte/bis_doku_karte.py). Bewusst noch nicht geaendert: ausgeliefert ist bis zur Abnahme der alte Baustein.
+2. Dauerleistung (61,6 Zeichen/s) und groesster Abstand (77 ms): nur noch durch eine CODEAENDERUNG zu verbessern (nicht durch Platzierung): Patchen auf zwei Stellen verteilen: J(V-1) (Komma) nach dem ersten Zeichen, J(T-1) (Ende) erst nach dem zweiten Zeichen (bei s >= 2 in der Leerschritt-Schleife sl, bei s = 1 und s = 0 in der Kette oder vor dem ersten Zeichen), halbiert den Patchweg auf rund 8 Befehle. Preis: ein zusaetzlicher Zweig, mehr Zellen. Nicht beauftragt, nur wenn der Inhaber die Dauerleistung verbessern will (Ziel 50 Zeichen/s ist mit 61,6 im Mittel erreicht).
+3. Weitere Ansaetze (nicht noetig fuer das Ziel): Anlaufcode in freie Zellen der Kettenspuren, X und X1 frei waehlbar, init_44 dicht am Code, Nachlauf V + N > 10 und rst beschleunigen (rst je Sprungzelle 10 Befehle).
+4. Wird der Code geaendert: Plan neu rechnen (B44_OHNE_PLATZ=1 python3 gen/bst4_4_gen.py; bst4_4_zeitmessung.py --arbeit ORDNER --behalten (1 s); gen/bst4_4_platz.py --takt ORDNER/mess/takt.tsv --iter 300000 --seed 1, 50 s, nur im Vordergrund; 1 Rechenkern: Laeufe nacheinander), dann Generator, Ladetest (HLA 2000, 1000, 0400), direkten Testrahmen, Zeitmessung.
+5. Vorschlag an den Inhaber (nicht beauftragt): Schreibsperre von --BASP im Interpreter selbst umsetzen.
+- Nicht gelaufen (nach dem Checkpoint): Ladetest, direkter Testrahmen, Zeitmessung mit Plan 4 (Code und Plan unveraendert: nur Kontrolle, dass der Generator weiter ohne Hash-Meldung laeuft), Doku. Nicht geliefert: erzeugtes bst4_4.asm und bst4_4.obj.
+
+Stand der Festkommabausteine: fertig B 2.2, B 2.3 (und B 2.5), B 4.4 (alter Algorithmus; neuer laeuft im BIS und im Ladetest, Anlauf 94 ms, Ziel erreicht, getestet, Abnahme und BIS-Doku offen); offen B 2.4, B 4.5 ("***" statt "zg"), B 5.4, B 5.5; mittelbar B 6.1 (D7), B 6.2 (D5).
+Weitere offene Punkte (Inhaber): D2-Parameter V und N in B 2.5, Tabellen 4 und 20 der BIS-Dokumentation nennen noch B 4.5 fuer D5/D7, Abnahme B 4.4.
+
+Arbeitsstand 06.12.2026 (Zip 0.98.5-023 + Lieferungen 021 bis 026), Lieferung 029 = Checkpoint 3 dieser Sitzung (ersetzt 027 und 028; geaendert gegenueber 026: gen/bst4_4_gen.py 0.01-007, gen/bst4_4_platz.py 0.01-005, gen/bst4_4_platz.json NEU (Plan 4), aufgabe, aufgabe_historie)
+
+AUFTRAG (Inhaber): B 4.4 zeitoptimal neu schreiben (Ziel Stanzer 50 Zeichen/s, Anlauf unter 99 ms), Befehl 520 als Ziffernauswahl. Read-only-Spuren: geladen unter BASP 100000, ausgefuehrt unter BASP 111111. HINWEIS (Inhaber): init_44 laeuft zur LADEZEIT und darf dicht am Bausteincode stehen bleiben (noch nicht umgesetzt).
+Alter Baustein (bst4_4.asm, Lieferung 008) bleibt bis zur Abnahme unveraendert. Der Generator ueberschreibt ../bst4_4.asm: nach jedem Lauf den alten Stand wiederherstellen (Sicherung /home/claude/bst4_4_alt.asm), er gehoert nicht in die Lieferung.
+Die Lieferungen 025 (bst4_4_platz.json Plan 1, aufgabe_historie) und 026 gehoeren dazu; Lieferung 029 ersetzt bst4_4_platz.json (Plan 4 passt zu den Generatoren 0.01-006 und 0.01-007, Plan 1 nicht mehr: Hash) und ersetzt die Lieferungen 027 und 028 ganz.
+
+ERLEDIGT (Programmierung, Tests, Kopf; BIS-Doku und Gesamtlauf nicht gelaufen)
+- ZIEL ERREICHT: Anlauf (Aufruf bis erstes Zeichen) Mittel von 170 ms (Stand 026) auf 94 ms (904 Wortzeiten; kleinster 44, groesster 143 ms) gesenkt, Ziel unter 99 ms. Modell der Platzierung 857 WZ = 89 ms.
+- gen/bst4_4_gen.py 0.01-007 (gegenueber 0.01-003; 0.01-007 aendert nur Kopf und Kommentare, der Rumpf ist gegenueber 0.01-006 Zelle fuer Zelle gleich):
+  1. Patchen der Sprungzellen J(V-1), J(T-1) NACH dem ersten Zeichen: bei s >= 1 hinter dem ersten Leerschritt, bei V = 0 hinter dem Komma, bei s = 0 davor (go0). Zaehler der Leerschritte in nz gerettet, Einsprung 000 b(s) in dfv (000 dfv statt X, X braucht das Patchen).
+  2. Anfangswert der Sprungzelle (Tabelle JT) erst in komma_rtn und rst/p3 geholt, Speicherbefehl ohne Zwischenzelle direkt nach X: Patchen 8 statt 14 Befehle je Zelle (Komma +6, Ende +4 je Zelle). Arbeitszellen nidx, sx, exv, exe, dfe entfallen (sx = lzc, nidx = it - iv).
+  3. Vorbereitung gekuerzt: Aufrufwort vor dem Vorzeichen (211 rs entfaellt), Betrag erst bei p2 (bleibt im AC), T = 0 nur noch im Zweig V = 0 geprueft (v0), V - 1 einmal in nsp.
+  4. Konstanten c_e und tb als eigene Zelle je Verwendung (B44_OHNE_KOPIEN=1 schaltet das ab); neue Konstante c_b0.
+- gen/bst4_4_platz.py 0.01-005 (0.01-005: nur Docstring): Konstanten sind eigene, frei platzierbare Abschnitte (vorher bildeten c_e bis c_p1 einen Block: Hauptgrund fuer 1580 WZ bei Plan 1). Plan 4: Startwert 1, 300000 Iterationen (45 s); Startwert 7 schlechter (885 WZ), mit 150000 Iterationen und Startwerten 2 bis 9 schlechter.
+- Geprueft: bst4_4_ladetest.sh (B44_ABLAGE_EGAL=1) mit Plan 4 bei Hauptleitadresse 2000, 1000 und 0400 sowie ohne Plan bei 2000: Laden Test wahr, Vergleich mit der Assemblerliste 508 Zellen 0 abweichend, Betrieb Test wahr (23 Faelle), read-only (BASP 111111) 501 Schreibzugriffe, 0 auf gesperrte Bahnen. Direkter Testrahmen (asm_und_test.sh BIS-Bausteine/Bst4.4/direkt direkt) mit Plan 4 und ohne Plan (B44_OHNE_PLATZ=1): Test wahr. Die Faelle decken V = 0 (auch T = 0 und negativ, neuer Zweig v0/negv) und s = 0 ab (HAND und EXTRA in direkt_gen.py).
+- Zeitmessung GRAFIK mit Plan 4: Anlauf 94 ms; Aufruf bis Zeilenschaltung 36 ms je Zeichen = 27,5 Zeichen/s; Abstand Zeichen zu Zeichen Mittel 16 ms, groesster 77 ms (Patchen zwischen erstem und zweitem Zeichen), Dauerleistung 61,6 Zeichen/s (Stand 026: 86,5). Das Patchen laeuft, waehrend das Geraet das erste Zeichen ausgibt; ist das Geraet schneller als das Patchen (Stanzer 20 ms), wartet es. Nicht mit Geraetezeit gemessen.
+
+OFFEN / PROBLEME
+1. Abnahme durch den Inhaber (Ziel Anlauf unter 99 ms erreicht: 94 ms). Danach: neuen bst4_4.asm und bst4_4.obj in die Ablage (Lochstreifen/im_BIS-Format/BIS-Bausteine/bst4_4.obj; ohne B44_ABLAGE_EGAL meldet der Ladetest sonst die Abweichung), BIS-Doku (Tabellen mit B 4.4: Zellenzahl 175 Zellen / 4 Spuren in Zeile 1256 und Adressen 01 0000 - 01 0174 in Zeile 1294 gelten fuer den alten Baustein; der neue belegt 0 bis 0233 relativ = 668 Zellen) und Bausteindoku, Version +1 der geaenderten .md, Karte neu rechnen (testscripte/bis_doku_karte.py). Bewusst noch nicht geaendert: ausgeliefert ist bis zur Abnahme der alte Baustein (Lieferung 008).
+2. Dauerleistung (61,6 Zeichen/s) und groesster Abstand (77 ms) verbessern, falls die Geraetezeit des Stanzers (20 ms) das Patchen nicht abdeckt: Patchen auf zwei Stellen verteilen (Komma erst im zweiten Zeichen), s = 0 ebenso (dort 143 ms Anlauf im unguenstigsten Fall).
+3. Weitere Ansaetze (nicht noetig fuer das Ziel): Anlaufcode in freie Zellen der Kettenspuren, X und X1 frei waehlbar, init_44 dicht am Code, Nachlauf V + N > 10 und rst beschleunigen (rst je Sprungzelle 10 Befehle).
+4. Wird der Code geaendert: Plan neu rechnen (B44_OHNE_PLATZ=1 python3 gen/bst4_4_gen.py; bst4_4_zeitmessung.py --arbeit ORDNER --behalten; gen/bst4_4_platz.py --takt ORDNER/mess/takt.tsv --iter 300000 --seed 1, 45 s, nur im Vordergrund), dann Generator, Ladetest (HLA 2000, 1000, 0400), direkten Testrahmen, Zeitmessung.
+5. Vorschlag an den Inhaber (nicht beauftragt): Schreibsperre von --BASP im Interpreter selbst umsetzen.
+- Nicht gelaufen: Gesamtlauf, Doku. Nicht geliefert: erzeugtes bst4_4.asm und bst4_4.obj.
+
+Stand der Festkommabausteine: fertig B 2.2, B 2.3 (und B 2.5), B 4.4 (alter Algorithmus; neuer laeuft im BIS und im Ladetest, Anlauf 94 ms, Ziel erreicht, getestet, Abnahme und BIS-Doku offen); offen B 2.4, B 4.5 ("***" statt "zg"), B 5.4, B 5.5; mittelbar B 6.1 (D7), B 6.2 (D5).
+Weitere offene Punkte (Inhaber): D2-Parameter V und N in B 2.5, Tabellen 4 und 20 der BIS-Dokumentation nennen noch B 4.5 fuer D5/D7, Abnahme B 4.4.
+
+Arbeitsstand 06.12.2026 (Zip 0.98.5-023 + Lieferungen 021 bis 026), Lieferung 028 = Checkpoint 2 dieser Sitzung (ersetzt 027; geaendert gegenueber 026: gen/bst4_4_gen.py 0.01-006, gen/bst4_4_platz.py 0.01-004, gen/bst4_4_platz.json NEU (Plan 4), aufgabe, aufgabe_historie)
+
+AUFTRAG (Inhaber): B 4.4 zeitoptimal neu schreiben (Ziel Stanzer 50 Zeichen/s, Anlauf unter 99 ms), Befehl 520 als Ziffernauswahl. Read-only-Spuren: geladen unter BASP 100000, ausgefuehrt unter BASP 111111. HINWEIS (Inhaber): init_44 laeuft zur LADEZEIT und darf dicht am Bausteincode stehen bleiben (noch nicht umgesetzt).
+Alter Baustein (bst4_4.asm, Lieferung 008) bleibt bis zur Abnahme unveraendert. Der Generator ueberschreibt ../bst4_4.asm: nach jedem Lauf den alten Stand wiederherstellen (Sicherung /home/claude/bst4_4_alt.asm), er gehoert nicht in die Lieferung.
+Die Lieferungen 025 (bst4_4_platz.json Plan 1, aufgabe_historie) und 026 gehoeren dazu; Lieferung 028 ersetzt bst4_4_platz.json (Plan 4 passt nur zum Generator 0.01-006, Plan 1 nicht mehr: Hash) und ersetzt Lieferung 027 ganz.
+
+ERLEDIGT (Programmierung; Doku und Gesamtlauf nicht gelaufen)
+- ZIEL ERREICHT: Anlauf (Aufruf bis erstes Zeichen) Mittel von 170 ms (Stand 026) auf 94 ms (904 Wortzeiten; kleinster 44, groesster 143 ms) gesenkt, Ziel unter 99 ms. Modell der Platzierung 857 WZ = 89 ms.
+- gen/bst4_4_gen.py 0.01-006 (gegenueber 0.01-003):
+  1. Patchen der Sprungzellen J(V-1), J(T-1) NACH dem ersten Zeichen: bei s >= 1 hinter dem ersten Leerschritt, bei V = 0 hinter dem Komma, bei s = 0 davor (go0). Zaehler der Leerschritte in nz gerettet, Einsprung 000 b(s) in dfv (000 dfv statt X, X braucht das Patchen).
+  2. Anfangswert der Sprungzelle (Tabelle JT) erst in komma_rtn und rst/p3 geholt, Speicherbefehl ohne Zwischenzelle direkt nach X: Patchen 8 statt 14 Befehle je Zelle (Komma +6, Ende +4 je Zelle). Arbeitszellen nidx, sx, exv, exe, dfe entfallen (sx = lzc, nidx = it - iv).
+  3. Vorbereitung gekuerzt: Aufrufwort vor dem Vorzeichen (211 rs entfaellt), Betrag erst bei p2 (bleibt im AC), T = 0 nur noch im Zweig V = 0 geprueft (v0), V - 1 einmal in nsp.
+  4. Konstanten c_e und tb als eigene Zelle je Verwendung (B44_OHNE_KOPIEN=1 schaltet das ab); neue Konstante c_b0.
+- gen/bst4_4_platz.py 0.01-004: Konstanten sind eigene, frei platzierbare Abschnitte (vorher bildeten c_e bis c_p1 einen Block: Hauptgrund fuer 1580 WZ bei Plan 1). Plan 4: Startwert 1, 300000 Iterationen (45 s); Startwert 7 schlechter (885 WZ), mit 150000 Iterationen und Startwerten 2 bis 9 schlechter.
+- Geprueft mit Plan 4 und ohne Plan: bst4_4_ladetest.sh (B44_ABLAGE_EGAL=1): Laden Test wahr, Vergleich mit der Assemblerliste 508 Zellen 0 abweichend, Betrieb Test wahr (23 Faelle), read-only (BASP 111111) 501 Schreibzugriffe, 0 auf gesperrte Bahnen.
+- Zeitmessung GRAFIK mit Plan 4: Anlauf 94 ms; Aufruf bis Zeilenschaltung 36 ms je Zeichen = 27,5 Zeichen/s; Abstand Zeichen zu Zeichen Mittel 16 ms, groesster 77 ms (Patchen zwischen erstem und zweitem Zeichen), Dauerleistung 61,6 Zeichen/s (Stand 026: 86,5). Das Patchen laeuft, waehrend das Geraet das erste Zeichen ausgibt; ist das Geraet schneller als das Patchen (Stanzer 20 ms), wartet es. Nicht mit Geraetezeit gemessen.
+
+OFFEN / PROBLEME
+1. NOCH NICHT GEPRUEFT mit Plan 4: direkter Testrahmen (direkt/gen/direkt_gen.py, 43 Faelle, mit und ohne Plan), Ladetest bei HLA 1000 und 0400 (B44_HLA=1000, B44_HLA=0400), und ob die 23 Faelle des Betriebstests V = 0 (mit T = 0 und mit negativer Zahl, neuer Zweig v0/negv) und s = 0 abdecken.
+2. Dauerleistung (61,6 Zeichen/s) und groesster Abstand (77 ms) verbessern, falls die Geraetezeit des Stanzers (20 ms) das Patchen nicht abdeckt: Patchen auf zwei Stellen verteilen (Komma erst im zweiten Zeichen), s = 0 ebenso.
+3. Weitere Ansaetze (nicht noetig fuer das Ziel): Anlaufcode in freie Zellen der Kettenspuren, X und X1 frei waehlbar, init_44 dicht am Code, Nachlauf V + N > 10 und rst beschleunigen (rst je Sprungzelle 10 Befehle).
+4. Nach Abnahme: neuen bst4_4.asm und bst4_4.obj in die Ablage, readme, Kopf, Doku (BIS-Doku 5.x B 4.4; Bausteindoku), Version +1 der geaenderten .md, Karte neu rechnen (testscripte/bis_doku_karte.py).
+5. Vorschlag an den Inhaber (nicht beauftragt): Schreibsperre von --BASP im Interpreter selbst umsetzen.
+- Nicht gelaufen: Gesamtlauf, Doku. Nicht geliefert: erzeugtes bst4_4.asm und bst4_4.obj.
+
+Stand der Festkommabausteine: fertig B 2.2, B 2.3 (und B 2.5), B 4.4 (alter Algorithmus; neuer laeuft im BIS und im Ladetest, Anlauf 94 ms, Ziel erreicht, Abnahme und Doku offen); offen B 2.4, B 4.5 ("***" statt "zg"), B 5.4, B 5.5; mittelbar B 6.1 (D7), B 6.2 (D5).
+Weitere offene Punkte (Inhaber): D2-Parameter V und N in B 2.5, Tabellen 4 und 20 der BIS-Dokumentation nennen noch B 4.5 fuer D5/D7, Abnahme B 4.4.
+
+==========
+
+Arbeitsstand 06.12.2026 (Zip 0.98.5-023 + Lieferungen 021 bis 026), Lieferung 027 = Checkpoint 1 dieser Sitzung (9 Minuten; geaendert gegenueber 026: gen/bst4_4_gen.py 0.01-005, gen/bst4_4_platz.py 0.01-004, gen/bst4_4_platz.json NEU (Plan 2), aufgabe, aufgabe_historie)
+
+AUFTRAG (Inhaber): B 4.4 zeitoptimal neu schreiben (Ziel Stanzer 50 Zeichen/s, Anlauf unter 99 ms), Befehl 520 als Ziffernauswahl. Read-only-Spuren: geladen unter BASP 100000, ausgefuehrt unter BASP 111111. HINWEIS (Inhaber): init_44 laeuft zur LADEZEIT und darf dicht am Bausteincode stehen bleiben (noch nicht umgesetzt).
+Alter Baustein (bst4_4.asm, Lieferung 008) bleibt bis zur Abnahme unveraendert. Der Generator ueberschreibt ../bst4_4.asm: nach jedem Lauf den alten Stand wiederherstellen (Sicherung /home/claude/bst4_4_alt.asm), er gehoert nicht in die Lieferung.
+Die Lieferungen 025 (bst4_4_platz.json Plan 1, aufgabe_historie) und 026 gehoeren mit dieser zusammen; Lieferung 027 ersetzt bst4_4_platz.json (Plan 2 gehoert nur zum Generator 0.01-005, Plan 1 passt nicht mehr: Hash).
+
+ERLEDIGT (dieser Schritt, nur Programmierung; Doku und Gesamtlauf nicht gelaufen)
+- Anlauf (Aufruf bis erstes Zeichen) Mittel von 170 ms auf 100 ms (kleinster 51, groesster 149 ms) gesenkt. Ziel unter 99 ms noch nicht erreicht (1 ms), Platzierung (Modell 966 WZ = 101 ms) ist die Grenze: weitere Startwerte/Umbauten offen.
+- gen/bst4_4_gen.py 0.01-005 (Aenderungen gegenueber 0.01-003):
+  1. Patchen der Sprungzellen J(V-1) und J(T-1) NACH dem ersten Zeichen: Bei s >= 1 laeuft das Patchen (16 Befehle) hinter dem ersten Leerschritt, bei V = 0 hinter dem Komma, bei s = 0 davor (go0). Der Zaehler der Leerschritte wird in nz gerettet, der Einsprung 000 b(s) in dfv (statt X, X wird vom Patchen benutzt; Ausfuehrung 000 dfv).
+  2. Der Anfangswert der Sprungzelle (Tabelle JT) wird nicht mehr beim Patchen, sondern erst in komma_rtn und in rst/p3 geholt; der Speicherbefehl 240 jw(i-1) geht ohne Zwischenzelle (exv, exe) direkt nach X. Arbeitszellen nidx, sx, exv, exe, dfe entfallen (sx = lzc, nidx = it - iv). Patchen von 14 auf 8 Befehle je Sprungzelle; Rest dafuer am Komma (+6) und am Ende (+4 je Zelle).
+  3. Fuehrende Nullen: V - 1 wird einmal in nsp gerettet (3 Befehle weniger).
+  4. Konstanten c_e und tb als eigene Zelle je Verwendung (B44_OHNE_KOPIEN=1 schaltet das ab); neue Konstante c_b0 (000 b0) fuer den Einsprung bei V = 0.
+- gen/bst4_4_platz.py 0.01-004: Konstanten (c_*, m_v, m_n, wk, we, tb*) sind eigene, frei platzierbare Abschnitte. Vorher bildeten c_e bis c_p1 EINEN Abschnitt, der nur gemeinsam wandern konnte: das war der Hauptgrund fuer das Ergebnis 1580 WZ (Plan 1). Mit Plan 2 (Seed 1, 150000 Iterationen; Seed 2 bis 4 schlechter, 26110 bis 27716 gegen 22228) Modell 966 WZ.
+- Geprueft mit Plan 2 und ohne Plan: bst4_4_ladetest.sh (B44_ABLAGE_EGAL=1): Laden Test wahr, Vergleich mit der Assemblerliste 503 Zellen 0 abweichend, Betrieb Test wahr (23 Faelle), read-only (BASP 111111) 503 Schreibzugriffe, 0 auf gesperrte Bahnen. NICHT geprueft: direkter Testrahmen (direkt/gen/direkt_gen.py, 43 Faelle), HLA 1000 und 0400.
+- Zeitmessung GRAFIK mit Plan 2: Anlauf Mittel 100 ms; Aufruf bis Zeilenschaltung 38 ms je Zeichen = 26,5 Zeichen/s; Abstand Zeichen zu Zeichen Mittel 17 ms (groesster 60 ms, Patchen zwischen erstem und zweitem Zeichen; Dauerleistung 60,5 Zeichen/s, vorher 86,5): das Patchen laeuft in der Zeit, in der das Geraet das erste Zeichen ausgibt. Wenn die Geraetezeit (Stanzer 20 ms) kuerzer ist als das Patchen, wartet das Geraet; das ist noch nicht gemessen.
+
+OFFEN / PROBLEME
+1. Ziel unter 99 ms: Platzierer weiter verbessern (mehrere Startwerte, mehr Iterationen, Neustarts, Abkuehlung), Anlaufcode in freie Zellen der Kettenspuren (leere Spur vor der Kette), init_44 dicht am Code lassen, weitere Konstanten doppeln (kz, c_10i, c_11i), X und X1 nicht fest auf 7700/7701 (Paar frei waehlbar, X kostet im Profil mehrere Umdrehungen), Rest des Anlaufs (Aufrufwort, Betrag) kuerzen; dann Zeitmessung wiederholen (B44_OHNE_PLATZ=1 python3 gen/bst4_4_gen.py; bst4_4_zeitmessung.py --arbeit ORDNER --behalten; dann gen/bst4_4_platz.py --takt ORDNER/mess/takt.tsv --iter 150000 --seed 1, 22 s, nur im Vordergrund).
+2. Direkter Testrahmen (43 Faelle) und Ladetest bei HLA 1000 und 0400 mit Plan 2 wiederholen.
+3. Nachlauf fuer V + N > 10 und rst beschleunigen (rst kostet jetzt je Sprungzelle 10 Befehle).
+4. Nach Abnahme: neuen bst4_4.asm und bst4_4.obj in die Ablage, readme, Kopf, Doku (BIS-Doku 5.x B 4.4; Bausteindoku), Version +1 der geaenderten .md, Karte neu rechnen (testscripte/bis_doku_karte.py).
+5. Vorschlag an den Inhaber (nicht beauftragt): Schreibsperre von --BASP im Interpreter selbst umsetzen.
+- Nicht gelaufen: Gesamtlauf, Doku. Nicht geliefert: erzeugtes bst4_4.asm und bst4_4.obj.
+
+Stand der Festkommabausteine: fertig B 2.2, B 2.3 (und B 2.5), B 4.4 (alter Algorithmus; neuer laeuft im BIS und im Ladetest, Zeitoptimierung offen: Anlauf 100 ms); offen B 2.4, B 4.5 ("***" statt "zg"), B 5.4, B 5.5; mittelbar B 6.1 (D7), B 6.2 (D5).
+Weitere offene Punkte (Inhaber): D2-Parameter V und N in B 2.5, Tabellen 4 und 20 der BIS-Dokumentation nennen noch B 4.5 fuer D5/D7, Abnahme B 4.4.
+
+==========
+
+Arbeitsstand 06.12.2026 (Zip 0.98.5-023 + Lieferungen 021 bis 024), Lieferung 026 = Checkpoint 2 dieser Sitzung (geaendert gegenueber 025: gen/bst4_4_gen.py 0.01-003, direkt/gen/direkt_gen.py 0.01-002, aufgabe, aufgabe_historie; 025 enthielt gen/bst4_4_platz.json NEU)
+
+AUFTRAG (Inhaber): B 4.4 zeitoptimal neu schreiben (Ziel Stanzer 50 Zeichen/s, Anlauf unter 99 ms), Befehl 520 als Ziffernauswahl. Read-only-Spuren: geladen unter BASP 100000, ausgefuehrt unter BASP 111111. HINWEIS (Inhaber): init_44 laeuft zur LADEZEIT und darf dicht am Bausteincode stehen bleiben (noch nicht umgesetzt).
+Alter Baustein (bst4_4.asm, Lieferung 008) bleibt bis zur Abnahme unveraendert. Der Generator ueberschreibt ../bst4_4.asm: nach jedem Lauf den alten Stand wiederherstellen (Sicherung /home/claude/bst4_4_alt.asm), er gehoert nicht in die Lieferung.
+
+ERLEDIGT (dieser Schritt)
+- URSACHE des Betriebsfehlers (rc 8, Endlosschleife ueber p2) mit Plan 1 gefunden und BEHOBEN: Befehl 251 verknuepft die Adresse im AC mit dem Operanden durch ODER (Befehlsliste, R-Lesebefehl), er addiert nicht. Die Tabelle JT (ttj = tti + 040) wird mit "251 040" gelesen; das gilt nur, wenn tti ein Vielfaches von 0100 ist. Mit Plan 1 lag die Kette bei basis 0400, also tti = 0740 (Bit 040 gesetzt): 251 040 las die INS-Tabelle statt JT, die Sprungzelle X bekam "240 jw", die Stufenkette sprang endlos nach p2. Ohne Plan war basis zufaellig ein ungerades Vielfaches von 040 (tti = Vielfaches von 0100).
+- gen/bst4_4_gen.py 0.01-002: basis wird auf ein ungerades Vielfaches von 040 aufgerundet (eine leere Spur davor, wenn noetig; Sektorlagen aendern sich nicht) und mit assert (tti Vielfaches von 0100) abgesichert. Mit Plan 1 liegt die Kette jetzt bei 0440, Baustein 2000 bis 3233.
+- gen/bst4_4_gen.py 0.01-003: neue Modulvariable EINSPRUNG (Adresse von einspr44; ohne Plan 0001, mit Plan setzt lege_platz die neue Lage, hier 0263). direkt/gen/direkt_gen.py 0.01-002: Aufrufwort mit g.EINSPRUNG statt g.CODE0 (der Rahmen rief mit Plan die falsche Zelle 0001 auf, Endlosschleife) und Testrahmen hinter dem Baustein (g.ENDE_BAUSTEIN statt fest 01000: mit Plan reicht der Baustein bis 01233).
+- Geprueft nach den Aenderungen: direkter Testrahmen (43 Faelle) MIT Plan 1 und OHNE Plan: Test wahr. bst4_4_ladetest.sh mit Plan 1 bei Hauptleitadresse 2000, 1000 und 0400: Laden, Vergleich mit der Assemblerliste (475 Zellen, 0 abweichend), Betrieb (23 Faelle) und Read-only (BASP 111111, 0 Schreibzugriffe auf gesperrte Bahnen) jeweils in Ordnung.
+- gen/bst4_4_platz.json (Plan 1, Startwert 1, 150000 Iterationen, Modell 1580 WZ = 164 ms) jetzt MIT geliefert. Ein laengerer Lauf (700000 Iterationen, Startwert 2) bringt nichts (1588 WZ): die Suche ist ausgereizt.
+- Pruefung mit Plan 1 nach dem Fix: Laden Test wahr, Vergleich mit der Assemblerliste 475 Zellen 0 abweichend, Betrieb Test wahr (23 Faelle), read-only 586 Schreibzugriffe der Maschine, 0 auf gesperrte Bahnen. Ohne Plan ebenfalls in Ordnung (Betrieb Test wahr).
+- Zeitmessung GRAFIK mit Plan 1: Anlauf (Aufruf bis erstes Zeichen) 55 bis 206 ms, Mittel 170 ms (vorher ohne Plan 235 ms); Aufruf bis Zeilenschaltung 38 ms je Zeichen = 26,0 Zeichen/s; Abstand Zeichen zu Zeichen Mittel 12 ms (Dauerleistung 86,5 Zeichen/s). Ziel unter 99 ms nicht erreicht.
+
+OFFEN / PROBLEME
+1. Ziel unter 99 ms (rund 950 WZ) mit Umordnen allein nicht erreichbar (Modell 164 ms, SA ausgereizt): Anlaufcode in freie Zellen der Kettenspuren legen (Platzierer kennt bisher nur Zellen vor der Kette; die leere Spur vor der Kette ist frei), init_44 dicht am Code lassen, Konstanten doppeln, Lage nach Zellen begrenzen (--lambda), Nachlauf fuer V + N > 10 und rst beschleunigen; danach Zeitmessung wiederholen (B44_OHNE_PLATZ=1 python3 gen/bst4_4_gen.py; bst4_4_zeitmessung.py --arbeit ORDNER --behalten; dann gen/bst4_4_platz.py --takt ORDNER/mess/takt.tsv --iter 150000 --seed 1, 28 s, nur im Vordergrund).
+2. (erledigt: HLA 1000 und 0400, direkter Testrahmen, siehe oben)
+3. Nach Abnahme: neuen bst4_4.asm und bst4_4.obj in die Ablage, readme, Kopf, Doku (BIS-Doku 5.x B 4.4; Bausteindoku), Version +1 der geaenderten .md, Karte neu rechnen (testscripte/bis_doku_karte.py).
+4. Vorschlag an den Inhaber (nicht beauftragt): Schreibsperre von --BASP im Interpreter selbst umsetzen.
+- Nicht gelaufen: Gesamtlauf, Doku. Nicht geliefert: erzeugtes bst4_4.asm und bst4_4.obj.
+
+Stand der Festkommabausteine: fertig B 2.2, B 2.3 (und B 2.5), B 4.4 (alter Algorithmus; neuer laeuft im BIS und im direkten Test, Zeitoptimierung offen); offen B 2.4, B 4.5 ("***" statt "zg"), B 5.4, B 5.5; mittelbar B 6.1 (D7), B 6.2 (D5).
+Weitere offene Punkte (Inhaber): D2-Parameter V und N in B 2.5, Tabellen 4 und 20 der BIS-Dokumentation nennen noch B 4.5 fuer D5/D7, Abnahme B 4.4.
+
+==========
+
+Arbeitsstand 06.12.2026 (Zip 0.98.5-023 + Lieferungen 021 bis 023), Lieferung 024 = Checkpoint 2 dieser Sitzung (Limit erreicht; geaendert: gen/bst4_4_gen.py, gen/bst4_4_kette.py, aufgabe, aufgabe_historie)
+
+AUFTRAG (Inhaber): B 4.4 zeitoptimal neu schreiben (Ziel Stanzer 50 Zeichen/s, Anlauf unter 99 ms), Befehl 520 als Ziffernauswahl. Read-only-Spuren: geladen unter BASP 100000, ausgefuehrt unter BASP 111111. HINWEIS (Inhaber): init_44 laeuft zur LADEZEIT und darf dicht am Bausteincode stehen bleiben (noch nicht umgesetzt).
+Alter Baustein (bst4_4.asm, Lieferung 008) bleibt bis zur Abnahme unveraendert. Der Generator ueberschreibt ../bst4_4.asm: nach jedem Lauf den alten Stand wiederherstellen (Sicherung /home/claude/bst4_4_alt.asm), er gehoert nicht in die Lieferung.
+
+ERLEDIGT (dieser Schritt)
+- URSACHE des Betriebsfehlers mit Plan gefunden: der Generator schrieb equ-Zeilen als 4 Ziffern ohne fuehrende Null (equ 1000, equ 1040 ...); der Assembler liest eine Zahl ohne fuehrende 0 DEZIMAL (1000 = 01750 oktal). Ohne Plan lagen alle Adressen unter 01000 (immer mit fuehrender 0), mit Plan reichte die Kette ueber 01000. Folge: z17 stand auf 2023 statt 1043, 616 z17 drehte falsch.
+- BEHOBEN: gen/bst4_4_gen.py (8 Stellen) und gen/bst4_4_kette.py (1 Stelle): equ-Format jetzt 0%o (fuehrende Null). Ohne Plan unveraendertes Verhalten (nur Schreibweise 04 statt 0004 in einzelnen Zeilen).
+- gen/bst4_4_platz.py 0.01-002 (Lieferung 023): Tausch nur unter den freien Arbeitszellen.
+
+OFFEN / PROBLEME
+1. Plan 1 (Startwert 1, neue Regel, 150000 Iterationen, Modell 1580 WZ = 164 ms) mit dem equ-Fix angewendet: Laden Test wahr, Vergleich 475 Zellen 0 abweichend, read-only 11772 Schreibzugriffe der Maschine, 0 auf gesperrte Bahnen, ABER Betrieb weiterhin rc 8 (jetzt spaeter als vorher: andere Ursache, NOCH NICHT untersucht; Protokoll Test-Protokolle/bst4_4_betrieb/protokoll.txt, Ende lesen, dazu zuerst pruefen, ob weitere Zahlen ohne fuehrende Null erzeugt werden: grep -n "[ ,][1-7][0-7][0-7][0-7]\b" im erzeugten bst4_4.asm, Operanden wie abs- und dw-Werte). Der Plan ist NICHT geliefert (gen/bst4_4_platz.json fehlt); Kopie nur im Arbeitsbereich (/home/claude/plan_defekt_1.json), Neuberechnung: python3 gen/bst4_4_platz.py --takt <takt.tsv> --iter 150000 --seed 1 (28 s, nur im Vordergrund, ein Rechenkern). Takt-Messung ohne Plan neu erzeugen: B44_OHNE_PLATZ=1 python3 gen/bst4_4_gen.py; bst4_4_zeitmessung.py --arbeit ORDNER --behalten.
+2. Ziel unter 99 ms (rund 950 WZ) mit Umordnen allein nicht erreichbar (Modell 164 ms): Anlaufcode in freie Zellen der Kettenspuren legen (Platzierer kennt bisher nur Zellen vor der Kette), init_44 dicht am Code lassen, Konstanten doppeln, Lage nach Zellen begrenzen (--lambda), Nachlauf fuer V + N > 10 und rst beschleunigen; danach Zeitmessung wiederholen.
+3. Nicht getestet: Lage HLA 01000 mit Laden unter BASP 100000 und Start unter 111111.
+4. Nach Abnahme: neuen bst4_4.asm und bst4_4.obj in die Ablage, readme, Kopf, Doku (BIS-Doku 5.x B 4.4; Bausteindoku), Version +1 der geaenderten .md, Karte neu rechnen (testscripte/bis_doku_karte.py).
+5. Vorschlag an den Inhaber (nicht beauftragt): Schreibsperre von --BASP im Interpreter selbst umsetzen.
+- Nicht gelaufen: Gesamtlauf, Doku, ladetest ohne Plan nach dem equ-Fix (nur der Lauf mit Plan 1). Nicht geliefert: erzeugtes bst4_4.asm und bst4_4.obj.
+
+Stand der Festkommabausteine: fertig B 2.2, B 2.3 (und B 2.5), B 4.4 (alter Algorithmus; neuer laeuft im BIS und im direkten Test, Zeitoptimierung offen); offen B 2.4, B 4.5 ("***" statt "zg"), B 5.4, B 5.5; mittelbar B 6.1 (D7), B 6.2 (D5).
+Weitere offene Punkte (Inhaber): D2-Parameter V und N in B 2.5, Tabellen 4 und 20 der BIS-Dokumentation nennen noch B 4.5 fuer D5/D7, Abnahme B 4.4.
+
+==========
+
+Arbeitsstand 06.12.2026 (Zip 0.98.5-023 + Lieferungen 021 und 022), Lieferung 023 = Checkpoint 1 dieser Sitzung (geaendert: gen/bst4_4_platz.py 0.01-002, aufgabe, aufgabe_historie)
+
+AUFTRAG (Inhaber): B 4.4 zeitoptimal neu schreiben (Ziel Stanzer 50 Zeichen/s, Anlauf unter 99 ms), Befehl 520 als Ziffernauswahl. Der Baustein arbeitet auf READ-ONLY-SPUREN: geladen unter BASP 100000, ausgefuehrt unter BASP 111111 (Bahnsperrenschalter gesetzt, kein Schreibzugriff auf eigene Spuren). Nebenziel bei guter Zeit: Kuerze in Zellen.
+HINWEIS (Inhaber, 06.12.2026): Weil der Hilfscode init_44 zur LADEZEIT (BASP 100000) laeuft, darf er dicht am Bausteincode stehen bleiben; er muss nicht hinter der letzten Spur liegen. Noch NICHT umgesetzt.
+Alter Baustein (bst4_4.asm, Lieferung 008) bleibt bis zur Abnahme unveraendert. Der Generator ueberschreibt ../bst4_4.asm: nach jedem Lauf den alten Stand wiederherstellen (Sicherung /home/claude/bst4_4_alt.asm), er gehoert nicht in die Lieferung.
+
+ERLEDIGT (diese Sitzung)
+- Basismessung ohne Plan neu erzeugt (B44_OHNE_PLATZ=1, bst4_4_zeitmessung.py --arbeit ... --behalten): Anlauf Mittel 235 ms, Modell 52024 WZ gegen gemessen 51864 WZ (Summe 23 Aufrufe).
+- gen/bst4_4_platz.py 0.01-002: Tausch der Arbeitszellen jetzt nur unter den 12 freien Zellen (rs, r, iv, it, nidx, lzc, sx, exv, exe, dfv, dfe, ptr) und unter jw0 bis jw9; aw, nsp, nz, nv, dum (Zellen der Tabelle 11, vom BIS selbst belegt) bleiben fest (Konstante BIS_ZELLEN).
+- Suche mit der neuen Regel (150000 Iterationen, Startwert 1, 28 s): Modell 1580 WZ je Aufruf = 164 ms (mit der alten Regel 1493 WZ = 155 ms, dieser Plan war ungueltig). Hoechste Codeadresse 0367. Ziel (unter 99 ms, rund 950 WZ) damit nicht erreicht: Umordnen allein reicht nicht.
+- Die vier Plaene aus /tmp der frueheren Sitzung gab es nicht mehr; Startwerte 2 bis 4 nicht neu gerechnet.
+
+OFFEN / PROBLEME
+1. Plan 1 (neue Regel) angewendet, bst4_4_ladetest.sh (B44_ABLAGE_EGAL=1): Laden Test wahr, Vergleich mit der Assemblerliste 475 Zellen 0 abweichend, aber Betrieb rc 8 (BZ 0236, Eingabe von Leser 2 angefordert; derselbe Knotenstand 124318 wie mit dem Plan der alten Regel, die Ursache liegt also NICHT am Tausch der Arbeitszellen). Protokoll (Test-Protokolle/bst4_4_betrieb/protokoll.txt, Ende): nach der Leerschritt-Schleife (2244 bis 2250) Sprung auf 2051, dort 211 dfv (7760) liefert 00410665360 (dfv nicht gesetzt), danach 000 X (7700) fuehrt Unsinn aus und laeuft ins BIS. Ursache NICHT geklaert; zu pruefen: (a) ein Abschnitt, der ohne 000 in die alte Folgezelle durchfaellt (Zerlegung in Abschnitte nur nach 000), (b) Code, der Nachbarzellen oder Adressen rechnet, (c) Pfad dfv wird nur im Komma-Fall gesetzt, im Plan aber eine andere Ziffernfolge erreicht. Vorgehen: Plan im direkten Testrahmen (asm_und_test.sh BIS-Bausteine/Bst4.4/direkt direkt, Fehlersuche-Hilfe) laufen lassen.
+2. Der Plan ist NICHT geliefert (gen/bst4_4_platz.json fehlt absichtlich; ohne Plan unveraendertes, getestetes Verhalten). Kopie des defekten Plans nur im Arbeitsbereich.
+3. Naechste Schritte: Fehler aus 1 beheben; dann Suche verbessern: Anlaufcode in freie Zellen der Kettenspuren legen (Platzierer kennt bisher nur Zellen vor der Kette; Kette folgt hinter hoechster Codeadresse), init_44 dicht am Code lassen (siehe HINWEIS), Konstanten doppeln; Lage nach Zellen begrenzen (--lambda); Nachlauf fuer V + N > 10 und rst beschleunigen; Zeitmessung wiederholen.
+4. Nicht getestet: Lage HLA 01000 mit Laden unter BASP 100000 und Start unter 111111 (der Harness prueft HLA 2000 und 0400 mit 111111).
+5. Nach Abnahme: neuen bst4_4.asm und bst4_4.obj in die Ablage, readme, Kopf, Doku (BIS-Doku 5.x B 4.4; Bausteindoku: read-only-faehig, Arbeitszellen X, X1, jw0 bis jw9 dauerhaft), Version +1 der geaenderten .md, Karte neu rechnen (testscripte/bis_doku_karte.py).
+6. Vorschlag an den Inhaber (nicht beauftragt): Schreibsperre von --BASP im Interpreter selbst umsetzen (Magnettrommel.md nennt sie als offen).
+- Hinweis Werkzeug: pkill -f "seed N" beendet auch die eigene Shell und alle Hintergrundlaeufe; Platzierungslaeufe nacheinander im Vordergrund rechnen (ein Rechenkern, 28 s je Lauf).
+- Nicht gelaufen: Gesamtlauf, Doku. Nicht geliefert: erzeugtes bst4_4.asm und bst4_4.obj, direkt.asm.
+
+Stand der Festkommabausteine: fertig B 2.2, B 2.3 (und B 2.5), B 4.4 (alter Algorithmus; neuer laeuft im BIS und im direkten Test, read-only nachgewiesen, Zeitoptimierung offen); offen B 2.4, B 4.5 ("***" statt "zg"), B 5.4, B 5.5; mittelbar B 6.1 (D7), B 6.2 (D5).
+Weitere offene Punkte (Inhaber): D2-Parameter V und N in B 2.5, Tabellen 4 und 20 der BIS-Dokumentation nennen noch B 4.5 fuer D5/D7, Abnahme B 4.4.
+==========
+
+Stand nach Lieferung 021: vier Platzierungslaeufe (Klassenregel, 200000 Iterationen, Startwerte 1 bis 4) waren gestartet, Ergebnis noch nicht ausgewertet, Plan nicht angewendet, nichts davon geliefert; Programmcode seit 021 unveraendert, Lieferung 022 enthaelt nur diese aufgabe.
+Arbeitsstand 06.12.2026 (Zip 0.98.5-023, Fortsetzung mit dem Stand der Lieferung 020 auf Anweisung des Inhabers), Lieferung 021 = Checkpoint 1 dieser Sitzung (geaendert: gen/bst4_4_gen.py, gen/bst4_4_platz.py NEU, aufgabe, aufgabe_historie)
+
+AUFTRAG (Inhaber): B 4.4 zeitoptimal neu schreiben (Ziel Stanzer 50 Zeichen/s), Befehl 520 als Ziffernauswahl. Der Baustein arbeitet auf READ-ONLY-SPUREN: unter gesetzten Bahnsperrenschaltern 111111, wenn er auf 01000 geladen wird (geladen mit 100000, gestartet mit 111111). Nebenziel bei guter Zeit: Kuerze, gemessen in Zellen, die keine Arbeitszellen sind.
+Alter Baustein (Lieferung 008, bst4_4.asm im Zip) bleibt bis zur Abnahme unveraendert. Der Generator ueberschreibt ../bst4_4.asm: nach jedem Lauf den alten Stand wiederherstellen (Sicherung /home/claude/bst4_4_alt.asm), er gehoert nicht in die Lieferung.
+
+ERLEDIGT (Programmierung)
+- NEU gen/bst4_4_platz.py (0.01-001): Platzierer. Wertet die Anlaufpfade des Taktprotokolls aus (bst4_4_zeitmessung.py --arbeit ORDNER --behalten, vorher mit B44_OHNE_PLATZ=1 erzeugter Stand), bewertet sie mit dem Zeitmodell der Trommel und sucht per Simulated Annealing die Lage der Codeabschnitte, Konstanten und Arbeitszellen. Ergebnis gen/bst4_4_platz.json. Modell gegen Messung geprueft: 52024 WZ gegen gemessen 51864 WZ (Summe 23 Aufrufe, 0,3 % Abweichung). --pruefen zeigt nur diesen Vergleich.
+- gen/bst4_4_gen.py: liest gen/bst4_4_platz.json (Hash des Codes muss stimmen, sonst Warnung und Vorgabelage; B44_OHNE_PLATZ=1 schaltet den Plan aus), setzt Codezellen per equ auf die Planadressen, tauscht die Arbeitszellenadressen; Stufenkette folgt hinter der hoechsten Codeadresse; der Hilfscode init_44 steht jetzt hinter der letzten Spur (vorher fest 01000: ueberlappte die Kette bei groesserem Code).
+- OHNE Plan unveraendertes Verhalten: Ladetest bst4_4_ladetest.sh in Ordnung (Laden, Vergleich, Betrieb, read-only: 586 Schreibzugriffe, 0 auf gesperrte Bahnen).
+
+OFFEN / PROBLEME
+1. Der gelieferte Stand enthaelt KEINEN Plan (bst4_4_platz.json fehlt absichtlich). Der erste Plan (Modell 1428 WZ je Aufruf = 148 ms, Ausgangslage 2255 WZ = 235 ms) war UNGUELTIG: das Tauschen mischte die Dauerzellen jw0 bis jw9 (von init_44 angelegt, vom BIS nie belegt) mit den je Aufruf neu belegten Zellen; der Betrieb brach ab (rc 8, BZ 0236). Behoben im Werkzeug (Tausch nur innerhalb der Klasse), Suche mit dieser Regel noch NICHT wiederholt, Ladetest damit noch nicht gelaufen.
+2. Naechste Schritte: (a) Suche neu (python3 gen/bst4_4_platz.py --iter 150000 --seed N, rund 40 s je Lauf, mehrere Startwerte), Plan anwenden, bst4_4_ladetest.sh (B44_ABLAGE_EGAL=1), Zeitmessung wiederholen; (b) Suche verbessern (Ziel Anlauf rund 950 WZ; Zellen in freien Luecken der Kettenspuren statt hinter dem Code, Konstanten doppeln); (c) Lage nach Zellen begrenzen (Nebenziel Kuerze, Gewicht --lambda); (d) Nachlauf fuer V + N > 10 und rst beschleunigen.
+3. Nicht getestet: Lage HLA 01000 mit Laden unter BASP 100000 und Start unter 111111 (der Harness prueft HLA 2000 und 0400 mit 111111). Die Planlage muss dort nochmals mit bst4_4_readonly.py laufen.
+4. Nach Abnahme: neuen bst4_4.asm und bst4_4.obj in die Ablage, readme, Kopf, Doku (BIS-Doku 5.x B 4.4, Bausteindoku: read-only-faehig, Arbeitszellen X, X1, jw0 bis jw9 dauerhaft, Annahme dazu; Pruefung bst4_4_readonly.py; HLA Vielfaches von 040), Version +1 der geaenderten .md, Karte neu rechnen (testscripte/bis_doku_karte.py).
+5. Vorschlag an den Inhaber (nicht beauftragt): Schreibsperre von --BASP im Interpreter selbst umsetzen (Magnettrommel.md nennt sie als offen).
+- Nicht gelaufen: Gesamtlauf, Doku. Nicht geliefert: erzeugtes bst4_4.asm und bst4_4.obj, direkt.asm.
+
+Stand der Festkommabausteine: fertig B 2.2, B 2.3 (und B 2.5), B 4.4 (alter Algorithmus; neuer laeuft im BIS und im direkten Test, read-only nachgewiesen, Zeitoptimierung offen); offen B 2.4, B 4.5 ("***" statt "zg"), B 5.4, B 5.5; mittelbar B 6.1 (D7), B 6.2 (D5).
+Weitere offene Punkte (Inhaber): D2-Parameter V und N in B 2.5, Tabellen 4 und 20 der BIS-Dokumentation nennen noch B 4.5 fuer D5/D7, Abnahme B 4.4.
+==========
+
+Arbeitsstand 06.12.2026 (Zip 0.98.5-022 + Lieferungen 008 bis 017, Bausteindokumentation 0.01-123), Lieferung 019 = Checkpoint 2 dieser Sitzung (Limit erreicht; geaendert: gen/bst4_4_gen.py, gen/bst4_4_kette.py, direkt/gen/direkt_gen.py, bst4_4_ladetest.sh, aufgabe, aufgabe_historie; ersetzt 018)
+
+AUFTRAG (Inhaber, 05.12.2026): B 4.4 zeitoptimal neu schreiben, Ziel Stanzer 50 Zeichen/s (192 Wortzeiten je Zeichen). Befehl 520 als Ziffernauswahl.
+NEU (Inhaber, 06.12.2026): DER BAUSTEIN IST SO ZU PROGRAMMIEREN, DASS ER AUF READ-ONLY-SPUREN ARBEITET (Bahnsperrenschalter gesetzt): kein Schreibzugriff auf eine Zelle der eigenen Spuren zur Laufzeit.
+Alter Baustein (Lieferung 008, bst4_4.asm im Zip) bleibt bis zur Abnahme unveraendert (er schreibt in sich selbst, ist also nicht read-only-faehig).
+
+ERLEDIGT (diese Sitzung)
+- Umbau im Generator auf Arbeitszellen im Arbeitsbereich (abs, nie verschoben): dauerhaft X 7700, X1 7701 (= 000 ptr), jw0 bis jw9 (7703, 7706, 7707, 7711 bis 7714, 7716, 7731, 7732); je Aufruf rs 7735, r 7736, iv 7737, it 7744, nidx 7745, lzc 7746, sx 7751, exv 7752, exe 7757, dfv 7760, dfe 7764, ptr 7767, aw 7733 (pr), nsp 7734 (k2adr), nz 7743 (pm), nv 7753 (pw), dum 7754 (wort). Gewaehlt: Zellen, die nicht in Tabelle 11 stehen (dauerhaft) bzw. nicht gesperrte Tabelle-11-Zellen der Druckunterprogramme (je Aufruf; das BIS belegt sie bei jedem Eintritt neu).
+- Sprungzellen: Stufe k endet mit 000 jw_k (nur lesen); jw_k = 000 b(k+1) im Arbeitsbereich, angelegt beim Laden durch init_44 (11 Zellen: X1, jw0 bis jw9, aus der Tabelle JT, Marken jt1 bis jt10). Komma und Ende patchen jw(V-1) und jw(T-1); der Speicherbefehl wird in der Arbeitszelle X ausgefuehrt, Rueckkehr ueber X1 = 000 ptr, ptr traegt das Rueckkehrziel (Konstanten c_p1 bis c_p4); Zuruecksetzen ueber dieselbe Zelle X (rst, p3, p4). Einsprung in die Kette (000 b(s)) ueber X, Fortsetzung hinter dem Komma ueber dfv. Tabelle INS nennt 240 jw(i-1) (Ersatz dum abs).
+- Fehler behoben: die abs-Zeilen zaehlten in n_code mit, die Kette rutschte um eine Spur und ueberlappte den Testrahmen bei 01000 (das war der Abbruch rc 8 in Lieferung 018, NICHT die 616-Rotation; die Vermutung in 018 war falsch). Jetzt n_code = len(L) - 1 - len(ABSZ).
+- Pruefung: direkt (asm_und_test.sh BIS-Bausteine/Bst4.4/direkt direkt): Test wahr, rc 0, 71 Faelle. bst4_4_ladetest.sh (HLA 2000, ueber das BIS): Laden Test wahr; Vergleich mit der Assemblerliste 475 Zellen, 0 abweichend; Betrieb 23 Faelle Test wahr; einzige Meldung: .obj weicht von der Ablage ab (erwartet, Ablage ist noch der alte Baustein).
+- bst4_4_ladetest.sh: HLA ueber B44_HLA einstellbar (Vorgabe 2000; fuer den Read-only-Test B44_HLA=0400, denn Bahnen ab Spur 2000 sind nie sperrbar); Vergleichsteil als $W/vgl.py ausgelagert und nach dem Betrieb ein zweites Mal aufgerufen (Schritt 4 "Read-only-Pruefung").
+- Annahme: dauerhafte Zellen (X1, jw0 bis jw9) bleiben zwischen zwei Aufrufen unberuehrt (kein Teil des BIS, kein anderer Baustein benutzt sie); die Doku muss das festhalten.
+
+OFFEN / NAECHSTE SCHRITTE (in dieser Reihenfolge)
+1. Read-only-Pruefung ist NICHT WIRKSAM: mit dem alten Generator (Lieferung 017, schreibt in sich selbst) meldet Schritt 4 ebenfalls 0 abweichend. Wahrscheinlich liest $W/vgl.py nach dem Betrieb nicht den Stand nach dem Lauf (der Betriebstest hat #TROMMEL=KEEP, Zeile 197 des Ladetests; pruefen, ob der Interpreter die Trommeldatei $W/trommel.txt zurueckschreibt, sonst die Trommel am Ende des Laufs ausgeben, z. B. mit einer Pruefzeile im Test oder dem Dump). Ersatzweise statische Pruefung: in der .lst/.dmp alle Speicherbefehle (240, 241, 340, 341 u. a.) des Bausteins suchen, deren Adresse nicht in 7600 bis 7777 liegt (muss leer sein); zusaetzlich einmal mit GRAFIK --BASP 111111 und HLA 0400 laufen lassen (dort wirkt die Sperre; TEST setzt BASP nicht um). Erst wenn die Pruefung den alten Stand sicher findet, gilt sie.
+2. Anlauf zeitoptimal (alt: im Mittel 194 ms, Ziel unter 99 ms; Operanden auf Sektor +7; die Sektoren der Arbeitszellen (TEMP, PERSIST im Generator) jetzt mitwaehlen: je Verwendung eine Zelle auf passendem Sektor aus den freien Zellen), Nachlauf fuer V + N > 10 beschleunigen, rst (330 bis 360 Wortzeiten) legen; Zeitmessung bst4_4_zeitmessung.py wiederholen (noch nicht gelaufen: der Umbau auf Arbeitszellen aendert die Zeiten, insbesondere der Rueckweg ueber X, ptr und jw kostet je Ziffer einen Sprung mehr als vorher).
+3. Nach Abnahme: neuen bst4_4.asm (Generator ausfuehren) und bst4_4.obj in die Ablage legen, readme, Kopf; Doku (BIS-Doku 5.x B 4.4, Bausteindoku: read-only-faehig, Arbeitszellen X, X1, jw0 bis jw9 dauerhaft, Annahme dazu; HLA Vielfaches von 040; 251 wird beim Laden nicht verschoben), Version +1 der geaenderten .md, Karte neu rechnen (testscripte/bis_doku_karte.py), aufgabe.
+- Nicht gelaufen: Zeitmessung, Gesamtlauf, Doku. Nicht geliefert: erzeugtes bst4_4.asm und bst4_4.obj, direkt.asm (entstehen mit den Generatoren).
+
+Stand der Festkommabausteine: fertig B 2.2, B 2.3 (und B 2.5), B 4.4 (alter Algorithmus; neuer laeuft im BIS und im direkten Test, Read-only-Umbau programmiert, Nachweis offen); offen B 2.4, B 4.5 ("***" statt "zg"), B 5.4, B 5.5; mittelbar B 6.1 (D7), B 6.2 (D5).
+Weitere offene Punkte (Inhaber): D2-Parameter V und N in B 2.5, Tabellen 4 und 20 der BIS-Dokumentation nennen noch B 4.5 fuer D5/D7, Abnahme B 4.4.
+
+==========
+
+Arbeitsstand 06.12.2026 (Zip 0.98.5-022 + Lieferungen 008 bis 017, Bausteindokumentation 0.01-123), Lieferung 018 = Checkpoint 1 dieser Sitzung (8 Minuten; geaendert: gen/bst4_4_gen.py, gen/bst4_4_kette.py, direkt/gen/direkt_gen.py, aufgabe, aufgabe_historie)
+
+AUFTRAG (Inhaber, 05.12.2026): B 4.4 zeitoptimal neu schreiben, Ziel Stanzer 50 Zeichen/s (192 Wortzeiten je Zeichen). Befehl 520 als Ziffernauswahl.
+NEU (Inhaber, 06.12.2026): DER BAUSTEIN IST SO ZU PROGRAMMIEREN, DASS ER AUF READ-ONLY-SPUREN ARBEITET (Bahnsperrenschalter gesetzt): kein Schreibzugriff auf eine Zelle der eigenen Spuren zur Laufzeit.
+Alter Baustein (Lieferung 008, bst4_4.asm im Zip) bleibt bis zur Abnahme unveraendert (er schreibt in sich selbst, ist also nicht read-only-faehig).
+
+ERLEDIGT (diese Sitzung, Programmierung)
+- Umbau im Generator (noch NICHT lauffaehig, siehe offen 1): alle Arbeitszellen als abs im Arbeitsbereich (nie verschoben): dauerhaft X 7700, X1 7701 (= 000 ptr), jw0 bis jw9 (7703, 7706, 7707, 7711 bis 7714, 7716, 7731, 7732); je Aufruf rs 7735, r 7736, iv 7737, it 7744, nidx 7745, lzc 7746, sx 7751, exv 7752, exe 7757, dfv 7760, dfe 7764, ptr 7767, aw 7733 (pr), nsp 7734 (k2adr), nz 7743 (pm), nv 7753 (pw), dum 7754 (wort). Gewaehlt: Zellen, die nicht in Tabelle 11 stehen (dauerhaft) bzw. nicht gesperrte Tabelle-11-Zellen der Druckunterprogramme (je Aufruf, das BIS belegt sie bei jedem Eintritt neu).
+- Sprungzellen: Stufe k endet jetzt mit 000 jw_k (nur lesen); jw_k (Arbeitsbereich) = 000 b(k+1), angelegt beim Laden durch init_44 (Hilfscode: 11 Zellen, X1 und jw0 bis jw9, aus der Tabelle JT: Marken jt1 bis jt10). Komma und Ende patchen jw(V-1) und jw(T-1); Ausfuehrung des Speicherbefehls in der Arbeitszelle X, Rueckkehr ueber X1 = 000 ptr, ptr traegt das Rueckkehrziel (Konstanten c_p1 bis c_p4); Zuruecksetzen ueber dieselbe Zelle X (Marken rst, p3, p4). Einsprung in die Kette (000 b(s)) und Fortsetzung hinter dem Komma (dfv) ueber Arbeitszellen X bzw. dfv. Tabelle INS nennt jetzt 240 jw(i-1) (Ersatz dum abs).
+- direkt/gen/direkt_gen.py legt X1 und jw0 bis jw9 vor den Aufrufen an (dort gibt es kein init_44).
+- Annahme: dauerhafte Zellen (X1, jw0 bis jw9) bleiben zwischen zwei Aufrufen unberuehrt (kein Teil des BIS, kein anderer Baustein benutzt sie); Doku muss das festhalten.
+
+OFFEN / NAECHSTE SCHRITTE (in dieser Reihenfolge)
+1. FEHLER: Der direkte Test (asm_und_test.sh BIS-Bausteine/Bst4.4/direkt direkt) bricht mit Knotenlimit (rc 8) bei 616 z21 (BZ 0016) ab. Ursache (Vermutung): die Drehzahl von 616 ueber die Nullspur haengt von der Trommelphase beim Ausfuehren ab, also von der Lage der vorangehenden Operanden (aw, iv, c_e, m_v ...). Die Variablen liegen jetzt im Arbeitsbereich (andere Sektoren), die Phase stimmt nicht mehr. Loesung suchen: (a) Arbeitszellen so waehlen, dass die Phase wieder stimmt (Sektoren der Zellen aus TEMP/PERSIST in gen/bst4_4_gen.py, am besten per Suche ueber alle freien Zellen und Messen im Direkttest), oder (b) V und N ohne 616 gewinnen (Tabelle ueber 251 aus einer Spur, V und N als Index); siehe probe616/probe616.asm.
+2. Pruefung read-only: statische Pruefung (kein Speicherbefehl 240, 241, 340, 341 ... auf eine Zelle ausserhalb 07600) ueber die .lst/.dmp, und dynamisch: nach dem Betrieb (bst4_4_ladetest.sh, HLA unter 2000, z. B. 0400) die Zellen des Bausteins gegen die Assemblerliste vergleichen (muessen unveraendert sein). Der TEST-Interpreter setzt BASP nicht um (nur GRAFIK); mit GRAFIK --BASP 111111 und HLA 0400 pruefen (Sperre gilt nur unter Spur 2000).
+3. Danach die alten offenen Punkte: Anlauf zeitoptimal (alt: im Mittel 194 ms, Ziel unter 99 ms; Operanden auf Sektor +7; jetzt zusaetzlich Arbeitszellen mit passendem Sektor waehlen), Nachlauf fuer V + N > 10 beschleunigen, Zuruecksetzen rst (330 bis 360 Wortzeiten), Zeitmessung (bst4_4_zeitmessung.py) wiederholen; bst4_4_ladetest.sh braucht fuer HLA 2000 keine Aenderung, fuer den Read-only-Test einen Lauf mit HLA 0400.
+4. Nach Abnahme: neuen bst4_4.asm (Generator ausfuehren) und bst4_4.obj in die Ablage legen, readme, Kopf; Doku (BIS-Doku 5.x B 4.4, Bausteindoku: Read-only-faehig, Arbeitszellen X, X1, jw0 bis jw9 dauerhaft, Annahme dazu; HLA Vielfaches von 040; 251 wird beim Laden nicht verschoben), Version +1 der geaenderten .md, Karte neu rechnen (testscripte/bis_doku_karte.py), aufgabe.
+- Geprueft: Generator laeuft, Assembler fehlerfrei (bst4_4.asm 565 Zeilen, Hilfscode ab 01000, Baustein unter 01000). Test: direkt BRICHT AB (rc 8, siehe 1). Nicht gelaufen: Ladetest, Zeitmessung, Gesamtlauf, Doku.
+- Nicht geliefert: erzeugtes bst4_4.asm und bst4_4.obj, direkt.asm.
+
+Stand der Festkommabausteine: fertig B 2.2, B 2.3 (und B 2.5), B 4.4 (alter Algorithmus; neuer laeuft im BIS mit Selbstaenderung, Read-only-Umbau im Gang); offen B 2.4, B 4.5 ("***" statt "zg"), B 5.4, B 5.5; mittelbar B 6.1 (D7), B 6.2 (D5).
+Weitere offene Punkte (Inhaber): D2-Parameter V und N in B 2.5, Tabellen 4 und 20 der BIS-Dokumentation nennen noch B 4.5 fuer D5/D7, Abnahme B 4.4.
+
+==========
+
+Arbeitsstand 06.12.2026 (Zip 0.98.5-022 + Lieferungen 008 bis 015, Bausteindokumentation 0.01-123), Lieferung 017 = Checkpoint 2 dieser Sitzung (Limit erreicht; geaendert: gen/bst4_4_gen.py, aufgabe, aufgabe_historie; ersetzt 016)
+
+AUFTRAG (Inhaber, 05.12.2026): B 4.4 zeitoptimal neu schreiben, Ziel Stanzer 50 Zeichen/s (192 Wortzeiten je Zeichen). Befehl 520 als Ziffernauswahl.
+Alter Baustein (Lieferung 008, bst4_4.asm im Zip) bleibt bis zur Abnahme unveraendert: Ladetest rc 0, 56 ms je Zeichen, Anlauf 99 ms.
+
+ERLEDIGT (diese Sitzung)
+- Neuer bst4_4.asm aus gen/bst4_4_gen.py (511 Zeilen, nicht geliefert) laeuft im BIS: bst4_4_ladetest.sh: Laden Test wahr, Vergleich Assemblerliste 430 Zellen 0 abweichend, Betrieb (23 Faelle, HLA 2000) Test wahr. Einzige Meldung: .obj weicht von der Ablage Lochstreifen/im_BIS-Format/BIS-Bausteine/bst4_4.obj ab (erwartet, Ablage ist noch der alte Baustein).
+- Fehler gefunden und behoben: der Assembler verschiebt den Adressteil von 251 (und 271, 030 bis 037, 131 bis 137) beim Laden nicht (Liste dreua in ca82_pass3.c, K2 = 0). Das alte "251 tti/ttj" las bei HLA 2000 die falsche Tabelle. Jetzt: Zelle tb = "000 tti" (K2 = 1, wird verschoben), vor jedem Tabellenlesen "210 tb", dann "251 0" (INS) bzw. "251 040" (JT = INS + 040, ODER-Verknuepfung).
+- Vorzeichen jetzt vor dem Zuruecksetzen der gepatchten Sprungzellen (ende_rtn gibt das Vorzeichen aus, dann rst, dann Ruecksprung); Fall T = 0 behaelt den eigenen Ausgang vzeich ohne Zuruecksetzen.
+- Leerschritt-Schleife haelt den Zaehler im AC (4 statt 6 Befehle je Leerschritt).
+- Messung (bst4_4_zeitmessung.py, GRAFIK, 23 Aufrufe, 180 Zeichen): Abstand Zeichen zu Zeichen Mittel 10 ms (Grenze 20 ms), Median 9, kleinster 4, groesster 38 ms; von 157 Abstaenden liegen nur 2 ueber 192 Wortzeiten (beide im Fall Z=123, V=6, N=6: Nachlauf V + N > 10, 366 und 256 Wortzeiten). Vor den Aenderungen: groesster 50 ms, 9 Luecken ueber 192 (Vorzeichen 370 bis 430, Uebergang Leerschritt zu Kette 197 bis 201).
+- Direkter Test (asm_und_test.sh BIS-Bausteine/Bst4.4/direkt direkt): Test wahr, 71 Faelle.
+
+OFFEN / NAECHSTE SCHRITTE (in dieser Reihenfolge)
+1. Anlauf (Aufruf bis erstes Zeichen): im Mittel 1865 Wortzeiten (rund 194 ms, Bereich 74 bis 222 ms), der alte Baustein hat 99 ms. Ursache: Code und Operanden liegen nicht zeitoptimal (im Mittel 29 Wortzeiten je Befehl). Geometrie (kette-Kopf): Position in der Spur = 5 * Sektor mod 32, aufeinanderfolgende Adressen liegen 13 Sektoren auseinander; Operand zeitoptimal bei Sektor +7 (oder +26) der Befehlszelle. Vorgehen: Konstanten (c_e, masken, wk, we, tb) je Verwendung auf Sektor +7 kopieren, Variable (iv, aw, nidx, it, dfv, dfe, lzc, sx) so legen, dass Schreiben und Lesen +7 treffen; Befehle moeglichst im AC halten. Ziel: Anlauf unter 99 ms.
+2. Nachlauf fuer V + N > 10 (Schleifen nl, np, 13 Befehle je Zeichen) beschleunigen (Zaehler im AC wie bei den Leerschritten), damit auch dort unter 192 Wortzeiten.
+3. Zurücksetzen (rst) nach dem Vorzeichen dauert 330 bis 360 Wortzeiten bis zur Rueckkehr: bei Bedarf ebenfalls zeitoptimal legen.
+4. Nach Abnahme: neuen bst4_4.asm (Generator ausfuehren) und bst4_4.obj in die Ablage legen, readme, Kopf; Zeitmessung wiederholen.
+5. Doku (BIS-Doku 5.x B 4.4, Bausteindoku: HLA Vielfaches von 040, Aufbau mit 520, Grenzen; Hinweis: 251 wird beim Laden nicht verschoben, Tabellenbasis ueber ein Befehlswort mit K2 = 1), Version +1 der geaenderten .md, Karte neu rechnen (testscripte/bis_doku_karte.py), aufgabe.
+- Annahmen: HLA muss Vielfaches von 040 sein (Ladetest 2000). Aufbau = 11 Spuren (352 Zellen) + Code (rund 135 Zellen).
+- Geprueft: direkt (rc 0), bst4_4_ladetest.sh mit neuem Baustein (nur Ablage-Abweichung), Zeitmessung. Nicht gelaufen: Gesamtlauf, Doku.
+- Nicht geliefert: erzeugtes bst4_4.asm und bst4_4.obj (entstehen mit gen/bst4_4_gen.py; der Ladetest verlangt dafuer die neue .obj in der Ablage).
+
+Stand der Festkommabausteine: fertig B 2.2, B 2.3 (und B 2.5), B 4.4 (alter Algorithmus; neuer laeuft im BIS, Anlauf noch offen); offen B 2.4, B 4.5 ("***" statt "zg"), B 5.4, B 5.5; mittelbar B 6.1 (D7), B 6.2 (D5).
+Weitere offene Punkte (Inhaber): D2-Parameter V und N in B 2.5, Tabellen 4 und 20 der BIS-Dokumentation nennen noch B 4.5 fuer D5/D7, Abnahme B 4.4.
+
+==========
+
+aufgabe_historie - aeltere Staende von aufgabe (neuester oben)
+
+===== Stand bis Lieferung 016 (06.12.2026) =====
+Arbeitsstand 06.12.2026 (Zip 0.98.5-022 + Lieferungen 008 bis 015, Bausteindokumentation 0.01-123), Lieferung 016 = Checkpoint 1 dieser Sitzung (nur gen/bst4_4_gen.py geaendert)
+
+AUFTRAG (Inhaber, 05.12.2026): B 4.4 zeitoptimal neu schreiben, Ziel Stanzer 50 Zeichen/s (192 Takte je Zeichen). Befehl 520 als Ziffernauswahl.
+Alter Baustein (Lieferung 008, bst4_4.asm im Zip) bleibt bis zur Abnahme unveraendert: Ladetest rc 0, 56 ms je Zeichen, Anlauf 99 ms.
+
+ERLEDIGT (diese Sitzung)
+- bst4_4.asm aus gen/bst4_4_gen.py erzeugt (506 Zeilen) und mit bst4_4_ladetest.sh ueber das BIS geprueft. Erster Lauf: Laden in Ordnung, Betrieb rc 8 (Ausfuehrung verirrte sich in das BIS).
+- URSACHE: Der Assembler verschiebt den Adressteil von 251 (und 271, 030 bis 037, 131 bis 137) beim Laden nicht (Liste dreua in ca82_pass3.c, K2 = 0). Das alte "251 tti" / "251 ttj" las bei HLA 2000 die Zellen 0600/0640 statt 2600/2640. Im direkten Testrahmen (HLA 0) fiel das nicht auf.
+- BEHEBUNG im Generator: neue Zelle tb = "000 tti" (Befehlswort mit K2 = 1, wird beim Laden verschoben); an allen 5 Stellen vor dem Lesen "210 tb", dann "251 0" (INS) bzw. "251 040" (JT = INS + 040, ODER-Verknuepfung, Tabellen 32 Zellen, HLA Vielfaches von 040). Der Befehl "251 0" fuer das Aufrufwort blieb. 6 Zellen mehr (5 mal 210, 1 mal tb).
+- Ergebnis: direkter Test (asm_und_test.sh BIS-Bausteine/Bst4.4/direkt direkt): Test wahr, 71 Faelle, Schreibwerk OK. bst4_4_ladetest.sh: Laden Test wahr, Vergleich mit der Assemblerliste 425 Zellen 0 abweichend, Betrieb (23 Faelle, HLA 2000) Test wahr; einzige Meldung: bst4_4.obj weicht von der Ablage Lochstreifen/im_BIS-Format/BIS-Bausteine/bst4_4.obj ab (erwartet, die Ablage ist noch der alte Baustein).
+
+OFFEN / NAECHSTE SCHRITTE (in dieser Reihenfolge)
+1. Zeitmessung mit bst4_4_zeitmessung.py (Ziel: Abstand Zeichen zu Zeichen unter 192 Wortzeiten, Anlauf messen). Danach Anlauf und Ende zeitoptimal legen (Sektoren nach Tabellen der zeitoptimalen Sektoren; Stufenlage der Kette probieren). Der Zusatzbefehl 210 tb liegt im Anlauf, nicht in der Kette.
+2. Nach Abnahme: neuen bst4_4.asm (Generator ausfuehren) und bst4_4.obj in die Ablage legen, readme, Kopf. Bis dahin bleibt der alte Baustein im Zip.
+3. Doku (BIS-Doku 5.x B 4.4, Bausteindoku: HLA Vielfaches von 040, Aufbau mit 520, Grenzen, Hinweis: 251 wird nicht verschoben, Tabellenbasis ueber Befehlswort mit K2 = 1), Version +1 der geaenderten .md, Karte neu rechnen (testscripte/bis_doku_karte.py), aufgabe.
+- Annahmen: HLA muss Vielfaches von 040 sein (Ladetest 2000). Aufbau = 11 Spuren (352 Zellen) + Code (rund 135 Zellen).
+- Geprueft: direkt (rc 0), bst4_4_ladetest.sh mit dem neuen Baustein (nur wegen der Ablage ein Fehler gemeldet). Nicht gelaufen: Zeitmessung, Gesamtlauf.
+- Nicht geliefert: erzeugtes bst4_4.asm und bst4_4.obj (entstehen mit gen/bst4_4_gen.py).
+
+Stand der Festkommabausteine: fertig B 2.2, B 2.3 (und B 2.5), B 4.4 (alter Algorithmus; neuer laeuft im BIS, Zeit noch offen); offen B 2.4, B 4.5 ("***" statt "zg"), B 5.4, B 5.5; mittelbar B 6.1 (D7), B 6.2 (D5).
+Weitere offene Punkte (Inhaber): D2-Parameter V und N in B 2.5, Tabellen 4 und 20 der BIS-Dokumentation nennen noch B 4.4 vs B 4.5 fuer D5/D7, Abnahme B 4.4.
+
+===== Stand bis Lieferung 015 (06.12.2026, 02:12) =====
+Arbeitsstand 06.12.2026 02:12 (Zip 0.98.5-022 + Lieferungen 008 bis 014, Bausteindokumentation 0.01-123), Lieferung 015 = Checkpoint 2 dieser Sitzung (Limit erreicht, daher nur Quellen)
+
+AUFTRAG (Inhaber, 05.12.2026): B 4.4 zeitoptimal neu schreiben, Ziel Stanzer 50 Zeichen/s (192 Takte je Zeichen). Befehl 520 als Ziffernauswahl.
+Alter Baustein (Lieferung 008, bst4_4.asm im Zip) bleibt bis zur Abnahme unveraendert: Ladetest rc 0, 56 ms je Zeichen, Anlauf 99 ms.
+
+ERLEDIGT
+- Kette (Lieferung 014): gen/bst4_4_kette.py, kette520/ (13 Zahlen, 10 Ziffern, Test wahr). Messung kette520/kette520_messung.py: im Mittel 98 Wortzeiten je Ziffer (80 bis 116), also unter 192. S0A ist fuer die Laufzeit gleichwertig (alle 8 zulaessigen Werte gleich), Verbesserung nur ueber Stufenlage (perm/w0) moeglich.
+- Neu in Lieferung 015:
+  * gen/bst4_4_gen.py: erzeugt bst4_4.asm (kompletter Baustein, NOCH NICHT in der Lieferung, siehe unten): Kette + Parameterlogik: Aufrufwort V, N -> Index im Adressfeld durch Drehen mit 616 ueber eine Nullspur (z17, z21),
+    Tabellen INS (240 J(i-1)) und JT (000 b(i)) mit 251, Patchen der Sprungzellen J(V-1) (Komma) und J(T-1) (Ende) ueber exv/exe, Zuruecksetzen am Ende (ende_rtn), fuehrende Nullen ueber 520 mit Schwellenspur
+    (Stellenzahl n, s = min(10 - n, V - 1) Leerschritte, Einsprung in die Stufe s ueber JT(s)), Nachlauf (nach) fuer V > 10 oder V + N > 10 (Nullen, Komma, Leerschritte bei Z = 0 und V > 10).
+  * direkt/gen/direkt_gen.py: direkter Testrahmen (Baustein bei HLA 0, ohne BIS) mit 23 Handfaellen des Ladetests + 28 Grenzfaelle + 20 Wiederholungen; Referenzfunktion soll() an den 23 Handwerten geprueft.
+    Aufruf: Assembler/asm_und_test.sh BIS-Bausteine/Bst4.4/direkt direkt  -> Test wahr, rc 0 (Stand 02:10, 71 Faelle; Ausgabe auf dem Schreibwerk gegen direkt_sw_soll.txt).
+  * probe616/probe616.asm: 616 ueber eine Nullspur dreht den AC zyklisch links um die Zellen vom Operanden bis zum Spurende (bestaetigt: 17, 21 und 4 Drehungen; Test wahr).
+  * kette520/kette520_messung.py: Takte je Ziffer der Kette mit GRAFIK.
+- Befunde: Bits 21 bis 32 eines Befehlsworts werden beim Ausfuehren ignoriert (probehoch); Ausgabeadressen der Ziffern n * 010 (0 = 0200); Zahlen ohne fuehrende 0 sind im Assembler dezimal; ein gepatchter Sprung traegt die Anfangswerte aus Tabelle JT (echte Befehlszellen, damit K2 = 1 sie beim Laden verschiebt).
+
+OFFEN / NAECHSTE SCHRITTE (in dieser Reihenfolge)
+1. (erledigt 02:10) Schreibwerk-Pruefung im direkten Test lief: "Schreibwerk: ... OK", Sollliste 71 Zeilen, rc 0.
+2. bst4_4.asm erzeugen (python3 Assembler/BIS-Bausteine/Bst4.4/gen/bst4_4_gen.py) und mit bst4_4_ladetest.sh pruefen (HLA 2000 ist Vielfaches von 040; der Test vergleicht die .obj mit Lochstreifen/im_BIS-Format/BIS-Bausteine/bst4_4.obj: neu ablegen). Die 23 Ladetestfaelle bleiben, Zusatzfaelle aus direkt_gen.py uebernehmen.
+3. Zeitmessung mit bst4_4_zeitmessung.py (Ziel: Abstand Zeichen zu Zeichen unter 192 Wortzeiten, Anlauf messen); danach Anlauf und Ende zeitoptimal legen (Sektoren nach Tabellen der zeitoptimalen Sektoren; Stufenlage der Kette probieren).
+4. Kopf/readme, Doku (BIS-Doku 5.x B 4.4, Bausteindoku: HLA Vielfaches von 040, Aufbau mit 520, Grenzen), Version +1 der geaenderten .md, Karte neu rechnen (testscripte/bis_doku_karte.py), aufgabe.
+- Annahmen: HLA muss Vielfaches von 040 sein (Ladetest 2000). Aufbau = 11 Spuren (352 Zellen) + Code (rund 130 Zellen).
+- Geprueft: direkt (rc 0), kette520 (rc 0), probe616, probehoch. bst4_4_ladetest.sh und bst4_4.asm der Lieferung 008 nicht angefasst (kein Gesamtlauf).
+
+Stand der Festkommabausteine: fertig B 2.2, B 2.3 (und B 2.5), B 4.4 (alter Algorithmus; neuer in Arbeit); offen B 2.4, B 4.5 ("***" statt "zg"), B 5.4, B 5.5; mittelbar B 6.1 (D7), B 6.2 (D5).
+Weitere offene Punkte (Inhaber): D2-Parameter V und N in B 2.5, Tabellen 4 und 20 der BIS-Dokumentation nennen noch B 4.5 fuer D5/D7, Abnahme B 4.4.
+
+===== Stand bis Lieferung 014 (05.12.2026, 15:12) =====
+Arbeitsstand 05.12.2026 15:12 (Zip 0.98.5-022 + Lieferungen 008 bis 013, Bausteindokumentation 0.01-123), Lieferung 014 = Checkpoint 1 dieser Sitzung
+
+AUFTRAG (Inhaber, 05.12.2026): B 4.4 zeitoptimal neu schreiben, Ziel Stanzer 50 Zeichen/s (20 ms = 192 Takte je Zeichen). Befehl 520 als Ziffernauswahl (Probe in Lieferung 012).
+Ausgangslage: bst4_4.asm der Lieferung 008 (174 Zellen, Kette 220 pcur / 040 Blatt je Ziffer): Ladetest rc 0, 56 ms je Zeichen (17,9 Z/s), Anlauf 99 ms.
+
+Checkpoint 1 (15:11): reine Stufenkette mit 520 gebaut und im Interpreter geprueft (ohne Parameterlogik: immer 10 Ziffern d9 bis d0, V = 10, N = 0 fest).
+- Neu: Assembler/BIS-Bausteine/Bst4.4/gen/bst4_4_kette.py (Bibliothek: Spurplan, Potenzspuren, Stufen, Blaetter; wird vom Generator des Bausteins und vom Kettentest benutzt),
+  kette520/gen/kette520_gen.py, kette520/kette520.asm (13 Faelle, erzeugt), kette520/kette520_sw_soll.txt (Sollliste der Schreibwerk-Ausgabe, von Hand aus Z hergeleitet).
+  Aufruf: Assembler/asm_und_test.sh BIS-Bausteine/Bst4.4/kette520 kette520 -> Test wahr (rc 0), 13 Zahlen von 0 bis 2147483647 mit 10 Ziffern ausgegeben.
+- Aufbau (gilt fuer die Baustein-Fassung): 5 Potenzspuren (je zwei Fenster zu 11 Zellen, Stufe 2i in Fenster A ab S0A, Stufe 2i+1 in Fenster B ab S0B = (S0A + 15) mod 32; 2p der Stufe in den freien Zellen der Spur),
+  2 Stufenspuren (T1 gerade, T2 ungerade Stufen; je 10 Blaetter 030 <Ziffer> und 5 Stufen zu 4 Zellen 520 / frei / 210 <2p> / Sprung). Gesamt 7 Spuren = 224 Zellen (Spurgrenze: Hauptleitadresse muss Vielfaches von 040 sein).
+  Zulaessige S0A (alle Stufen b..b+3 in der Spur): 3, 4, 9, 10, 16, 22, 23, 29 (Voreinstellung im Test 3); noch nicht auf Laufzeit optimiert.
+- Befunde: (1) Ausgabeadressen der Ziffern sind n * 010 (Ziffer 0 = 0200), nicht n (zuerst falsch eingesetzt, behoben). (2) Zahlen im Assembler ohne fuehrende 0 sind dezimal (030 04500, nicht 4500). (3) Die Bits 21 bis 32 eines Befehlsworts werden beim Ausfuehren ignoriert
+  (probehoch/probehoch.asm, Test wahr): ein Sprungwort mit gesetzten hohen Bits springt normal; damit kann der AC nach einem 520 mit Einheit u = 2^25 (V) oder 2^21 (N) (AC = c - 2u) unmittelbar als Patchwort gespeichert werden (Blatt = 240 <Sprungzelle>).
+- Naechste Schritte: (1) Messung der Kette (Takte je Ziffer) mit GRAFIK, S0A waehlen; (2) Parameterlogik V/N: Komma und Ende ueber gepatchte Sprungzellen J_k, Fuehrende Nullen (Stellenzahl vorab, Einsprung in Stufe s), V/N ausserhalb 1 bis 10 ueber Nachlauf; (3) Baustein bst4_4.asm aus gen/bst4_4_gen.py (relativ, HLA Vielfaches von 040), Ladetest bst4_4_ladetest.sh mit den 23 Faellen, Kopf und readme, Messung mit bst4_4_zeitmessung.py.
+- Annahmen: Das 520-Verfahren verlangt, dass die Hauptleitadresse ein Vielfaches von 040 ist (Sektoren bleiben beim Laden erhalten); der Ladetest verwendet 2000.
+- Geprueft: kette520 (rc 0), probehoch (rc 0); bst4_4.asm unveraendert, kein Gesamtlauf. Doku und Karte noch nicht angefasst.
+
+Stand der Festkommabausteine: fertig B 2.2, B 2.3 (und B 2.5), B 4.4 (Algorithmus neu, Laufzeit noch nicht ausreichend); offen B 2.4, B 4.5 ("***" statt "zg"), B 5.4, B 5.5; mittelbar B 6.1 (D7), B 6.2 (D5).
+Weitere offene Punkte (Inhaber): V = 0 / V > 10 / V + N > 10 (siehe aufgabe_historie), D2-Parameter V und N in B 2.5, Tabellen 4 und 20 der BIS-Dokumentation nennen noch B 4.5 fuer D5/D7, Abnahme B 4.4.
+
+===== Stand bis Lieferung 013 (05.12.2026, 14:05) =====
+Arbeitsstand 05.12.2026 14:05 (Zip 0.98.5-022 + Lieferungen 008 bis 012, Bausteindokumentation 0.01-123), Lieferung 013 = Checkpoint 2 dieser Sitzung (Abbruch wegen Limit, nur Entwurf, bst4_4.asm unveraendert)
+
+Checkpoint 2 (Entwurf, nichts gebaut; Probe 520 aus Lieferung 012 bleibt gueltig, 10 Faelle Test wahr):
+- Spurplan: Potenzspuren mit zwei Fenstern je Spur (Fenster A ab Sektor S0, Fenster B ab S0_B = (S0 + 13 * 11) mod 32 = 15 bei S0 = 0; je 11 Zellen mit p_k), also 5 Potenzspuren fuer 10 Ziffern, je Spur 10 freie Zellen fuer Konstanten.
+  Stufenspuren T1 (gerade Stufen, Fenster A) und T2 (ungerade Stufen, Fenster B): je 10 Blaetter (Fenster A: Positionen p0+3 bis p0+12, Fenster B: p0+14 bis p0+23) und 5 Stufen zu je 4 Zellen (520, uebersprungene Zelle, 210 <2p_k>, Sprung J_k zur 520 der Folgestufe)
+  in den Luecken; die Spurgrenze muss in eine 5er-Luecke fallen (S0 drehen), sonst passen nur 4 Stufen. Geschaetzt 9 Spuren (rund 290 Zellen). Je Ziffer rund 30 bis 40 Takte erwartet (Grenze 192).
+- Fuehrende Nullen: Stellenzahl n vorab, s = min(10 - n, V - 1) Leerschritte ueber eine kleine Schleife, Einsprung in die Kette bei Stufe s (Ziffer 0 in der uebersprungenen Stufe aendert den Rest nicht).
+- V und N (Aufrufwort 0 V N 7557 025: V = Bits 2^25 bis 2^28, N = Bits 2^21 bis 2^24; die Schiebung auf Adressfeldlage waere 16 bzw. 12 Bit, ohne mehrfachen Schiebebefehl zu teuer): Ansatz mit 520 auch fuer die Parameter:
+  AC = (aw & Maske) + c, 520 ueber eine Spur mit der Einheit u (2^25 bzw. 2^21): danach ist der AC immer c - 2u, Blatt V = 240 J_(V-1) speichert dieses Wort (= Patchwort 000 <Ziel>, c = Sollwort + 2u) in die Sprungzelle J_(V-1) der Stufe V-1
+  (Komma nach V Stellen; V = 0: Zelle vor Stufe 0). Offen: das Ende nach V + N Stellen braucht V + N (ein Blatt je Wert V + N, 31 Blaetter, oder Summe vor dem 520 mit vier Linksverschiebungen von N * 2^21 auf N * 2^25, oder Zaehler je Zeichen).
+  V + N > 10: Nachlauf mit Zaehler hinter d0 (Nullen, Komma bei V > 10), langsam, selten. Nach dem Lauf werden die gepatchten Sprungzellen auf ihren Anfangswert zurueckgesetzt.
+- Naechste Schritte: (1) Generator gen/bst4_4_gen.py mit Spurplan und Stufenkette ohne Parameterlogik (feste V = 10, N = 0), Ladetest-Fall zuerst fuer eine Ziffernfolge, dann V/N, (2) Messung, (3) Kopf und readme.
+
+AUFTRAG (Inhaber, 05.12.2026): B 4.4 zeitoptimal neu schreiben, Ziel Stanzer 50 Zeichen/s (20 ms = 192 Takte je Zeichen). Hinweis des Inhabers in dieser Sitzung: Befehl 520 in Erwaegung ziehen.
+Ausgangslage: bst4_4.asm der Lieferung 008 (174 Zellen, Kette 220 pcur / 040 Blatt je Ziffer): Ladetest rc 0, 56 ms je Zeichen (17,9 Z/s), Anlauf 99 ms.
+
+Checkpoint 1 (13:55): Probe des GX-Befehls 520 als Ziffernauswahl fertig, alle zehn Faelle Test wahr (Rueckgabecode 0).
+- Neu: Assembler/BIS-Bausteine/Bst4.4/probe520/gen/probe520_gen.py (erzeugt probe520_0.asm bis _9.asm), probe520_<d>.asm, probe520_test.sh (Aufruf: bash Assembler/BIS-Bausteine/Bst4.4/probe520_test.sh).
+- Befund (am Interpreter bestaetigt): 520 a mit AC = Rest, Potenzspur mit p in den Zellen ab Sektor S0 von a: AC danach = Rest - (d+2)*p, naechster Befehl kommt aus der Spur von b+1 auf Sektor
+  sigma_d = (S0 + 13 * (d + 3)) mod 32 (S0 = 0: 7, 20, 1, 14, 27, 8, 21, 2, 15, 28 fuer d = 0 bis 9); b+1 wird uebersprungen, b+2 ist der naechste Befehl nach dem Blatt: 210 <2p> stellt den Rest her (AC = Rest - d*p).
+  Das Blatt ist eine einzige Zelle (hier 240 m<d>, im Baustein 030 <Ziffer>); keine Kette, kein Zaehler, kein Sprung je Abzug.
+- Entwurf Baustein (noch nicht gebaut): Stufe je Ziffer = 520 a_k / uebersprungene Zelle / 210 <2p_k> / Sprung zur naechsten Stufe (4 aufeinanderfolgende Zellen in der Blaetterspur, in den Luecken zwischen den 10 Blaettern);
+  Potenzspur je Ziffer (11 Zellen mit p_k ab Sektor S0, uebrige Zellen der Spur frei fuer Konstanten); fuehrende Nullen: Stellenzahl n vorab, s = min(10 - n, V - 1) Leerschritte, Einsprung in die Kette bei Stufe s;
+  Komma und Ende ueber gepatchte Sprungzellen am Stufenende (nach dem Lauf zurueckgesetzt). Erwartung: je Ziffer rund 30 bis 40 Takte, weit unter 192.
+- Offen: Aufteilung der Spuren (Potenzspuren, Blaetterspuren: bei S0 = 0 passen 4 Stufen je Spur in die Luecken, mit gedrehtem S0 fuer die Spurgrenze 5), Generator gen/bst4_4_gen.py, Kopf und readme (Laenge, Lage, Arbeitszellen, Stand, Streifen), Neumessung mit bst4_4_zeitmessung.py.
+- Annahmen: die Probe ist absolut (kein BIS-Baustein); Zahlen im Assembler ohne fuehrende 0 sind dezimal (bei der Probe zuerst falsch eingesetzt, behoben).
+- Geprueft: probe520_test.sh (rc 0); bst4_4.asm unveraendert, kein Gesamtlauf.
+
+Stand der Festkommabausteine: fertig B 2.2, B 2.3 (und B 2.5), B 4.4 (Algorithmus neu, Laufzeit noch nicht ausreichend); offen B 2.4, B 4.5 ("***" statt "zg"), B 5.4, B 5.5; mittelbar B 6.1 (D7), B 6.2 (D5).
+Weitere offene Punkte (Inhaber): V = 0 / V > 10 / V + N > 10 (siehe aufgabe_historie), D2-Parameter V und N in B 2.5, Tabellen 4 und 20 der BIS-Dokumentation nennen noch B 4.5 fuer D5/D7, Abnahme B 4.4.
+
+===== Stand bis Lieferung 011 (05.12.2026, 13:43) =====
+Arbeitsstand 05.12.2026 (Zip 0.98.5-022, Bausteindokumentation 0.01-123), Lieferung 010 (Checkpoint 1 dieser Sitzung)
+
+Checkpoint 2 (Abbruch wegen Limit, nur Entwurf, bst4_4.asm/.obj/.readme unverändert gegenüber Lieferung 008, Ladetest rc 0, 56 ms je Zeichen):
+- Schleifenfassung mit 520 (Zeiger-Patch je Ziffer, Zähler, dig als UP) bringt etwa 20 Befehle je Ziffer: zu viel für 20 ms (192 Takte). Gewählt ist die entrollte Fassung: je Stelle vier Zellen (520, übersprungene Zelle, 210 <2p>, Sprung), keine Zähler je Ziffer, rund 4 Befehle je Ziffer (geschätzt 50 bis 60 Takte).
+- Kopf, Komma und Ende der Ausgabe über gepatchte Sprungzellen am Stufenende (Komma nach V Stellen, Ende nach V+N Stellen); V+N > 10 und V > 10: Nachlauf mit Zähler hinter d0 (langsam, selten).
+- Führende Nullen: Vorprüfung mit einer 520 über eine Schwellenspur (Zellen 2, 18, 180, ... = Stufen der Potenzen) liefert die Stellenzahl n; Leerschritte s = min(10 - n, V - 1); Einsprung in die Kette bei Stelle 9 - s; in der Kette druckt Blatt 0 immer die 0.
+- V und N werden mit dem R-Lesebefehl 251 (AC-Adresse als Zeiger) oder mit Schiebebefehlen (Z-Ziffer 6 = zyklisch links, 217) in Tabellenindizes gewandelt, statt mit Schleife je Stelle.
+- Messverfahren für die Lage: Zielgröße ist der echte Messlauf (bst4_4_ladetest.sh 0,55 s + bst4_4_zeitmessung.py 1 s), Lage über den Generator gen/ als Parameter, Suche von Hand oder per Skript; ein eigenes Zeitmodell ist nicht nötig.
+- Offen: Probe-Programm für 520 (Blattwahl, AC danach, Rückstellen) im TEST-Modus, dann Generator, dann Lage, dann Kopf und readme (Länge, Lage, Arbeitszellen, Stand, Streifen) von bst4_4.asm und .readme.
+
+B 4.4 Zeitoptimierung, Sitzung nach Lieferung 009 (Stand: Entwurf, bst4_4.asm noch unverändert gegenüber Lieferung 008):
+- Ausgangslage nachgemessen: Zip 022 enthält noch den ALTEN bst4_4.asm; maßgeblich ist Lieferung 008 (bst4_4.asm 174 Zellen, .obj, .readme). Ladetest rc 0, Messung 56 ms je Zeichen (17,9 Z/s), 3966 Befehle, 27,5 Wortzeiten je Befehl.
+- Zeitmodell (aus Aufgabe/Anhang A, in dieser Sitzung auf Stimmigkeit gerechnet): Position = 5 * Sektor mod 32; Befehlsabruf endet bei t = Position der Adresse; Operandenzugriff frühestens t + 2; nächster Abruf frühestens 2 Takte nach dem Operandenzugriff;
+  Sprung: nächster Abruf frühestens t + 4. Daraus A+07 / A+032 für den Operanden und A+024 für das Sprungziel.
+- Entwurf Ziffernermittlung mit 520 (noch nicht gebaut): Je Ziffernstelle eine Spur mit der Potenz p im Fenster von 12 aufeinanderfolgenden Positionen (Startsektor des 520 = Operandensektor); 520 hält nach d+2 Zellen an, der nächste Befehl kommt aus Spur(b+1), Position Start+d+3:
+  zehn Blätter 030 <Ziffer> (logische Sektoren s, s+1, s+7, s+8, s+13, s+14, s+20, s+21, s+26, s+27), Zelle b+1 wird übersprungen, danach b+2: 210 <2p> stellt den Rest wieder her (AC = Rest - (d+2)*p).
+  Folgerung zur Lage: In einer Blätterspur bleiben 5 Lücken (5,4,5,4,4 Sektoren); je Lücke passt eine Stufe aus 4 Zellen (520, übersprungene Zelle, Wiederherstellung, Sprung), also 5 Stufen je Spur, 2 Spuren für 10 Ziffern.
+  Zwei Potenzfenster (je 12 Positionen) passen in eine Spur, 10 Potenzen brauchen 5 Spuren; die übrigen Zellen (je Spur 8) nehmen die Konstanten auf. Gesamtgröße etwa 7 Spuren = 224 Zellen (jetzt 174).
+  Führende Nullen: Zähler-Stand per Vorprüfung statt Zustand je Ziffer (eine 520 über eine Schwellenspur liefert die Stellenzahl n; Leerschritte s = min(10 - n, V - 1)), sonst bräuchte jedes Blatt ungleich 0 eine Umstellung.
+- Nächste Schritte: (1) Zeitmodell gegen das Taktprotokoll der GRAFIK-Messung prüfen (Wiedergabe der 3966 Befehle, Abweichung 0), (2) kleines Probe-Programm mit 520-Ziffernstufe im TEST-Modus (Blattwahl, AC nach dem 520, Rückstellen), (3) Baustein mit Generator (gen/) bauen, Lage rechnen, messen.
+
+Arbeitsstand 05.12.2026 (Zip 0.98.5-021, Bausteindokumentation 0.01-123)
+
+NEUER AUFTRAG (Inhaber, 05.12.2026): B 4.4 ist mit 7,5 Zeichen/s nicht verwendbar; zeitoptimal neu schreiben, auch wenn er etwas länger wird. Ziel: Stanzer 50 Zeichen/s (20 ms je Zeichen).
+B 4.4 Zeitoptimierung, Checkpoint 7 (13:30): Algorithmus neu, Sektorlage noch offen.
+- bst4_4.asm neu geschrieben (Ladetest Rückgabecode 0, 23 Fälle, 174 Zellen, bst4_4.obj abgelegt). Je Ziffer eine Kette 220 pcur / 040 Blatt (2 Befehle je Abzug), Ausgabe als festes 030 <Ziffer>,
+  Null-Zweig mit gepatchtem Ende l0end (führende Nullen), Zähler mit Vorzeichentest (kein 311: 69 Wortzeiten je Ausführung), Potenzzeiger wird am Ende zurückgesetzt, 20 Sperrzellen hinter der Tabelle.
+- Messung (bst4_4_zeitmessung.py, Sektorlage unverändert): 56 ms je Zeichen im Mittel (17,9 Zeichen/s, vorher 133 ms), kleinster 18, größter 106 ms, Anlauf 99 ms (vorher 175 ms);
+  3966 statt 7816 Befehle für die 23 Fälle (rund 22 je Zeichen); 27,5 Wortzeiten je Befehl. Damit schneller als das Schreibwerk (82,5 ms), Stanzer (20 ms) noch nicht.
+- Zeitmodell (aus dem Taktprotokoll angepasst, stimmt mit Anhang A): Zugriff auf Adresse a endet, wenn die Zeit mod 32 gleich 5 * (a mod 32) mod 32 ist; Einzelbefehl: nächster Befehl frühestens zwei Takte nach dem Operandenzugriff,
+  Operand auf Sektor +07 oder +032 (Abstand 3 oder 2 Takte) gibt 5 Takte je Befehl, sonst 37; Sprung: Ziel auf +024 gibt 4 Takte; nicht genommener bedingter Sprung immer 5. Nur der Sektor (Adresse mod 040) zählt, die Spur nicht.
+- Checkpoint 9 (Abbruch wegen Limit): bst4_4.asm/.obj/.readme unverändert gegenüber Lieferung 008 (Ladetest rc 0, 56 ms je Zeichen). Nur Befunde und Plan für die Sektorlage, noch nichts umgesetzt:
+  1) Befund Lage: sequentieller Code kostet nur 5 Takte je Einzelbefehl, wenn der Operand auf Sektor +07 oder +032 des Befehls liegt, sonst 37. Gemeinsame Variablen (pcur, r, rs2, vv, nn) sind für die Kette
+     220 pcur / 040 Blatt nur an 2 Sektoren wartefrei erreichbar; Füllsprünge kosten dort rund 27 Takte je Test (kein Gewinn); Kopien von pcur kosten je Kopie einen Speicherbefehl je Ziffer.
+     Konstanten (c_e, c_1v, c_1n, m_v, m_n, c_sp, c_d0, c_jF, c_jL, c_ldp0) lassen sich je Verwendung kopieren (keine Laufzeitkosten). Potenztabelle mit Schrittweite 040 (alle Einträge auf demselben Sektor)
+     statt 1, sonst kostet jeder ldp-Zugriff 37 Takte; Sperrzelle: Zelleneintrag hinter p0 mit Prüfung 040 nach dem Laden der Potenz (Ziffer 0 über Sprung nach l0) statt 20 Sperrzellen.
+  2) Aussichtsreichste Idee: Ziffernermittlung mit dem GX-Befehl 520 (Befehlsliste, Beispiel 520 am Ende der Einzelbefehlsübersicht): AC = Rest, Spur mit lauter Potenzen p (mit 440 aus AC = p gefüllt, 32 Takte,
+     oder 10 feste Spuren), 520 subtrahiert in der Hardware (1 Takt je Zelle) bis der AC negativ wird; der nächste Befehl kommt ohne Sprung aus dem Sektor der Zusatzzelle + 2 Schritte, also je Ziffer d aus einem
+     eigenen Sektor (Sektor = (Start + d * 15) mod 40 nach Beispiel): Mehrfachverzweigung ohne Zähler und Kette. Voraussetzungen: Spur für den Baustein (HLA Vielfaches von 040), Blätter auf festen Sektoren,
+     Zelle b + 1 wird übersprungen, der AC ist danach -2 (Rest muss vorher gesichert und mit 210 pcur wiederhergestellt werden). Noch nicht ausprobiert.
+  3) Alternative ohne GX: je Ziffernstelle entrollte Kette mit privaten Konstanten (rund 400 Zellen, geschätzt 13 ms je Zeichen), oder Suche (simulated annealing) über die Sektorlage mit dem oben beschriebenen
+     Zeitmodell und der aufgezeichneten Befehlsfolge (Taktprotokoll), geschätzt 20 bis 25 ms je Zeichen bei 174 bis 250 Zellen.
+  Ziel bleibt: Stanzer 50 Zeichen/s (20 ms je Zeichen). Danach Kopf, readme (Länge, Lage, Arbeitszellen, Stand, Streifen, Leitadresse Vielfaches von 040) und bst4_4_zeitmessung.py neu messen.
+- Stand der readme: Zeilen Länge/Lage/Arbeitszellen/Stand/Streifen zeigen noch den alten Baustein (werden nach der Sektorlage ersetzt); Laufzeit ist aktuell.
+
+Stand der Festkommabausteine:
+- fertig: B 2.2, B 2.3 (und B 2.5), B 4.4 (neu, getestet, Laufzeit gemessen)
+- offen: B 2.4, B 4.5, B 5.4, B 5.5; mittelbar B 6.1 (D7) und B 6.2 (D5), die B 4.4 brauchen (B 4.4 steht zur Verfügung)
+
+B 4.4, Checkpoint 5 (06:29): Laufzeit gemessen, Kennwerte in bst4_4.readme eingetragen. Der Baustein selbst ist unverändert (Lieferung 005).
+- Neu: Assembler/BIS-Bausteine/Bst4.4/bst4_4_zeitmessung.py (Rückgabecode 0). Nimmt die Trommel des Ladetests (BIS, B 4.4, Starter mit 23 Fällen), setzt Zelle 0000 auf den Sprung nach 1000
+  und lässt GRAFIK (--trommelzeit schnell, --taktprotokoll, H G R) laufen; Zeiten aus der virtuellen Zeit (Wortzeit 104 us): Rechen- und Trommelwartezeit, ohne Gerätezeit.
+- Messwerte (23 Aufrufe, 180 gedruckte Zeichen, ohne Zeilenschaltung): Abstand Zeichen zu Zeichen im Mittel 133 ms (7,5 Zeichen/s), Median 113 ms, kleinster 33 ms, größter 396 ms;
+  Anlauf vom Aufruf bis zum ersten Zeichen 104 bis 249 ms (Mittel 175 ms); Aufruf bis Zeilenschaltung 140 ms je Zeichen (7,1 Zeichen/s).
+- Vergleich: Schreibwerk 75 bis 90 ms je Zeichen (Mittel 82,5 ms, rund 12 Zeichen/s, GRAFIK-Beschreibung OP-28): der Baustein ist 1,6 mal so langsam und bestimmt das Tempo.
+  Stanzer 50 Zeichen/s (20 ms, Angabe des Inhabers, GRAFIK S4-18): der Baustein erreicht im Mittel nur etwa 15 % (6,7 mal so langsam).
+- Sektorlage: nicht zeitoptimiert. 7816 Befehle, im Mittel 31,2 Wortzeiten je Befehl; 87 % der Zeit sind Trommelwartezeit. Untergrenze bei bester Lage (je Operationscode der kürzeste
+  beobachtete Abstand, Abschätzung, nicht erreicht): 37 % der gemessenen Zeit, also etwa 50 ms je Zeichen (rund 20 Zeichen/s). Auch dann bliebe der Baustein unter 50 Zeichen/s.
+- In der Doku (Funktionale Nachprogrammierung BIS-Bausteine.md, BIS-Dokumentation) steht zur Sektorlage und zur Ausgabegeschwindigkeit von B 4.4 nichts; Eintrag nur in bst4_4.readme (Stichwort "Laufzeit").
+  Das Stichwort "Laufzeit" steht nicht in der Festlegung des Inhabers zur readme (Bausteindoku, Abschnitt zu den Karten, Punkt 8): die Aufzählung ist nicht erweitert (Frage an den Inhaber).
+
+Annahmen / offene Punkte (zur Entscheidung des Inhabers):
+- Abnahme von B 4.4 steht aus (Ladetest Rückgabecode 0, 23 Fälle).
+- V = 0: nur Komma und N Ziffern (ab d9). V + N > 10: Stellen hinter d0 als 0 (Doku prüft nichts; Ladetest Fall 14). V > 10: Kommastellung gilt ab d9 (nicht getestet, nicht in der Doku). Wunsch des Inhabers dazu offen.
+- Das Beispiel "2410360000" im Checkpoint 3 war ein Tippfehler: Ziffern der Doku 0 2 4 1 0 3 6 0 0 0, also Z = 241036000 (Druck "x24,1036 ").
+- B 2.5 ruft D2 noch mit Parameter 0 (V = N = 0) auf; die Werte für V und N bei D2 stehen noch aus (Tabelle B/D, Feld D2 Z8).
+- Tabellen 4 und 20 der BIS-Dokumentation nennen für D5/D7 noch B 4.5; entschieden ist B 4.4 (Inhaber 19.11.2026).
+- Länge nachprogrammiert 0154 (108) nach der Definition der Dokumentation (ohne Arbeitszellen und Hilfscode); Bereich einschließlich Arbeitszellen 0001 bis 0166 (118).
+- Der Stanzer-Wert 50 Zeichen/s stammt vom Inhaber (05.12.2026) und deckt sich mit der GRAFIK-Beschreibung.
+- Geprüft: bst4_4_ladetest.sh (rc 0) und bst4_4_zeitmessung.py (rc 0); kein Gesamtlauf, weil weder Interpreter noch Assembler noch Makrodatei geändert wurden.
+
+Nächste Schritte (nach Wahl des Inhabers): (1) B 4.4 abnehmen oder Rückmeldung zu V = 0 / V > 10; (2) optional Sektorlage von B 4.4 zeitoptimieren (Handbuch 4.3, Befehlsliste "Tabellen der zeitoptimalen Sektoren";
+Ziel: Schreibwerk 12 Zeichen/s erreichen, dafür genügt eine um etwa 40 % kürzere Laufzeit); (3) nächster Baustein: B 2.4, B 4.5 ("***" statt "zg"), B 5.4, B 5.5; (4) D2-Parameter V und N in B 2.5 festlegen.
+
+===== aufgabe vom Stand Lieferung 020 (06.12.2026), abgelöst durch Lieferung 021 =====
+Arbeitsstand 06.12.2026 (Zip 0.98.5-022 + Lieferungen 008 bis 017 und 019, Bausteindokumentation 0.01-123), Lieferung 020 = Checkpoint 1 dieser Sitzung (geaendert: bst4_4_readonly.py NEU, bst4_4_ladetest.sh, bst4_4_zeitmessung.py, bst4_4_anlauf_profil.py NEU, aufgabe, aufgabe_historie)
+
+AUFTRAG (Inhaber, 05.12.2026): B 4.4 zeitoptimal neu schreiben, Ziel Stanzer 50 Zeichen/s (192 Wortzeiten je Zeichen). Befehl 520 als Ziffernauswahl.
+NEU: Der Testinterpreter beherrscht Bahnsperrenschalter BASP.
+NEU (Inhaber, 06.12.2026): DER BAUSTEIN IST SO ZU PROGRAMMIEREN, DASS ER AUF READ-ONLY-SPUREN ARBEITET (Bahnsperrenschalter gesetzt): kein Schreibzugriff auf eine Zelle der eigenen Spuren zur Laufzeit.
+Alter Baustein (Lieferung 008, bst4_4.asm im Zip) bleibt bis zur Abnahme unveraendert (er schreibt in sich selbst, ist also nicht read-only-faehig). Der Generator ueberschreibt ../bst4_4.asm: nach jedem Lauf den alten Stand wiederherstellen (Sicherung /home/claude/bst4_4_alt.asm), er gehoert nicht in die Lieferung.
+
+ERLEDIGT (diese Sitzung, Punkt 1 der Vorsitzung: Read-only-Pruefung)
+- Ursache der wirkungslosen Pruefung gefunden: der Baustein (auch der alte) setzt jede gepatchte Zelle am Ende des Aufrufs zurueck (rst); ein Vergleich der Trommel NACH dem Lauf sieht deshalb keinen Schreibzugriff. Die Trommeldatei wird dagegen richtig zurueckgeschrieben (kein Fehler im Interpreter).
+- NEU bst4_4_readonly.py (0.01-001): laeuft c8205_interp in-process und ersetzt Machine.wr (einzige Schreibstelle der Maschine, Befehl a021: 240, 241, 340, 341 u. a.) durch eine Fassung mit der Sperrregel der Bahnsperrenschalter (Magnettrommel.md: Bahn = Adresse // 040 ist Teilmenge der eingeschalteten Zusatzschalter; ab Adresse 2000 nie gesperrt) und, mit --eigene-spuren, zusaetzlich fuer alle ganzen Spuren des Bausteins (auch bei HLA ab 2000). Jeder Schreibzugriff auf eine gesperrte Bahn wird verworfen (wie am Geraet) und mit Zielzelle, BZ und Befehlswort gemeldet; rc 1 bei Verstoss, rc 8 des Interpreters, wenn der Baustein ohne die Zelle nicht arbeitet. Aufruf: python3 -I Assembler/BIS-Bausteine/Bst4.4/bst4_4_readonly.py --basp 111111 --eigene-spuren --dmp <bst4_4.dmp> --hla <HLA> -- --MODUS=TEST --trommel <Trommel> <test>
+- bst4_4_ladetest.sh 0.01-002: Schritt 4 ruft den Harness auf (Betrieb nochmals auf dem Stand nach dem Laden, mit gesperrten Spuren, Ausgabe muss gleich bleiben); Starterlage ueber B44_STA (Vorgabe 1000, bei HLA unter 2000 automatisch 4000, weil der Baustein bei HLA 0400 die Zelle 1000 belegt); vgl.py bekommt die Starterlage als Argument.
+- Nachweis, dass die Pruefung wirkt (Negativprobe): alter Baustein (Lieferung 008) -> 11 und mehr Verstoesse (Zellen 2107, 2126 bis 2137, Befehle 240), Interpreter rc 8, Ladetest FEHLER. Neuer Baustein (Generator 019): Betrieb 23 Faelle, HLA 2000 und HLA 0400 mit --BASP 111111: 586 Schreibzugriffe der Maschine, 0 auf gesperrte Bahnen, Test wahr. Direkter Testrahmen (direkt, 71 Faelle, alle Bahnen unter 2000 gesperrt): 2074 Schreibzugriffe, 0 gesperrt, Test wahr.
+- bst4_4_ladetest.sh 0.01-003: Schalter B44_ABLAGE_EGAL=1 (Abweichung .obj gegen Ablage zaehlt nicht als Fehler); bst4_4_zeitmessung.py setzt ihn selbst (vorher brach die Zeitmessung vor der Abnahme mit rc 3 ab).
+- ZEITMESSUNG des neuen Bausteins (GRAFIK, erstmals gelaufen, 23 Aufrufe, 180 Zeichen, Stand Generator 019): Dauerleistung 87,5 Zeichen/s (Abstand Zeichen zu Zeichen Mittel 11 ms, kleinster 5, groesster 41 ms; Ziel Stanzer 20 ms: im Mittel erreicht, Ausreisser 41 ms offen); ANLAUF Mittel 235 ms (67 bis 272 ms; alt 194 ms; Ziel unter 99 ms) = 2350 bis 2620 Wortzeiten bei 6 Aufrufen mit rund 2400 bis 2600 WZ, 2 Aufrufen mit rund 650 WZ (V = 0), 2 mit rund 1860 WZ.
+- Ursache des langen Anlaufs (Profil des ersten Aufrufs, 79 Befehle bis zum ersten Zeichen): 56 von 79 Befehlen kosten 37 statt 5 Wortzeiten (eine volle Umdrehung verloren): Befehl und Operand liegen nicht auf passenden Sektoren (Operand auf A + 07 oder A + 26, Folgebefehl; Geometrie: Position in der Spur = 5 * Sektor mod 32). Die Arbeitszellen im Arbeitsbereich (7700 bis 7777) haben feste Sektoren, der Anlaufcode liegt unplatziert hintereinander. Loesung = Platzierung des Anlaufcodes (Befehle auf Sektoren, die zu den festen Operandsektoren passen, dazwischen Sprunge nur wo noetig) und/oder Wahl der Arbeitszellen nach ihren Verwendungen; Ziel rund 950 WZ (unter 99 ms) bei etwa 25 Befehlen mit 37 WZ. Die Kette selbst (Stufen) ist schon platziert (11 ms je Zeichen).
+- NEU bst4_4_anlauf_profil.py (0.01-001): wertet das Taktprotokoll der Zeitmessung aus (python3 -I Assembler/BIS-Bausteine/Bst4.4/bst4_4_anlauf_profil.py [--arbeit ORDNER] [--liste --aufruf N]): Anlauf je Aufruf in Wortzeiten, Haeufigkeitstabelle der Befehlskosten, Befehlsliste eines Aufrufs. Stand Generator 019: 1164 von 1679 Befehlen (69 %) kosten 37 WZ, nur 187 (11 %) ideale 5 WZ; Mittel Anlauf 2255 WZ = 235 ms. Messung wiederholen: python3 Assembler/BIS-Bausteine/Bst4.4/bst4_4_zeitmessung.py --arbeit /home/claude/zm --behalten (Generator vorher ausfuehren, alten bst4_4.asm danach wiederherstellen; liegt dort schon eine trommel.txt, wird sie benutzt: vorher den Ordner loeschen, wenn sich der Baustein geaendert hat).
+- Einzige Meldung des Ladetests beim neuen Baustein bleibt: .obj weicht von der Ablage ab (erwartet, Ablage ist noch der alte Baustein).
+- Annahme (aus 019, unveraendert): dauerhafte Zellen (X1, jw0 bis jw9) bleiben zwischen zwei Aufrufen unberuehrt; die Doku muss das festhalten.
+
+OFFEN / NAECHSTE SCHRITTE (in dieser Reihenfolge)
+1. Anlauf zeitoptimal (alt: im Mittel 194 ms, Ziel unter 99 ms; Operanden auf Sektor +7; die Sektoren der Arbeitszellen (TEMP, PERSIST im Generator) jetzt mitwaehlen: je Verwendung eine Zelle auf passendem Sektor aus den freien Zellen), Nachlauf fuer V + N > 10 beschleunigen, rst (330 bis 360 Wortzeiten) legen; Zeitmessung bst4_4_zeitmessung.py wiederholen (noch nicht gelaufen: der Umbau auf Arbeitszellen aendert die Zeiten, der Rueckweg ueber X, ptr und jw kostet je Ziffer einen Sprung mehr als vorher).
+2. Nach Abnahme: neuen bst4_4.asm (Generator ausfuehren) und bst4_4.obj in die Ablage legen, readme, Kopf; Doku (BIS-Doku 5.x B 4.4, Bausteindoku: read-only-faehig, Arbeitszellen X, X1, jw0 bis jw9 dauerhaft, Annahme dazu; Pruefung: bst4_4_readonly.py; HLA Vielfaches von 040; 251 wird beim Laden nicht verschoben), Version +1 der geaenderten .md, Karte neu rechnen (testscripte/bis_doku_karte.py), aufgabe.
+3. Vorschlag an den Inhaber (nicht beauftragt): die Schreibsperre von --BASP im Interpreter selbst umsetzen (Magnettrommel.md, Abschnitt Nachbildung im Interpreter nennt sie als offen); dann braeuchte der Harness keinen Eingriff in Machine.wr mehr.
+- Nicht gelaufen: Zeitmessung, Gesamtlauf, Doku. Nicht geliefert: erzeugtes bst4_4.asm und bst4_4.obj, direkt.asm (entstehen mit den Generatoren).
+
+Stand der Festkommabausteine: fertig B 2.2, B 2.3 (und B 2.5), B 4.4 (alter Algorithmus; neuer laeuft im BIS und im direkten Test, read-only nachgewiesen, Zeitoptimierung offen); offen B 2.4, B 4.5 ("***" statt "zg"), B 5.4, B 5.5; mittelbar B 6.1 (D7), B 6.2 (D5).
+Weitere offene Punkte (Inhaber): D2-Parameter V und N in B 2.5, Tabellen 4 und 20 der BIS-Dokumentation nennen noch B 4.5 fuer D5/D7, Abnahme B 4.4.
+

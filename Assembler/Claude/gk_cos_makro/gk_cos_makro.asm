@@ -1,6 +1,6 @@
 ; gk_cos_makro.asm - Test des Einsprungs gk_cos im Makro GK_SIN (c82ass.makros): Kosinus und Sinus mit demselben Code, GK_SIN mehrfach aufgerufen, der Code entsteht nur einmal.
 ; Aufrufe: GK_SIN dreimal an verschiedenen Stellen des Programms (erzeugt gk_add, gk_sub, gk_mul, gk_sin und gk_cos nur beim ersten Mal). Die Marken gk_sin, gk_cos, gk_add, gk_sub, gk_mul
-; duerfen nur einmal vorkommen (sonst Doppeldefinition, rc 16). Speicherbedarf: GK_SIN mit gk_cos 0636 Zellen (0001 bis 0636), Hauptprogramm ab 01000.
+; duerfen nur einmal vorkommen (sonst Doppeldefinition, rc 16). Speicherbedarf: GK_SIN mit gk_cos liegt unter 01000 (Umfang: .sym), Hauptprogramm ab 01000.
 ; Berechnet cos(x) fuer 10 Werte (dwg) mit gk_cos (x nach gks_x, 025 gk_cos), danach sin(1) mit gk_sin. Sollwerte aus dem bitgenauen Modell gk_modell/gk_sin_modell.py
 ; (Funktion cos_modell: gleiche Argumentreduktion wie gk_sin, Quadrant um 1 weiter, Vorzeichen von x ohne Wirkung). Vergleich mit der exakten Kosinusfunktion: groesster Fehler dieser Faelle 0,21 Einheiten
 ; von 2^-26 (absolut). Fall n: Zelle 01500 + n - 1; Zelle 01512 enthaelt sin(1). Der Test belegt auch cos(-1) = cos(1) bitgenau (Zellen 1501 und 1502).

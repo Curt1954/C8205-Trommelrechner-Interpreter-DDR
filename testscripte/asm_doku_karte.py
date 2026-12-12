@@ -126,7 +126,7 @@ def baue_karte(L):
         '- **Suchen:** `grep -n \'<Begriff>\' "' + DATEIPFAD_ANZEIGE + '"` liefert Zeilennummern; den Abschnitt dazu in der Tabelle ablesen. '
         'Lange Absätze und Listenpunkte sind auf mehrere Zeilen umbrochen (Tabellen und Codeblöcke nicht); ein Begriff kann deshalb an einem Zeilenumbruch geteilt sein: '
         'mit einem kurzen Teil des Begriffs suchen.',
-        '- **Absatzanfänge:** In Abschnitt 4 beginnen die Absätze meist mit einem Schlagwort (`Zweck:`, `Form:`, `Beispiel n:`, `Festlegungen`, `Stand der Prüfung`, `Grenzen:`); '
+        '- **Absatzanfänge:** In Abschnitt 4 beginnen die Absätze meist mit einem Schlagwort (`Zweck:`, `Form:`, `Beispiel n:`, `Festlegungen`, `Grenzen:`); '
         'mit `grep -n \'^Beispiel \'` oder `grep -n \'^Festlegungen\'` findet man sie.',
         '- **Überschriften:** Nur die Ebenen 2 bis 4 stehen in der Tabelle; Überschriften in Codeblöcken (Kommentare der Beispiele) sind keine.',
         '- **Wegweiser:** Schalter und Aufruf von c82ass: 3.1 bis 3.1f · Sprache des Quelltextes: 3.2 · Anweisungen (`db`, `dw`, `dt`, `dz`, `equ`, `abs`, `begin`, `kat4`, `opsym` …): 3.3 mit 3.3.1 bis 3.3.23 · '
@@ -135,7 +135,7 @@ def baue_karte(L):
     ]
     if fehlt:
         kopf.append('- **Lücke in der Nummernfolge:** ' + ', '.join(fehlt)
-                    + ' (Abschnittsnummer ohne Überschrift in der Datei). Verweise im Text auf diese Nummer führen deshalb ins Leere.')
+                    + ' (Nummer nicht vergeben, es gibt keinen Abschnitt dazu).')
     kopf = [teil for z in kopf for teil in umbrechen(z, BREITE)]
     kopf += [
         '',

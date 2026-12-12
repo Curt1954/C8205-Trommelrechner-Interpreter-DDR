@@ -1,0 +1,45 @@
+=== VORHERIGER STAND (Lieferung 018, unveraendert uebernommen) ===
+LESEREGEL (Inhaber): Zu Beginn nur diese Datei lesen; aus CLAUDE.md (mehrere tausend Woerter) nur die Abschnitte "Zuerst", "Regeln des Projektinhabers", "Tests nach Art der Aenderung" und die Fallen (heisst dort "Sechs Fallen", vom Inhaber "Vier Fallen" genannt), gezielt mit python3 -I zipfile oder unzip -p; Zip nicht auflisten, nur bei Bedarf oeffnen. Grundsatz: erst programmieren, nur bei Bedarf nachlesen.
+PFLEGE: Diese Datei bleibt kurz (Stand, Auftrag, erledigt, geprueft, offen, Annahmen). Der Verlauf (fruehere Staende, Wortlaute) wandert nach aufgabe_historie; dort steht auch das Protokoll der Anweisungen des Inhabers.
+
+Arbeitsstand 08.12.2026 (Zip 0.98.5-042 plus Lieferung 013, 014 und 015), Checkpoint Lieferung 018 (nur Programmierung, kumulativ seit 015, ersetzt 016 und 017): alle fuenf offenen Ladetests als Python-Gegenstueck mit .bat gebaut (bst2_2, bst2_3, bst2_5, bst4_4, bst2_2_nach_b25_satztest); damit ist OFFEN 1 der Lieferung 017 erledigt.
+
+AUFGABE (Inhaber, 08.12.2026): "Wolltest du die .sh geaendert und die .bat gebaut haben, sag es mit einem Satz. ja das wollte ich." (= OFFEN 2 und 3 der Lieferung 014 umsetzen) und "programmierung ist freigegeben. mache los / stelle nach 7 minuten einen checkpoint zum download." Dazu (08.12.2026): "mache weiter", "stelle nach 7 minuten einen checkpoint zum download" und "Stelle nur die Aenderungen zum download, aber in der Pfadstruktur des zip" (= OFFEN 1 der Lieferung 017 abarbeiten).
+
+ERLEDIGT
+ 1. Bausteininterpretiersystem BIS/Scripte/externbefehl.sh: die Wurzelsuche nimmt als ersten Schritt "aufwaerts vom Ort des Skripts" (wie externbefehl.py); vorher pruefte sie nur dirname(dirname(Skript)), das ist der Ordner "Bausteininterpretiersystem BIS" und hat die Wurzel nie getroffen. Rest (aufwaerts vom Projektordner und vom aktuellen Verzeichnis, C8205_WURZEL, Vorgabeort) unveraendert.
+ 2. NEU testscripte/bat_hilfe.py 0.01-001: kleine Hilfen fuer die .bat (ende/anfang = tail/head, zeitgrenze = timeout mit Abbruch, rc 124, enthaelt/enthaeltfest = grep -q, gleich = cmp -s, nulltrommel, zelle0, trommel_aus_test, basp_bahn1); laeuft auch unter Linux.
+ 3. (015) NEU, Windows-Pendants (CRLF, py -3 oder PYTHON wie externbefehl.bat) neben der gleichnamigen .sh: testscripte/bis_messen.bat, loesche_altbestand_lochstreifen.bat, grafik_messen_pfad.bat, c8205_bis_test.bat, bis_ueber_kep_laden.bat, op09_eingabeklang.bat, baustein_sperre_test.bat, basp_tests.bat, compute_all_tests.bat, grafik_alle_tests.bat. Die .sh sind unveraendert.
+
+ERLEDIGT in 016 (Auftrag des Inhabers: die offenen .bat zuerst, sofort zum Download)
+ 4. NEU .bat (CRLF, ASCII, py -3 oder PYTHON): Assembler/BIS-Bausteine/Bst4.4/probe520_test.bat, bst4_4_test_trommel.bat; testscripte/gen_alle_tests.bat, bis_band_laden_und_starten.bat.
+ 5. testscripte/bat_hilfe.py 0.01-002: neue Unterbefehle schreibe, ohne_ende, bandstart_test, starter_zurueck (Linux einzeln probiert).
+ 6. probe520_test.bat und gen_alle_tests.bat rufen Assembler\asm_und_test.bat auf und melden rc 3 bzw. 2, solange diese Datei fehlt (siehe OFFEN 2).
+
+ERLEDIGT in 017 (Limit des Inhabers erreicht, sofort geliefert)
+ 7. NEU .bat (CRLF, ASCII): testscripte/lochstreifen_basp_pruefen.bat, pj2-bis_minimalprogramm_test.bat (Liste der Pruefprogramme: ein Eintrag PP1_...), qliste_pruefen.bat; Assembler/BIS-Bausteine/Bst2.5/bst2_5_d2_test.bat.
+ 8. NEU testscripte/qliste_pruefen.py 0.01-001: Python-Gegenstueck zu qliste_pruefen.sh (die .bat ruft es wie externbefehl.bat die .py). Linux: Einzelprogramm gleich, --alle gleiche Zaehlung wie die .sh (398 Programme, 0 Abweichungen, 5 Abbrueche im Original).
+ 9. testscripte/bat_hilfe.py 0.01-004: weitere Unterbefehle lader_test, basp_auswertung, trommel_pruefen, oktal_plus, d2_test_schreiben, d2_band_ohne_ende (die beiden ersten, oktal_plus, d2_test_schreiben, trommel_pruefen einzeln auf Linux probiert).
+10. NEU testscripte/bst_testhilfe.py 0.01-001: Bibliothek fuer die Python-Gegenstuecke der Ladetests (Arbeitsordner, Assemblieren mit Ablagevergleich, Symbole, Lochband, Vergleich mit der .dmp); noch ohne Aufrufer, ungeprueft ausser Syntax.
+
+ERLEDIGT in 018 (Checkpoint nach 7 Minuten)
+11. NEU je ein Python-Gegenstueck auf bst_testhilfe.py und eine duenne .bat (CRLF, ASCII, py -3 oder PYTHON): Assembler/BIS-Bausteine/Bst2.2/bst2_2_ladetest.py/.bat (B22_ARBEIT), Bst2.3/bst2_3_ladetest.py/.bat, Bst4.4/bst4_4_ladetest.py/.bat, Bst2.5/bst2_5_ladetest.py/.bat, Bst2.2/bst2_2_nach_b25_satztest.py/.bat (Umgebungsvariable B22B25_ARBEIT). Ablauf, Sollwerte, Meldungen (Zeitangabe nur als Sekunden seit Start, Abweichung beim Ablagevergleich: Meldung der Hilfsbibliothek) und Umgebungsvariablen (B23_ARBEIT, B44_HLA, B44_STA, B44_ABLAGE_EGAL, B44_ARBEIT, B25_ARBEIT, B25_BASP, B25_ZEITLIMIT, SX_BZ) wie in der .sh. Die .sh sind unveraendert.
+12. testscripte/bst_testhilfe.py 0.01-002: neue Methode basp_hinweis (Hinweis Bahnsperre ueber lochstreifen_basp_pruefen .sh oder .bat, Meldezeilen in einer Zeile); jetzt mit Aufrufern.
+
+GEPRUEFT (Linux, Python 3.12)
+ - 018 (Linux, Python 3.12): bst2_2, bst2_3, bst4_4, bst2_5, bst2_2_nach_b25_satztest je .sh und .py gelaufen: gleiche Meldungen, alles in Ordnung (rc 0); die erzeugten Testdateien (.test) von .sh und .py sind Byte fuer Byte gleich (Arbeitsordner normalisiert), betrieb_soll.txt (B 4.4) gleich. Die fuenf neuen .bat nicht geprueft (kein Windows).
+ - Nicht gelaufen: Gesamtlauf (Checkpoint loest keinen aus; nur .bat, .py und Hilfsbibliothek der Testwerkzeuge geaendert, kein Interpreter, Assembler oder Makro).
+ - externbefehl.sh: bash -n; aus einem fremden Verzeichnis und ueber einen Symlink "-c bst2_5_d2_test": rc 0, .obj mit 93 Zeichen; ohne Projekt rc 2.
+ - bat_hilfe.py: alle Unterbefehle einzeln probiert (Linux); basp_bahn1 gleich dem Heredoc von basp_tests.sh.
+ - 016: bat_hilfe.py schreibe und bandstart_test probiert; die vier neuen .bat nicht geprueft (kein Windows).
+ - 017: keine der neuen .bat geprueft (kein Windows); qliste_pruefen.py gegen die .sh geprueft.
+ - NICHT geprueft: jede .bat (kein Windows, kein cmd in der Sitzung); sie sind nach den .sh Zeile fuer Zeile uebertragen und beim Schreiben durchgesehen.
+
+OFFEN
+ 1. Erledigt in 018: alle fuenf Ladetests haben .py und .bat. Offen bleibt nur die Rueckfrage an den Inhaber: er nannte 14 und fuenf Ladetests, es gibt vier *_ladetest.sh (B 2.2, 2.3, 2.5, 4.4) plus bst2_2_nach_b25_satztest; fehlt noch ein Ladetest? bst4_4_test_trommel.bat ruft bst4_4_ladetest.bat auf und ist damit lauffaehig (nicht auf Windows geprueft).
+ 2. Zu klaeren vor gen_alle_tests.bat und probe520_test.bat: beide rufen Assembler/asm_und_test.sh auf (372 Zeilen, nutzt c82ass.sh, Here-Documents, timeout); ein Windows-Pendant asm_und_test.bat gibt es nicht und liegt ausserhalb des genannten Umfangs (Assembler/BIS-Bausteine/ und testscripte/). Vorschlag: asm_und_test.bat bauen; Entscheidung beim Inhaber.
+ 3. Aus Lieferung 014 unveraendert offen: Punkt 4 und 5 (Wortlaut: aufgabe_historie, Block "aufgabe vom Stand Lieferung 014").
+
+ANNAHMEN
+ a) "die .bat gebaut" = ein Windows-Pendant je Linux-Test-.sh unter Assembler/BIS-Bausteine/ und testscripte/ (ausser r300_eingabe_*, die haben eines). b) Wo die .sh Linux-Werkzeuge nutzt (tail, grep, cmp, timeout), steht in der .bat der Aufruf von testscripte\bat_hilfe.py. c) Lieferungen 015, 016 und 017 sind Checkpoints; jede weitere enthaelt alle seit 015 neuen .bat (kumulativ ab 016) und gilt zusaetzlich zu 015. d) .build-nummer bleibt 0.98.5-042. e) compute_all_tests.bat verzichtet auf die Umlaut-Vorpruefung der .sh (Falle 3 betrifft unzip unter Linux). f) Lieferung 018 ist ein Checkpoint, kumulativ seit 015 (enthaelt alles aus 016 und 017 und ersetzt beide; 015 bleibt zusaetzlich noetig); verglichen wurde gegen den Stand Zip plus 013, 014 und 015.
+

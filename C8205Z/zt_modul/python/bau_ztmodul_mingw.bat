@@ -11,6 +11,9 @@ for /f "delims=" %%i in ('python -c "import sysconfig;print(sysconfig.get_paths(
 for /f "delims=" %%i in ('python -c "import sys;print(sys.base_prefix)"') do set "PYBASE=%%i"
 if not exist "%PYBASE%\libs\python3.lib" (echo FEHLER: %PYBASE%\libs\python3.lib fehlt. & exit /b 1)
 
+if not exist _Windows mkdir _Windows
+set PATH=C:\msys64-mkl\ucrt64\bin;%PATH%
+
 gcc -static -shared -O2 -std=gnu11 -DPy_LIMITED_API=0x03080000 -DZT_OHNE_TROMMEL=1 -static-libgcc ^
     -I"%PYINC%" -I.. -I"%SIM%" ^
     -o c8205_ztmodul.pyd ^

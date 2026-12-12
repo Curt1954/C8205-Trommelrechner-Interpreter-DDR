@@ -49,7 +49,7 @@ Trommeldatei:
 0054: 00000360220 # 220 l0002 ; AC := AC - 1
 0055: 00000121240 # 240 ML0005YFM ; m := AC
 0056: 00000117211 # 211 ML0003YFM ; AC := Wort
-0057: 00007670642 # 642 07670 ; 8 mal Rechtsverschiebung (Operand nach Festlegung 026)
+0057: 00007670642 # 642 ML0001BIP ; 8 mal Rechtsverschiebung
 0060: 00000117240 # 240 ML0003YFM ; wort := ausgerichtetes Wort
 0061: 00000051000 # 000 ML0008YFM ; naechstes fehlendes Zeichen
 0062: 00000117211 # ML0009YFM: 211 ML0003YFM ; AC := ausgerichtetes Wort
@@ -57,7 +57,7 @@ Trommeldatei:
 0064: 00000117240 # 240 ML0003YFM ; wort := Endwort mit z0
 0065: 00000106000 # 000 ML0010YFM ; Wort speichern
 0066: 00000117211 # ML0007YFM: 211 ML0003YFM ; AC := bisheriges Wort
-0067: 00007670642 # 642 07670 ; 8 mal Rechtsverschiebung (Operand nach Festlegung 026)
+0067: 00007670642 # 642 ML0001ELS ; 8 mal Rechtsverschiebung
 0070: 00000200010 # 010 ML0026YFM ; Zeichen lesen: AC := AC + (ztab ODER Eingabeadresse), Sprungzeichen springen auf hNN
 0071: 00000117240 # ML0012YFM: 240 ML0003YFM ; wort := Wort mit neuem Zeichen (Sprungzeichen kommen hierher)
 0072: 00000120211 # 211 ML0004YFM ; AC := zaehl
@@ -184,11 +184,11 @@ Trommeldatei:
 0316: 00000404330 # 330 l0022 ; Vergleich mit kat4 117 (Um. KB)
 0317: 00000346170 # 170 ML0013HOV ; Um. KB: Zustand := KB
 0320: 00000343211 # ML0014HOV: 211 ML0011HOV ; AC := Zeichen (Rueckkehr der Zustandsbehandlung)
-0321: 00007644644 # 644 07644 ; 12 mal Linksverschiebung (Operand nach Festlegung 026)
+0321: 00007644644 # 644 ML0001KRY ; 12 mal Linksverschiebung
 0322: 00000405210 # 210 l0023 ; Operationscode 030 (Ausgabe) dazu
 0323: 00000324240 # 240 ML0004HOV ; Ausgabebefehl auf die naechste Zelle speichern
 0325: 00000341211 # 211 ML0008HOV ; AC := Zeichenrest
-0326: 00007670642 # 642 07670 ; 8 mal Rechtsverschiebung (Operand nach Festlegung 026)
+0326: 00007670642 # 642 ML0001NUB ; 8 mal Rechtsverschiebung
 0327: 00000341240 # 240 ML0008HOV ; wort := Rest
 0330: 00000307000 # 000 ML0003HOV ; naechstes Zeichen
 0331: 00000340211 # ML0005HOV: 211 ML0007HOV ; AC := Textwort mit z0 (negativ beim letzten Wort)

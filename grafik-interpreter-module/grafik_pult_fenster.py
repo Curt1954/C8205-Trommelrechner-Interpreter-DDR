@@ -18,7 +18,7 @@ import sys
 from grafik_pult import LAMPENTAKT_S, ENDE
 from grafik_debuglog import log
 
-VERSION_FENSTER = 'G4-012'
+VERSION_FENSTER = 'G4-013'
 
 
 class PultFenster:
@@ -324,6 +324,32 @@ class PultFenster:
             # faellige() hat den Zaehler schon weitergesetzt: das fehlerhafte Ereignis ist ausgelassen, der Rest laeuft weiter
         self._wiedergabe_planen()
 
+    def _ordentlich_abgeben(self):
+        """G4-013 (08.12.2026, Befund des Inhabers): Nach dem Netz-Aus eines Commander-Laufs gingen im Terminal keine Tasten mehr (Maus ja,
+        Terminal schliessen half). Ein Mausklick auf das Pult kurz VOR dem Verschwinden erhaelt die Tasten. Der Klick gibt dem Pult den Fokus,
+        und beim Verschwinden gibt der Fenstermanager ihn ordentlich an das vorige Fenster zurueck. Das tut hier das Programm selbst:
+        Pult holt den Fokus, die Toplevel-Fenster (SW, HW-Check) und das Pult werden weggenommen (unmap), der Fenstermanager bekommt Zeit,
+        den Fokus zurueckzugeben, erst dann wird zerstoert. Jeder Schritt in try: ein Fehler hier darf das Beenden nie verhindern."""
+        try:
+            wurzel = self.root
+            wurzel.update_idletasks()
+            wurzel.focus_force()
+            wurzel.update()
+            time.sleep(0.15)
+            wurzel.update()
+            for kind in list(wurzel.winfo_children()):
+                try:
+                    if kind.winfo_class() == 'Toplevel':
+                        kind.withdraw()
+                except Exception:
+                    pass
+            wurzel.withdraw()
+            wurzel.update()
+            time.sleep(0.15)
+            wurzel.update()
+        except Exception:
+            pass
+
     def beenden(self):
         self.beendet = True
         try:
@@ -331,6 +357,7 @@ class PultFenster:
                 self._merker.beenden()          # FL-001: letzte Lage sofort schreiben
         except Exception:
             pass
+        self._ordentlich_abgeben()              # G4-013: Fokus ordentlich zurueckgeben, bevor zerstoert wird
         try:
             self.root.destroy()
         except Exception:

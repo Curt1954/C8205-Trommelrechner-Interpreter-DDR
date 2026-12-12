@@ -1,0 +1,31 @@
+=== VORHERIGER STAND (Lieferung 008, unveraendert uebernommen) ===
+Arbeitsstand 08.12.2026 (Zip 0.98.5-041 plus Lieferung 002 bis 007), Lieferung 008 (Doku, Kommentare): das Loeschen der Anforderungsdatei ist vorbereitet; der Inhaber loescht selbst.
+
+AUFGABE (Inhaber, 08.12.2026): "bereite das loeschen der anforderung vor, ich fuehre es durch ! der Code des BedienCommanders ist der Massstab der Doku !!"
+
+ERLEDIGT
+ 1. Commander-Beschreibung 0.97-024 -> 0.97-025: neuer Abschnitt 11 (11.1 bis 11.7, Umrechnungstabelle alt -> neu), Protokolltabelle in 11.5 aus dem Code (auch frage_hwcheck, hwcheck, hwcheck_beobachten); alte Verweise auf die Anforderungsdatei ersetzt.
+ 2. Abschnitte 1 bis 8 an den Code angeglichen: PAUSE fehlte in der Tabelle; --nachlauf gilt nur bei Rueckkehrcode 0 (nach Fehler bleibt das Fenster offen); --version 0.97-008; MKLICK baut auch die Verbindung auf; Annahme 7 (Linux/Windows) war ueberholt; mt-0001 wartet 1000 statt 5000 ms.
+ 3. Verweise berichtigt: C8205-Interpreter-PDF.md 0.95-021 (PDF-Eintraege entfernt), C8205-Projektstruktur.md 0.97-070 (dazu bc_fensterlage.py), C8205-Interpreter-Projektueberblick.md 0.95-019, C8205-Interpreter-GRAFIK_Beschreibung.md 0.95-093, C8205-Versionierung.md 0.97-022, c8205_grafik.py G4-035 -> G4-036 (nur Kommentar), testscripte/grafik_pultport_tests.py und grafik_al02_messung.py (nur Kopf).
+ 4. bedien_commander.py unveraendert.
+
+VOM INHABER ZU LOESCHEN
+ - Bedien-Commander/Dokumentation/Anforderungen_Pult_Signalschnittstelle.md
+ - Bedien-Commander/Dokumentation/C8205-Pult_Signalschnittstelle_Anforderungen_A4.pdf (nicht im Claude-Zip)
+ - Bedien-Commander/Dokumentation/pdf-layout-scripte/erzeuge_pult_signalschnittstelle_anforderungen_pdf.py (nicht im Claude-Zip)
+ - testscripte/bedien_commander_tests.py (laut Beschreibung Abschnitt 9 entfallen; nennt im Kopf die Anforderungsdatei als Sollwertquelle)
+
+GEPRUEFT
+ - Alle Signalnamen aus grafik_pultport.py und bedien_commander.py stehen in 11.5; alle Anweisungen des Parsers stehen in Abschnitt 3.
+ - grafik_pultport_tests.py: 26 Tests in Ordnung; md_namen_pruefen.py in Ordnung; Syntax der geaenderten .py.
+ - NICHT geprueft: PDF (PDF-Skripte nicht im Claude-Zip), Fenster und Windows.
+
+OFFEN
+ a) PDF der Commander-Beschreibung beim Inhaber neu erzeugen (make_all_pdf.sh); dort pruefen, dass kein Eintrag mehr auf das Pult-Anforderungsskript zeigt.
+ b) "vorschläge_doku" Zeile 11 nennt die Datei noch (Notizliste, nicht angefasst); ebenso der Aenderungsvermerk 0.97-006 im Kopf von bedien_commander.py (Historie).
+ c) Abschnitt 11 ist verdichtet: die Wortlaute der wichtigen Festlegungen stehen in 11, die Aenderungsgeschichte und die Lesarten des Assistenten sind nicht uebernommen. Vor dem Loeschen bei Bedarf gegenlesen oder die Datei archivieren.
+ d) Aus frueheren Staenden weiter offen: Absatz zur Fensterlage in der Commander-Beschreibung; uebrige Punkte unten.
+
+ANNAHMEN
+ a) "anforderung" = Anforderungen_Pult_Signalschnittstelle.md. b) Wo Code und alte Anforderung abweichen, gilt der Code (Liste am Ende von 11.4).
+

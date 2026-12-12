@@ -1,0 +1,20 @@
+=== aufgabe vom Stand Lieferung 040, vor der Korrektur des Anschlusszellentests hierher verlagert ===
+Arbeitsstand 08.12.2026 (Zip 0.98.5-044 Claude, Lieferungen 034, 037, 038, 001), Lieferung 040 (Endstand): Commander-Standard-Test anschlusszellentest-BIS.
+AUFTRAG: analog zu Benutzer-Scripte/anschlusszellentest-BIS.sh, ohne die Trommel neu zu bauen (MP steht auf trommel.txt).
+ERLEDIGT
+ 1. Bedien-Commander/Commanderablaeufe/Commanderablaeufe_fuer_Tests/anschlusszellentest-BIS.commander und Startscripte .sh/.bat unter Benutzerscripte/Benutzerscripte_fuer_Tests/.
+ 2. Laden mit Bahnsperre 100000, danach 111111 (mit 111111 blieben die Anschlusszellen 0203 ff. unveraendert).
+ 3. Kennzeichen 3 bis 9 und + ruft der Ablauf selbst; B und D haben an der Pult-Tastatur keinen Code (Doku Python_Interpreter): Zellen 0222/0224 auf trommel.txt geprueft, Tippen im SW-Fenster.
+GEPRUEFT: Vorabpruefung linux/windows 0 Fehler; Cloud-Lauf mit virtuellem Pult rc 0; BIS-Anschlusstest_ablauf.test (alle zehn Kennzeichen) Test wahr; Band byte-gleich mit Neuassemblierung. asm_und_test.sh auf BIS-Anschlusstest.asm allein: rc 8 (laeuft nur ueber das BIS, kein PRUEFE-Block; nichts geaendert).
+NICHT GEPRUEFT: Pult mit Fenster, Tippen von B, D und / im SW-Fenster, .bat unter Windows.
+OFFEN
+ 1. Lauf am Pult durch den Inhaber (Commanderablaeufe entstehen gemeinsam).
+ 2. Der Test belegt 0220, 0222, 0224 neu: was vorher dort stand (z. B. B 2.5), muss danach neu geladen werden.
+ 3. CLAUDE.md gibt es in Lieferung 038 und in Lieferung 001 mit gleicher Version 0.90-036 und verschiedenem Inhalt: beim Einspielen zusammenfuehren (hier nicht geaendert).
+ 4. Aus Lieferung 038: 035/036 lagen nicht vor; bis-laden_namen_raten_bedienbar_pruefung.py loescht der Inhaber; andere Pruefprogramme nur auf Anweisung ersetzen.
+ 5. Aus Lieferung 001 (Doku-Auffindbarkeit, Tasten im Terminal): unveraendert offen, Wortlaut in aufgabe_historie.
+ANNAHMEN: "Standard-Test" = Standard-Ablauf nach Regel 15 mit Pruefungen und Uebergabe ans SW-Fenster (ohne Netz aus), abgelegt bei den Tests; benutzt wird das abgelegte Band statt einer Neuassemblierung; das Vorbildscript (Gesamt-Zip) lag nicht vor, Grundlage ist die Karte BIS-Anschlusstest.readme; <BASIS> wie in den anderen Ablaeufen.
+
+
+08.12.2026 (Sitzung nach Lieferung 040) Anweisung des Inhabers: "die speicherung ist falsch /Benutzerscripte$ ls Benutzerscripte_fuer_Tests.bat Benutzerscripte_fuer_Tests.sh  ordne deine scripte hier ein und entferne die alten. || der test arbeitet auch falsch: er schreibt jedes kz aus kz=4 kz=5 ,, und nimmt keine eingabe entgegen" (Checkpoint nach 9 Minuten)
+

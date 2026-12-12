@@ -3,9 +3,13 @@
 """
 grafik_kern_tests.py - Tests des GRAFIK-Kerns (Stufe 1), soweit sie ueber den Gleichwertigkeitstest hinausgehen:
 Dauerbetrieb am Pult (pult_modus=True), Unterbrechung durch H, Eingabe ueber die Warteschlange mit zwei Quellen (T/SW) aus
-einem zweiten Thread, Abbruch, Bahnsperre und Schalterdatei ueber GrafikTrommel.
+einem zweiten Thread, Abbruch, Bahnsperre und Schalterdatei ueber GrafikTrommel, Beobachtung der Schalterdatei im Betrieb (G5-004)
+und das Hilfsprogramm c8205_basp_setzen.py.
 Aufruf:  python3 testscripte/grafik_kern_tests.py        (aus dem Projektordner; braucht das gebaute C-Modul in c-module/python/)
 """
+import contextlib
+import importlib.util
+import io
 import os
 import sys
 import tempfile
@@ -194,6 +198,122 @@ class TrommelUndBahnsperre(Basis):
             self.trommel.rd(a)
         self.assertGreater(self.trommel.wartezeit_summe, 0)
         self.assertGreater(time.perf_counter() - t0, 0.0005)
+
+
+class BahnsperreImBetrieb(Basis):
+    """G5-004: GRAFIK beobachtet die Schalterdatei; eine neue Stellung (z. B. vom Hilfsprogramm) gilt ohne Neustart."""
+
+    def setUp(self):
+        super().setUp()
+        self.fehler = io.StringIO()
+        self._umleitung = contextlib.redirect_stderr(self.fehler)
+        self._umleitung.__enter__()
+
+    def tearDown(self):
+        super().tearDown()
+        self._umleitung.__exit__(None, None, None)
+
+    def trommel_neu(self, **kw):
+        self.trommel = GrafikTrommel(trommel_datei(self.verz, {}), **kw)
+        return self.trommel
+
+    def schreibe(self, text):
+        with open(self.trommel.basp_datei, 'wb') as f:
+            f.write(text)
+
+    def warte_auf(self, stellung, sekunden=3.0):
+        ende = time.monotonic() + sekunden
+        while time.monotonic() < ende and self.trommel.basp_stellung != stellung:
+            time.sleep(0.02)
+        return self.trommel.basp_stellung == stellung
+
+    def test_dateiname_regel_wie_im_c_modul(self):
+        from grafik_trommel import basp_dateiname
+        self.assertEqual(basp_dateiname('/a/b/trommel.txt'), '/a/b/trommel.basp')
+        self.assertEqual(basp_dateiname('/a.b/trommel'), '/a.b/trommel.basp')
+        self.assertEqual(basp_dateiname('trommel.alt.txt'), 'trommel.alt.basp')
+        self.assertEqual(basp_dateiname('/a/.versteckt'), '/a/.versteckt.basp')
+        self.assertEqual(basp_dateiname('C:\\x\\t.txt'), 'C:\\x\\t.basp')
+
+    def test_stellung_wechselt_im_betrieb(self):
+        t = self.trommel_neu(basp='100000')
+        t.wr(0, 0o777)
+        self.assertEqual(t.rd(0), 0)                              # Spur 0 gesperrt
+        self.schreibe(b'000000\n')
+        self.assertTrue(self.warte_auf('000000'))
+        t.wr(0, 0o777)
+        self.assertEqual(t.rd(0), 0o777)                          # jetzt offen, ohne Neustart
+        self.schreibe(b'100000\n')
+        self.assertTrue(self.warte_auf('100000'))
+        t.wr(0, 0o11)
+        self.assertEqual(t.rd(0), 0o777)                          # wieder gesperrt
+        self.assertIn('Bahnsperrenschalter im Betrieb auf 000000 gesetzt', self.fehler.getvalue())
+
+    def test_unvollstaendige_oder_falsche_datei_wird_ignoriert(self):
+        t = self.trommel_neu(basp='100000')
+        for text in (b'', b'1010', b'abcdef\n', b'1000000\n'):
+            self.schreibe(text)
+            time.sleep(0.4)
+            self.assertEqual(t.basp_stellung, '100000', text)
+        self.schreibe(b'111100\n')
+        self.assertTrue(self.warte_auf('111100'))
+
+    def test_fehlende_datei_aendert_nichts(self):
+        t = self.trommel_neu(basp='100000')
+        os.remove(t.basp_datei)
+        time.sleep(0.4)
+        self.assertEqual(t.basp_stellung, '100000')
+        self.assertTrue(t._basp_thread.is_alive())
+
+    def test_ohne_beobachtung_bleibt_die_stellung(self):
+        t = self.trommel_neu(basp='100000', basp_takt=None)
+        self.assertIsNone(t._basp_thread)
+        self.schreibe(b'000000\n')
+        time.sleep(0.4)
+        self.assertEqual(t.basp_stellung, '100000')
+        self.assertEqual(t.basp_pruefen(), '000000')              # von Hand einmal abfragen
+
+    def test_schliessen_beendet_den_beobachter(self):
+        t = self.trommel_neu(basp='100000')
+        th = t._basp_thread
+        self.assertTrue(th.is_alive())
+        t.schliessen()
+        th.join(2.0)
+        self.assertFalse(th.is_alive())
+
+    def test_hilfsprogramm_wirkt_auf_laufende_trommel(self):
+        t = self.trommel_neu(basp='100000')
+        hilfe = hilfsprogramm_basp()
+        with contextlib.redirect_stdout(io.StringIO()):
+            self.assertEqual(hilfe.main(['--BASP=111100', '--TROMMEL=' + t.pfad]), 0)
+        self.assertTrue(self.warte_auf('111100'))
+
+
+def hilfsprogramm_basp():
+    spec = importlib.util.spec_from_file_location('c8205_basp_setzen', os.path.join(PROJEKT, 'Hilfsprogramme', 'c8205_basp_setzen.py'))
+    m = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(m)
+    return m
+
+
+class HilfsprogrammBasp(unittest.TestCase):
+    def test_trommel_schreibt_die_schalterdatei_daneben(self):
+        m = hilfsprogramm_basp()
+        with tempfile.TemporaryDirectory() as d:
+            with contextlib.redirect_stdout(io.StringIO()):
+                self.assertEqual(m.main(['--BASP=111100', '--TROMMEL=' + os.path.join(d, 'trommel.txt')]), 0)
+            with open(os.path.join(d, 'trommel.basp'), 'rb') as f:
+                self.assertEqual(f.read(), b'111100\n')
+            self.assertEqual(os.listdir(d), ['trommel.basp'])     # die Trommeldatei wird nicht angelegt
+
+    def test_ungueltige_stellung_und_fehlender_ordner(self):
+        m = hilfsprogramm_basp()
+        with tempfile.TemporaryDirectory() as d, contextlib.redirect_stderr(io.StringIO()):
+            with self.assertRaises(SystemExit) as e:
+                m.main(['--BASP=11110', '--TROMMEL=' + os.path.join(d, 'trommel.txt')])
+            self.assertEqual(e.exception.code, 2)
+            self.assertEqual(os.listdir(d), [])
+            self.assertEqual(m.main(['--BASP=000000', '--TROMMEL=' + os.path.join(d, 'fehlt', 'trommel.txt')]), 2)
 
 
 if __name__ == '__main__':

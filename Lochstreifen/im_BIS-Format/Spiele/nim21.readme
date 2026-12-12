@@ -1,0 +1,39 @@
+nim21 - Spiel „Nim mit 21 Hölzern“ gegen den Rechner über das Schreibwerk (Karte)
+Stand: 09.12.2026, Quelle nim21.asm (Assembler/Claude/nim21), c82ass 1.04-025, Streifen nim21.obj
+Alle Adressen oktal; relativ = Abstand von der Leitadresse LA1.
+Art:          Spiel in Lochstreifen/im_BIS-Format/Spiele)
+
+Zweck:        Der Spieler spielt Nim gegen den Rechner: 21 Hölzer (Striche, in Viererbündeln, Schreibwerk), abwechselnd nimmt jeder 1, 2 oder 3;
+              der Spieler beginnt, wer das letzte Holz nimmt, verliert. Der Rechner zieht nach einer Tabelle (ctab) richtig, patzt aber nach
+              einer festen Liste (flags) gelegentlich und nimmt dann nur 1 Holz, damit der Spieler gewinnen kann. Siegeszähler beider Seiten in
+              den Zellen sw und rw; nach jedem Spiel beginnt das nächste von selbst; ein Punkt beendet das Programm
+Bedienung:    Eingabe am SW (Schalter SW gedrückt, Kanal K0): Taste 1, 2 oder 3 nimmt so viele Hölzer; andere Zeichen werden überlesen;
+              Punkt beendet. Ausgabe auf K2 (Schreibwerk, nur Buchstaben ohne Umlaute, Ziffern, Leerzeichen, Komma, Punkt, Doppelpunkt)
+Leitadresse:  Vielfaches von 0100 (Eingabetabelle ztab liegt auf Rel 1100, `equ100`); empfohlen 2000 (`212000.`); kein PRECOMMAND
+Übersetzung:  relativ ab Rel 0 (das Band beginnt ohne Adreßsetzwort bei Rel 0000)
+Einsprung:    relativ 0000 (Zelle 0000 `000 neu`, Symbol neu = Spielanfang); Startbefehl `1 0 <LA1> 000 .`, bei LA1 = 2000 also `102000000.`;
+              das Band startet nicht selbst (kein POSTCOMMAND)
+Lage:         relativ 0000 bis 1177 (Merkzellen und Code ab 0000, Zugtabelle ctab, Patzerliste flags, Eingabetabelle ztab ab 1100)
+Laden:        Leitadresse tippen, dann Streifen im BIS-Format über das BIS-Minimalprogramm (B 1.1, KEP geladen), Leser 1; kein POSTCOMMAND:
+              am `/` kehrt das BIS in die Kennzeicheneingabe zurück, das Spiel wird von Hand gestartet
+Tasten:       H G K0 SW R, `212000.` tippen, K1 (Streifen in Leser 1) lädt; Start von Hand: H G K0 SW R, dann `102000000.` tippen;
+              gespielt wird mit gedrücktem SW, Tasten 1, 2, 3, Punkt
+Arbeitszellen: keine außerhalb des Bandes (der Quelltext benennt keine absolute Zelle; Merkzellen n1, cn, gr, fl, sw, rw, Zeiger cz und die
+              Zellen ba und sp, die zur Laufzeit gebaut und ausgeführt werden, liegen im Band)
+Zeichenlage:  der Rechner setzt sie selbst (`dtm` als erste Anweisung jeder Textfolge nach der Anwahl von K2, Handbuch 5.5)
+Benutzer-Script: Bedien-Commander/Benutzerscripte/bis-laden_nim21_bedienbar.sh und .bat (starten den Standard-Ablauf); Eintrag im Menü starte_Beispiele (Datei starte_Beispiels.menue)
+Assemblieren: Art Spiel; ohne `;#PRECOMMAND`, ohne `;#POSTCOMMAND`, ohne `--BAUSTEIN`; kein Test-Hauptprogramm im Band;
+              Assembler/asm_und_test.sh Claude/nim21 nim21 (Sollwerte im ;#PRUEFE-Block, Eingabe Test-virtuelleGeraete/T-SW-Eingabe/nim21.txt,
+              Papier-Soll Test-Ergebnisvergleiche/nim21-sw-ausgabe.txt; der Test deckt beide Spielenden und den Patzerzweig ab)
+Bahnsperre:   Betrieb mit `111111` (Festlegung 06.12.2026; Band liegt ab Rel 0000, Hauptprogramm ab LA1); nachgewiesen am 09.12.2026:
+              bash testscripte/lochstreifen_basp_pruefen.sh Lochstreifen/im_BIS-Format/Spiele/nim21.obj 2000 2000 TASTEN="H SW=1 M+ E M- R" OPT="--k0 datei=Test-virtuelleGeraete/T-SW-Eingabe/nim21.txt"
+              (Rückgabecode 0, in Laden und Betrieb gesperrte_schreibzugriffe: 0); wer BZ und Zellen mitprüfen will, hängt die Sollwerte des
+              ;#PRUEFE-Blocks an, jede Adresse um die Leitadresse vermehrt (auch die Befehlsadresse im Zeiger cz)
+Testablauf:   Standard-Ablauf Bedien-Commander/Commanderablaeufe/bis-laden_nim21_bedienbar.commander (lädt das Band über das BIS, startet es von Hand mit `102000000.`,
+              prüft die Aufforderung im Papier und übergibt an den Spieler, Regel 15)
+Besonderheiten: Zug des Rechners durch Sprungtabelle: der Befehl `211 ctab+n1` wird als Befehl zur Laufzeit gebaut und ausgeführt (Muster
+              namen_raten); n1 = Hölzer minus 1, negativ heißt: kein Holz mehr.
+Probelauf:    mit GRAFIK ohne Fenster (virtuelles Pult, Cloud, 09.12.2026): Band über das BIS geladen (212000.), gestartet (102000000.), Züge mit SW1KLICK
+              getippt; Rückkehrcode 0, Papier gleich der Soll-Datei bis auf das Echo der getippten Tasten
+              Standard-Ablauf bis-laden_nim21_bedienbar in der Cloud geprobt (virtuelles Pult, Vorabprüfung Linux und Windows ohne Fehler, Rückkehrcode 0; nach der Übergabe
+              ein Zug und der Punkt getippt, Rechner antwortet, Spiel endet im Stopp)

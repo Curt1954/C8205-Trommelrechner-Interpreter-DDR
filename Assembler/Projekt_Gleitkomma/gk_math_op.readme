@@ -1,0 +1,35 @@
+gk_math_op - Gleitkomma-Grundrechenarten gk_add, gk_sub, gk_mul, gk_div (Makro GK_MATH) mit Test-Hauptprogramm (Karte)
+Stand: 09.12.2026, Quelle gk_math_op.asm (Assembler/Projekt_Gleitkomma, erzeugt von gen/gk_math_op_gen.py), c82ass 1.04-025
+Alle Adressen oktal; relativ = Abstand vom Programmanfang (start, Zelle 0000). Aufbau nach der Vorlage sinusfunktion_zeichnen_ausgabe.readme.
+
+Art:          Test-Hauptprogramm (bleibt im Assemblerprojekt, kein Band unter Lochstreifen/); allein im Interpreter (TEST) lauffähig, braucht kein zweites Band. Die UP stehen nicht im Programm selbst, sondern im Makro GK_MATH (Assembler/Sourcecode/c82ass.makros, Beschreibung C8205_Standardmakros_c82ass.md); die .asm ruft es nur auf und enthält das Testhauptprogramm.
+              Die .asm ist erzeugt: Änderungen nur in gen/gk_math_op_gen.py, danach .py und .asm zusammen liefern
+Zweck:        Prüft die vier Gleitkomma-Unterprogramme im Format dwg (z0 Vorzeichen, z1..z6 Exponent e+32, z7..z32 Mantisse 2^25 <= M < 2^26, Null = Wort 0) an 34 Fällen je Operation.
+              Danach weiß man: gk_add, gk_sub, gk_mul und gk_div rechnen bitgenau (Rundung Mitte weg von 0) wie das Python-Modell gk_modell/gk_modell.py; die Sonderfälle (Null, Auslöschung, Unterlauf, Division durch 0) verhalten sich wie angenommen.
+              Dieselben UP sind die Grundlage von gk_sin (Makro GK_SIN ruft GK_MATH add, sub, mul auf) und damit von sinusfunktion_zeichnen und sinusfunktion_zeichnen_ausgabe
+Aufruf der UP: R1 (7773) und R2 (7776) laden, dann `025 gk_add | gk_sub | gk_mul | gk_div`; Ergebnis im AC (dwg), R1 und R2 bleiben unverändert (gk_add R1+R2, gk_sub R1-R2, gk_mul R1*R2, gk_div R1/R2).
+              Unterste Ebene: die UP rufen kein weiteres UP auf. Rückkehr über die gemeinsame Zelle gkm_rueck (Festlegung 010). Zerstört werden AC, die eigenen Zellen gkm_* und die Arbeitsspur 7640 bis 7677; R3 bleibt unberührt
+Einsprünge:   die Marken gk_add, gk_sub, gk_mul, gk_div (je ein Aufruf von GK_MATH im Quelltext, in dieser Reihenfolge; die Division liegt in ihrem Fenster). Ihre Adressen ändern sich mit jeder Lage der Division und stehen deshalb nicht hier, sondern in der .sym des Assemblerlaufs (Assembler/asm_und_test.sh Projekt_Gleitkomma gk_math_op)
+Annahmen:     A4 Division durch 0 (auch 0/0) erzeugt den künstlichen Überlauf (AC := 2^32-1, + 1, Halt beim nächsten Befehl, FUE); A8 Exponentenunterlauf (Ergebnis < 2^-33) ergibt 0; A9 Exponentenüberlauf (Ergebnis >= 2^31) erzeugt den künstlichen Überlauf wie bei A4; A10 Rundung Mitte weg von 0 (Betrag).
+Funktionsablauf (Testhauptprogramm ab relativ 02000):
+              Schleife 1  über die Operationstabelle optab (02300: vier Aufrufbefehle `025 gk_add`, `025 gk_sub`, `025 gk_mul`, `025 gk_div`); der Aufrufbefehl wird in die Aufrufzelle cl gelegt
+              Schleife 2  über die Falltabelle fall (ab 02400, 34 Paare a, b): R1 := a, R2 := b, Aufruf, Ergebnis in die nächste Ergebniszelle ab 03000
+              Ergebnisse  op-weise nacheinander: add ab 03000, dann sub, mul, div, je 34 Zellen (bis 03207)
+              Ende        der letzte Fall (5/0) endet in gk_div im künstlichen Überlauf: Halt mit FUE (nicht mit .STOP; der .STOP hinter der Schleife wird nicht erreicht)
+Verhalten:    Liest nichts ein, gibt nichts auf ein Gerät aus; die Ergebnisse stehen nur in den Trommelzellen 03000 bis 03207. Der Lauf endet im künstlichen Überlauf (AC = 40000000000, FUE = 1), das ist der Sollzustand, kein Fehler
+Dauer:        Nicht gemessen (der TEST-Interpreter liefert keine Trommelzeit). Die Zeit eines Aufrufs folgt aus der Befehlszahl (Kopf des Makros GK_MATH in c82ass.makros, je UP von bis) mal der Befehlszeit der Trommel (Anhang A, Trommelzeit); die Multiplikation ist das kürzeste UP, die Division im Mittel das längste.
+              Keine veränderlichen Zahlen in Karten (Festlegung des Inhabers 09.12.2026): eine Messung gehörte in ein Skript, das sie liefert
+Optimierung:  Status: kein Gegenstand dieser Karte, dieses Test-Hauptprogramm wird nicht optimiert. Die UP stehen im Makro GK_MATH: Stand (Division abgeschlossen), Mittel und Entscheidung vom 09.12.2026 in Assembler/Makrokarten/GK_MATH.makro.readme
+              Fundstelle der Messung: testscripte/grafik_messen_gk_div.sh mit dem Programm gk_zeit_mess (Assembler/Projekt_Gleitkomma)
+Benötigte Bänder:
+              keine. Kein Band, kein UP-Band, keine Leitadresse; der Test lädt die Trommeldatei, die der Assembler erzeugt (.test)
+Lage:         UP (GK_MATH alle vier) ab relativ 0000 (Ende des Fensters der Division und alle Marken: .sym); Testhauptprogramm ab 02000, Operationstabelle 02300, Falltabelle 02400, Ergebniszellen 03000 bis 03207; Programmende `ende` 03210.
+              Für den Routinebetrieb den Abschnitt bis `ENDE TESTHAUPTPROGRAMM` entfernen: dann bleiben nur die UP; das Makro GK_MATH ist beliebig verschiebbar (alle Sprünge relativ), Empfehlung Anfang auf eine 040-Grenze
+Start:        Test-Tastenfolge `H M+ E M- R` (E zählt 1 dazu: Start bei 02000), Trommel leer (`;#TROMMEL=LEER`), `;#BZ=1777`; kein Pultstart und kein Band
+Arbeitszellen: eigene Zellen gkm_* (relativ, im Makro); abs 7640 bis 7677 (Arbeitsspur der Gruppenbefehle 440, 472, 412 und von SCHIEBE_*), R1 (7773), R2 (7776) nur als abs-Marken gkm_r1, gkm_r2, gkm_sp, sie belegen keine Zelle
+Bahnsperre:   entfällt (kein Band unter Lochstreifen/); das Programm schreibt nur in sich selbst, in die Arbeitsspur 7640 bis 7677, in R1 und R2 (das Testhauptprogramm)
+Zeichenlage:  entfällt (keine Ausgabe auf ein Gerät)
+Ausgabe:      keine auf Geräten; Soll der Ergebniszellen und des Halts im ;#PRUEFE-Block der .asm (BZ=0201 AC=40000000000 FUE=1 US=0), Modell gk_modell/gk_modell.py
+Assemblieren: Art Test-Hauptprogramm; Assembler/c82ass.sh -p Projekt_Gleitkomma -s gk_math_op.asm; Test und Prüfung in einem Aufruf: Assembler/asm_und_test.sh Projekt_Gleitkomma gk_math_op (Lauf 09.12.2026: Test wahr). Dazu die feste Testdatei Tests/gk_math_op.test
+Ablauf:       kein Commander-Ablauf (nur Interpreter-Test)
+Verwandt:     gk_trigonomie_sin.asm (Sinus und Kosinus über GK_SIN, ruft gk_add, gk_sub, gk_mul aus GK_MATH; Karte gk_trigonomie_sin.readme), sinusfunktion_zeichnen.asm und sinusfunktion_zeichnen_ausgabe.asm (rufen GK_SIN; Karten dort), gk_ausgabe.asm (Gleitkommaausgabe, Karte unter Lochstreifen/im_BIS-Format/Unterprogramme/gk_ausgabe.readme)

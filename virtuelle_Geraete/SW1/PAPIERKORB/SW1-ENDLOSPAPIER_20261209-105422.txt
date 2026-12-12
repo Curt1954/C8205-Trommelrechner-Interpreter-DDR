@@ -1,0 +1,26 @@
+Nim mit 21 Hoelzern. Wer das letzte Holz nimmt, hat verloren.
+Du beginnst. Taste 1, 2 oder 3 nimmt so viele Hoelzer. Punkt beendet.
+Hoelzer: IIII IIII IIII IIII IIII I
+Dein Zug, 1 bis 3: 
+3Ich nehme 1.
+Hoelzer: IIII IIII IIII IIII I
+Dein Zug, 1 bis 3: 
+3Ich nehme 1.
+Hoelzer: IIII IIII IIII I
+Dein Zug, 1 bis 3: 
+2Ich nehme 2.
+Hoelzer: IIII IIII I
+Dein Zug, 1 bis 3: 
+3Ich nehme 1.
+Hoelzer: IIII I
+Dein Zug, 1 bis 3: 
+1Ich nehme 3.
+Hoelzer: I
+Dein Zug, 1 bis 3: 
+1Du hast das letzte Holz genommen. Ich habe gewonnen.
+
+Nim mit 21 Hoelzern. Wer das letzte Holz nimmt, hat verloren.
+Du beginnst. Taste 1, 2 oder 3 nimmt so viele Hoelzer. Punkt beendet.
+Hoelzer: IIII IIII IIII IIII IIII I
+Dein Zug, 1 bis 3: 
+.Programm beendet.

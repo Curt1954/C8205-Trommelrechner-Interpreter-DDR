@@ -8,7 +8,7 @@
 ;
 $INCLUDE BIS-Minimalprogramm_ink.asm
 ;
-; Hauptprogramm: LA1 = 01000, RA := 0, Anschlusszellen füllen (025 <Test-UP>), Zelle 1200 := 5, dann UP-LPR (025 0263); der Sofortbefehl hält am Ende im Stopp sx
+; Hauptprogramm: LA1 = 01000, RA := 0, Anschlusszellen füllen (000 <Test-UP>, unbedingter Sprung; das MP ruft sie mit 025 auf), Zelle 1200 := 5, dann UP-LPR (025 0263); der Sofortbefehl hält am Ende im Stopp sx
 ; KEP-Zellen 0025 und 0037 (im echten Lauf vom KEP geliefert, auf der leeren Trommel des Tests nicht vorhanden)
                 equ     0025
 kep_0025:       dw      01000            ; 0025: eine Adresseinheit (KEP)
@@ -20,17 +20,17 @@ haupt:          ANWAHL  K1               ; 2000: Kanal K1 (Leser 1) anwählen
                 241     RA               ; 2001: RA := 0, AC := 0
                 211     c_ha1            ; 2002: AC := 01000 * 01000
                 240     LA1              ; 2003: LA1
-                211     bef3             ; 2004: AC := 025 up3
+                211     bef3             ; 2004: AC := 000 up3
                 240     0203             ; 2005: Anschlusszelle K1 = 3
-                211     bef4             ; 2006: AC := 025 up4
+                211     bef4             ; 2006: AC := 000 up4
                 240     0204             ; 2007: Anschlusszelle K1 = 4
-                211     bef5             ; 2010: AC := 025 up5
+                211     bef5             ; 2010: AC := 000 up5
                 240     0205             ; 2011: Anschlusszelle K1 = 5
-                211     befp             ; 2012: AC := 025 upp
+                211     befp             ; 2012: AC := 000 upp
                 240     0220             ; 2013: Anschlusszelle K1 = +
-                211     befb             ; 2014: AC := 025 upb
+                211     befb             ; 2014: AC := 000 upb
                 240     0222             ; 2015: Anschlusszelle K1 = B
-                211     befd             ; 2016: AC := 025 upd
+                211     befd             ; 2016: AC := 000 upd
                 240     0224             ; 2017: Anschlusszelle K1 = D
                 211     c_5              ; 2020: AC := 5
                 240     01200            ; 2021: Zelle 1200 := 5 (der Sofortbefehl 241 1200 setzt sie auf 0)
@@ -42,12 +42,12 @@ c_777:          dw      0777             ; 2026
 c_555:          dw      0555             ; 2027
 c_1:            dw      1                ; 2030
 c_2:            dw      2                ; 2031
-bef3:           025     up3              ; 2032: Inhalt der Anschlusszelle K1 = 3
-bef4:           025     up4              ; 2033
-bef5:           025     up5              ; 2034
-befp:           025     upp              ; 2035
-befb:           025     upb              ; 2036
-befd:           025     upd              ; 2037
+bef3:           000     up3              ; 2032: Inhalt der Anschlusszelle (Sprung zum Test-UP) K1 = 3
+bef4:           000     up4              ; 2033
+bef5:           000     up5              ; 2034
+befp:           000     upp              ; 2035
+befb:           000     upb              ; 2036
+befd:           000     upd              ; 2037
 ;
 ; Test-UP: je Rückkehrwort sichern, Ergebnis im AC, Rückkehr über die gesicherte Zelle
 up3:            240     rs3              ; 2040: K1 = 3: Rückkehrwort sichern

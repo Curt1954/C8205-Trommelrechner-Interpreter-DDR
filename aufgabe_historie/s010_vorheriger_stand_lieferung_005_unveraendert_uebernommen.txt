@@ -1,0 +1,28 @@
+=== VORHERIGER STAND (Lieferung 005, unveraendert uebernommen) ===
+Arbeitsstand 08.12.2026 (Zip 0.98.5-041 plus Lieferung 002 und 004), Checkpoint 1 (Lieferung 005, nur Programmierung/Ablauf): mt-0001 wartet am Bandende nicht mehr 5 s auf E, sondern 1 s, und prueft danach den Halt-Zustand des Pults (HALT:ART, HALT:ADRESSE) statt des Flags US.
+
+AUFGABE (Inhaber, 08.12.2026): "dann koennte man in mini-test mt-0001 das warten auf das bandende durch die abfrage von E und "halt" ersetzen ? eine kleine wartezeit so 1000ms waere trotzdem gut."
+
+ERLEDIGT
+ 1. Bedien-Commander/Mini-Tests/mt-0001_leitadressen_1_2/ablauf.commander (jetzt 98 Anweisungen, vorher 92), Schritt 5 (PRG0001a) und Schritt 6 (PRG0001b), je nach dem Band:
+    E=AUS MAX=20000 (der Streifen laeuft), dann E=EIN WEILE=1000 MAX=60000 (vorher WEILE=5000), Kontrolle $EFLAG wie bisher (MAX bricht nicht ab, daher die IF-Abfrage); danach statt der Gegenprobe $USFLAG=FLAGTEST:US jetzt $HALTART=HALT:ART (US -> Abbruch, Rueckkehrcode 16) und $HALTADR=HALT:ADRESSE (KEINE = kein Eingabe-Halt -> Abbruch, Rueckkehrcode 16). Kommentarzeilen zum Bandende angepasst (E-Wartezeit 1 s, Messbefund). Schritt 3 (B 4.4, Stopp) und Schritt 7 (Start mit 11., Stopp) unveraendert.
+
+BEFUND (Messung 08.12.2026, Echtzeit-Takt, Lesetempo FS751, Rechner und PultSchnittstelle ohne Pult-Fenster, Kopie des Baums; Eingabeband PRG0001a)
+ - Lampe E wechselt waehrend des Bandes nicht: AUS nach 0,04 s, wieder EIN nach rund 1,1 s, insgesamt 2 Wechsel, kein Flackern. WEILE=1000 ist damit reichlich; die frueheren 5000 ms waren vorsichtig gewaehlt.
+ - Die Halt-Art bleibt vor, waehrend und nach dem Band EINGABE_HALT an Adresse 0235 (lauf aus), ohne einen einzigen Wechsel. HALT:ART=EINGABE_HALT erkennt das Bandende deshalb NICHT (auch mit WEILE nicht: die Weile zaehlt ab dem letzten Wechsel des Halt-Signals). Das Bandende zeigt nur E; der Halt-Zustand dient als Gegenprobe (Eingabe-Halt statt Stopp). Der Ablauf wartet darum auf E und fragt dann den Halt ab.
+ - Die Adresse 0235 ist die Eingabestelle des BIS (BZ 0236 nach dem Band, wie in der Nachstellung); der Ablauf prueft sie nicht fest, nur dass es ueberhaupt eine Adresse gibt (nicht KEINE).
+
+GEPRUEFT
+ - Vorabpruefung: Mini-Tests/mt-0001.../start.sh --nur-pruefen und run_all.sh --nur-pruefen: 98 Anweisungen, 0 Fehler, bestanden.
+ - Messung der E-Wechsel und der Halt-Art wie oben (Einmalskript in /tmp, aus testscripte/mt0001_nachstellung_ohne_fenster.py abgeleitet, nicht geliefert).
+ - NICHT geprueft: ein Lauf des Ablaufs mit GRAFIK, Pult-Fenster und Socket (kein tkinter in der Sitzung); Windows. Beim Inhaber: start.sh bzw. start.bat von mt-0001 laufen lassen.
+
+OFFEN / NAECHSTER SCHRITT (nach dem Download)
+ a) Doku: Commander-Beschreibung Abschnitt 7 (Ende eines Bandes ohne Sofortbefehl: E=EIN WEILE=5000) und Abschnitt 10 Regel 2 nennen noch 5000 ms; dort 1000 ms und den Satz zur Halt-Art als Gegenprobe (nicht als Bandende-Kriterium) eintragen; Version 0.97-023 -> 0.97-024. Mini-Tests_README.md nur falls dort 5 s steht (nicht nachgesehen).
+ b) Andere Abläufe mit E=EIN WEILE=5000 (bst2_2_nach_b25_satztest, bis-laden_namen_raten, Satzband) unveraendert; auf Wunsch des Inhabers gleich umstellen.
+ c) Wunsch des Inhabers pruefen: soll die Weile 1000 ms auch fuer die anderen Abläufe gelten?
+
+ANNAHMEN
+ a) "halt" = Halt-Zustand des Pults (HALT:ART, HALT:ADRESSE aus Lieferung 004), nicht die Lampe H. "Kleine Wartezeit 1000 ms" = WEILE=1000 beim Warten auf E EIN.
+ b) Lieferungsnummer 005 (nach 004); Basis ist Zip 041 plus 002 und 004.
+

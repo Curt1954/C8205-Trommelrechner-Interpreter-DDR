@@ -1,6 +1,6 @@
 # Externbefehlserfassung (BIS) – Beschreibung
 
-Version: 0.01-059
+Version: 0.01-063
 
 Stand: 23.11.2026 · Status: **Skript 0.01-012 geschrieben und getestet** (`Externprogramme/Scripte/externbefehlspruefung.py`); Erfassungsprogramm 0.01-002 (`externbefehlserfassung.py`, Abschnitt 11)
 
@@ -40,7 +40,7 @@ Die Aufrufparameter entsprechen denen des Assemblers:
 | `-p <Projektpfad>` | Projektverzeichnis; dort liegt das Quellprogramm, dorthin kommen die Ausgabedateien |
 | `-s <Quellprogramm>` | Datei mit den BIS-Externbefehlen (im Projektverzeichnis) |
 
-Lesart (Vorschlag in Anlehnung an `c82ass`, zu bestätigen):
+Lesart (in Anlehnung an `c82ass`):
 
 | Punkt | Vorschlag |
 |---|---|
@@ -69,6 +69,12 @@ Projektordner; `<Quelle>` darf ohne Endung `.ext` stehen. Rückgabecode wie bei 
 externbefehl.sh -p ./Externprogramme/Projekte/schulungsbeispiel11 -s schulungsbeispiel11.ext -c
 0 Fehler, 0 Warnungen · schulungsbeispiel11.obj geschrieben (211 Zeichen)
 ```
+
+### 3b Aufruf unter Windows (`externbefehl.bat`) und Python-Starter (`externbefehl.py`)
+
+`Bausteininterpretiersystem BIS/Scripte/externbefehl.py` enthält die Logik von `externbefehl.sh` in Python und läuft unter Linux, macOS und Windows mit denselben Aufrufen, Schaltern und Rückgabecodes wie in Abschnitt 3a (z. B. `python externbefehl.py -c <Projekt>`). Unter Windows startet `externbefehl.bat` es (Python: Umgebungsvariable `PYTHON`, sonst `py -3`, sonst `python`), z. B. `externbefehl.bat -p <Projekt> -s <Quelle> -c`. Unterschied zur `.sh`: Der Starter sucht den Projektstamm zuerst aufwärts vom eigenen Ort (die Suche „über den eigenen Ort“ der `.sh` greift nur eine Ebene über ihrem Ordner); er findet ihn daher auch, wenn er mit einem Projektnamen aus einem fremden Verzeichnis aufgerufen wird. Die Programme `externbefehlserfassung.py` und `externbefehlspruefung.py` selbst sind vom Betriebssystem unabhängig (Kodierung UTF-8, Zeilenende LF in `.obj`, `.lst` und `.ext`, Pfade mit `os.path`).
+
+Prüfstand: `externbefehl.py` gegen `externbefehl.sh` mit 15 Aufrufen unter Linux verglichen (gebildete Argumente, Meldungen und Rückgabecode gleich); `externbefehl.bat` ist unter Windows noch nicht geprüft.
 
 ## 4 Aufbau der Datei mit BIS-Externbefehlen
 
@@ -128,7 +134,7 @@ Berichtigungen und Antworten des Inhabers (19.11.2026):
   (8 oder 9 würde ihn verfälschen). Beispiele der Schulung: `+46982.` (D V N = 9, 8, 2), `+46780.`.
 - **Parameter der Externbefehle:** Je Parameterbuchstabe (q, V, N, D, M) ein 4-Bit-Feld, also eine Ziffer (Grafik der Originaldoku: D = z0 bis z3,
   V = z4 bis z7, N = z8 bis z11). Das Skript prüft Anzahl der Ziffern, den Wertebereich je Buchstabe (Tabelle 37) und bei der Fk-Ausgabe die Beziehung
-  von D, V und N (Abschnitt 7). Nicht geprüft wird die Lage des Parameters M im Befehlswort.
+  von D, V und N (Abschnitt 7). Nicht geprüft wird die Lage des Parameters M im Befehlswort. **Lage von M:** M steht allein auf der Tetrade p₁, also auf z8 bis z11 wie N (p₃ und p₂ sind 0); Rechnung und Beispielwort `+643.` = `0003 7572 025` in `Assembler/Dokumentation/C8205_BIS_Bausteinmakros_Uebersicht.md`, Abschnitt 5; BIS-Dokumentation: Anmerkung „Wortstellen der Parameter“ unter Tabelle 37.
 - **BIS-Tabelle:** Das `*` bei `+42.` und `+43.` ist ein Fehler der Tabelle und entfällt.
 
 Zusätzliche Regeln des Inhabers (19.11.2026, mit der Beispielgrafik „Schulungsbeispiel 3“, Abschnitt 9):
@@ -178,7 +184,7 @@ eine Zeile mit Kennzeichen `20` setzt sie neu und speichert nichts. Weicht eine 
 Relativadresse ab, ist das eine Warnung, kein Fehler (Antwort des Inhabers, Abschnitt 8, Frage 1). Die Zeile mit Kennzeichen `20` speichert nichts und wird nicht gegen die Relativadresse geprüft.
 
 **Kennzeichen.** `0` + `kz2`, `+`, `3`, `4`, `5`, `6`, `7` und `20`. Andere Kennzeichen (1, 21 bis 29, 8, 9, B, D, ZR, `/`)
-kommen in der Definition nicht vor und sind ein Fehler (bestätigt vom Inhaber, 19.11.2026). Das Eingabe-Ende `/` hängt das Programm selbst an das Band an.
+kommen in der Definition nicht vor und sind ein Fehler. Das Eingabe-Ende `/` hängt das Programm selbst an das Band an.
 
 **Trennzeichen** (Leerzeichen, Tabulator) gliedern nur die Quelle. Sie stehen **nie** auf dem Band: Das Zeichen
 Zwischenraum ZR löscht beim BIS-Minimalprogramm das gerade gelesene Wort (BIS-Dokumentation 1.5.2, Tabelle 2).
@@ -273,7 +279,7 @@ Die Leitadressen 2 und 3 bleiben beim Laden weiterer Programme erhalten (nur `2 
 = Unterprogrammaufruf). Ohne die Leitadressen aus den Schritten 4 und 5 gingen diese Aufrufe nach 0000 + 0. Die Externbefehle sind im Band keine Maschinenwörter; B 2.5 bildet daraus beim Lesen die Maschinenbefehle
 (Abschnitt 7 und Funktionale Nachprogrammierung BIS-Bausteine, „Aufgabe des Bausteins 2.5“).
 
-**Festlegungen und Annahmen.** „K1“ ist die Taste K1 (Kanalanwahl Leser 1) und „K0“ die Tastatur (bestätigt vom Inhaber, 23.11.2026; BIS-Dokumentation 1.5.2.4); die UP f(x) und f′(x) sind eigene Programme des Anwenders und nicht Teil von `schulungsbeispiel11` (bestätigt). Die Reihenfolge UP vor Programm ist aus Anhang B hergeleitet, im Simulator nicht verprobt. Der Lauf des Beispiels wird erst nach der Programmierung von B 2.5 und der Funktionsbausteine getestet (geplant:
+**Festlegungen und Annahmen.** „K1“ ist die Taste K1 (Kanalanwahl Leser 1) und „K0“ die Tastatur (BIS-Dokumentation 1.5.2.4); die UP f(x) und f′(x) sind eigene Programme des Anwenders und nicht Teil von `schulungsbeispiel11`. Die Reihenfolge UP vor Programm ist aus Anhang B hergeleitet, im Simulator nicht verprobt. Der Lauf des Beispiels wird erst nach der Programmierung von B 2.5 und der Funktionsbausteine getestet (geplant:
 Testdatei `Tests/pj2-bis_*.test` mit Trommel, die KEP, Minimalprogramm und Bausteine enthält, Leser 1 mit den Bändern, Prüfung der Ergebniszellen).
 
 ## 7 Externbefehle des BIS (Baustein B 2.5)
@@ -335,7 +341,7 @@ Antworten des Inhabers (19.11.2026) auf die zwei offenen Fragen:
    19.11.2026; sie ersetzt die frühere Fassung „2 Ziffern je Buchstabe“, die der BIS-Dokumentation 1.5.2 und 5.2 widersprach): Die Wortstellen
    z0 bis z3 tragen D, z4 bis z7 V und z8 bis z11 N, zusammen die drei Parameterziffern p3 p2 p1. Zulässig sind 1 bis n Ziffern (q, M: 1; V N: 1 bis 2;
    D V N: 1 bis 3); führende Nullen dürfen entfallen. `+ 3612.` ist `+36` mit V = 1 und N = 2. Die Ziffern kommen unverändert auf das Band. Die
-   Parameterziffern dürfen 8 und 9 sein (Abschnitt 7 „Ziffernbereich“), nur bei `+15`, `+16`, `+25`, `+26` gilt 0 bis 7.
+   Parameterziffern dürfen 8 und 9 sein (Abschnitt 7 „Ziffernbereich“), nur bei `+15`, `+16`, `+25`, `+26` gilt 0 bis 7. Der einzelne Parameter M (`+64M.`, `+66M.`) steht rechtsbündig auf p1, also auf z8 bis z11.
 
 Annahmen, mit denen das Skript gebaut ist, solange nichts anderes festgelegt ist:
 

@@ -1,6 +1,6 @@
 ** Magnettrommel (Speicher) **
 
-Version: 0.95-002
+Version: 0.95-003
 
 Der gesamte Speicher liegt magnetisch auf einer Trommel, organisiert in Zellen (Maschinenworten).
 
@@ -121,9 +121,9 @@ Prüfung, Überlagerung durch die Testzeilen und Zurücksetzen: `C8205-Interpret
 Aufrufparameter `--BASP=abcdef` des Interpreters gesetzt (nur auf der Kommandozeile): sechs Ziffern `0`/`1` (1 = EIN) in der
 Reihenfolge a = Hauptschalter (0001), b = Zusatzschalter 0040, c = 0100, d = 0200, e = 0400, f = 1000. Vorgabe `000000` (alle AUS,
 keine Sperre). Beispiel: `--BASP=111000` setzt den Hauptschalter und die Zusatzschalter 0040 und 0100 auf EIN, die übrigen auf AUS
-(nach der Regel oben wären dann die Bahnen 0 bis 3, also die Adressen 0000 bis 0177, gesperrt). **Stand:** Der Interpreter prüft und
-speichert den Parameter und nennt ihn bei einem Wert ungleich `000000` auf dem Bildschirm und im Protokoll. Die Wirkung, das
-Unterdrücken von Schreibzugriffen auf gesperrte Bahnen, ist noch nicht umgesetzt. Aufruf und Schalter: `C8205-Interpreter-Python_Interpreter.md`, Abschnitt 5.1.
+(nach der Regel oben wären dann die Bahnen 0 bis 3, also die Adressen 0000 bis 0177, gesperrt). **Stand (ab `c8205_interp.py` 0.95-023):** Der Interpreter prüft den Parameter, nennt ihn bei einem Wert ungleich `000000` mit den gesperrten Zellbereichen auf dem Bildschirm und im Protokoll
+und setzt die Wirkung um: Schreibbefehle des Rechners auf gesperrte Bahnen (Bahn = Adresse / 0040) werden verworfen und im Protokoll gezählt (`gesperrte_schreibzugriffe`); die Vorbelegung
+durch Testzeilen, `#TROMMEL=…` und `--LOADONLY` bleibt ungesperrt. Aufruf und Schalter: `C8205-Interpreter-Python_Interpreter.md`, Abschnitt 5.1.
 
 ## Echte Trommel im Modus GRAFIK
 

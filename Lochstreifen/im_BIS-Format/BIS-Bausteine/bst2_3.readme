@@ -1,0 +1,34 @@
+bst2_3 - BIS-Baustein B 2.3: Eingabe von Dezimalzahlen mit höchstens 8 Ziffern (Karte)
+Stand: 05.12.2026, Quelle bst2_3.asm, c82ass 1.04-025, Streifen bst2_3.obj (1017 Zeichen)
+Alle Adressen oktal; relativ = Abstand von der Hauptleitadresse HLA.
+
+Zweck:        Zeichen bis zum Punkt lesen, Zahl im AC; Tetraden (BCD) oder Festkomma ganzzahlig (Fk8)
+Aufruf:       Externbefehl +62 oder +63 (Ansprungzelle) oder Kennzeichen K1 = 6 oder 7 (Anschlusszelle)
+Anschluss- und Ansprungzellen (der Hilfscode init_23 trägt in 7570, 7571, 0206 und 0207 den Sprung `000 <HLA + Einsprung>` ein, Festlegung des Inhabers 05.12.2026; aufgerufen werden sie immer mit `025`):
+              7570  Externbefehl +62  Tetraden (BCD)     Einsprung relativ 0001
+              7571  Externbefehl +63  Fk8 ganzzahlig     Einsprung relativ 0012
+              0206  K1 = 6            Tetraden (BCD)     Einsprung relativ 0003
+              0207  K1 = 7            Fk8 ganzzahlig     Einsprung relativ 0014
+Eingabe:      Ziffern, Punkt; Fk8 zusätzlich Minus nur als 1. Zeichen; keine Prüfung (Festlegung 11.11.2026)
+Ergebnis:     Tetraden: 1 bis 8 Ziffern rechtsbündig, kein Minus; Fk8: bis 99999999, negativ im Zweierkomplement
+Leitadresse:  HLA = Vielfaches von 0100 (Tabellen auf 0100, 0200, 0300); Eingabe `2 1 aaaa .`; kein PRECOMMAND
+              (der Streifen beginnt mit `2000000001.`, RA setzen)
+Übersetzung:  relativ ab Rel 0 (`equ 0001` übergeht nur Zelle 0000; das Band beginnt mit `2000000001.`)
+Einsprung:    keiner (Baustein, nur über Anschlusszellen; der vom POSTCOMMAND `110341025.` gestartete
+              Hilfscode init_23 zählt nicht)
+Länge:        bleibender Code 0103 (67) Zellen ohne Hilfscode: 32 Befehle, 1 Konstante, 30 Tabellenwerte, 4 Sprünge
+Lage:         relativ 0001 bis 0044, Tabellen 0100, 0200, 0300, Sprungzelle 0340
+              Hilfscode init_23 0341 bis 0356 (14 Zellen), nach dem Laden frei
+Arbeitszellen: im Baustein rs 0041, t 0042, neg 0043 (relativ, reserviert, vom Streifen nicht beschrieben)
+              BIS-Zellen 7700 bis 7777: keine
+Arbeitsspuren: keine (Spur 7600 und Spur 7640 unberührt, keine Spurbefehle)
+Laden:        B 1.1 auf der Trommel (Benutzer-Script trommel-vorbereiten_BIS-Minimalprogramm.sh); `2 1 aaaa .`
+              tippen, dann Streifen; der Sofortbefehl `110341025.` am Streifenende (POSTCOMMAND) startet init_23
+              Halt in sx (Zelle 0040, BZ 0041, US 1); weiter mit HGR; R allein wiederholt den Sofortbefehl
+Tasten:       H G K0 SW R, `2 1 aaaa .` tippen, K1 (Streifen in Leser 1) oder K2 (Leser 2)
+Assemblieren: `;#VERSCHIEBEGRENZE=07540`, `--BAUSTEIN --OHNE-ENDEKZ` (kein `/` am Streifenende)
+Prüfung:      Assembler/BIS-Bausteine/Bst2.3/bst2_3_ladetest.sh (Rückgabecode 0); 03.12.2026 in Ordnung
+Bahnsperre:   laden `100000`, Betrieb `111111`; unter `111111` noch nicht nachgewiesen (offen)
+Testablauf:   offen (Commander-Script und Start-Scripte nach Handbuch 3, T1 bis T6)
+Besonderheiten: `2 1 aaaa .` setzt nur LA1, nicht RA (der Streifen setzt RA selbst); Zellen in den Tabellenseiten
+              würde ein falsches Zeichen als Tabellenwert lesen

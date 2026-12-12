@@ -1,0 +1,60 @@
+bst4_4 - BIS-Baustein B 4.4: Ausgabe von Festkommazahlen in Dezimalschreibweise, Variante I (Karte)
+Stand: 06.12.2026 (Inhaber: neuer Stand mit verkürztem Patchweg freigegeben), Quelle bst4_4.asm (erzeugt von gen/bst4_4_gen.py 0.01-010), c82ass 1.04-025, Streifen bst4_4.obj (6357 Zeichen)
+Dieser Baustein ersetzt den alten (Stand 05.12.2026, Lieferung 008); er ist zeitoptimal neu geschrieben (Befehl 520 als Ziffernauswahl). Der zuerst abgenommene Stand
+(Plan 4, 508 Zellen, Streifen 6270 Zeichen) ist durch den Stand mit verkürztem Patchweg abgelöst (Komma-Patch nur noch bei V > 0 und N > 0, Rückkehr über X1, Plan neu berechnet).
+Alle Adressen oktal; relativ = Abstand von der Hauptleitadresse HLA.
+
+Zweck:        Fk-Zahl aus R1 (7773) als Dezimalzahl drucken: V Stellen vor, N Stellen nach dem Komma, Vorzeichen am Ende
+Aufruf:       Externbefehl +44VN (Ansprungzelle 7557); Aufrufwort `0 V N 7557 025`, V in z4 bis z7, N in z8 bis z11, je 0 bis 15
+Anschlusszellen (der Hilfscode init_44 trägt in 7557 den Sprung `000 <HLA + 0004>` ein, Festlegung des Inhabers 05.12.2026; Aufruf immer mit `025`):
+              7557  Externbefehl +44VN  Fk-Ausgabe Variante I  Einsprung relativ 0004 (einspr44)
+Eingabe:      R1 = FIPS-Festkomma (Wort = 2 * Z, negativ im Zweierkomplement über 33 Stellen, |Z| höchstens 2147483647), kommagerecht
+              aufbereitet; V und N liest der Baustein selbst aus dem Aufrufwort (Zelle Rückkehradresse - 1), der AC enthält nur das Rückkehrwort
+Ergebnis:     Druck auf dem angewählten Kanal (Schreibwerk K2): von d9 an V Ziffern, Komma nur bei N > 0, N Ziffern (abgeschnitten, nicht gerundet);
+              führende Nullen als Leerschritt, die letzte Stelle vor dem Komma immer Ziffer; danach Minus bei negativ, sonst Leerschritt
+              R1 bleibt unverändert; kein Überlauf, kein "***" (Variante I druckt immer ab d9); V + N > 10: Stellen hinter d0 sind 0;
+              V > 10: die Zahl steht um 10^(V-10) größer vor dem Komma (Kommastellung gilt ab d9)
+Leitadresse:  HLA beliebig, aber Vielfaches von 0100 (oktal; ungerade Vielfache von 040 wie 0640, 0740, 1040, 1140 gehen nicht, gemessen 06.12.2026: 251 040 verknuepft ODER, Bit 5 der absoluten Adresse von tti muss 0 sein; B 2.5 belegt 0400 bis 0617, B 4.4 relativ 0 bis 1177 und der Hilfscode init_44 bis 1273; die Sektoren der Spuren müssen beim Laden erhalten bleiben); ganz relativ, K2 = 1;
+              Eingabe `2 1 aaaa .`; kein PRECOMMAND (der Streifen beginnt mit `2000000001.`, RA setzen); geprüft bei HLA 2000, 1000 und 0400
+Übersetzung:  relativ ab Rel 0 (kleines `equ 0001` am Anfang, die übrigen `equ` sind Sektorplatzierung; das Band beginnt
+              mit `2000000001.`)
+Einsprung:    keiner (Baustein, nur über Anschlusszellen; der vom POSTCOMMAND `111200025.` gestartete
+              Hilfscode init_44 zählt nicht)
+Länge:        belegt 0745 (485) Zellen: 256 Befehle, 229 Datenworte (Konstanten, Ausgabebefehle, Tabellenwerte); ohne Hilfscode und Arbeitszellen
+              Lagebereich relativ 0001 bis 1177 (Zelle 0001 trägt die Konstante c_e9), von 0000 an gezählt 01200 (640) Zellen (0000, 0002 und 0003
+              unbelegt; die Lücken sind die Platzierung nach Sektoren, gen/bst4_4_platz.py und gen/bst4_4_platz.json)
+Lage:         Programm, Konstanten (je Verwendung eine Kopie) und Tabellen nach der Sektoroptimierung verteilt über relativ 0001 bis 1177;
+              Einsprung einspr44 0004, letzte Zelle thrb 1175; Hilfscode init_44 1200 bis 1233 (28 Zellen, nach dem Laden frei)
+Arbeitszellen: alle im Arbeitsbereich 7700 bis 7777 (absolut, nie verschoben; keine Zelle in den Spuren des Bausteins), R1 (7773) nur gelesen
+              dauerhaft (von init_44 beim Laden angelegt, nach jedem Aufruf wiederhergestellt): jw0 7706, jw1 7714, jw2 7707, jw3 7703,
+              jw4 7711, jw5 7712, jw6 7716, jw7 7713, jw8 7731, jw9 7732
+              je Aufruf: X 7700 (Ausführungszelle für das Patchen), X1 7701 (Rückkehrwort des Patchens: jeder Patch schreibt es neu, nach einem Aufruf
+              steht das letzte Rückkehrwort darin; init_44 legt dort weiter 000 ptr an, ohne Funktion), aw 7733, nsp 7734, it 7735, dfv 7736,
+              ptr 7737 (ohne Funktion, nur noch Operand der Konstanten cx1_44 im Hilfscode init_44), nz 7743, iv 7744, rs 7746, nv 7753, dum 7754,
+              r 7760, lzc 7767 (zusammen 24 Zellen in 7700 bis 7767)
+              Hinweis: 7707 (jw2) ist laut BIS-Dokumentation auch Arbeitszelle von B 5.1 (Rücksprungpaar ohne Speicherung); jw2 ist dauerhaft: schreibt
+              B 5.1 zwischen zwei Aufrufen von B 4.4 in 7707, ist die Sprungzelle jw2 zerstört; bei Betrieb beider Bausteine zu klären (offen)
+Arbeitsspuren: keine (Spur 7600 und Spur 7640 unberührt, keine Spurbefehle)
+Read-only:    Der Baustein schreibt zur Laufzeit in keine Zelle seiner eigenen Spuren: laden unter Bahnsperrenschalter BASP 100000, ausführen
+              unter BASP 111111; Nachweis im Ladetest (bst4_4_readonly.py): 468 Schreibzugriffe der Maschine, davon 0 auf gesperrte Bahnen
+Laufzeit:     Anlauf (Aufruf bis erstes Zeichen) im Mittel 91 ms (47 bis 153 ms); Abstand Zeichen zu Zeichen im Mittel 16 ms (kleinster 3 ms,
+              Median 12 ms, größter 59 ms beim Patchen hinter dem ersten Zeichen); Dauerleistung im Mittel 64,4 Zeichen/s
+              Aufruf bis Zeilenschaltung 36 ms je Zeichen (28,1 Zeichen/s, mit Anlauf); 2801 Befehle, im Mittel 22,6 Wortzeiten je Befehl
+              (GRAFIK, Wortzeit 104 us, 23 Fälle, 180 Zeichen, ohne Gerätezeit); Untergrenze bei bester Sektorlage 26 % der gemessenen Zeit
+              Schreibwerk etwa 12 Zeichen/s (82,5 ms): der Baustein ist schneller und bremst es nicht; Stanzer 50 Zeichen/s (20 ms): die
+              Dauerleistung liegt darüber; der größte Abstand (59 ms) liegt weiter über der Stanzerzeit, nur im Fall V > 0, N > 0 mit Leerschritt
+              noch zu kürzen (bei V = 0 und bei N = 0 entfällt der Komma-Patch)
+              Gegenüber dem zuerst abgenommenen Stand (Plan 4): Dauerleistung 61,6 -> 64,4 Zeichen/s, größter Abstand 77 -> 59 ms, Anlauf im Mittel
+              94 -> 91 ms, größter Anlauf 143 -> 153 ms (V = 1, N = 1, ohne Leerschritt: der N-Test kostet dort 4 Befehle); Preis +5 Zellen
+              Messung: Assembler/BIS-Bausteine/Bst4.4/bst4_4_zeitmessung.py (Kontrolle 06.12.2026: Anlauf 91 ms)
+Laden:        B 1.1 auf der Trommel (Benutzer-Script trommel-vorbereiten_BIS-Minimalprogramm.sh); `2 1 aaaa .`
+              tippen, dann Streifen; der Sofortbefehl `111200025.` am Streifenende (POSTCOMMAND) startet init_44
+              Halt in sx (Zelle 0040, BZ 0041, US 1); weiter mit HGR; R allein wiederholt den Sofortbefehl
+Tasten:       H G K0 SW R, `2 1 aaaa .` tippen, K1 (Streifen in Leser 1) oder K2 (Leser 2)
+Assemblieren: `;#VERSCHIEBEGRENZE=07540`, `--BAUSTEIN --OHNE-ENDEKZ` (kein `/` am Streifenende); das .asm wird vom Generator erzeugt (gen/bst4_4_gen.py),
+              nicht von Hand ändern
+Prüfung:      Assembler/BIS-Bausteine/Bst4.4/bst4_4_ladetest.sh (Rückgabecode 0; Laden, Vergleich mit der Assemblerliste 513 Zellen ohne
+              Abweichung, Betrieb mit 23 Fällen auf dem Schreibwerk, Read-only), 06.12.2026 in Ordnung bei B44_HLA=2000, 1000 und 0400;
+              direkter Testrahmen Assembler/asm_und_test.sh BIS-Bausteine/Bst4.4/direkt direkt: Test wahr
+Besonderheiten: Ausgabe auf dem Schreibwerk (Kanal vorher mit 030 04500 anwählen); die Zeichenlage (KB) bleibt unverändert, der Baustein
+              druckt nur Ziffern, Komma, Minus und Leerschritt

@@ -332,10 +332,12 @@ class Fenster(unittest.TestCase):
 
     def test_eingabe_echo_zeigt_nur_an(self):
         """OP-09: _echo_eingabe (Annahme durch den Rechner) zeigt nur an und klingt nicht noch einmal."""
-        import types, grafik_sw_fenster as F
+        import types, threading, grafik_sw_fenster as F
         gespielt = []
         w = types.SimpleNamespace(senke=types.SimpleNamespace(schreibwerk=types.SimpleNamespace(eingabe=gespielt.append),
-                                                              unterdruecken=False), q=__import__('queue').Queue())
+                                                              unterdruecken=False), q=__import__('queue').Queue(),
+                                  papier=None, _ein_lock=threading.Lock())
+        w._ein = lambda teil: F.SwFenster._ein(w, teil)     # _echo_eingabe geht ueber _ein (Anzeige-Warteschlange und Papierdatei, Aufgabe 025)
         F.SwFenster._echo_eingabe(w, 'a')
         self.assertEqual(gespielt, []); self.assertEqual(w.q.get_nowait(), 'a')
 

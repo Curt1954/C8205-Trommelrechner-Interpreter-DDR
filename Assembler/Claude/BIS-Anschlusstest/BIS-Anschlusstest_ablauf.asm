@@ -1,7 +1,7 @@
 ; BIS-Anschlusstest_ablauf.asm - Ablauftest für das BIS-Anschlusstest-Band mit dem heutigen BIS-Minimalprogramm (MP)
 ;
 ; Das MP kommt über $INCLUDE aus ../BIS-Minimalprogramm_Test (erzeugt aus ../BIS-Minimalprogramm/BIS-Minimalprogramm.asm); die KEP-Zellen 0002 bis 0037 liefert
-; die Testmarke #TROMMEL=KEP (das MP liest nur 0020, 0025 und 0037). Das Testprogramm (Leser 1) ist das Band des BIS-Anschlusstests (Lochstreifen/im_BIS-Format/Sonstige/BIS-Anschlusstest.obj,
+; die Testmarke #TROMMEL=KEP (das MP liest nur 0020, 0025 und 0037). Das Testprogramm (Leser 1) ist das Band des BIS-Anschlusstests (Lochstreifen/im_BIS-Format/Testbaender/BIS-Anschlusstest.obj,
 ; als Bitzeilen Test-virtuelleGeraete/Leser1/BIS-Anschlusstest.txt); Quelltext des Bandes: BIS-Anschlusstest.asm (geladen mit 2 1 2000 . auf 02000).
 ;
 ; Zwei Läufe in einer Testdatei (#INTERRUPT, Durchführung eines Tests 2d; gesetzt von asm_und_test.sh aus der Zeile ;#INTERRUPT-NACH):
@@ -42,6 +42,6 @@ start2:         030     04700            ; 0010: Kanal K0 anwählen (Schalter SW
                 000     02225            ; 2333: 000 rs (Platzhalter, vom Band überschrieben)
 ;
 ;#PRUEFE-START
-; BZ=0013 AC=00007710000 US=1   # Halt 0012 nach dem /; AC = 000 ende_c (Anschlusszelle 0221 des MP, Sprung beim / nach 07710)
+; BZ=0013 AC=00007705000 US=1   # Halt 0012 nach dem /; AC = Rückkehrwort 000 PB1 (PB1 = 07705): das MP ruft die Anschlusszelle 0221 über PB mit 025 0221 auf (AC = Rückkehrwort), 0221 = 000 ende_c springt weiter und kehrt hinter 025 0263 zurück
 ; --pruefe-sw-ausgabe BIS-Anschlusstest_ablauf-sw-ausgabe.txt
 ;#PRUEFE-ENDE

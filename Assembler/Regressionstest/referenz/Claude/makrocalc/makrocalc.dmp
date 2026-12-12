@@ -14,10 +14,10 @@
 0015: 00 00000000001 eins:  dw  1            ; Zelle 0015: Konstante 1
 0016: 00 20000000000 bit31: dw  020000000000 ; Zelle 0016: 2 hoch 31
 0017: 01 0015 211    haupt: 211 eins         ; AC := 1
-0020: 01 7671 644           644 07671        ; 3 mal Linksverschiebung (Operand nach Festlegung 026)
+0020: 00 7671 644           644 ML0001VCJ    ; 3 mal Linksverschiebung
 0021: 01 0013 240           240 erg1         ; Ergebnis ablegen
 0022: 01 0016 211           211 bit31        ; AC := 2 hoch 31
-0023: 01 7670 642           642 07670        ; 8 mal Rechtsverschiebung (Operand nach Festlegung 026)
+0023: 00 7670 642           642 ML0001YFM    ; 8 mal Rechtsverschiebung
 0024: 01 0014 240           240 erg2         ; Ergebnis ablegen
 0025: 01 0001 164           164 0001         ; Diagnoseausgabe (nur im Test)
 0026: 01 0000 020           020 0            ; Halt

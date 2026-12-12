@@ -1,0 +1,472 @@
+0000: 01 2000 000                000    haupt        ; Start: zum Messprogramm
+0001: 00 00400000000 l0001       dw     000400000000 
+0002: 00 00000000100 l0002       dw     64           
+0003: 00 00200000000 l0003       dw     000200000000 
+0004: 00 00000000001 l0004       dw     1            
+0005: 00 37777777777 l0005       dw     037777777777 
+0006: 01 2400000     l0006       da     000000002400 
+0007: 00 00000001000 l0007       dw     000000001000 
+0010: 01 2700000     l0008       da     000000002700 
+      20 0000 0100               equ100 00100        ; Fenster auf eine 0100-Grenze (Sektor 0)
+      20 0000 0100               spa    00100        ; Zelle 00 (Sektor 0)
+0100: 00 20000000000 gkm_dl_lo5: dw     020000000000 ; Konstante 20000000000 (mit 32 * 2^26 vergleichen (ee >= 64))
+      20 0000 0101               spa    00101        ; Zelle 01 (Sektor 1)
+0101: 01 0173 210    gkm_dv_n1a  210    gkm_dl_n1a   ; T + 33 * 2^26
+      20 0000 0102               spa    00102        ; Zelle 02 (Sektor 2)
+0102: 01 0375 040                040    gkm_null     ; < 0: Unterlauf
+      20 0000 0103               spa    00103        ; Zelle 03 (Sektor 3)
+0103: 00 7612 210                210    gkm_dm       ; + Mantisse
+      20 0000 0104               spa    00104        ; Zelle 04 (Sektor 4)
+0104: 00 7601 210                210    gkm_dsg      ; + Vorzeichen
+      20 0000 0105               spa    00105        ; Zelle 05 (Sektor 5)
+0105: 01 0366 000                000    gkm_rueck    ; zurueck
+      20 0000 0106               spa    00106        ; Zelle 06 (Sektor 6)
+0106: 00 00377777777 gkm_dl_t9:  dw     0377777777   ; Konstante 377777777 (Mantisse Mb (Null = Wort 0 hat Mantisse 0))
+      20 0000 0107               spa    00107        ; Zelle 07 (Sektor 7)
+0107: 00 00200000000 gkm_dl_t10: dw     0200000000   ; Konstante 200000000 (mit 2^25 vergleichen)
+      20 0000 0110               spa    00110        ; Zelle 010 (Sektor 8)
+0110: 00 00000000001 gkm_dv_one: dw     1            ; Konstante 1
+      20 0000 0115               spa    00115        ; Zelle 015 (Sektor 13)
+0115: 00 7626 215    gkm_dv_g4   215    gkm_y        ;
+      20 0000 0116               spa    00116        ; Zelle 016 (Sektor 14)
+0116: 01 0110 210                210    gkm_dv_one   ;
+      20 0000 0117               spa    00117        ; Zelle 017 (Sektor 15)
+0117: 00 7626 240                240    gkm_y        ;
+      20 0000 0120               spa    00120        ; Zelle 020 (Sektor 16)
+0120: 01 0152 330                330    gkm_dv_c28   ;
+      20 0000 0121               spa    00121        ; Zelle 021 (Sektor 17)
+0121: 01 0237 150                150    gkm_dv_fin   ; y >= 2^28: 28 Stellen fertig
+      20 0000 0122               spa    00122        ; Zelle 022 (Sektor 18)
+0122: 00 7631 215                215    gkm_r        ;
+      20 0000 0123               spa    00123        ; Zelle 023 (Sektor 19)
+0123: 01 0160 000                000    gkm_dv_l     ; naechster Durchlauf
+      20 0000 0130               spa    00130        ; Zelle 030 (Sektor 24)
+0130: 00 7631 240    gkm_dv_g2   240    gkm_r        ;
+      20 0000 0131               spa    00131        ; Zelle 031 (Sektor 25)
+0131: 01 0115 000                000    gkm_dv_g4    ; Fuellsprung (Lage)
+      20 0000 0132               spa    00132        ; Zelle 032 (Sektor 26)
+0132: 00 01000000000 gkm_dl_f2:  dw     01000000000  ; Konstante 1000000000 (mit 2^27 vergleichen)
+      20 0000 0133               spa    00133        ; Zelle 033 (Sektor 27)
+0133: 00 7626 215    gkm_dv_n2   215    gkm_y        ;
+      20 0000 0134               spa    00134        ; Zelle 034 (Sektor 28)
+0134: 00 7626 240                240    gkm_y        ;
+      20 0000 0135               spa    00135        ; Zelle 035 (Sektor 29)
+0135: 01 0152 330                330    gkm_dv_c28   ;
+      20 0000 0136               spa    00136        ; Zelle 036 (Sektor 30)
+0136: 01 0237 150                150    gkm_dv_fin   ; y >= 2^28: 28 Stellen fertig
+      20 0000 0137               spa    00137        ; Zelle 037 (Sektor 31)
+0137: 00 7631 215                215    gkm_r        ;
+      20 0000 0140               spa    00140        ; Zelle 040 (Sektor 0)
+0140: 01 0160 000                000    gkm_dv_l     ; naechster Durchlauf
+      20 0000 0142               spa    00142        ; Zelle 042 (Sektor 2)
+0142: 00 20000000000 gkm_dl_lo7: dw     020000000000 ; Konstante 20000000000 (+ 32 * 2^26: Exponentenfeld ee)
+      20 0000 0143               spa    00143        ; Zelle 043 (Sektor 3)
+0143: 00 7635 240    gkm_dv_o1   240    gkm_mb       ; Mb merken
+      20 0000 0144               spa    00144        ; Zelle 044 (Sektor 4)
+0144: 00 7773 211                211    gkm_r1       ; a
+      20 0000 0145               spa    00145        ; Zelle 045 (Sektor 5)
+0145: 01 0154 200                200    gkm_dl_o3    ; Mantisse Ma
+      20 0000 0146               spa    00146        ; Zelle 046 (Sektor 6)
+0146: 01 0323 330                330    gkm_dl_o4    ; mit 2^25 vergleichen
+      20 0000 0147               spa    00147        ; Zelle 047 (Sektor 7)
+0147: 01 0160 150                150    gkm_dv_l     ; Ma >= 2^25: a <> 0, Rest := Ma im AC, zur Schleife
+      20 0000 0150               spa    00150        ; Zelle 050 (Sektor 8)
+0150: 01 0375 000                000    gkm_null     ; a = 0: Ergebnis 0
+      20 0000 0152               spa    00152        ; Zelle 052 (Sektor 10)
+0152: 00 02000000000 gkm_dv_c28: dw     02000000000  ; 2^28 (Endekennung)
+      20 0000 0154               spa    00154        ; Zelle 054 (Sektor 12)
+0154: 00 00377777777 gkm_dl_o3:  dw     0377777777   ; Konstante 377777777 (Mantisse Ma)
+      20 0000 0156               spa    00156        ; Zelle 056 (Sektor 14)
+0156: 00 17400000000 gkm_dl_hi6: dw     017400000000 ; Konstante 17400000000 (mit 31 * 2^26 vergleichen (ee >= 64))
+      20 0000 0160               spa    00160        ; Zelle 060 (Sektor 16)
+0160: 00 7635 330    gkm_dv_l    330    gkm_mb       ; Rest mit Mb vergleichen
+      20 0000 0161               spa    00161        ; Zelle 061 (Sektor 17)
+0161: 01 0166 150                150    gkm_dv_ge    ; Rest >= Mb: abziehen
+      20 0000 0162               spa    00162        ; Zelle 062 (Sektor 18)
+0162: 00 7631 240                240    gkm_r        ; Zweig ohne Abziehen
+      20 0000 0163               spa    00163        ; Zelle 063 (Sektor 19)
+0163: 01 0133 000                000    gkm_dv_n2    ; Fuellsprung (Lage)
+      20 0000 0166               spa    00166        ; Zelle 066 (Sektor 22)
+0166: 00 7635 220    gkm_dv_ge   220    gkm_mb       ;
+      20 0000 0167               spa    00167        ; Zelle 067 (Sektor 23)
+0167: 01 0130 000                000    gkm_dv_g2    ; Fuellsprung (Lage)
+      20 0000 0173               spa    00173        ; Zelle 073 (Sektor 27)
+0173: 00 20400000000 gkm_dl_n1a: dw     020400000000 ; Konstante 20400000000 (T + 33 * 2^26)
+      20 0000 0174               spa    00174        ; Zelle 074 (Sektor 28)
+0174: 01 0366 240    gk_div      240    gkm_rueck    ; Eintritt: Rueckkehrwort sichern
+      20 0000 0175               spa    00175        ; Zelle 075 (Sektor 29)
+0175: 01 0327 211                211    gkm_dl_v2    ; Endekennung 1
+      20 0000 0176               spa    00176        ; Zelle 076 (Sektor 30)
+0176: 00 7626 240                240    gkm_y        ; y := 1 (nach 28 Schritten steht 2^28 + Y in y)
+      20 0000 0177               spa    00177        ; Zelle 077 (Sektor 31)
+0177: 00 7773 211                211    gkm_r1       ; R1 = a (Vorzeichen z0)
+      20 0000 0200               equ100 00200        ; Block ab Versatz 0100
+      20 0000 0200               spa    00200        ; Zelle 0100 (Sektor 0)
+0200: 01 0227 040                040    gkm_dv_an1   ; a < 0
+      20 0000 0201               spa    00201        ; Zelle 0101 (Sektor 1)
+0201: 00 7776 211                211    gkm_r2       ; a >= 0: R2 = b
+      20 0000 0202               spa    00202        ; Zelle 0102 (Sektor 2)
+0202: 01 0231 040                040    gkm_dv_ng1   ; b < 0: Ergebnis negativ
+      20 0000 0203               spa    00203        ; Zelle 0103 (Sektor 3)
+0203: 00 7601 241                241    gkm_dsg      ; Vorzeichen des Ergebnisses +, AC := 0
+      20 0000 0204               spa    00204        ; Zelle 0104 (Sektor 4)
+0204: 00 7776 211    gkm_dv_t1   211    gkm_r2       ; b
+      20 0000 0205               spa    00205        ; Zelle 0105 (Sektor 5)
+0205: 01 0254 200                200    gkm_dl_t2    ; Exponentenfeld eb (ohne Schieben)
+      20 0000 0206               spa    00206        ; Zelle 0106 (Sektor 6)
+0206: 00 7615 240                240    gkm_dte      ; merken
+      20 0000 0207               spa    00207        ; Zelle 0107 (Sektor 7)
+0207: 00 7773 211                211    gkm_r1       ; a
+      20 0000 0210               spa    00210        ; Zelle 0110 (Sektor 8)
+0210: 01 0302 200                200    gkm_dl_t5    ; Exponentenfeld ea
+      20 0000 0211               spa    00211        ; Zelle 0111 (Sektor 9)
+0211: 00 7615 220                220    gkm_dte      ; ea - eb im Feld (Einheit 2^26)
+      20 0000 0212               spa    00212        ; Zelle 0112 (Sektor 10)
+0212: 00 7615 240                240    gkm_dte      ; T merken
+      20 0000 0213               spa    00213        ; Zelle 0113 (Sektor 11)
+0213: 00 7776 211                211    gkm_r2       ; b
+      20 0000 0214               spa    00214        ; Zelle 0114 (Sektor 12)
+0214: 01 0106 200                200    gkm_dl_t9    ; Mantisse Mb (Null = Wort 0 hat Mantisse 0)
+      20 0000 0215               spa    00215        ; Zelle 0115 (Sektor 13)
+0215: 01 0107 330                330    gkm_dl_t10   ; mit 2^25 vergleichen
+      20 0000 0216               spa    00216        ; Zelle 0116 (Sektor 14)
+0216: 01 0143 150                150    gkm_dv_o1    ; Mb >= 2^25: b <> 0
+      20 0000 0217               spa    00217        ; Zelle 0117 (Sektor 15)
+0217: 01 0376 000                000    gkm_fue      ; b = 0: Division durch 0: kuenstlicher Ueberlauf
+      20 0000 0222               spa    00222        ; Zelle 0122 (Sektor 18)
+0222: 00 20400000000 gkm_dl_hi8: dw     020400000000 ; Konstante 20400000000 (+ 33 * 2^26)
+      20 0000 0223               spa    00223        ; Zelle 0123 (Sektor 19)
+0223: 00 40000000000 gkm_dl_ng1: dw     040000000000 ; Konstante 40000000000 (Vorzeichen des Ergebnisses: -)
+      20 0000 0227               spa    00227        ; Zelle 0127 (Sektor 23)
+0227: 00 7776 211    gkm_dv_an1  211    gkm_r2       ; a < 0: b
+      20 0000 0230               spa    00230        ; Zelle 0130 (Sektor 24)
+0230: 01 0300 040                040    gkm_dv_ps1   ; auch negativ: Ergebnis positiv
+      20 0000 0231               spa    00231        ; Zelle 0131 (Sektor 25)
+0231: 01 0223 211    gkm_dv_ng1  211    gkm_dl_ng1   ; Vorzeichen des Ergebnisses: -
+      20 0000 0232               spa    00232        ; Zelle 0132 (Sektor 26)
+0232: 00 7601 240                240    gkm_dsg      ; merken
+      20 0000 0233               spa    00233        ; Zelle 0133 (Sektor 27)
+0233: 01 0204 000                000    gkm_dv_t1    ; weiter
+      20 0000 0234               spa    00234        ; Zelle 0134 (Sektor 28)
+0234: 00 00000000001 gkm_dl_lo1: dw     1            ; Konstante 1 (m := (Y + 1) / 2 (Mantisse stets < 2^26: Y <= 2^27 - 3))
+      20 0000 0237               spa    00237        ; Zelle 0137 (Sektor 31)
+0237: 01 0306 220    gkm_dv_fin  220    gkm_dl_f1    ; AC := y - 2^28 = Y
+      20 0000 0240               spa    00240        ; Zelle 0140 (Sektor 0)
+0240: 01 0132 330                330    gkm_dl_f2    ; mit 2^27 vergleichen
+      20 0000 0241               spa    00241        ; Zelle 0141 (Sektor 1)
+0241: 01 0257 150                150    gkm_dv_hi1   ; Y >= 2^27
+      20 0000 0242               spa    00242        ; Zelle 0142 (Sektor 2)
+0242: 01 0234 212                212    gkm_dl_lo1   ; m := (Y + 1) / 2 (Mantisse stets < 2^26: Y <= 2^27 - 3)
+      20 0000 0243               spa    00243        ; Zelle 0143 (Sektor 3)
+0243: 00 7612 240                240    gkm_dm       ; Mantisse
+      20 0000 0244               spa    00244        ; Zelle 0144 (Sektor 4)
+0244: 00 7615 211                211    gkm_dte      ; T = ea - eb im Feld, Zuwachs 0
+      20 0000 0245               spa    00245        ; Zelle 0145 (Sektor 5)
+0245: 01 0315 040                040    gkm_dv_n0a   ; T < 0
+      20 0000 0246               spa    00246        ; Zelle 0146 (Sektor 6)
+0246: 01 0100 330                330    gkm_dl_lo5   ; mit 32 * 2^26 vergleichen (ee >= 64)
+      20 0000 0247               spa    00247        ; Zelle 0147 (Sektor 7)
+0247: 01 0376 150                150    gkm_fue      ; Ueberlauf (Annahme A9)
+      20 0000 0250               spa    00250        ; Zelle 0150 (Sektor 8)
+0250: 01 0142 210                210    gkm_dl_lo7   ; + 32 * 2^26: Exponentenfeld ee
+      20 0000 0251               spa    00251        ; Zelle 0151 (Sektor 9)
+0251: 00 7612 210                210    gkm_dm       ; + Mantisse
+      20 0000 0252               spa    00252        ; Zelle 0152 (Sektor 10)
+0252: 01 0307 000                000    gkm_dv_lo9   ; Fuellsprung (Lage)
+      20 0000 0254               spa    00254        ; Zelle 0154 (Sektor 12)
+0254: 00 37400000000 gkm_dl_t2:  dw     037400000000 ; Konstante 37400000000 (Exponentenfeld eb (ohne Schieben))
+      20 0000 0257               spa    00257        ; Zelle 0157 (Sektor 15)
+0257: 01 0266 212    gkm_dv_hi1  212    gkm_dl_hi1   ; (Y + 2) / 2
+      20 0000 0260               spa    00260        ; Zelle 0160 (Sektor 16)
+0260: 01 0312 212                212    gkm_dl_hi2   ; / 2 : m := (Y + 2) / 4 (stets 2^25 <= m < 2^26: Y <= 2^28 - 4)
+      20 0000 0261               spa    00261        ; Zelle 0161 (Sektor 17)
+0261: 00 7612 240                240    gkm_dm       ; Mantisse
+      20 0000 0262               spa    00262        ; Zelle 0162 (Sektor 18)
+0262: 00 7615 211                211    gkm_dte      ; T, Zuwachs 1
+      20 0000 0263               spa    00263        ; Zelle 0163 (Sektor 19)
+0263: 01 0101 040                040    gkm_dv_n1a   ; T < 0
+      20 0000 0264               spa    00264        ; Zelle 0164 (Sektor 20)
+0264: 01 0156 330                330    gkm_dl_hi6   ; mit 31 * 2^26 vergleichen (ee >= 64)
+      20 0000 0265               spa    00265        ; Zelle 0165 (Sektor 21)
+0265: 01 0267 000                000    gkm_dv_hi7   ; Fuellsprung (Lage)
+      20 0000 0266               spa    00266        ; Zelle 0166 (Sektor 22)
+0266: 00 00000000002 gkm_dl_hi1: dw     2            ; Konstante 2 ((Y + 2) / 2)
+      20 0000 0267               spa    00267        ; Zelle 0167 (Sektor 23)
+0267: 01 0376 150    gkm_dv_hi7  150    gkm_fue      ; Ueberlauf
+      20 0000 0270               spa    00270        ; Zelle 0170 (Sektor 24)
+0270: 01 0222 210                210    gkm_dl_hi8   ; + 33 * 2^26
+      20 0000 0271               spa    00271        ; Zelle 0171 (Sektor 25)
+0271: 00 7612 210                210    gkm_dm       ; + Mantisse
+      20 0000 0272               spa    00272        ; Zelle 0172 (Sektor 26)
+0272: 00 7601 210                210    gkm_dsg      ; + Vorzeichen
+      20 0000 0273               spa    00273        ; Zelle 0173 (Sektor 27)
+0273: 01 0366 000                000    gkm_rueck    ; zurueck
+      20 0000 0300               equ100 00300        ; Block ab Versatz 0200
+      20 0000 0300               spa    00300        ; Zelle 0200 (Sektor 0)
+0300: 00 7601 241    gkm_dv_ps1  241    gkm_dsg      ; Vorzeichen des Ergebnisses: +
+      20 0000 0301               spa    00301        ; Zelle 0201 (Sektor 1)
+0301: 01 0204 000                000    gkm_dv_t1    ; weiter
+      20 0000 0302               spa    00302        ; Zelle 0202 (Sektor 2)
+0302: 00 37400000000 gkm_dl_t5:  dw     037400000000 ; Konstante 37400000000 (Exponentenfeld ea)
+      20 0000 0306               spa    00306        ; Zelle 0206 (Sektor 6)
+0306: 00 02000000000 gkm_dl_f1:  dw     02000000000  ; Konstante 2000000000 (AC := y - 2^28 = Y)
+      20 0000 0307               spa    00307        ; Zelle 0207 (Sektor 7)
+0307: 00 7601 210    gkm_dv_lo9  210    gkm_dsg      ; + Vorzeichen
+      20 0000 0310               spa    00310        ; Zelle 0210 (Sektor 8)
+0310: 01 0366 000                000    gkm_rueck    ; zurueck
+      20 0000 0312               spa    00312        ; Zelle 0212 (Sektor 10)
+0312: 0              gkm_dl_hi2: dw     0            ; Konstante 0 (/ 2 : m := (Y + 2) / 4 (stets 2^25 <= m < 2^26: Y <= 2^28 - 4))
+      20 0000 0315               spa    00315        ; Zelle 0215 (Sektor 13)
+0315: 01 0324 210    gkm_dv_n0a  210    gkm_dl_n0a   ; T + 32 * 2^26
+      20 0000 0316               spa    00316        ; Zelle 0216 (Sektor 14)
+0316: 01 0375 040                040    gkm_null     ; < 0: Unterlauf, Ergebnis 0 (Annahme A8)
+      20 0000 0317               spa    00317        ; Zelle 0217 (Sektor 15)
+0317: 00 7612 210                210    gkm_dm       ; + Mantisse
+      20 0000 0320               spa    00320        ; Zelle 0220 (Sektor 16)
+0320: 00 7601 210                210    gkm_dsg      ; + Vorzeichen
+      20 0000 0321               spa    00321        ; Zelle 0221 (Sektor 17)
+0321: 01 0366 000                000    gkm_rueck    ; zurueck
+      20 0000 0323               spa    00323        ; Zelle 0223 (Sektor 19)
+0323: 00 00200000000 gkm_dl_o4:  dw     0200000000   ; Konstante 200000000 (mit 2^25 vergleichen)
+      20 0000 0324               spa    00324        ; Zelle 0224 (Sektor 20)
+0324: 00 20000000000 gkm_dl_n0a: dw     020000000000 ; Konstante 20000000000 (T + 32 * 2^26)
+      20 0000 0327               spa    00327        ; Zelle 0227 (Sektor 23)
+0327: 00 00000000001 gkm_dl_v2:  dw     1            ; Konstante 1 (Endekennung 1)
+      20 0000 0354               spa    00354        ; hinter das Fenster (Versatz 0254)
+0354: 00 7607 211    gkm_pk      211    gkm_m        ; Mantisse
+0355: 01 0001 330                330    l0001        ; mit 2^26 vergleichen
+0356: 01 0367 170                170    gkm_pk_ue    ; = 2^26: auf 2^25 und Exponent + 1
+0357: 00 7604 211    gkm_pk_1    211    gkm_ee       ; Exponent
+0360: 01 0375 040                040    gkm_null     ; < 0: Unterlauf, Ergebnis 0 (Annahme A8)
+0361: 01 0002 330                330    l0002        ; mit 64 vergleichen
+0362: 01 0376 150                150    gkm_fue      ; >= 64: Ueberlauf (Annahme A9)
+0363: 00 7656 644                644    ML0001JQX    ; 26 mal Linksverschiebung
+0364: 00 7607 210                210    gkm_m        ; + Mantisse
+0365: 00 7606 210                210    gkm_sg       ; + Vorzeichen
+0366: 20 0367        gkm_rueck:  db     1            ; Laufzeit: Rueckkehrwort vom Aufrufer, wird zuletzt durchlaufen (Festlegung 010)
+0367: 01 0003 211    gkm_pk_ue   211    l0003        ; 2^25
+0370: 00 7607 240                240    gkm_m        ; Mantisse := 2^25
+0371: 00 7604 211                211    gkm_ee       ; Exponent
+0372: 01 0004 210                210    l0004        ; + 1
+0373: 00 7604 240                240    gkm_ee       ; merken
+0374: 01 0357 000                000    gkm_pk_1     ; weiter
+0375: 01 0366 001    gkm_null    001    gkm_rueck    ; Ergebnis 0: AC loeschen, zurueck
+0376: 01 0005 211    gkm_fue     211    l0005        ; kuenstlicher Ueberlauf: 2^32 - 1
+0377: 01 0004 210                210    l0004        ; + 1: Ueberlauf (FUE), Halt beim naechsten Befehl
+0400: 01 0366 000                000    gkm_rueck    ; (nie erreicht)
+      20 0000 2000               equ    02000        ; relative Adresse 02000
+2000: 01 0006 211    haupt       211    l0006        ; Zeiger auf die Paartabelle
+2001: 01 2024 240                240    fz           ; merken
+2002: 01 2024 211    fa_l        211    fz           ; Zeiger auf a
+2003: 00 0000 251                251    0            ; AC := a
+2004: 00 7773 240                240    r1           ; nach R1
+2005: 01 2024 211                211    fz           ; Zeiger
+2006: 01 0007 210                210    l0007        ; auf b
+2007: 00 0000 251                251    0            ; AC := b
+2010: 00 7776 240                240    r2           ; nach R2
+2011: 01 0174 025                025    gk_div       ; AC := a / b
+2012: 01 2024 211                211    fz           ; Lade den Zeiger `fz`
+2013: 01 0007 210                210    l0007        ; Addiere eine Adresseneinheit (nächstes Wort)
+2014: 01 2024 240                240    fz           ; Speichere den Zeiger zurück nach `fz`
+2015: 01 2024 211                211    fz           ; Lade den Zeiger `fz`
+2016: 01 0007 210                210    l0007        ; Addiere eine Adresseneinheit (nächstes Wort)
+2017: 01 2024 240                240    fz           ; Speichere den Zeiger zurück nach `fz`
+2020: 01 2024 211                211    fz           ; Zeiger
+2021: 01 0010 220                220    l0008        ; Zeiger - Ende der Tabelle
+2022: 01 2002 040                040    fa_l         ; kleiner (negativ): naechstes Paar
+2023: 01 0000 020                020    0            ; Halt nach dem letzten Paar
+2024: 20 2025        fz:         db     1            ; Zeiger Paartabelle
+      20 0000 2400               equ    02400        ; Paartabelle: a, b (dwg)
+2400: 00 20616301601             dw     020616301601 ; Paar 1 a
+2401: 00 57650353543             dw     057650353543 ; Paar 1 b
+2402: 00 20203246521             dw     020203246521 ; Paar 2 a
+2403: 00 61735656475             dw     061735656475 ; Paar 2 b
+2404: 00 61300752712             dw     061300752712 ; Paar 3 a
+2405: 00 60651736103             dw     060651736103 ; Paar 3 b
+2406: 00 16602277745             dw     016602277745 ; Paar 4 a
+2407: 00 61371736271             dw     061371736271 ; Paar 4 b
+2410: 00 60660466662             dw     060660466662 ; Paar 5 a
+2411: 00 62232472630             dw     062232472630 ; Paar 5 b
+2412: 00 17667746122             dw     017667746122 ; Paar 6 a
+2413: 00 16633210634             dw     016633210634 ; Paar 6 b
+2414: 00 56232446351             dw     056232446351 ; Paar 7 a
+2415: 00 61605761634             dw     061605761634 ; Paar 7 b
+2416: 00 17205102514             dw     017205102514 ; Paar 8 a
+2417: 00 60740624375             dw     060740624375 ; Paar 8 b
+2420: 00 16733331672             dw     016733331672 ; Paar 9 a
+2421: 00 17301750553             dw     017301750553 ; Paar 9 b
+2422: 00 60661272741             dw     060661272741 ; Paar 10 a
+2423: 00 22322047057             dw     022322047057 ; Paar 10 b
+2424: 00 56775161035             dw     056775161035 ; Paar 11 a
+2425: 00 21364736710             dw     021364736710 ; Paar 11 b
+2426: 00 60656262176             dw     060656262176 ; Paar 12 a
+2427: 00 56332722270             dw     056332722270 ; Paar 12 b
+2430: 00 20713335152             dw     020713335152 ; Paar 13 a
+2431: 00 17752647066             dw     017752647066 ; Paar 13 b
+2432: 00 21205530264             dw     021205530264 ; Paar 14 a
+2433: 00 56377601057             dw     056377601057 ; Paar 14 b
+2434: 00 17741433145             dw     017741433145 ; Paar 15 a
+2435: 00 21240521026             dw     021240521026 ; Paar 15 b
+2436: 00 60717602236             dw     060717602236 ; Paar 16 a
+2437: 00 16720067270             dw     016720067270 ; Paar 16 b
+2440: 00 20355230435             dw     020355230435 ; Paar 17 a
+2441: 00 57335542474             dw     057335542474 ; Paar 17 b
+2442: 00 17353103230             dw     017353103230 ; Paar 18 a
+2443: 00 60304234546             dw     060304234546 ; Paar 18 b
+2444: 00 57735722750             dw     057735722750 ; Paar 19 a
+2445: 00 57672175273             dw     057672175273 ; Paar 19 b
+2446: 00 56643172365             dw     056643172365 ; Paar 20 a
+2447: 00 57367627307             dw     057367627307 ; Paar 20 b
+2450: 00 56616664427             dw     056616664427 ; Paar 21 a
+2451: 00 61727510144             dw     061727510144 ; Paar 21 b
+2452: 00 22204202154             dw     022204202154 ; Paar 22 a
+2453: 00 16213654635             dw     016213654635 ; Paar 22 b
+2454: 00 17367301702             dw     017367301702 ; Paar 23 a
+2455: 00 20665222537             dw     020665222537 ; Paar 23 b
+2456: 00 17640545113             dw     017640545113 ; Paar 24 a
+2457: 00 20356242153             dw     020356242153 ; Paar 24 b
+2460: 00 56707636021             dw     056707636021 ; Paar 25 a
+2461: 00 21630057534             dw     021630057534 ; Paar 25 b
+2462: 00 57210376376             dw     057210376376 ; Paar 26 a
+2463: 00 56741460777             dw     056741460777 ; Paar 26 b
+2464: 00 21275603340             dw     021275603340 ; Paar 27 a
+2465: 00 21723025242             dw     021723025242 ; Paar 27 b
+2466: 00 61713512513             dw     061713512513 ; Paar 28 a
+2467: 00 20363213522             dw     020363213522 ; Paar 28 b
+2470: 00 21654235177             dw     021654235177 ; Paar 29 a
+2471: 00 17637220230             dw     017637220230 ; Paar 29 b
+2472: 00 61761225141             dw     061761225141 ; Paar 30 a
+2473: 00 60257336264             dw     060257336264 ; Paar 30 b
+2474: 00 60670137105             dw     060670137105 ; Paar 31 a
+2475: 00 60640321027             dw     060640321027 ; Paar 31 b
+2476: 00 21726643547             dw     021726643547 ; Paar 32 a
+2477: 00 21720666661             dw     021720666661 ; Paar 32 b
+2500: 00 61226534306             dw     061226534306 ; Paar 33 a
+2501: 00 20746470456             dw     020746470456 ; Paar 33 b
+2502: 00 21363536144             dw     021363536144 ; Paar 34 a
+2503: 00 20763667777             dw     020763667777 ; Paar 34 b
+2504: 00 62353443156             dw     062353443156 ; Paar 35 a
+2505: 00 60765246042             dw     060765246042 ; Paar 35 b
+2506: 00 56366713326             dw     056366713326 ; Paar 36 a
+2507: 00 17756452056             dw     017756452056 ; Paar 36 b
+2510: 00 20736230705             dw     020736230705 ; Paar 37 a
+2511: 00 20207724024             dw     020207724024 ; Paar 37 b
+2512: 00 57771522427             dw     057771522427 ; Paar 38 a
+2513: 00 57267034201             dw     057267034201 ; Paar 38 b
+2514: 00 21326504142             dw     021326504142 ; Paar 39 a
+2515: 00 60231131164             dw     060231131164 ; Paar 39 b
+2516: 00 57307770265             dw     057307770265 ; Paar 40 a
+2517: 00 60374745202             dw     060374745202 ; Paar 40 b
+2520: 00 21644031172             dw     021644031172 ; Paar 41 a
+2521: 00 16337167760             dw     016337167760 ; Paar 41 b
+2522: 00 16234210367             dw     016234210367 ; Paar 42 a
+2523: 00 20222755637             dw     020222755637 ; Paar 42 b
+2524: 00 56373432476             dw     056373432476 ; Paar 43 a
+2525: 00 61220503230             dw     061220503230 ; Paar 43 b
+2526: 00 61721224153             dw     061721224153 ; Paar 44 a
+2527: 00 61254523476             dw     061254523476 ; Paar 44 b
+2530: 00 56372754040             dw     056372754040 ; Paar 45 a
+2531: 00 57624077560             dw     057624077560 ; Paar 45 b
+2532: 00 56246256135             dw     056246256135 ; Paar 46 a
+2533: 00 60224410472             dw     060224410472 ; Paar 46 b
+2534: 00 17243257412             dw     017243257412 ; Paar 47 a
+2535: 00 20601036622             dw     020601036622 ; Paar 47 b
+2536: 00 17662763665             dw     017662763665 ; Paar 48 a
+2537: 00 20335564341             dw     020335564341 ; Paar 48 b
+2540: 00 56261727424             dw     056261727424 ; Paar 49 a
+2541: 00 16712017102             dw     016712017102 ; Paar 49 b
+2542: 00 17644461722             dw     017644461722 ; Paar 50 a
+2543: 00 57320570430             dw     057320570430 ; Paar 50 b
+2544: 00 60626346122             dw     060626346122 ; Paar 51 a
+2545: 00 16202546463             dw     016202546463 ; Paar 51 b
+2546: 00 60767576711             dw     060767576711 ; Paar 52 a
+2547: 00 17304474541             dw     017304474541 ; Paar 52 b
+2550: 00 61273164541             dw     061273164541 ; Paar 53 a
+2551: 00 56342050042             dw     056342050042 ; Paar 53 b
+2552: 00 22250624007             dw     022250624007 ; Paar 54 a
+2553: 00 56224616215             dw     056224616215 ; Paar 54 b
+2554: 00 22323122045             dw     022323122045 ; Paar 55 a
+2555: 00 22371620212             dw     022371620212 ; Paar 55 b
+2556: 00 21322245446             dw     021322245446 ; Paar 56 a
+2557: 00 61353444141             dw     061353444141 ; Paar 56 b
+2560: 00 21656134252             dw     021656134252 ; Paar 57 a
+2561: 00 57214034764             dw     057214034764 ; Paar 57 b
+2562: 00 20264006050             dw     020264006050 ; Paar 58 a
+2563: 00 61657235464             dw     061657235464 ; Paar 58 b
+2564: 00 21657167713             dw     021657167713 ; Paar 59 a
+2565: 00 57762655071             dw     057762655071 ; Paar 59 b
+2566: 00 61275076413             dw     061275076413 ; Paar 60 a
+2567: 00 21774317102             dw     021774317102 ; Paar 60 b
+2570: 00 61325526137             dw     061325526137 ; Paar 61 a
+2571: 00 60655704616             dw     060655704616 ; Paar 61 b
+2572: 00 21273157631             dw     021273157631 ; Paar 62 a
+2573: 00 60704040561             dw     060704040561 ; Paar 62 b
+2574: 00 61640756562             dw     061640756562 ; Paar 63 a
+2575: 00 57374621500             dw     057374621500 ; Paar 63 b
+2576: 00 56672356020             dw     056672356020 ; Paar 64 a
+2577: 00 61214627533             dw     061214627533 ; Paar 64 b
+2600: 00 57331522014             dw     057331522014 ; Paar 65 a
+2601: 00 17207146770             dw     017207146770 ; Paar 65 b
+2602: 00 57321152410             dw     057321152410 ; Paar 66 a
+2603: 00 56745356545             dw     056745356545 ; Paar 66 b
+2604: 00 17274105514             dw     017274105514 ; Paar 67 a
+2605: 00 16223134101             dw     016223134101 ; Paar 67 b
+2606: 00 57314655240             dw     057314655240 ; Paar 68 a
+2607: 00 16247415473             dw     016247415473 ; Paar 68 b
+2610: 00 22224516662             dw     022224516662 ; Paar 69 a
+2611: 00 56635222555             dw     056635222555 ; Paar 69 b
+2612: 00 21664222230             dw     021664222230 ; Paar 70 a
+2613: 00 57741623766             dw     057741623766 ; Paar 70 b
+2614: 00 20744345621             dw     020744345621 ; Paar 71 a
+2615: 00 56342732431             dw     056342732431 ; Paar 71 b
+2616: 00 57734744625             dw     057734744625 ; Paar 72 a
+2617: 00 61651256317             dw     061651256317 ; Paar 72 b
+2620: 00 61353225211             dw     061353225211 ; Paar 73 a
+2621: 00 56736510565             dw     056736510565 ; Paar 73 b
+2622: 00 56716262374             dw     056716262374 ; Paar 74 a
+2623: 00 62230034105             dw     062230034105 ; Paar 74 b
+2624: 00 17753104500             dw     017753104500 ; Paar 75 a
+2625: 00 62242503152             dw     062242503152 ; Paar 75 b
+2626: 00 16324040133             dw     016324040133 ; Paar 76 a
+2627: 00 57224143165             dw     057224143165 ; Paar 76 b
+2630: 00 17614563015             dw     017614563015 ; Paar 77 a
+2631: 00 17653530432             dw     017653530432 ; Paar 77 b
+2632: 00 22226260145             dw     022226260145 ; Paar 78 a
+2633: 00 56276036334             dw     056276036334 ; Paar 78 b
+2634: 00 61325422342             dw     061325422342 ; Paar 79 a
+2635: 00 60211674567             dw     060211674567 ; Paar 79 b
+2636: 00 20761545601             dw     020761545601 ; Paar 80 a
+2637: 00 21307271475             dw     021307271475 ; Paar 80 b
+2640: 00 61625725070             dw     061625725070 ; Paar 81 a
+2641: 00 61625636044             dw     061625636044 ; Paar 81 b
+2642: 00 57737716500             dw     057737716500 ; Paar 82 a
+2643: 00 17246551274             dw     017246551274 ; Paar 82 b
+2644: 00 17367564747             dw     017367564747 ; Paar 83 a
+2645: 00 57661213672             dw     057661213672 ; Paar 83 b
+2646: 00 60754075407             dw     060754075407 ; Paar 84 a
+2647: 00 17600214020             dw     017600214020 ; Paar 84 b
+2650: 00 57377677413             dw     057377677413 ; Paar 85 a
+2651: 00 16322562532             dw     016322562532 ; Paar 85 b
+2652: 00 16763300120             dw     016763300120 ; Paar 86 a
+2653: 00 21714602634             dw     021714602634 ; Paar 86 b
+2654: 00 57643121016             dw     057643121016 ; Paar 87 a
+2655: 00 57270546770             dw     057270546770 ; Paar 87 b
+2656: 00 57705556330             dw     057705556330 ; Paar 88 a
+2657: 00 57231042206             dw     057231042206 ; Paar 88 b
+2660: 00 17660207764             dw     017660207764 ; Paar 89 a
+2661: 00 61304265277             dw     061304265277 ; Paar 89 b
+2662: 00 60313404121             dw     060313404121 ; Paar 90 a
+2663: 00 60641124672             dw     060641124672 ; Paar 90 b
+2664: 00 22343610734             dw     022343610734 ; Paar 91 a
+2665: 00 57653470153             dw     057653470153 ; Paar 91 b
+2666: 00 56606265466             dw     056606265466 ; Paar 92 a
+2667: 00 22377173577             dw     022377173577 ; Paar 92 b
+2670: 00 62246240637             dw     062246240637 ; Paar 93 a
+2671: 00 61331633526             dw     061331633526 ; Paar 93 b
+2672: 00 22264332162             dw     022264332162 ; Paar 94 a
+2673: 00 22205405661             dw     022205405661 ; Paar 94 b
+2674: 00 60221406600             dw     060221406600 ; Paar 95 a
+2675: 00 56352024265             dw     056352024265 ; Paar 95 b
+2676: 00 56761527503             dw     056761527503 ; Paar 96 a
+2677: 00 57244772624             dw     057244772624 ; Paar 96 b
+2700: 0              tabend:     dw     0            ; Ende

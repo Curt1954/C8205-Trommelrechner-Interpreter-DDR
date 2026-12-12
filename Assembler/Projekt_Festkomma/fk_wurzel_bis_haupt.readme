@@ -1,0 +1,18 @@
+fk_wurzel_bis_haupt - Wurzeltabelle mit den Bausteinen B 5.4 und B 5.5 (Karte)
+Stand: 10.12.2026
+
+Art:          Test-Hauptprogramm (bleibt im Assemblerprojekt; Test-Band in Lochstreifen/im_BIS-Format/Testbaender/)
+Zweck:        Man weiss danach, dass B 5.4 (7542, 7543) und B 5.5 (7540, 7541) zusammen mit B 4.4 aus einem Programm richtig rechnen
+Funktionsablauf: Massstab 10^7. Je n von 1 bis 5: N = n * 10^7 (7542); 8 Heron-Schritte q = N : x (7540, p1 = 7), x = (x + q) : 2 (7541, p1 = 0);
+              Probe N - x * x (7543, p1 = 7); Ausgabe n, x mit sieben Nachkommastellen, Rest in Einheiten 10^-7
+Dauer:        mehrere Minuten in Echtzeit, fast alles in B 5.5 (jeder Bausteinaufruf rechnet Bit fuer Bit); Messwert: Zeile Messung im Log
+              des Ablaufs fk_wurzel_bis
+Optimierung:  Status: verworfen (Claude, 10.12.2026: das Hauptprogramm traegt nur einen sehr kleinen Teil der Rechenzeit; optimiert wird
+              B 5.5, siehe dessen Karte)
+Baender:      bst4_4.obj (210400.), bst5_4.obj (211640.), bst5_5.obj (212500.), danach fk_wurzel_bis_haupt.obj (213340.), startet selbst
+Bahnsperre:   Bausteine laden mit BASP 100000, Programm mit 111111
+Arbeitszellen: die der geladenen Bausteine (siehe deren Karten); eigene Zellen im Programm
+Zeichenlage:  KB nach jeder Anwahl von K2
+Ausgabe:      SW1; Soll: Test-Ergebnisvergleiche/fk_wurzel_bis-sw-ausgabe.txt (exakte Ganzzahlrechnung ausserhalb des Programms)
+Test:         bash testscripte/fk_wurzel_bis_test.sh; in GRAFIK Commanderablauf fk_wurzel_bis
+Verwandtes:   fk_wurzeltabelle_haupt.asm (dieselbe Tabelle mit fk_heron)

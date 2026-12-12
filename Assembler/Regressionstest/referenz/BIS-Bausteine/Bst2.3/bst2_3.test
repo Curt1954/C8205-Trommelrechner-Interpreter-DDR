@@ -70,18 +70,18 @@ Trommeldatei:
 0333: 00000032000 # 000 fk_vz ; 0333: Punkt als 1. Zeichen: Wert 0
 0340: 00000026000 # 000 minus ; 0340: Minuszeichen
 0341: 00000041240 # init_23: 240 rs ; Hilfscode ab hier, nach dem Laden frei (Start mit 025): Rückkehrwort (AC) sichern
-0342: 00000353211 # 211 upruf_62 ; Aufrufbefehl 025 einspr62 holen
+0342: 00000353211 # 211 upruf_62 ; Sprung 000 einspr62 holen (Ansprungzelle 7570: unbedingter Sprung)
 0343: 00007570240 # 240 anschl62 ; in Zelle 7570 schreiben
-0344: 00000354211 # 211 upruf_63 ; Aufrufbefehl 025 einspr63 holen
+0344: 00000354211 # 211 upruf_63 ; Sprung 000 einspr63 holen (Ansprungzelle 7571: unbedingter Sprung)
 0345: 00007571240 # 240 anschl63 ; in Zelle 7571 schreiben
-0346: 00000355211 # 211 upruf_k6 ; Aufrufbefehl 025 einspr_k6 holen
+0346: 00000355211 # 211 sprung_k6 ; Sprung 000 einspr_k6 holen (Anschlusszelle K1 = 6: unbedingter Sprung, das Minimalprogramm ruft sie mit 025 auf)
 0347: 00000206240 # 240 k1_6 ; in Anschlusszelle 0206 schreiben
-0350: 00000356211 # 211 upruf_k7 ; Aufrufbefehl 025 einspr_k7 holen
+0350: 00000356211 # 211 sprung_k7 ; Sprung 000 einspr_k7 holen (Anschlusszelle K1 = 7: unbedingter Sprung)
 0351: 00000207240 # 240 k1_7 ; in Anschlusszelle 0207 schreiben
 0352: 00000041000 # 000 rs ; Rückkehr: Folgezelle der Ausführungszelle des Sofortbefehls, dort hält der Rechner (Stopp sx)
-0353: 00000001025 # upruf_62: 025 einspr62 ; Befehlswort für 7570 (beim Laden plus Hauptleitadresse)
-0354: 00000012025 # upruf_63: 025 einspr63 ; Befehlswort für 7571
-0355: 00000003025 # upruf_k6: 025 einspr_k6 ; Befehlswort für 0206
-0356: 00000014025 # upruf_k7: 025 einspr_k7 ; Befehlswort für 0207
+0353: 00000001000 # upruf_62: 000 einspr62 ; Inhalt der Ansprungzelle 7570: unbedingter Sprung zum Baustein (beim Laden plus Hauptleitadresse)
+0354: 00000012000 # upruf_63: 000 einspr63 ; Inhalt der Ansprungzelle 7571: unbedingter Sprung zum Baustein
+0355: 00000003000 # sprung_k6: 000 einspr_k6 ; Inhalt der Anschlusszelle 0206: unbedingter Sprung zum Baustein
+0356: 00000014000 # sprung_k7: 000 einspr_k7 ; Inhalt der Anschlusszelle 0207: unbedingter Sprung zum Baustein
 Tastenfolge:
 H G R

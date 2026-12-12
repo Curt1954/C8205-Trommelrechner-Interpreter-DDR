@@ -18,7 +18,7 @@
 ;   y = r*r. q gerade: sin r = r * S(y), S nach Horner mit 5 Koeffizienten (1/9!, -1/7!, 1/5!, -1/3!, 1); q ungerade: cos r = K(y) nach Horner mit 6 Koeffizienten (-1/10!, 1/8!, -1/6!, 1/4!, -1/2!, 1).
 ;   Horner: p := Koeffizient 1; fuer jeden weiteren: p := p*y + Koeffizient. Ergebnis sin(a) = +S bei q = 0, +K bei 1, -S bei 2, -K bei 3; Vorzeichen insgesamt = (q >> 1) + Vorzeichen von x (mod 2).
 ;   Zum Vorzeichenwechsel eines Wortes ungleich 0 wird z0 gesetzt oder geloescht.
-; Speicher (Festlegung 001): ohne Testhauptprogramm etwa 0300 Zellen ab 0000 (GK_MATH add, sub, mul und gk_sin); Empfehlung: Anfang auf eine 040-Grenze, spaeter beliebig verschiebbar (alle Spruenge relativ).
+; Speicher (Festlegung 001): ohne Testhauptprogramm ab 0000 (GK_MATH add, sub, mul und gk_sin; Umfang: .sym); Empfehlung: Anfang auf eine 040-Grenze, spaeter beliebig verschiebbar (alle Spruenge relativ).
 ; Testhauptprogramm ab relativ 02000: Falltabelle fall (23 Faelle, ab 02400), Ergebnisse ab 03000 (Fall n in Zelle 03000 + n - 1). Der letzte Fall (7000) endet mit dem kuenstlichen Ueberlauf (Halt).
 ;#TROMMEL=LEER
 ;#PROT STUFE=2
@@ -90,7 +90,7 @@ ende:           end                  ; Ende
 ; Sollwerte aus dem bitgenauen Modell gk_modell/gk_sin_modell.py (Verfahren mit gk_modell.addm, subm, mulm); Abweichung des Modells von der exakten Sinusfunktion siehe A2.
 ; Fall n: Zelle 03000 + n - 1.
 ;#PRUEFE-START
-; BZ=0575 AC=40000000000 FUE=1 US=0   # Halt im kuenstlichen Ueberlauf von gk_sin (Fall 7000), BZ = Adresse des Befehls hinter dem .ADD in gks_fue + 1
+; BZ=0506 AC=40000000000 FUE=1 US=0   # Halt im kuenstlichen Ueberlauf von gk_sin (Fall 7000), BZ = Adresse des Befehls hinter dem .ADD in gks_fue + 1
 ; 3000: 00000000000   # Fall 1: sin(0)
 ; 3001: 20327325222   # Fall 2: sin(1)
 ; 3002: 60327325222   # Fall 3: sin(-1)

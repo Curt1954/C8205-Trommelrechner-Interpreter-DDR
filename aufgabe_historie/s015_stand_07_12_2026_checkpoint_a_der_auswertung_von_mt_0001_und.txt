@@ -1,0 +1,23 @@
+=== Stand 07.12.2026, Checkpoint A der Auswertung von mt-0001 und Checkpoint 1 des Befehlsprotokolls (Zip 0.98.5-035), ersetzt durch Checkpoint B (Zip 038) ===
+Arbeitsstand 07.12.2026 (Zip 0.98.5-035), Checkpoint A der Auswertung von befprod.log / ablauf.log / grafik_ausgabe.txt (mt-0001): nur Auswertung, KEINE Programmaenderung; Ursache noch nicht gesichert
+
+AUFTRAG des Inhabers (07.12.2026): Lauf mt-0001 mit dem Befehlsprotokoll (BL-002) ausgewertet haben wollen: welche Taste nimmt der Interpreter wann an, wann entsteht die Stanzer-Ausgabe '0 ' (B 4.4).
+
+BEFUND aus den drei hochgeladenen Dateien (gemessen, nicht geraten)
+1. Alle 'K0 annehmen'-Zeilen stehen in BIS-Eingabewartezeiten (Befehl 0235, 0247, 0046) und ergeben genau die getippten Strings: 210400. / 213000. / 212000. / 223000. / 11. Keine Taste wird ausserhalb einer Eingabe angenommen (keine Zeile 'abgelehnt' im Log). Die Pult-Klicks H G K0 R K1 stehen nicht als Zeilen im Befehlsprotokoll (nur PULTTASTE H und SW=0 im Kopf).
+2. Stanzer-Zeichen entstehen nur im Programmlauf, nie durch eine Taste: 
+   a) Ende des B-4.4-Bandes (Schritt 4, nach K1 und dem '/'): BIS-Routine 0607 stanzt 020 (0633) und 032 (0565) = '0 ', danach Halt 0040. Das ist das '0 ' des Inhabers.
+   b) Ende von PRG0001a (Schritt 5, nach K1): die Kette 7704 -> 0221 -> 7710 -> 7715 fuehrt diesmal nicht nach 0607, sondern nach 1314 (Baustein B 4.4). Dort laeuft der Ausgabeteil von B 4.4 mit Altdaten: 10 Zeichen 020 020 020 001 020 023 023 004 007 002, dann ueber 7732 -> 0607 wieder '0 ' (020 032).
+   c) PRG0001b: erwartete Ausgabe (soll/PRG0001b_stanzer_soll.txt beginnt mit sieben 032).
+   Die Datei grafik_ausgabe.txt (SW: ...) enthaelt deshalb vor der Soll-Ausgabe 14 fremde Zeichen (a und b); cmp gegen die Vergleichsdatei muesste scheitern.
+3. Die Kette 7715 ist in Schritt 4 'Sprung 0607', in Schritt 5 'Sprung 1314'. Zelle 7715 wird beim BIS-Neustart (0263: 7715 240) mit dem AC des vorigen Laufs beschrieben. Das ist die Spur: Der AC nach H G K0 R ist nicht null, sondern ein Rest des vorigen Laufs. Nicht gesichert, ob die echte Maschine mit G den AC loescht (nicht geraten; Frage unten).
+
+OFFEN / FRAGEN AN DEN INHABER
+ F1. Loescht G am echten C 8205 den AC (und AR)? Nur dann waere der Rest-AC im Simulator ein Fehler. Ohne Antwort kein Eingriff in G (Pult/GRAFIK).
+ F2. Wollte der Inhaber die Zeichen (a) und (b) vor PRG0001b? Sonst muss der Ablauf die Stanzer-Datei erst nach Schritt 6 beginnen lassen oder das B-4.4-Ende anders behandeln.
+ F3. Der Satz zur Taste (Computertastatur im Pult-Fenster, Konsole oder Klick) fehlte in der Nachricht; das Log zeigt keine fremde Taste. Die Messungen A, B, C (PAUSE) brauchen das Ergebnis 'schon etwas gestanzt?' je Messung.
+ F4. BASIS: Die Mitschrift des Inhabers hat Kopfzeile 'BL-002' (Ereigniszeilen '# K0 ...', '# STANZER ...'). Im hochgeladenen Zip 0.98.5-035 steht nur BL-001 / G4-033. Welcher Stand ist die Basis? Die BL-002-Aenderungen (c8205_grafik.py G4-034, grafik_befehlslog.py BL-002) liegen NICHT in diesem Zip und wurden hier nicht nachgebaut (nicht geraten).
+
+NAECHSTER SCHRITT (nach Antwort): AC-Rest pruefen (Lauf ohne Fenster, Befehlsprotokoll, AC vor und nach G), dann erst Aenderung; danach Doku und Tests.
+
+

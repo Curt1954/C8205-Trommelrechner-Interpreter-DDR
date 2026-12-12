@@ -1,0 +1,20 @@
+; bst2_5_d2_test - Test von B 2.5 (Externbefehle K1 = +, Druck 7777 mit D2) zusammen mit B 4.4 (Fk-Ausgabe Variante I)
+; Kein .asm-Testprogramm (Festlegung des Inhabers 06.12.2026): ein Lochstreifen mit Externbefehlen, am Schluss der Stopp 1234; die Befehle werden
+; gespeichert (Leitadresse 2000) und mit dem Sofortbefehl 11 0000 000 gestartet. Danach liest ein zweites Band das Kennzeichen d2 (Druck von 7777 mit V = 10, N = 0).
+; Zahlen als Festkommaworte (Wort = 2 * Z, negativ im Zweierkomplement ueber 33 Stellen): Z1 = 123456, Z2 = -1234.
+; Soll Schreibwerk: Zeile 1 "xxxx1234,56x" (+4482, V = 8, N = 2: Festlegung des Inhabers 06.12.2026, Z1 = 123456 ergibt 1234,56), Zeile 2 "xxxxxx123-" (+4490), danach durch d2 "xxxxxx1234-" (x = Leerschritt).
+;
+;                                    ; <AC>      Bemerkungen
+;
+0000  01 0012 211.                   ; Z1        AC := Z1
+0001  + 01.                          ; "         R1 := AC
+0002  + 4482.                        ; "         Fk-Ausgabe V = 8, N = 2 (123456 = 1234,56)
+0003  + 73.                          ; "         Wagenruecklauf, Zeilenvorschub
+0004  01 0013 211.                   ; Z2        AC := Z2
+0005  + 01.                          ; "         R1 := AC
+0006  00 7777 240.                   ; "         7777 := AC (Quelle fuer d2)
+0007  + 4490.                        ; "         Fk-Ausgabe V = 9, N = 0
+0010  + 73.                          ; "         Wagenruecklauf, Zeilenvorschub
+0011  00 1234 020.                   ; "         Stopp 1234
+0012  00 0000 0742 200.                  ; Z1 = 123456
+0013  00 7777 7773 134.                  ; Z2 = -1234

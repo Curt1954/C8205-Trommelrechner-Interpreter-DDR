@@ -77,16 +77,16 @@
       20 0000 0340              equ 00340        
 0340: 01 0026 000               000 minus        ; 0340: Minuszeichen
 0341: 01 0041 240    init_23:   240 rs           ; Hilfscode ab hier, nach dem Laden frei (Start mit 025): Rückkehrwort (AC) sichern
-0342: 01 0353 211               211 upruf_62     ; Aufrufbefehl 025 einspr62 holen
+0342: 01 0353 211               211 upruf_62     ; Sprung 000 einspr62 holen (Ansprungzelle 7570: unbedingter Sprung)
 0343: 00 7570 240               240 anschl62     ; in Zelle 7570 schreiben
-0344: 01 0354 211               211 upruf_63     ; Aufrufbefehl 025 einspr63 holen
+0344: 01 0354 211               211 upruf_63     ; Sprung 000 einspr63 holen (Ansprungzelle 7571: unbedingter Sprung)
 0345: 00 7571 240               240 anschl63     ; in Zelle 7571 schreiben
-0346: 01 0355 211               211 upruf_k6     ; Aufrufbefehl 025 einspr_k6 holen
+0346: 01 0355 211               211 sprung_k6    ; Sprung 000 einspr_k6 holen (Anschlusszelle K1 = 6: unbedingter Sprung, das Minimalprogramm ruft sie mit 025 auf)
 0347: 00 0206 240               240 k1_6         ; in Anschlusszelle 0206 schreiben
-0350: 01 0356 211               211 upruf_k7     ; Aufrufbefehl 025 einspr_k7 holen
+0350: 01 0356 211               211 sprung_k7    ; Sprung 000 einspr_k7 holen (Anschlusszelle K1 = 7: unbedingter Sprung)
 0351: 00 0207 240               240 k1_7         ; in Anschlusszelle 0207 schreiben
 0352: 01 0041 000               000 rs           ; Rückkehr: Folgezelle der Ausführungszelle des Sofortbefehls, dort hält der Rechner (Stopp sx)
-0353: 01 0001 025    upruf_62:  025 einspr62     ; Befehlswort für 7570 (beim Laden plus Hauptleitadresse)
-0354: 01 0012 025    upruf_63:  025 einspr63     ; Befehlswort für 7571
-0355: 01 0003 025    upruf_k6:  025 einspr_k6    ; Befehlswort für 0206
-0356: 01 0014 025    upruf_k7:  025 einspr_k7    ; Befehlswort für 0207
+0353: 01 0001 000    upruf_62:  000 einspr62     ; Inhalt der Ansprungzelle 7570: unbedingter Sprung zum Baustein (beim Laden plus Hauptleitadresse)
+0354: 01 0012 000    upruf_63:  000 einspr63     ; Inhalt der Ansprungzelle 7571: unbedingter Sprung zum Baustein
+0355: 01 0003 000    sprung_k6: 000 einspr_k6    ; Inhalt der Anschlusszelle 0206: unbedingter Sprung zum Baustein
+0356: 01 0014 000    sprung_k7: 000 einspr_k7    ; Inhalt der Anschlusszelle 0207: unbedingter Sprung zum Baustein

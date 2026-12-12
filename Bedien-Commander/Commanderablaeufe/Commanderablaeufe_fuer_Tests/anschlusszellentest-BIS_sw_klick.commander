@@ -1,0 +1,105 @@
+PRINT:Testzweck: Zeigt, ob ein Baustein ueber die Anschlusszellen richtig mit dem BIS-Minimalprogramm verbunden ist und ob SW1KLICK am Schreibwerk so tippt, dass der Rechner jedes Zeichen annimmt.
+# anschlusszellentest-BIS_sw_klick.commander - Standard-Test (kein Mini-Test), vollautomatisch: Streifen BIS-Anschlusstest.obj ueber das BIS laden, die zehn Anschlusszellen pruefen,
+#   die Kennzeichen 3 4 5 6 7 8 9 + B D und / mit SW1KLICK am Schreibwerk tippen, das Papier mit der Soll-Datei vergleichen, Netz aus und das SW-Endlospapier in den PAPIERKORB legen.
+# Analog zu Benutzer-Scripte/anschlusszellentest-BIS_vom_LS.sh (Gesamt-Zip), aber ohne Trommelaufbau (GRAFIK arbeitet auf der gemeinsamen Trommel/trommel.txt) und mit SW1KLICK statt Kennzeichenband in Leser 2.
+# Voraussetzung: KEP und BIS-Minimalprogramm stehen auf trommel.txt (Trommel/Trommelvorlagen/MP.txt und MP.basp ueber trommel.txt und trommel.basp kopieren). Der Ablauf prueft das vor dem GRAFIK-Start an den KEP-Zellen, Zelle 0000 und 0263 und bricht sonst gleich ab: ohne KEP laeuft das BIS nicht, der Streifen wird nicht gelesen und im Papier steht irgendein Text eines fremden Programms (Befund 09.12.2026: trommel.txt mit einem Lader in 0000 bis 0046, Papier nur ab).
+# Der Test belegt die Anschlusszellen 0203 bis 0211, 0220, 0222, 0224 und laedt auf 02000 (ein Programm B 2.5 auf diesen Zellen ist danach neu zu laden).
+# Das Band traegt keine Leitadresse (212000. tippen); es ist die Fassung mit Eingabe ueber K0 (nicht die Fassung _vom_LS mit Eingabe ueber Leser 2). Das / am Bandende bleibt ungelesen, Netz aus legt das Band in den LOCHSTREIFENKORB.
+# Das Programm druckt nach jedem Kennzeichen auf K2 und schaltet danach wieder auf K0 um. Deshalb ein SW1KLICK je Zeichen und davor der Eingabe-Halt (kein MSW1KLICK: Abweisung nicht_k0_sw oder kanal_gewechselt).
+# Alle Wartestellen haben eine Hoechstzeit (MAX); Abbruch mit Meldung und Rueckkehrcode 16. Bei Abbruch bleiben GRAFIK und Papier liegen (zum Ansehen).
+# Gemeinsame Bedienfolgen (Makros BIS_NEUSTART, UEBERGABE_SW): Datei im Ordner Commanderablaeufe/ darueber
+EINBINDEN:../bedienfolgen.inc
+<BASIS>=/home/shared_folder_1/scan/fertig/neu
+<TROMMEL>=<BASIS>/Trommel
+<LESER1>=<BASIS>/virtuelle_Geraete/Leser1
+<BAND>=<BASIS>/Lochstreifen/im_BIS-Format/Testbaender/BIS-Anschlusstest.obj
+<PAPIER>=<BASIS>/virtuelle_Geraete/SW1
+<SOLL>=<BASIS>/Test-Ergebnisvergleiche/anschlusszellentest-BIS_sw_klick-sw-ausgabe.txt
+<BANDPAUSE>=3000
+#
+# KENNZEICHEN zeichen: ein Kennzeichen mit SW1KLICK tippen, erst E=AUS abwarten (die Quittung von SW1KLICK kann vor der Meldung E=AUS ankommen, dann waere E=EIN sofort erfuellt), dann auf den naechsten Eingabe-Halt warten (die Anschlusszelle hat gedruckt und das BIS liest wieder) und die Quittung im Papier suchen
+MAKRO:KENNZEICHEN zeichen
+SW1KLICK:\<zeichen>\
+WARTENBIS:FLAGTEST:E=AUS MAX=3000
+WARTENBIS:FLAGTEST:E=EIN WEILE=1000 MAX=30000
+$EFLAG=FLAGTEST:E
+ABBRUCH:$EFLAG=AUS nach dem Kennzeichen <zeichen> wartet das BIS nicht wieder auf eine Eingabe
+$ERG=DATEI:ENTHAELT "<PAPIER>/SW1-ENDLOSPAPIER_*.txt" "K1 = <zeichen>" GENAU
+ABBRUCH:$ERG=FEHLT keine Papierdatei in SW1
+ABBRUCH:$ERG=NEIN die Quittung K1 = <zeichen> fehlt im Papier, die Anschlusszelle zum Kennzeichen <zeichen> wurde nicht erreicht
+MAKROENDE
+#
+# 1. Leser und Schreibwerk raeumen (im Papier darf nur dieser Lauf stehen), Band und Soll-Datei vorhanden? Das Band kommt erst spaeter in den Leser (Falle 5).
+LESER:KORB <LESER1>
+PAPIER:KORB <PAPIER>
+AUSFUEHREN:test -f <BAND>
+AUSFUEHREN:test -f <SOLL>
+# KEP und Minimalprogramm auf trommel.txt? (Sollwerte aus Trommelvorlagen/MP.txt: Zelle 0000 = Sprung ins BIS, KEP-Zellen 0002, 0014 bis 0017, 0021 bis 0025, 0027 bis 0031, 0035 bis 0037, BIS-Zelle 0263); die Zellen sind nicht die Anschlusszellen und aendern sich im Test nicht
+$KEPMP=TROMMEL:ZELLE <TROMMEL>/trommel.txt 0000=00000263001 0002=00000022000 0014=00007723211,00000025210,00007723240,00000030001 0021=40000000000,00000037211,00007724240,00000030001,00000001000 0027=40000000000,00000020010,00000030006 0035=00000016000,00000016000,00000014000 0263=00007715240
+ABBRUCH:$KEPMP=FEHLT trommel.txt oder eine Zelle von KEP und Minimalprogramm nicht gefunden
+ABBRUCH:$KEPMP=NEIN auf trommel.txt stehen KEP und BIS-Minimalprogramm nicht (abweichende Zellen in der Anzeige darueber): Trommel/Trommelvorlagen/MP.txt und MP.basp ueber trommel.txt und trommel.basp kopieren, dann den Test neu starten
+# Die zehn Anschlusszellen vorher auf den Stopp des Minimalprogramms setzen (000 <eigene Adresse> 020): sonst bestuende die Pruefung auch mit den Resten eines frueheren Laufs
+TROMMEL:ZELLE <TROMMEL>/trommel.txt 0203=00000203020,00000204020,00000205020,00000206020,00000207020,00000210020,00000211020 0220=00000220020 0222=00000222020 0224=00000224020
+# 2. GRAFIK starten, Netz einmal EIN. Geladen wird mit Bahnsperre 100000: fill_anschl schreibt die Anschlusszellen unter 02000 (mit 111111 bleiben sie unveraendert).
+AUSFUEHREN:cd <BASIS> && ./c8205_grafik.sh --trommel <TROMMEL>/trommel.txt --trommelzeit echt --LS-LESER-TYP=FS751 --BASP 100000 --leser1 <LESER1> --PULTPORT
+NETZ:EIN
+WARTENBIS:FLAGTEST:B=EIN MAX=60000
+$BFLAG=FLAGTEST:B
+ABBRUCH:$BFLAG=AUS der Rechner wird nicht bereit (B bleibt AUS)
+# 3. BIS starten, Leitadresse tippen, dann erst das Band einlegen und Leser 1 anwaehlen
+PRINT:Leitadresse 212000. eintippen und BIS-Anschlusstest laden
+RUFE:BIS_NEUSTART
+$EFLAG=FLAGTEST:E
+ABBRUCH:$EFLAG=AUS das BIS wartet nicht auf Eingabe, steht das Minimalprogramm auf trommel.txt?
+MKLICK:"212000."
+WARTEN:<BANDPAUSE>
+AUSFUEHREN:cp <BAND> <LESER1>/BIS-Anschlusstest.bin
+AUSFUEHREN:test -f <LESER1>/BIS-Anschlusstest.bin
+KLICK:K1
+# Band mit Sofortbefehl: Ende am Stopp
+WARTENBIS:FLAGTEST:US=EIN WEILE=300 MAX=180000
+$USFLAG=FLAGTEST:US
+ABBRUCH:$USFLAG=AUS kein Stopp nach dem Laden, der Hilfscode fill_anschl ist nicht gelaufen
+# Betrieb wieder mit Bahnsperre 111111, mitten im Lauf gesetzt (kein zweiter GRAFIK-Start)
+AUSFUEHREN:cd <BASIS> && python3 -I Hilfsprogramme/c8205_basp_setzen.py --BASP=111111 --TROMMEL=<TROMMEL>/trommel.txt
+WARTEN:1000
+$ERG=DATEI:ENTHAELT "<PAPIER>/SW1-ENDLOSPAPIER_*.txt" "Kennzeichen 3 .. 9 oder + B D eintippen" GENAU
+ABBRUCH:$ERG=FEHLT keine Papierdatei in SW1
+ABBRUCH:$ERG=NEIN der Hinweis von fill_anschl steht nicht im Papier (das Band wurde nicht geladen: stehen KEP und Minimalprogramm auf trommel.txt, kam der Stopp erst nach dem Laden?)
+# 4. Die zehn Anschlusszellen: unbedingter Sprung 000 auf den Einsprung (Band auf 02000)
+$ANSCHL=TROMMEL:ZELLE <TROMMEL>/trommel.txt 0203=00002000000,00002017000,00002036000,00002055000,00002074000,00002113000,00002132000 0220=00002151000 0222=00002170000 0224=00002206000
+ABBRUCH:$ANSCHL=FEHLT trommel.txt oder eine Anschlusszelle nicht gefunden
+ABBRUCH:$ANSCHL=NEIN die Anschlusszellen sind nicht wie erwartet belegt (abweichende Zellen in der Anzeige darueber)
+PRINT:Alle zehn Anschlusszellen sind belegt: 3 bis 9, + und B, D.
+# 5. BIS zur Eingabe neu starten und auf Schreibwerkeingabe umschalten (K0 und Wippe SW; SW ist nur bei H bedienbar)
+PRINT:BIS zur Eingabe am Schreibwerk starten
+RUFE:BIS_NEUSTART
+RUFE:UEBERGABE_SW
+WARTENBIS:FLAGTEST:E=EIN WEILE=500 MAX=10000
+$EFLAG=FLAGTEST:E
+ABBRUCH:$EFLAG=AUS das BIS wartet nicht auf ein Kennzeichen vom Schreibwerk
+# 6. Die zehn Kennzeichen, je ein SW1KLICK
+PRINT:Kennzeichen 3 4 5 6 7 8 9 + B D mit SW1KLICK tippen
+RUFE:KENNZEICHEN 3
+RUFE:KENNZEICHEN 4
+RUFE:KENNZEICHEN 5
+RUFE:KENNZEICHEN 6
+RUFE:KENNZEICHEN 7
+RUFE:KENNZEICHEN 8
+RUFE:KENNZEICHEN 9
+RUFE:KENNZEICHEN +
+RUFE:KENNZEICHEN B
+RUFE:KENNZEICHEN D
+# Ende der Eingabe: / tippen, der Papierausgabe Zeit geben (Befund 069 d)
+SW1KLICK:\/\
+WARTEN:2000
+# 7. Auswertung: das Papier (Hinweis, je Kennzeichen Echo und Quittung, das / am Ende) muss Zeile fuer Zeile der Soll-Datei gleichen
+$GLEICH=DATEI:GLEICH "<PAPIER>/SW1-ENDLOSPAPIER_*.txt" "<SOLL>"
+ABBRUCH:$GLEICH=FEHLT keine Papierdatei in SW1
+ABBRUCH:$GLEICH=NEIN das Papier weicht von der Soll-Datei ab (erste abweichende Zeile in der Anzeige darueber)
+# 8. Netz aus (GRAFIK schreibt die Trommel und endet), abwarten, dann erst das SW-Endlospapier in den Korb (GRAFIK haelt die Datei offen, solange es laeuft)
+NETZ:AUS
+AUSFUEHREN:sh -c 'while pgrep -f "[c]8205_grafik.py" > /dev/null; do sleep 1; done'
+PAPIER:KORB <PAPIER>
+PRINT:Test bestanden: alle zehn Anschlusszellen erreicht, SW1KLICK hat jedes Zeichen getippt, das Papier liegt im PAPIERKORB.
+EXIT:0

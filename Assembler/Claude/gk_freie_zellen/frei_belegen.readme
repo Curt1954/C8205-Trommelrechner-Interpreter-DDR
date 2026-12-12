@@ -1,0 +1,13 @@
+frei_belegen - Test-Hauptprogramm: freie Zellen im Fenster der Division mit Daten und Code belegen (Karte)
+Stand: 09.12.2026 (Fensterlage der Division nachgeführt), Quelle frei_belegen.asm (Assembler/Claude/gk_freie_zellen), c82ass 1.04-025; Vorlage der Karte: Assembler/Projekt_Gleitkomma/sinusfunktion_zeichnen_ausgabe.readme
+
+Art:          Test-Hauptprogramm (bleibt im Assemblerprojekt, kein Band unter Lochstreifen/); allein lauffähig, enthält GK_MATH div.
+Zweck:        Man weiß danach, dass ein Programm die Lücken des zeitoptimierten Divisionsfensters (GK_MATH_DIV ab gkm_dvw) mit eigenen Zellen belegen kann: Die Division rechnet richtig, Daten in den Lücken halten ihre Werte, Code in den Lücken läuft, und der Assembler meldet keine Doppelbelegung.
+Funktionsablauf: rechnet 3 / 2 im Format dwg mit gk_div und legt das Ergebnis in eine freie Zelle des Fensters; springt dann in einen kleinen Code in vier freien Zellen (Konstante laden, addieren, speichern, zurückspringen), dessen Konstante und Ergebnis ebenfalls in freien Zellen liegen; hält.
+Verhalten:    Die belegten Versätze stehen im .asm (je eine Zeile `equ $CALCO(adr(gkm_dvw)+<Versatz>)`); sie müssen in der Liste des Makros als frei stehen (Prüfung im Testscript). Die Zeile mit `$` am Zeilenanfang (`$SET`) ist der Auslöser für $CALCO in Quelltextzeilen (Assemblerdokumentation 3.3.14); ohne sie meldet der Assembler einen Syntaxfehler im Probelauf. Mit Optimierer füllt dieser die übrigen Lücken des Fensters mit Literalen des Programms; das Testscript prüft Belegen und Doppelbelegung ohne Optimierer (`--no-opt`), damit nur die eigenen Zellen und keine Literale in der Liste fehlen.
+Lage:         Fenster ab 0 (Ladeadresse 0; das Fenster beginnt auf einer 0100-Grenze, also auch auf einer 040-Grenze), Hauptprogramm ab 02000 (relativ).
+Start:        Tastenfolge H M+ E M- R (E zählt 1 dazu: Start bei 02000); Halt am Ende des Hauptprogramms.
+Arbeitszellen: R1 und R2 (7773, 7776) und die Arbeitszellen von GK_MATH.
+Assemblieren: `Assembler/asm_und_test.sh Claude/gk_freie_zellen frei_belegen` (Sollwerte im ;#PRUEFE-Block); Test wahr, rc 0.
+Prüfung:      `bash testscripte/makro_freie_zellen_test.sh` (Liste der freien Zellen, Belegen, Doppelbelegung mit rc 16, Übereinstimmung des Makrokopfs mit dem Lagegenerator).
+Verwandtes:   testscripte/makro_freie_zellen.py (Anzeige der freien Versätze), Assembler/Makrokarten/GK_MATH.makro.readme (Feld Freie Zellen), Regel in CLAUDE.md „Optimierte Makros nennen ihre freien Zellen“.

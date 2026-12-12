@@ -1,0 +1,14 @@
+0000: 01 0020 000           000 anf          ; Zelle 0000: Sprung zum Anfang
+      20 0000 0020          equ 00020        ; Anfang des Programms
+0020: 01 0033 211    anf:   211 w            ; AC := Wort mit Sprung 000 fin und hohen Bits 26 bis 32 gesetzt (wie AC nach 520 mit Einheit 2^25)
+0021: 01 0024 240           240 zelle        ; als Befehl ablegen
+0022: 01 0024 000           000 zelle        ; ausfuehren: wenn die hohen Bits ignoriert werden, Sprung nach fin
+0023: 01 0030 000           000 fehl         ; (nicht erreicht)
+0024: 0              zelle: dw  0            ; Befehlszelle (Laufzeit)
+0025: 01 0031 211    fin:   211 marke        ; Marke laden
+0026: 01 0032 240           240 erg          ; erg := Marke (nur erreicht, wenn der Sprung klappt)
+0027: 01 0000 020           020 0            ; Halt
+0030: 01 0000 020    fehl:  020 0            ; Halt bei Fehler
+0031: 00 00000000123 marke: dw  0123         
+0032: 0              erg:   dw  0            
+0033: 00 77400025000 w:     dw  077400025000 

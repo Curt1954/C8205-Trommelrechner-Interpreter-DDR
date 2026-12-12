@@ -953,6 +953,22 @@ class EImEingabeHaltAbgebrochen(unittest.TestCase):
         self.assertTrue(r.m.k0.annehmen('T', '1'))
         self.assertTrue(self._warte(lambda: r.m.AC == 1), 'Zeichen nicht uebernommen')
 
+    def test_h_k0_sw_r_im_eingabe_halt_des_r_laufs_liest_aus_dem_sw_fenster(self):
+        """Schritt 5 des Commander-Ablaufs bis-laden_namen_raten (05.12.2026): Der R-Lauf wartet im Eingabe-Halt in Stellung T;
+        H, K0, SW (nur bei H bedienbar), R setzen den Eingabebefehl mit SW fort: er wartet auf das SW-Fenster, nicht mehr auf das Pult."""
+        r = self.r
+        r.pult_taste('G'); time.sleep(0.1); r.pult_taste('R')
+        self.assertTrue(self._warte(lambda: r.m.k0.erwartet('T'), 5), 'R-Lauf erreicht den Eingabe-Halt nicht')
+        r.pult_taste('H')
+        self.assertTrue(self._warte(lambda: not r.m.k0.erwartet('T')), 'K0 wartet nach H weiter')
+        time.sleep(0.3)
+        r.pult_taste('K0'); r.pult_taste('SW=1'); time.sleep(0.1)
+        r.pult_taste('R')
+        self.assertTrue(self._warte(lambda: r.m.k0.erwartet('SW'), 5), 'nach H, K0, SW, R wartet der Befehl nicht auf das SW-Fenster')
+        self.assertFalse(r.m.k0.erwartet('T'))
+        self.assertTrue(r.m.k0.annehmen('SW', '1'))                 # ein im SW-Fenster getipptes Zeichen erreicht den Rechner
+        self.assertTrue(self._warte(lambda: r.m.AC == 1), 'Zeichen aus dem SW-Fenster nicht uebernommen')
+
     def test_h_im_r_lauf_laesst_k0_nicht_wartend(self):
         r = self.r
         r.pult_taste('G'); time.sleep(0.1); r.pult_taste('R')

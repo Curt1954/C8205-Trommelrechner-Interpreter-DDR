@@ -1,0 +1,8 @@
+fk_div_zeit - Messprogramm für die Bitschleife von fk_div (Karte)
+Stand: 10.12.2026
+
+Art:          Test-Hauptprogramm (bleibt im Assemblerprojekt)
+Zweck:        Man weiß danach, ob fk_div bei gemischten Bitmustern und Vorzeichen richtig teilt und wie lange ein Durchlauf der Bitschleife dauert
+Assemblieren: Assembler/asm_und_test.sh Claude/fk_div_zeit fk_div_zeit
+Ablauf:       bash testscripte/fk_div_messen.sh (GRAFIK mit Taktprotokoll, eigene Trommel)
+Verwandtes:   Assembler/Makrokarten/FK_MATH.makro.readme, testscripte/fk_div_lage.py

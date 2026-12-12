@@ -1,0 +1,9 @@
+bsp_5_18_kep.test - das KEP im TEST-Format (Programmieranleitung 5.18, Abb. 27) (Karte)
+Stand: 06.12.2026, Testdatei (Trommeldatei), 1988 Byte
+
+Zweck:        legt das Kleine Eingabeprogramm KEP (Zellen 0000 bis 0037, dazu 7723 und 7724) als Trommeldatei an
+Verwendung:   `python3 -I c8205_interp.py --MODUS=TEST --LOADONLY ...`; Hilfsskript `testscripte/bis_ueber_kep_laden.sh`
+Eingabe:      R-300-Code über K0 aus `Test-virtuelleGeraete/T-SW-Eingabe/kep_eingabe.txt`; vor dem Lauf `#TROMMEL=LEER`
+Bahnsperre:   nicht anwendbar (legt Spur 0 an; läuft ohne Bahnsperre, BASP 000000)
+Testablauf:   offen (kein .obj-Band)
+Besonderheiten: keine Lochstreifen-Datei; die Trommel wird vor dem Lauf geleert (`#TROMMEL=LEER`)

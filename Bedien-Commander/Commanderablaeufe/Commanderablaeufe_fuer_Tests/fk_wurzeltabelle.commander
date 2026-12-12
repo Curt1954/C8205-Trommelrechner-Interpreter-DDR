@@ -1,0 +1,96 @@
+LOG:fk_wurzeltabelle.log
+PRINT:Testzweck: Laedt B 4.4, das UP-Band fk_heron und das Hauptprogramm fk_wurzeltabelle_haupt mit der 2. Leitadresse in GRAFIK und prueft auf dem Papier von SW1, ob fk_heron mit fk_add, fk_sub, fk_mul und fk_div zusammen die Quadratwurzeln von 1 bis 5 richtig rechnet und B 4.4 sie mit drei Nachkommastellen druckt.
+PRINT:Achtung: Die Berechnung und der Druck der fuenf Zeilen dauern rund 2 Minuten. Der ganze Ablauf dauert rund 4,5 Minuten.
+# fk_wurzeltabelle.commander - Standard-Test (kein Mini-Test), vollautomatisch: Wurzeltabelle n = 1 bis 5 nach Heron mit den Festkomma-Makros FK_MATH (Quelltext Assembler/Projekt_Festkomma/fk_wurzeltabelle_haupt.asm, Karte daneben).
+# Ablauf: Baustein B 4.4 (Ausgabe von Festkommazahlen) mit Leitadresse 0400 laden (BASP 100000), Bahnsperre auf 111111, danach das UP-Band fk_heron mit Leitadresse 3000 laden (endet im Eingabe-Halt), zuletzt das Test-Band des Hauptprogramms mit den Leitadressen 2000 und 3000 (2. Leitadresse = Lage der UP). Das Band endet mit dem Sofortbefehl
+#   11 haupt 000. (POSTCOMMAND): das BIS startet das Programm von selbst, es druckt 5 Zeilen auf SW1 (K2, Zeichenlage KB) und haelt am Ende im Stopp (Flag US). Dann wird das Papier mit der Soll-Datei verglichen.
+# Voraussetzungen (ein Commander-Test assembliert nicht): die Baender Lochstreifen/im_BIS-Format/BIS-Bausteine/bst4_4.obj, Lochstreifen/im_BIS-Format/Unterprogramme/fk_heron.obj und Lochstreifen/im_BIS-Format/Testbaender/fk_wurzeltabelle_haupt.obj liegen fertig vor;
+#   sie entstehen im Assemblerprojekt (erst fk_heron.asm, dann fk_wurzeltabelle_haupt.asm; Pruefung bash testscripte/fk_wurzeltabelle_getrennt_test.sh); die Soll-Datei stammt aus einer Python-Nachbildung der FK_MATH-Regeln, nicht aus dem Programm.
+# Geladene Bausteine: nur B 4.4 (kein B 2.5 noetig: das Programm ruft nur die Ansprungzelle 7557 ueber BST_FK_AUS_I). Belegung von unten nach oben: KEP, BIS-Minimalprogramm, B 4.4 ab 0400, Hauptprogramm ab 2000, Unterprogramme ab 3000, Arbeitszellen 7700 bis 7777.
+# Trommel (Festlegung des Inhabers, 08.12.2026): GRAFIK arbeitet auf der gemeinsamen Trommel/trommel.txt; das Programm braucht keine hergestellten Zellen, es setzt n und A selbst. KEP und BIS-Minimalprogramm muessen auf trommel.txt stehen (Vorabpruefung unten).
+# Der Bahnsperrenschalter (BASP) steht beim Laden von B 4.4 auf 100000, danach auf 111111 (Hilfsprogramm Hilfsprogramme/c8205_basp_setzen.py, GRAFIK uebernimmt die Stellung von selbst). Die Maschine wird nur EINMAL ein- und am Ende ausgeschaltet.
+# Gemeinsame Bedienfolgen (Makro BAND_LADEN_STOPP): Datei im Ordner Commanderablaeufe/ darueber
+EINBINDEN:../bedienfolgen.inc
+<BASIS>=/home/shared_folder_1/scan/fertig/neu
+<TROMMEL>=<BASIS>/Trommel
+<LESER1>=<BASIS>/virtuelle_Geraete/Leser1
+<PAPIER>=<BASIS>/virtuelle_Geraete/SW1
+<BSTBAND>=<BASIS>/Lochstreifen/im_BIS-Format/BIS-Bausteine/bst4_4.obj
+<UPBAND>=<BASIS>/Lochstreifen/im_BIS-Format/Unterprogramme/fk_heron.obj
+<HAUPTBAND>=<BASIS>/Lochstreifen/im_BIS-Format/Testbaender/fk_wurzeltabelle_haupt.obj
+<SOLL>=<BASIS>/Test-Ergebnisvergleiche/fk_wurzeltabelle-sw-ausgabe.txt
+# Dauer (gemessen 10.12.2026, Cloud-Lauf in echter Trommelzeit, mit Ausschrift und Kopfzeile; der Lauf des Inhabers am Pult ohne Ausschrift gab 306 s bis zum Halt, gleich der Cloud-Messung): B 4.4 laden rund 55 s; Hauptband laden, Ausschrift, Kopfzeile, Rechnen und Drucken der 5 Zeilen bis zum Halt rund 329 s; ganzer Ablauf rund 398 s.
+# Bandpause (Inhaber 06.12.2026: 3000 ms reichen): nach dem Eingabe-Halt, vor dem Klick auf den Leser
+<BANDPAUSE>=3000
+# 1. Leser und Schreibwerk raeumen (im Papier darf nur dieser Lauf stehen), Baender und Soll-Datei vorhanden? Die Baender kommen erst spaeter in den Leser (Falle 5).
+LESER:KORB <LESER1>
+PAPIER:KORB <PAPIER>
+AUSFUEHREN:test -f <BSTBAND>
+AUSFUEHREN:test -f <UPBAND>
+AUSFUEHREN:test -f <HAUPTBAND>
+AUSFUEHREN:test -f <SOLL>
+# KEP und Minimalprogramm auf trommel.txt? (Sollwerte aus Trommelvorlagen/MP.txt: Zelle 0000 = Sprung ins BIS, KEP-Zellen 0002, 0014 bis 0017, 0021 bis 0025, 0027 bis 0031, 0035 bis 0037, BIS-Zelle 0263)
+$KEPMP=TROMMEL:ZELLE <TROMMEL>/trommel.txt 0000=00000263001 0002=00000022000 0014=00007723211,00000025210,00007723240,00000030001 0021=40000000000,00000037211,00007724240,00000030001,00000001000 0027=40000000000,00000020010,00000030006 0035=00000016000,00000016000,00000014000 0263=00007715240
+ABBRUCH:$KEPMP=FEHLT trommel.txt oder eine Zelle von KEP und Minimalprogramm nicht gefunden
+ABBRUCH:$KEPMP=NEIN auf trommel.txt stehen KEP und BIS-Minimalprogramm nicht (abweichende Zellen in der Anzeige darueber): Trommel/Trommelvorlagen/MP.txt und MP.basp ueber trommel.txt und trommel.basp kopieren, dann den Test neu starten
+# Trommelzeit: echt (Festlegung des Inhabers, 10.12.2026: alle Programme laufen in Echtzeit). Die Tabelle ist deshalb auf n = 1 bis 5 begrenzt: je Zeile 16 Divisionen Bit fuer Bit, rund 19 s je Zeile, zusammen rund 2 Minuten Rechnen und Drucken, der ganze Ablauf rund 4,5 Minuten (Pult-Laeufe des Inhabers am 10.12.2026: 526 bis 575 Befehle/s, 53899 Befehle ab Adresse 2013, B 4.4 laden rund 55 s, UP-Band rund 35 s; Messung im Ablauf, Zeile Messung ab ... Befehle/s). Das Programm schreibt zu Beginn eine Ausschrift (eine Zeile) auf SW1.
+# 2. Band 1 (B 4.4) in den Leser, GRAFIK mit BASP 100000 (Baustein laden), Netz einmal EIN
+AUSFUEHREN:cp <BSTBAND> <LESER1>/fkwurzel_1_bst4_4.bin
+AUSFUEHREN:test -f <LESER1>/fkwurzel_1_bst4_4.bin
+AUSFUEHREN:cd <BASIS> && ./c8205_grafik.sh --trommel <TROMMEL>/trommel.txt --trommelzeit echt --LS-LESER-TYP=FS751 --BASP 100000 --leser1 <LESER1> --PULTPORT
+NETZ:EIN
+WARTENBIS:FLAGTEST:B=EIN MAX=60000
+$BFLAG=FLAGTEST:B
+ABBRUCH:$BFLAG=AUS der Rechner wird nicht bereit (B bleibt AUS)
+# B 4.4 laden: BIS starten (H G K0 R), Leitadresse 210400. tippen, K1; am Ende haelt init_44 im Stopp sx (Flag US)
+PRINT:Baustein B 4.4 laden: Leitadresse 210400.
+RUFE:BAND_LADEN_STOPP 210400.
+LOG
+# 3. B 4.4 ist geladen: Bahnsperrenschalter auf 111111 (GRAFIK laeuft weiter, kein Netz-Aus)
+AUSFUEHREN:cd <BASIS> && python3 -I Hilfsprogramme/c8205_basp_setzen.py --BASP=111111 --TROMMEL=<TROMMEL>/trommel.txt
+WARTEN:1000
+# 4. Band 2 = Unterprogramme fk_heron.obj (Leitadresse 213000.): das Band endet mit / im Eingabe-Halt (E EIN), kein Stopp. Das Band liegt erst vor K1 im Leser (Falle 5)
+LESER:KORB <LESER1>
+PRINT:Unterprogramme fk_heron.obj laden: Leitadresse 213000.
+RUFE:BIS_NEUSTART
+$EFLAG=FLAGTEST:E
+ABBRUCH:$EFLAG=AUS das BIS wartet nicht auf Eingabe vor dem UP-Band
+MKLICK:"213000."
+WARTEN:<BANDPAUSE>
+AUSFUEHREN:cp <UPBAND> <LESER1>/fkwurzel_2_up.bin
+AUSFUEHREN:test -f <LESER1>/fkwurzel_2_up.bin
+KLICK:K1
+WARTENBIS:FLAGTEST:E=AUS MAX=20000
+WARTENBIS:FLAGTEST:E=EIN WEILE=1000 MAX=180000
+$EFLAG=FLAGTEST:E
+ABBRUCH:$EFLAG=AUS Bandende von fk_heron.obj nicht erreicht, Flag E bleibt AUS
+$HALTART=HALT:ART
+ABBRUCH:$HALTART=US nach fk_heron.obj steht das BIS im Stopp statt im Eingabe-Halt, das Bandlesen hat sich verirrt
+# 5. Band 3 = Hauptprogramm (Leitadressen 212000. und 223000.: 1. Leitadresse = Hauptprogramm, 2. Leitadresse = Lage der UP): das Band startet das Programm selbst (POSTCOMMAND 11 haupt 000.), es druckt 5 Zeilen und haelt im Stopp (Flag US)
+LESER:KORB <LESER1>
+PRINT:Hauptprogramm fk_wurzeltabelle_haupt laden und starten: Leitadressen 212000. und 223000.
+RUFE:BIS_NEUSTART
+$EFLAG=FLAGTEST:E
+ABBRUCH:$EFLAG=AUS das BIS wartet nach den Unterprogrammen nicht auf Eingabe
+MKLICK:"212000."
+MKLICK:"223000."
+WARTEN:<BANDPAUSE>
+AUSFUEHREN:cp <HAUPTBAND> <LESER1>/fkwurzel_3_haupt.bin
+AUSFUEHREN:test -f <LESER1>/fkwurzel_3_haupt.bin
+# Geschwindigkeitsmessung: das Band startet das Programm selbst (POSTCOMMAND), also macht der Ablauf die Messung ausdruecklich scharf; die Zeile Messung ab ... Befehle/s erscheint beim Halt
+MESSUNG:SCHARF
+WARTENBIS:FLAGTEST:US=AUS
+KLICK:K1
+WARTENBIS:FLAGTEST:US=EIN WEILE=120
+# Dem Schreibwerk Zeit geben, die letzte Zeile zu Papier zu bringen
+WARTEN:2000
+# 6. Auswertung: das Papier muss Zeile fuer Zeile der Soll-Datei gleichen (Ausschrift, dann 5 Zeilen n, Wurzel, Rest)
+$GLEICH=DATEI:GLEICH "<PAPIER>/SW1-ENDLOSPAPIER_*.txt" "<SOLL>"
+ABBRUCH:$GLEICH=FEHLT keine Papierdatei in SW1
+ABBRUCH:$GLEICH=NEIN das Papier weicht von der Soll-Datei ab (erste abweichende Zeile in der Anzeige darueber)
+# 7. Netz aus (GRAFIK schreibt die Trommel und endet), abwarten, dann erst das SW-Endlospapier in den Korb (GRAFIK haelt die Datei offen, solange es laeuft)
+NETZ:AUS
+AUSFUEHREN:sh -c 'while pgrep -f "[c]8205_grafik.py" > /dev/null; do sleep 1; done'
+PAPIER:KORB <PAPIER>
+PRINT:Test bestanden: die Wurzeltabelle fuer n = 1 bis 5 steht auf SW1 wie in der Soll-Datei, das Papier liegt im PAPIERKORB.
+EXIT:0

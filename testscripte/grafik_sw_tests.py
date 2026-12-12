@@ -948,6 +948,18 @@ class FensterMitErsatzmodul(unittest.TestCase):
         self.assertIsNone(f._taste(e(char='', keysym='F5', state=0)))
         self.assertEqual(f._taste(e(char='\t', keysym='Tab', state=0)), 'break')          # Tab: nicht zum Fokuswechsel verwenden
 
+    def test_anzeigeverzoegerung_haelt_text_zurueck(self):
+        """G4-013: mit anzeige_verzoegerung > 0 erscheint der Text erst nach dieser Zeit (Ausgleich der Ton-Latenz unter winmm), in derselben Reihenfolge; 0 = sofort."""
+        f, senke, k0, m, pult = self._bauen()
+        f.anzeige_verzoegerung = 0.05
+        f.q.put('ab'); f.q.put('c'); f.takt()
+        self.assertEqual(f.anzeige.zeile_text(0), '')
+        time.sleep(0.08); f.takt()
+        self.assertEqual(f.anzeige.zeile_text(0), 'abc')
+        f.anzeige_verzoegerung = 0.0
+        f.q.put('d'); f.takt()
+        self.assertEqual(f.anzeige.zeile_text(0), 'abcd')
+
     def test_ruecktaste_loescht_in_der_anzeige(self):
         """G4-006: Rücktaste im Fenster: letztes angezeigtes Zeichen weg, kein Name, nichts an den Rechner, auch ohne aktiven 011."""
         f, senke, k0, m, pult = self._bauen()

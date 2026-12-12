@@ -1,13 +1,13 @@
 # Funktionale Nachprogrammierung BIS-Bausteine
 
-Version: 0.01-102
+Version: 0.01-132
 
 Stand: 23.11.2026. Übersicht der 19 BIS-Bausteine als Grundlage für ihre funktionale Nachprogrammierung: Nummer, Stichworte, Unterprogramme mit Ansprungzellen, Anschlusszellen der Kennzeichen und Externbefehle. Zusammengestellt aus der BIS-Dokumentation (`C8205-Interpreter-BIS.md`, Version 0.70-018), Tabellen 4, 10, 15 bis 28 und 31 bis 35; maßgeblich bleibt diese. Alle Adressen oktal. Die Stichworte sind Lesehilfe, nicht Wortlaut der Quelle. Der Abschnitt „Abhängigkeiten“ zeigt, welcher Baustein welchen voraussetzt, der Abschnitt „Hilfstabelle: Formatdefinitionen“ die externen Formate (Eingabe E01 bis E11, Ausgabe A01 bis A07) mit zugehöriger Assemblerdefinition (in den Zeilen Z5 und Z6 jeder Tabelle steht das Format der Hingabe und der Rückgabe: nur der Name des Formats, ein externes mit seiner Nummer; in Zeile Z7 die Assemblerdefinition; „–“ = kein Hingabe- bzw. Rückgabewert), der Abschnitt „Aufrufkette eines Externbefehls und Aufgabe von Baustein 2.5“ den Weg eines Externbefehls (Beispiele +73 und +21) in Worten und die konkrete Aufgabe von B 2.5, der Abschnitt „Ablauf der Externbefehle“ je Funktionsbaustein eine Tabelle mit dem Weg der Externbefehle (Spalten = Externbefehle, Zeilen = Ablauf von oben nach unten; zurzeit Bst. 1.1, 2.1 bis 2.4, 2.5 (Externbefehle ohne Unterprogramm: +01 bis +04, +70 bis +76), 4.1 bis 4.5 und 5.1 bis 5.5). Der Abschnitt „Funktionen der Bausteine“ (Tabelle 026) nennt je Funktion das passende Standardmakro. Der letzte Abschnitt „Bausteine schreiben“ (am 19.11.2026 aus Anhang B des Programmierhandbuchs hierher verschoben) beschreibt, wie ein Baustein als Lochstreifen aufgebaut wird und seine Anschlusszelle belegt. Dessen Unterabschnitt 9 enthält Vorlagen (Templates) für alle Bausteine außer B 1.1. Der Abschnitt „Arbeitszellen der Bausteine“ (am Ende, Tabelle 027) legt die Regeln für die kollisionsfreie Benutzung des Arbeitsbereichs 7600 bis 7777 fest und zeigt je Baustein 2.1 bis 6.3 die eigenen Zellen dort; was B 1.1 belegt, gilt nach Quelltext und `.sym` von `BIS-Minimalprogramm.asm`.
 
 **Lesehilfe zu den Spalten**
 
-- **Ansprungzelle:** Feste Zelle je Unterprogramm eines Bausteins (Tabelle 001, Spalte 4, z. B. 7553 für die Gk-Addition mit Rückspeicherung). Beim Laden legt der Baustein dort den **025-Zeigerbefehl** ab: das Wort `aaaa 025` (Sprung mit Rückkehrabsicht; aaaa = Adresse des Unterprogramms im Baustein, gebildet aus seiner Leitadresse; Abschnitt 1.3). **Schreibweise:** In den Tabellen und in der BIS-Dokumentation steht „Aufruf 7553 025“ (Adresse zuerst, dann Code) als Kurzname für den Zeigerbefehl der Zelle 7553; im Assemblerquelltext steht der Code zuerst (`025 einspr21`). Ein Wort mit der Adresse 7553 selbst (`025 7553`) wird nie gebildet. Beim Eingeben von `+nn.` lädt B 2.5 den Inhalt der Zelle und gibt ihn an B 1.1 zurück, das ihn ins Programm speichert (Beispiel +21); im gespeicherten Programm steht also `aaaa 025`.
-- **Anschlusszelle des Kennzeichens / K₁:** Aufruf bei der Eingabe über das Minimalprogramm, das den Inhalt der Anschlusszelle 0200 + K₁ ausführt (Tabelle 10); bei D und B kommt K₂ hinzu (Zellen 0400 bis 0410 und 0430 bis 0437); K₂ wertet der B/D-Teil von B 2.5 aus.
+- **Ansprungzelle:** Feste Zelle je Unterprogramm eines Bausteins (Tabelle 001, Spalte 4, z. B. 7553 für die Gk-Addition mit Rückspeicherung). Beim Laden legt der Baustein dort einen **unbedingten Sprung** auf das Unterprogramm ab: das Wort `000 aaaa` (Code zuerst, wie im Assemblerquelltext; aaaa = Adresse des Unterprogramms im Baustein, gebildet aus seiner Leitadresse; Abschnitt 1.3; Festlegung des Inhabers, 05.12.2026, bis dahin stand dort der Zeigerbefehl `aaaa 025`). Aufgerufen wird die Zelle **immer mit `025 <Zelle>`** (Sprung mit Rückkehrabsicht: der Aufruf legt das Rückkehrwort in den AC und springt in die Zelle, von dort führt `000` ins Unterprogramm). **Schreibweise:** In den Tabellen und in der BIS-Dokumentation steht „Aufruf 7553 025“ (Adresse zuerst, dann Code) als Kurzname für den Aufruf der Zelle 7553; im Assemblerquelltext steht der Code zuerst (`025 7553`, die Zelle selbst enthält `000 einspr21`). Beim Eingeben von `+nn.` lädt B 2.5 den Inhalt der Zelle und gibt ihn an B 1.1 zurück, das ihn ins Programm speichert (Beispiel +21); im gespeicherten Programm steht also der Sprungbefehl `000 aaaa`.
+- **Anschlusszelle des Kennzeichens / K₁:** Aufruf bei der Eingabe über das Minimalprogramm, das die Anschlusszelle 0200 + K₁ mit `025` aufruft (Tabelle 10; in der Zelle steht der unbedingte Sprung `000 <Einsprung>` des Bausteins, seit 05.12.2026); bei D und B kommt K₂ hinzu (Zellen 0400 bis 0410 und 0430 bis 0437); K₂ wertet der B/D-Teil von B 2.5 aus.
 - **Externbefehl:** Aufruf als Pseudobefehl, eingegeben mit K₁ = `+` (Baustein B 2.5, Anschlusszelle 0220). q, V, N, D, M stehen für Parameter.
 - **Tabellennummern:** Jede Tabelle dieses Dokuments trägt über sich eine dreistellige Nummer („Tabelle 001“ bis „Tabelle 027“). Zweistellige Nummern ohne führende Nullen (z. B. Tabelle 21, 27) meinen eine Tabelle der BIS-Dokumentation.
 - „–“ bedeutet: in der Quelle nicht vorhanden. o. Rsp. / m. Rsp. = ohne / mit Rückspeicherung.
@@ -18,27 +18,35 @@ Je Baustein eine Zeile; die Unterprogramme stehen in Spalte 3 untereinander, die
 
 **Tabelle 001**
 
-| Nr. | Stichworte | Unterprogramme / Funktionen | Ansprungzelle (`025`) | Anschlusszelle des Kennzeichens | Kennzeichen K₁ | Externbefehl |
-|---|---|---|---|---|---|---|
-| B 1.1 | Eingabe, Triadendruck, Kennzeichensteuerung | Eingabeprogramm (K₁, K₂, Ziffern)<br>E(Wort mit Kz)<br>E(Programmstück)<br>E(Adresse)<br>Triadenausgabe<br>Adressenausgabe<br>Befehlsausgabe<br>Druck BZ und AC | – (Start 0000)<br>0262<br>0263<br>0316<br>0276<br>0100<br>0053<br>0001 (nur Tastenfolge) | –<br>–<br>–<br>–<br>–<br>–<br>–<br>– | 0, 1, 2, ZR, /<br>–<br>–<br>–<br>–<br>–<br>–<br>– | –<br>+51.<br>+53.<br>+52.<br>+31.<br>+32.<br>+33.<br>– |
-| B 2.1 | Dezimal, Gleitkomma, Satzeingabe | E(Dez.-Zahl) → Gk<br>E(ext. Gk-Zahl)<br>E(Dez.-Zahlen im Satz) → Gk<br>E(ext. Gk-Zahlen im Satz) | 7574<br>7575<br>7566<br>7567 | 0203<br>0204<br>0210<br>– | 3<br>4<br>8<br>– | +55.<br>+54.<br>+57.<br>+56. |
-| B 2.2 | Dezimal, Festkomma (K. h.), Satzeingabe | E(Fk10-Zahl)<br>E(Fk10-Zahlen im Satz) | 7573<br>7565 | 0205<br>0211 | 5<br>9 | +61.<br>+65. |
-| B 2.3 | Tetraden, Festkomma, 8 Ziffern | E(Zahl in Tetraden)<br>E(Fk8-Zahl) | 7570<br>7571 | 0206<br>0207 | 6<br>7 | +62.<br>+63. |
-| B 2.4 | Festkomma, Kommainformation, Satz | E(Fk-Zahl mit Kommainformation)<br>E(Fk-Zahlen mit Kommainformation im Satz) | 7572<br>7564 | –<br>– | –<br>– | +64M.<br>+66M. |
-| B 2.5 | Externbefehle, Pseudobefehle, K₁ = +; Kennzeichenvermittlung K₁ = B und D (B/D-Teil ab 0400); Druck von 7777 | Eingabe eines Externbefehls (Externbefehlsteil)<br>Kennzeichenvermittlung K₁ = B (B/D-Teil)<br>Kennzeichenvermittlung K₁ = D (B/D-Teil)<br>Druck 7777 als Triaden<br>Druck 7777 als Gk-Zahl (braucht B 4.2)<br>Druck 7777 als ganze Dezimalzahl (braucht UP Variante I, B 4.4) | –<br>–<br>–<br>7777 (Inhalt)<br>7777 (Inhalt)<br>7777 (Inhalt) | 0220<br>0222<br>0224<br>0400<br>0401<br>0402 | +<br>B<br>D<br>D0<br>D1<br>D2 | –<br>–<br>–<br>–<br>–<br>– |
-| B 4.1 | Lochband, Triaden, Bereichsausstanzen | Triadenstanzen<br>Bereichsausstanzen | 7563<br>– | –<br>0410 | –<br>D8 | +41.<br>– |
-| B 4.2 | Gleitkomma, Ausgabe, Exponentenschreibweise | Gk-Ausgabe (externe Gk-Zahl) | 7562 | – | – | +34. |
-| B 4.3 | Gleitkomma, Dezimalschreibweise, Runden | Dez.-Ausgabe ohne Runden<br>Dez.-Ausgabe mit Runden | 7560<br>7561 | –<br>– | –<br>– | +35VN.<br>+36VN. |
-| B 4.4 | Festkomma, Dezimalschreibweise, Variante I | Fk-Ausgabe, Variante I | 7557 | – | – | +44VN. |
-| B 4.5 | Festkomma Variante II, Tetraden, Runden | Fk-Ausgabe, Variante II, ohne Runden<br>Fk-Ausgabe, Variante II, mit Runden<br>Tetradenausgabe | 7555<br>7556<br>7554 | –<br>–<br>– | –<br>–<br>– | +45DVN.<br>+46DVN.<br>+47DVN. |
-| B 5.1 | Gk-Addition, Gk-Subtraktion, Rückspeicherung | Gk-Addition o. Rsp.<br>Gk-Addition m. Rsp.<br>Gk-Subtraktion o. Rsp.<br>Gk-Subtraktion m. Rsp. | 7552<br>7553<br>7550<br>7551 | –<br>–<br>–<br>– | –<br>–<br>–<br>– | +11.<br>+21.<br>+12.<br>+22. |
-| B 5.2 | Gk-Multiplikation, Gleitkomma, Rückspeicherung | Gk-Multiplikation o. Rsp.<br>Gk-Multiplikation m. Rsp. | 7546<br>7547 | –<br>– | –<br>– | +13.<br>+23. |
-| B 5.3 | Gk-Division, Gleitkomma, Rückspeicherung | Gk-Division o. Rsp.<br>Gk-Division m. Rsp. | 7544<br>7545 | –<br>– | –<br>– | +14.<br>+24. |
-| B 5.4 | Fk-Multiplikation, Festkomma, Exponent q | Fk-Multiplikation o. Rsp.<br>Fk-Multiplikation m. Rsp. | 7542<br>7543 | –<br>– | –<br>– | +15q.<br>+25q. |
-| B 5.5 | Fk-Division, Festkomma, Exponent q | Fk-Division o. Rsp.<br>Fk-Division m. Rsp. | 7540<br>7541 | –<br>– | –<br>– | +16q.<br>+26q. |
-| B 6.1 | Protokoll, Testen, Befehl für Befehl | Protokollprogramm (Gk-Zahl oder Triaden)<br>Protokollprogramm (Fk-Zahl oder Triaden) | –<br>– | 0406<br>0407 | D6<br>D7 | –<br>– |
-| B 6.2 | Bereichsausschreiben, Befehl oder Triaden, Testen | Bereichsausschreiben (Befehl, Triaden)<br>Bereichsausschreiben (zusätzlich Gk-Zahl)<br>Bereichsausschreiben (zusätzlich Fk-Zahl) | –<br>–<br>– | 0403<br>0404<br>0405 | D3<br>D4<br>D5 | –<br>–<br>– |
-| B 6.3 | Vergleichen, Lochband, Speicher | Vergleichsprogramm | – (auch Sofortsprung) | 0430 | B0 | – |
+| Nr. | Stichworte | Länge Original (Zellen, oktal; dezimal) | Länge nachprogrammiert (Zellen, oktal; dezimal) | Unterprogramme / Funktionen | Ansprungzelle (Aufruf mit `025`) | Anschlusszelle des Kennzeichens | Kennzeichen K₁ | Externbefehl |
+|---|---|---|---|---|---|---|---|---|
+| B 1.1 | Eingabe, Triadendruck, Kennzeichensteuerung | 0340 (224) | – | Eingabeprogramm (K₁, K₂, Ziffern)<br>E(Wort mit Kz)<br>E(Programmstück)<br>E(Adresse)<br>Triadenausgabe<br>Adressenausgabe<br>Befehlsausgabe<br>Druck BZ und AC | – (Start 0000)<br>0262<br>0263<br>0316<br>0276<br>0100<br>0053<br>0001 (nur Tastenfolge) | –<br>–<br>–<br>–<br>–<br>–<br>–<br>– | 0, 1, 2, ZR, /<br>–<br>–<br>–<br>–<br>–<br>–<br>– | –<br>+51.<br>+53.<br>+52.<br>+31.<br>+32.<br>+33.<br>– |
+| B 2.1 | Dezimal, Gleitkomma, Satzeingabe | 0400 (256) | – | E(Dez.-Zahl) → Gk<br>E(ext. Gk-Zahl)<br>E(Dez.-Zahlen im Satz) → Gk<br>E(ext. Gk-Zahlen im Satz) | 7574<br>7575<br>7566<br>7567 | 0203<br>0204<br>0210<br>– | 3<br>4<br>8<br>– | +55.<br>+54.<br>+57.<br>+56. |
+| B 2.2 | Dezimal, Festkomma (K. h.), Satzeingabe | 0140 (96) | 0126 (86) | E(Fk10-Zahl)<br>E(Fk10-Zahlen im Satz) | 7573<br>7565 | 0205<br>0211 | 5<br>9 | +61.<br>+65. |
+| B 2.3 | Tetraden, Festkomma, 8 Ziffern | 0140 (96) | 0103 (67) | E(Zahl in Tetraden)<br>E(Fk8-Zahl) | 7570<br>7571 | 0206<br>0207 | 6<br>7 | +62.<br>+63. |
+| B 2.4 | Festkomma, Kommainformation, Satz | 0140 (96) | – | E(Fk-Zahl mit Kommainformation)<br>E(Fk-Zahlen mit Kommainformation im Satz) | 7572<br>7564 | –<br>– | –<br>– | +64M.<br>+66M. |
+| B 2.5 | Externbefehle, Pseudobefehle, K₁ = +; Kennzeichenvermittlung K₁ = B und D (B/D-Teil ab 0400); Druck von 7777 | 0140 (96) | 0263 (179) | Eingabe eines Externbefehls (Externbefehlsteil)<br>Kennzeichenvermittlung K₁ = B (B/D-Teil)<br>Kennzeichenvermittlung K₁ = D (B/D-Teil)<br>Druck 7777 als Triaden<br>Druck 7777 als Gk-Zahl (braucht B 4.2)<br>Druck 7777 als ganze Dezimalzahl (braucht UP Variante I, B 4.4) | –<br>–<br>–<br>7777 (Inhalt)<br>7777 (Inhalt)<br>7777 (Inhalt) | 0220<br>0222<br>0224<br>0400<br>0401<br>0402 | +<br>B<br>D<br>D0<br>D1<br>D2 | –<br>–<br>–<br>–<br>–<br>– |
+| B 4.1 | Lochband, Triaden, Bereichsausstanzen | 040 (32) | – | Triadenstanzen<br>Bereichsausstanzen | 7563<br>– | –<br>0410 | –<br>D8 | +41.<br>– |
+| B 4.2 | Gleitkomma, Ausgabe, Exponentenschreibweise | 0266 (182) | – | Gk-Ausgabe (externe Gk-Zahl) | 7562 | – | – | +34. |
+| B 4.3 | Gleitkomma, Dezimalschreibweise, Runden | 0400 (256) | – | Dez.-Ausgabe ohne Runden<br>Dez.-Ausgabe mit Runden | 7560<br>7561 | –<br>– | –<br>– | +35VN.<br>+36VN. |
+| B 4.4 | Festkomma, Dezimalschreibweise, Variante I | 0175 (125) | 0745 (485) | Fk-Ausgabe, Variante I | 7557 | – | – | +44VN. |
+| B 4.5 | Festkomma Variante II, Tetraden, Runden | 0400 (256) | – | Fk-Ausgabe, Variante II, ohne Runden<br>Fk-Ausgabe, Variante II, mit Runden<br>Tetradenausgabe | 7555<br>7556<br>7554 | –<br>–<br>– | –<br>–<br>– | +45DVN.<br>+46DVN.<br>+47DVN. |
+| B 5.1 | Gk-Addition, Gk-Subtraktion, Rückspeicherung | 0674 (444) | – | Gk-Addition o. Rsp.<br>Gk-Addition m. Rsp.<br>Gk-Subtraktion o. Rsp.<br>Gk-Subtraktion m. Rsp. | 7552<br>7553<br>7550<br>7551 | –<br>–<br>–<br>– | –<br>–<br>–<br>– | +11.<br>+21.<br>+12.<br>+22. |
+| B 5.2 | Gk-Multiplikation, Gleitkomma, Rückspeicherung | 0116 (78) | – | Gk-Multiplikation o. Rsp.<br>Gk-Multiplikation m. Rsp. | 7546<br>7547 | –<br>– | –<br>– | +13.<br>+23. |
+| B 5.3 | Gk-Division, Gleitkomma, Rückspeicherung | 0176 (126) | – | Gk-Division o. Rsp.<br>Gk-Division m. Rsp. | 7544<br>7545 | –<br>– | –<br>– | +14.<br>+24. |
+| B 5.4 | Fk-Multiplikation, Festkomma, Exponent q | 0200 (128) | – | Fk-Multiplikation o. Rsp.<br>Fk-Multiplikation m. Rsp. | 7542<br>7543 | –<br>– | –<br>– | +15q.<br>+25q. |
+| B 5.5 | Fk-Division, Festkomma, Exponent q | 0340 (224) | – | Fk-Division o. Rsp.<br>Fk-Division m. Rsp. | 7540<br>7541 | –<br>– | –<br>– | +16q.<br>+26q. |
+| B 6.1 | Protokoll, Testen, Befehl für Befehl | 0534 (348) | – | Protokollprogramm (Gk-Zahl oder Triaden)<br>Protokollprogramm (Fk-Zahl oder Triaden) | –<br>– | 0406<br>0407 | D6<br>D7 | –<br>– |
+| B 6.2 | Bereichsausschreiben, Befehl oder Triaden, Testen | 070 (56) | – | Bereichsausschreiben (Befehl, Triaden)<br>Bereichsausschreiben (zusätzlich Gk-Zahl)<br>Bereichsausschreiben (zusätzlich Fk-Zahl) | –<br>–<br>– | 0403<br>0404<br>0405 | D3<br>D4<br>D5 | –<br>–<br>– |
+| B 6.3 | Vergleichen, Lochband, Speicher | 040 (32) | – | Vergleichsprogramm | – (auch Sofortsprung) | 0430 | B0 | – |
+
+**Länge der Bausteine (Spalten „Länge Original“ und „Länge nachprogrammiert“, Wunsch des Inhabers, 03.12.2026).** Beide Spalten stehen nebeneinander, damit man sie vergleichen kann; Angaben in Zellen, oktal und in Klammern dezimal. *Original:* die Speicherbelegung der BIS-Dokumentation (Tabelle 20, Abschnitt 1.6.1) als Größe des belegten Bereichs; Lücken im Bereich sind eingeschlossen, mehrere Bereiche eines Bausteins sind addiert, die Bahnen in Klammern zählen nicht (Beispiel B 2.3: 0100 + 040 = 0140). Bei B 2.5 nennt die Quelle nur den Bereich des Externbefehlsteils. *Nachprogrammiert:* die Zellen, die der Streifen des nachprogrammierten Bausteins beschreibt (Befehle, Konstanten, Tabellenwerte, Tabellensprünge), **ohne** die Initialisierungsroutine (Hilfscode), **ohne** Arbeitszellen (Rückkehrwörter, Ausführungszelle, Merkzellen) und ohne Lücken und Anschlusszellen, die der Hilfscode mit Stopp füllt. „–“ = noch nicht nachprogrammiert gezählt (B 1.1 ist die Neuprogrammierung des Minimalprogramms und wird hier nicht gezählt).
+
+- **B 2.2:** 0126 (86) Zellen: 60 Befehlszellen, 9 Konstanten, 10 Tabellenwerte, 7 Tabellensprünge; ohne den Hilfscode (12 Zellen) und die 10 Arbeitszellen (darunter 3 Ausführungszellen; mit ihnen 96 Zellen). Die Länge schließt den Satz (K₁ = 9 und +65) ein und liegt unter der Länge des Originals (0140). Stand 04.12.2026: nach der Platzprüfung von 0213 (139) auf 0160 (112) Zellen weiter gekürzt auf 0126 (86); zuletzt sind +61 und K₁ = 5 derselbe Einsprung (einspr_k5, der Name einspr61 belegt keine Zelle), minus und fk10 teilen den Schluss, die Arbeitszelle w2 entfällt, der Hilfscode init_22 braucht für 7573 und 0205 nur einen Aufrufbefehl; eine weitere Kürzung nur auf Weisung des Inhabers. **Prüfung in zwei Skripten (Stand 04.12.2026):** `Assembler/BIS-Bausteine/Bst2.2/bst2_2_ladetest.sh` (B 2.2 allein auf dem Minimalprogramm: Laden, Einzelzahl, Sätze, +65) und `Assembler/BIS-Bausteine/Bst2.2/bst2_2_nach_b25_satztest.sh` (Ladereihenfolge: MP-Trommel `Trommel/Trommelvorlagen/MP.txt`, dann B 2.5, dann B 2.2, dann Band `214000.` und `9` mit 10 Zahlen und Satzende `:`; geprüft werden die Ablage der 10 Zahlen im dwf-Format auf 4000 bis 4011 (Sollwerte im Skript aus den Zahlen gerechnet), RA, PS, LAC und LA1 sowie dass B 2.5 beim Laden von B 2.2 unversehrt bleibt). Das zweite Skript lädt die Streifen der Ablage `Lochstreifen/im_BIS-Format/BIS-Bausteine/` und fand am 04.12.2026 einen veralteten `bst2_2.obj` (Anschlusszelle 0205 zeigte auf `einspr65`); die Ablage ist neu angelegt und gleich dem Assemblerergebnis.
+- **B 2.3:** 0103 (67) Zellen: 32 Befehlszellen, 1 Konstante, 30 Tabellenwerte, 4 Tabellensprünge; ohne den Hilfscode (14 Zellen) und die 3 Arbeitszellen.
+- **B 2.5:** 0263 (179) Zellen (seit 05.12.2026 eine Zelle mehr: die Konstante `c_025` im B/D-Teil; vorher 0262 (178)): B/D-Teil mit `tabK2` 39 Zellen (Entscheidung des Inhabers, 03.12.2026: der B/D-Teil zählt mit) und Externbefehlsteil mit Tabellen und Quellzellen 140 Zellen. Nicht gezählt sind der Hilfscode `init_25` (51 Zellen, 0534 bis 0616), die Arbeitszellen `ausf` 7751 und `rs_bd` 7752 (Arbeitsbereich, seit 06.12.2026), `rs` 7245, `tp` 7246, `w` 7247, `pv` 7250 und die 14 Anschlusszellen 0403 bis 0410 und 0430 bis 0437 (vom Hilfscode mit Stopp gefüllt, sie gehören den anderen Bausteinen); mit diesen 14 wären es 0301 (193). Die Eingabetabellen `tabP` und `tabC` enthalten je eine Lücke von 021 (17) Zellen, die nicht gezählt ist.
+- **B 4.4:** 0745 (485) Zellen: 256 Befehlszellen und 229 Datenworte (Konstanten, Ausgabebefehle, Tabellenwerte); ohne den Hilfscode `init_44` (28 Zellen, relativ 1200 bis 1233) und ohne die 24 Arbeitszellen im Arbeitsbereich 7700 bis 7767. Der Baustein ist seit 06.12.2026 zeitoptimal neu geschrieben (Befehl 520 als Ziffernauswahl); er ersetzt den alten Baustein (0154 (108) Zellen, Stand 05.12.2026). Der zuerst abgenommene Stand (Plan 4, 0740 (480) Zellen) ist am 06.12.2026 durch den Stand mit verkürztem Patchweg abgelöst (Freigabe durch den Inhaber, Generator 0.01-010): 5 Zellen mehr (4 Befehle, 1 Datenwort), dafür Dauerleistung 64,4 statt 61,6 Zeichen/s und größter Abstand 59 statt 77 ms. Die belegten Zellen liegen verteilt über relativ 0001 bis 1177 (Einsprung 0004; von 0000 an gezählt 01200 (640) Zellen Spannweite; die Lücken sind die Sektoroptimierung, `gen/bst4_4_platz.py`), daher steht in der Tabelle die Zahl der belegten Zellen, nicht die Spannweite. Gegenüber dem Original (0175) ist der Baustein länger, dafür beträgt der Anlauf bis zum ersten Zeichen im Mittel 91 ms (47 bis 153 ms) und die Dauerleistung 64,4 Zeichen/s (GRAFIK, Wortzeit 104 µs); er schreibt zur Laufzeit in keine Zelle seiner eigenen Spuren (Read-only, Bahnsperrenschalter 111111). Einzelheiten und Arbeitszellen: `Lochstreifen/im_BIS-Format/BIS-Bausteine/bst4_4.readme`; Prüfung: `Assembler/BIS-Bausteine/Bst4.4/bst4_4_ladetest.sh` (Rückgabecode 0 bei Hauptleitadresse 2000, 1000 und 0400) und der direkte Testrahmen `Assembler/BIS-Bausteine/Bst4.4/direkt/`.
+
 
 ## Abhängigkeiten: welcher Baustein braucht welchen
 
@@ -52,7 +60,7 @@ Zusammengestellt aus BIS-Dokumentation Tabellen 4, 10, 16 bis 24, 26, Abschnitt 
 | K₁ = 5, 9 | B 2.2 | Eingabe wie oben | Anschlusszelle 0205, 0211 |
 | K₁ = 6, 7 | B 2.3 | Eingabe wie oben | Anschlusszelle 0206, 0207 |
 | K₁ = + (jeder Externbefehl) | B 2.5 | Eingabe: Parameter, Ziffern; sucht den Maschinenbefehl in seiner Liste und speichert ihn | Anschlusszelle 0220 |
-| Externbefehl, ausgeführt | Baustein des gerufenen UP (Tabellen 21 bis 25, Spalte BSt) | Ausführung des Maschinenbefehls (`<Ansprungzelle> 025`) | zusätzlich zu B 2.5 nur, wenn der Befehl mit K₁ = + eingegeben wurde |
+| Externbefehl, ausgeführt | Baustein des gerufenen UP (Tabellen 21 bis 25, Spalte BSt) | Aufruf der Ansprungzelle (`025 <Ansprungzelle>`, in den Tabellen als `<Ansprungzelle> 025` geschrieben) | zusätzlich zu B 2.5 nur, wenn der Befehl mit K₁ = + eingegeben wurde |
 | `+51.` `+52.` `+53.` `+31.` `+32.` `+33.` | B 1.1 | Ausführung (`0262`, `0316`, `0263`, `0276`, `0100`, `0053`) | – |
 | `+51.` `+52.` `+53.` `+31.` `+32.` `+33.` | B 2.5 | Eingabe mit K₁ = + | nur bei Eingabe als Externbefehl |
 | E(Wort mit Kz), `+51.` | B 2.1, B 2.2, B 2.3 oder B 2.5 | Konvertierung nach dem Kennzeichen im Wort | je nach Kz (Tabelle 20) |
@@ -104,7 +112,7 @@ Alle externen Formate, die in den Zeilen Z5 und Z6 der Tabellen genannt sind, mi
 
 ### Externformate der Eingabe und ihr Kennzeichen K₁
 
-Zuordnung der externen Eingabeformate (Tabelle 003) zu K₁ (BIS-Dokumentation, Tabelle 2), Anschlusszelle (0200 + Zeichencode von K₁), Ansprungzelle, Externbefehl und Baustein (Tabellen 001, 005 bis 008). Der Einsprungbefehl ist `aaaa 025`.
+Zuordnung der externen Eingabeformate (Tabelle 003) zu K₁ (BIS-Dokumentation, Tabelle 2), Anschlusszelle (0200 + Zeichencode von K₁), Ansprungzelle, Externbefehl und Baustein (Tabellen 001, 005 bis 008). Der Einsprungbefehl ist der Aufruf der Ansprungzelle, `025 <Ansprungzelle>` (in den Tabellen `<Ansprungzelle> 025`); die Ansprungzelle enthält den Sprung `000 aaaa` (seit 05.12.2026).
 
 **Tabelle 003a**
 
@@ -128,10 +136,10 @@ Anmerkungen: (1) Ohne Kennzeichen K₁ gibt es keine Anschlusszelle; E10 und E11
 
 ### Eingabe mit K₁ = 3 bis 9 (Festlegung des Inhabers, 23.11.2026)
 
-1. **Kein K₂.** Auf K₁ = 3 bis 9 folgen sofort die Zeichen der Zahl bis zum Punkt (kein zweites Kennzeichen, es darf nicht eingegeben werden). B 1.1 führt nach K₁ die Anschlusszelle 0200 + K₁ aus; der Baustein liest alles Weitere.
+1. **Kein K₂.** Auf K₁ = 3 bis 9 folgen sofort die Zeichen der Zahl bis zum Punkt (kein zweites Kennzeichen, es darf nicht eingegeben werden). B 1.1 ruft nach K₁ die Anschlusszelle 0200 + K₁ mit `025` auf; der Baustein liest alles Weitere.
 2. **Einzelwert (K₁ = 3 bis 7).** Der Baustein liest die Zahl, wandelt sie um und gibt sie im AC zurück. B 1.1 speichert den AC auf HLA + RA und erhöht RA um 1.
 3. **Satz (K₁ = 8 und 9).** Voraussetzung: Vorher, auch weit im Vorfeld, wurde `21 aaaa.` eingegeben (Hauptleitadresse gesetzt; `21` setzt zugleich RA := 0). Der Baustein speichert **jeden Wert des Satzes selbst** auf HLA + RA und **erhöht dabei die Relativadresse RA**, die er mit B 1.1 teilt (Leitbefehl `PS`, Anhang B, „Zustand des Laders“). Nur der **zuletzt eingegebene Wert** wird im AC zurückgegeben; B 1.1 speichert ihn nach der Rückkehr (RA + 1) wie einen Einzelwert. Jeder Wert des Satzes ändert also RA.
-4. **Satzende.** Folgt auf ein Wort (Punkt) SM (Satzmarke), BM (Blockmarke) oder `:`, beendet der Baustein seine Arbeit und kehrt zurück; er liest dieses Zeichen selbst. Ein Satz ohne Wert (K₁ = 8 oder 9, gleich danach `:`, SM oder BM) kommt nicht vor und ist ein Eingabefehler. Der Baustein prüft nichts: weder, ob vorher `21 aaaa.` eingegeben wurde, noch den Aufbau der Eingabe.
+4. **Satzende.** Folgt auf ein Wort (Punkt) SM (Satzmarke), BM (Blockmarke) oder `:`, beendet der Baustein seine Arbeit und kehrt zurück; er liest dieses Zeichen selbst. Ein Satz ohne Wert (K₁ = 8 oder 9, gleich danach `:`, SM oder BM) kommt nicht vor und ist ein Eingabefehler. Der Baustein prüft nichts: weder, ob vorher `21 aaaa.` eingegeben wurde, noch den Aufbau der Eingabe. *B 2.2 nachprogrammiert (Stand 04.12.2026):* Das Satzende wird auch erkannt, wenn es das erste Zeichen einer Zahl ist (als erstes Zeichen des Satzes, nach ZR in der neu begonnenen Zahl, nach Minus): die begonnene Zahl entfällt, die letzte fertige Zahl ist die letzte des Satzes. Ein Satz ganz ohne Zahl (K₁ = 9, gleich danach `:`, SM oder BM) liefert den Wert 0, den B 1.1 speichert (Annahme, folgt der WE-Regel von B 1.1; nicht vorgegeben). Außerhalb eines Satzes (+61, K₁ = 5) wirkt das Satzende als erstes Zeichen wie der Punkt (Wert 0).
 5. **Aufruf aus einem Programm** (Ansprungzellen 7566 und 7565, Externbefehle `+56`, `+57`, `+65`, `+66M`) ist etwas anderes: Dort bestimmt die Leitadresse in R₄ (Transportbefehl `a₁ a₂ a₃ a₄ 240`, BIS-Dokumentation 5.2) die Ablage. Nach den Tabellen 26 und 27 der BIS-Dokumentation hat jede Anschlusszelle K₁ = 3 bis 9 ihren eigenen Einsprung, verschieden von dem der Ansprungzellen (Anschlussbedingung z. B. 0204: `02 4000 0213 000.`, 7575: `02 336 000.`). Die Vorlagen B 2.1 bis B 2.3 haben deshalb je Anschlusszelle einen eigenen Einsprung `einspr_k3` bis `einspr_k9`.
 
 ### Parameter der Externbefehle
@@ -140,13 +148,15 @@ Wertebereiche der Parameter V, N, D, M und q nach den Seitenbildern der Quelle (
 
 **Tabelle 003b**
 
-| Parameter | Bedeutung (Doku) | Wertebereich laut Quelle | Als Externbefehl geprüft |
-|---|---|---|---|
-| V | Stellen vor dem Komma | 0(1)15 | 0 bis 9 |
-| N | Stellen nach dem Komma | 0(1)15 | 0 bis 9 |
-| D | Ziffer, die bei der Fk-Ausgabe (Variante 2) zuerst gedruckt wird | 0(1)9 | 0 bis 9 |
-| M | Kommainformation (Bedeutung in der Quelle nicht definiert) | 1(1)15 | 1 bis 9 (M = 0 ist ein Fehler) |
-| q | Zehnerpotenz bei Fk-Multiplikation und -Division | 0(1)7 | 0 bis 7 (Triade) |
+| Parameter | Bedeutung (Doku) | Wortstellen im Befehlswort | Wertebereich laut Quelle | Als Externbefehl geprüft |
+|---|---|---|---|---|
+| V | Stellen vor dem Komma | z₄ bis z₇ (Tetrade p₂) | 0(1)15 | 0 bis 9 |
+| N | Stellen nach dem Komma | z₈ bis z₁₁ (Tetrade p₁) | 0(1)15 | 0 bis 9 |
+| D | Ziffer, die bei der Fk-Ausgabe (Variante 2) zuerst gedruckt wird | z₀ bis z₃ (Tetrade p₃) | 0(1)9 | 0 bis 9 |
+| M | Kommainformation (Bedeutung in der Quelle nicht definiert) | z₈ bis z₁₁ allein (Tetrade p₁) | 1(1)15 | 1 bis 9 (M = 0 ist ein Fehler) |
+| q | Zehnerpotenz bei Fk-Multiplikation und -Division | z₀ z₁ z₂ (Triade) | 0(1)7 | 0 bis 7 (Triade) |
+
+Die Wortstellen stammen aus der BIS-Dokumentation (Tabelle 25 in 1.6.2.2 und „Lage der Parameter im Maschinenbefehl“ in 5.2; Zusammenfassung in der Anmerkung unter Tabelle 37). M liegt allein auf der Tetrade p₁ (z₈ bis z₁₁).
 
 ## Aufrufkette eines Externbefehls und Aufgabe von Baustein 2.5
 
@@ -158,23 +168,23 @@ Dieser Abschnitt beschreibt in Worten, was von der Eingabe eines Externbefehls b
 
 - Das BIS-Minimalprogramm (Baustein B 1.1) ist geladen und wartet auf ein Wort mit Kennzeichen.
 - Die Hauptleitadresse ist mit `210400.` auf 0400 gesetzt (K₁ = 2, K₂ = 1, Adresse 0400). Die Relativadresse RA hat den Anfangswert 0; ein jetzt gespeichertes Wort käme also auf die Zelle 0400.
-- Baustein B 2.5 ist geladen: Die Anschlusszelle 0220 enthält den Unterprogrammaufruf `025 einsprung_plus` (Vorlage B 2.5).
+- Baustein B 2.5 ist geladen: Die Anschlusszelle 0220 enthält den unbedingten Sprung `000 einspr_plus` (Vorlage B 2.5); B 1.1 ruft sie mit `025 0220` auf.
 - Kanal 0 (K0, Tastatur) ist von Hand angewählt; das BIS liest von der Tastatur.
 
 **Ablauf**
 
 1. Der Bediener gibt den Externbefehl `+73.` ein.
 2. B 1.1 liest das erste Kennzeichen K₁ = `+` (Zeichencode 020). Es erkennt, dass K₁ ≥ 3 ist; dann liest B 1.1 weder K₂ noch Ziffern, sondern ruft die Anschlusszelle 0200 + K₁ = **0220** auf: Der Verteiler liest den Inhalt der Zelle und führt ihn aus.
-3. Die Zelle 0220 enthält `025 einsprung_plus`. Der Aufruf legt das Rückkehrwort `000 7750` in den AC (Sprung auf die Zelle PA1 = 7750, von dort weiter nach `pa_ret`: AC merken, speichern, nächstes Kennzeichen) und springt in B 2.5 zum Unterprogramm `einsprung_plus`. Das ist die Befehlsverarbeitung von B 2.5; Aufrufer ist B 1.1.
-4. `einsprung_plus` sichert als Erstes das Rückkehrwort (`240 rs`). Im Eingabekanal steht noch alles hinter dem `+`: `73.`
-5. `einsprung_plus` liest den zweistelligen Befehlscode: die beiden Oktalziffern O₁ O₂ = 7 und 3.
+3. Die Zelle 0220 enthält `000 einspr_plus`. B 1.1 ruft sie mit `025 0220` auf: Der Aufruf legt das Rückkehrwort `000 7750` in den AC (Sprung auf die Zelle PA1 = 7750, von dort weiter nach `pa_ret`: AC merken, speichern, nächstes Kennzeichen), der Sprung in der Zelle führt in B 2.5 zum Unterprogramm `einspr_plus`. Das ist die Befehlsverarbeitung von B 2.5; Aufrufer ist B 1.1.
+4. `einspr_plus` sichert als Erstes das Rückkehrwort (`240 rs`). Im Eingabekanal steht noch alles hinter dem `+`: `73.`
+5. `einspr_plus` liest den zweistelligen Befehlscode: die beiden Oktalziffern O₁ O₂ = 7 und 3.
 6. Ein Sprungverteiler wählt zum Code 73 die zugehörige Befehlssequenz aus.
 7. Für 73 ist kein weiteres Unterprogramm nötig, B 2.5 erledigt die Funktion selbst (Tabelle 009, S8). Die Funktion ist der Maschinenbefehl `2720 030`: Ausgabebefehl für den angewählten Kanal, Zeichen WRZL (Wagenrücklauf mit Zeilenvorschub). B 2.5 **führt ihn nicht aus und speichert ihn nicht**, sondern bildet ihn im AC und gibt ihn so an B 1.1 zurück.
 8. B 2.5 liest das Eingabeende, den Punkt (Wortmarke). Damit ist die Eingabe des Externbefehls vollständig gelesen.
-9. Das Unterprogramm `einsprung_plus` ist beendet und kehrt nach B 1.1 zurück, den Befehl im AC.
+9. Das Unterprogramm `einspr_plus` ist beendet und kehrt nach B 1.1 zurück, den Befehl im AC.
 10. B 1.1 speichert den AC als laufendes Wort (auf HLA + RA, hier Zelle 0400; danach RA um eine Zelle weiter) und geht erst dann zur Eingabe des nächsten Kennzeichens über (Eingabezyklus beendet). *Voraussetzung an B 1.1 (erfüllt, neues Minimalprogramm, Stand 03.12.2026):* Bei K₁ = `+` und 3 bis 9 führt das Rückkehrwort `000 7750` (PA1) über `pa_ret` zum Speichern des AC (RA danach + 01000); bei B, D und `/` führt `000 7705` (PB1) über `rs0` ohne Speichern zum nächsten Kennzeichen.
 
-Kurzform: Tastatur → B 1.1 (liest K₁ = `+`) → Anschlusszelle 0220 → B 2.5, `einsprung_plus` (Code lesen, Sprungverteiler, Befehl für 73 im AC, Punkt lesen) → Rücksprung nach B 1.1 → B 1.1 speichert den AC → nächstes Kennzeichen.
+Kurzform: Tastatur → B 1.1 (liest K₁ = `+`) → Anschlusszelle 0220 → B 2.5, `einspr_plus` (Code lesen, Sprungverteiler, Befehl für 73 im AC, Punkt lesen) → Rücksprung nach B 1.1 → B 1.1 speichert den AC → nächstes Kennzeichen.
 
 ### Aufrufkette am Beispiel +21.
 
@@ -183,27 +193,27 @@ Zweites Beispiel: ein Externbefehl, dessen Funktion nicht B 2.5 selbst, sondern 
 **Ausgangslage**
 
 - Das BIS-Minimalprogramm (Baustein B 1.1) ist geladen; die Hauptleitadresse ist mit `210400.` auf 0400 gesetzt (RA = 0).
-- Baustein B 2.5 ist geladen: Die Anschlusszelle 0220 enthält `025 einsprung_plus`.
-- Baustein B 5.1 ist geladen. Sein Hilfscode hat dabei seine Ansprungzellen belegt, darunter die Zelle 07553 (Gk-Addition mit Rückspeicherung, +21): Sie enthält das Maschinenwort `aaaa 025`, wobei aaaa die Adresse des Einsprungs `einspr21` in B 5.1 ist. Das Wort bildet der Baustein beim Laden aus seiner Leitadresse (Hauptleitadresse plus Relativadresse) und legt es erst dann dorthin.
+- Baustein B 2.5 ist geladen: Die Anschlusszelle 0220 enthält `000 einspr_plus`.
+- Baustein B 5.1 ist geladen. Sein Hilfscode hat dabei seine Ansprungzellen belegt, darunter die Zelle 07553 (Gk-Addition mit Rückspeicherung, +21): Sie enthält den Sprungbefehl `000 aaaa`, wobei aaaa die Adresse des Einsprungs `einspr21` in B 5.1 ist (bis 05.12.2026 stand dort der Zeigerbefehl `aaaa 025`). Das Wort bildet der Baustein beim Laden aus seiner Leitadresse (Hauptleitadresse plus Relativadresse) und legt es erst dann dorthin.
 
 **Ablauf**
 
 1. Der Bediener gibt den Externbefehl `+21.` ein.
 2. B 1.1 liest das erste Kennzeichen K₁ = `+`, erkennt K₁ ≥ 3 und ruft die Anschlusszelle 0200 + K₁ = **0220** auf (wie bei +73, Schritt 2).
-3. Die Zelle 0220 enthält `025 einsprung_plus`: Das Rückkehrwort `000 7750` kommt in den AC, B 2.5 beginnt mit dem Unterprogramm `einsprung_plus`, der Befehlsverarbeitung von B 2.5.
-4. `einsprung_plus` sichert das Rückkehrwort (`240 rs`). Im Eingabekanal steht noch `21.`
-5. `einsprung_plus` liest den zweistelligen Befehlscode: die Oktalziffern O₁ O₂ = 2 und 1.
+3. Die Zelle 0220 enthält `000 einspr_plus`, B 1.1 ruft sie mit `025 0220` auf: Das Rückkehrwort `000 7750` kommt in den AC, B 2.5 beginnt mit dem Unterprogramm `einspr_plus`, der Befehlsverarbeitung von B 2.5.
+4. `einspr_plus` sichert das Rückkehrwort (`240 rs`). Im Eingabekanal steht noch `21.`
+5. `einspr_plus` liest den zweistelligen Befehlscode: die Oktalziffern O₁ O₂ = 2 und 1.
 6. Ein Sprungverteiler wählt zum Code 21 die Befehlssequenz aus. Für 21 wird die Funktion des Gleitkommabausteins B 5.1 benötigt; B 2.5 erledigt sie nicht selbst.
-7. B 2.5 kennt die Adresse der Ansprungzelle für +21 (**07553**, Tabelle 001, Spalte 4) und lädt von dort das Maschinenwort `aaaa 025`, den 025-Befehl von B 5.1. B 2.5 führt es nicht aus und ruft B 5.1 nicht auf.
+7. B 2.5 kennt die Adresse der Ansprungzelle für +21 (**07553**, Tabelle 001, Spalte 4) und lädt von dort das Maschinenwort `000 aaaa`, den Sprungbefehl nach B 5.1 (bis 05.12.2026 der 025-Befehl `aaaa 025`). B 2.5 führt es nicht aus und ruft B 5.1 nicht auf.
 8. +21 hat keinen Parameter. B 2.5 liest den Punkt (Eingabeende).
-9. `einsprung_plus` kehrt nach B 1.1 zurück, das Maschinenwort `aaaa 025` als oktales Maschinenwort im AC.
+9. `einspr_plus` kehrt nach B 1.1 zurück, das Maschinenwort `000 aaaa` (der unveränderte Inhalt der Ansprungzelle) im AC.
 10. B 1.1 speichert den AC als laufendes Wort (auf HLA + RA, hier Zelle 0400; danach RA um eine Zelle weiter) und liest das nächste Kennzeichen (Voraussetzung an B 1.1 wie bei +73, Schritt 10; offen, siehe Anmerkungen).
 
-Kurzform: Tastatur → B 1.1 (liest K₁ = `+`) → Anschlusszelle 0220 → B 2.5, `einsprung_plus` (Code lesen, Sprungverteiler, Wort aus Ansprungzelle 07553 laden, Punkt lesen) → Rücksprung nach B 1.1 mit `aaaa 025` im AC → B 1.1 speichert → nächstes Kennzeichen.
+Kurzform: Tastatur → B 1.1 (liest K₁ = `+`) → Anschlusszelle 0220 → B 2.5, `einspr_plus` (Code lesen, Sprungverteiler, Wort aus Ansprungzelle 07553 laden, Punkt lesen) → Rücksprung nach B 1.1 mit `000 aaaa` im AC → B 1.1 speichert → nächstes Kennzeichen.
 
-Beim späteren Lauf des gespeicherten Programms steht in Zelle 0400 `aaaa 025`: Der Aufruf springt mit Rückkehrabsicht direkt in B 5.1 (`einspr21`), ohne über die Zelle 07553 zu laufen.
+Beim späteren Lauf des gespeicherten Programms steht in Zelle 0400 das Wort `000 aaaa`: Es springt unbedingt direkt in B 5.1 (`einspr21`), ohne über die Zelle 07553 zu laufen. Ein Sprung `000` legt kein Rückkehrwort in den AC; wie ein gespeichertes Programm mit diesem Wort die Rückkehr erhält, ist nicht festgelegt (offen, siehe aufgabe, Punkt (m)).
 
-**Folgen dieser Festlegung** (Beschreibung des Inhabers vom 20.11.2026): B 5.1 muss geladen sein, bevor `+21.` eingegeben wird; ist die Zelle 07553 leer, nimmt B 2.5 ihren leeren Inhalt ohne Prüfung (der Rechner ist zu klein für programmseitige Ausschlüsse). Ein Befehl `025 7553` wird nie gebildet und nie aufgerufen. Im Programm steht die tatsächliche Adresse des Bausteins (`aaaa 025`). „7553 025“ in BIS-Dokumentation 5.2, Tabelle 32 und in Tabelle 015 ist nicht falsch: Es benennt den 025-Zeigerbefehl der Zelle 7553 (Klarstellung des Inhabers, 20.11.2026), kein Wort mit der Adresse 7553.
+**Folgen dieser Festlegung** (Beschreibung des Inhabers vom 20.11.2026): B 5.1 muss geladen sein, bevor `+21.` eingegeben wird; ist die Zelle 07553 leer, nimmt B 2.5 ihren leeren Inhalt ohne Prüfung (der Rechner ist zu klein für programmseitige Ausschlüsse). B 2.5 bildet den Aufruf `025 7553` nie; aufgerufen wird die Zelle 7553 (wie jede Ansprungzelle) immer mit `025 7553` (Festlegung des Inhabers, 05.12.2026). Im Programm steht die tatsächliche Adresse des Bausteins (`000 aaaa`). „7553 025“ in BIS-Dokumentation 5.2, Tabelle 32 und in Tabelle 015 ist nicht falsch: Es benennt den Aufruf der Zelle 7553 in der Schreibweise der Tabellen, Adresse zuerst (Klarstellung des Inhabers, 20.11.2026; damals als „025-Zeigerbefehl“ der Zelle bezeichnet).
 
 ### Aufgabe des Bausteins 2.5
 
@@ -218,9 +228,9 @@ B 2.5 setzt einen Externbefehl (Pseudobefehl) in den zugehörigen Maschinenbefeh
 3. **Verteilen:** Ein Sprungverteiler wählt über den Code die Befehlssequenz. Gültig sind die 47 Codes der Tabellen 004 bis 019 (Zeile Z3): +01 bis +04, +11 bis +16, +21 bis +26, +31 bis +36, +41, +44 bis +47, +51 bis +57, +61 bis +66, +70 bis +76. Nicht realisiert sind +17, +27, +42, +43 (Festlegung des Inhabers, 20.11.2026). **Ungültiger Code** (diese vier, nicht vorhandene Codes wie +00 oder +08, Ziffern 8 und 9): B 2.5 prüft nicht und meldet nichts, sondern gibt einen **Leerbefehl ohne Löschen des AC** zurück (Leer-Operation ohne Löschen, Codes 164 und 166, Einzelbefehlsübersicht Nr. 66; Festlegung des Inhabers, 20.11.2026). Der Befehl ist `164 0000` (Wahl bei der Umsetzung; 166 wäre gleichwertig). Nach dem Erkennen des ungültigen Codes überliest B 2.5 die restlichen Zeichen bis zum Punkt (Festlegung des Inhabers, 20.11.2026) und kehrt erst dann zurück.
 4. **Maschinenbefehl bilden.** Drei Arten:
    - 11 Codes ohne Unterprogramm (+01 bis +04, +70 bis +76; Tabelle 009): Der Maschinenbefehl aus Z4 ist die ganze Funktion (Transport AC nach R1, R2, R3 oder R₄; Kanalanwahl; Zeichenausgabe WRZL, Zeilenvorschub, Tabulator, Zwischenraum). B 2.5 ist dafür selbst zuständig.
-   - 30 Codes mit Unterprogramm eines geladenen Bausteins (B 2.1 bis 2.4, B 4.1 bis 4.5, B 5.1 bis 5.5): Der Maschinenbefehl steht in der Ansprungzelle des Unterprogramms (Tabelle 001, Spalte 4) als Wort `aaaa 025`; das hat der Baustein beim Laden dorthin gelegt. B 2.5 kennt die Adresse der Zelle, lädt das Wort und gibt es zurück (Beispiel +21: Zelle 7553); eine leere Zelle wird ohne Prüfung so übernommen. B 2.5 ruft das Unterprogramm nicht selbst auf; es wird erst beim Lauf des gespeicherten Programms aufgerufen.
-   - 6 Codes mit Unterprogramm des Minimalprogramms (+31, +32, +33, +51, +52, +53; Zellen 0276, 0100, 0053, 0262, 0316, 0263): Diese Zellen sind andersartige Anschlusszellen (bestätigt vom Inhaber, 20.11.2026): feste Sprünge (`000 …`), kein `aaaa 025`. B 2.5 bildet hier den Befehl aus Tabelle 33 und 34 der BIS-Dokumentation selbst (Beispiel +51: `0262 025`).
-5. **Parameter lesen und addieren,** soweit der Code Parameter hat (BIS-Dokumentation 5.2, „Lage der Parameter im Maschinenbefehl“): p₁, p₂, p₃ als Tetraden in die ersten zwölf Dualstellen des Befehlswortes; bei +15, +16, +25, +26 nur q als Triade in die führende Oktalziffer. Wertebereiche: Tabelle 37 der BIS-Dokumentation. Bei den 30 Codes der zweiten Art werden die Parameter zum geladenen Wort `aaaa 025` addiert.
+   - 30 Codes mit Unterprogramm eines geladenen Bausteins (B 2.1 bis 2.4, B 4.1 bis 4.5, B 5.1 bis 5.5): Der Maschinenbefehl steht in der Ansprungzelle des Unterprogramms (Tabelle 001, Spalte 4) als Sprungbefehl `000 aaaa` (bis 05.12.2026 `aaaa 025`); das hat der Baustein beim Laden dorthin gelegt. B 2.5 kennt die Adresse der Zelle, lädt den Inhalt und gibt ihn unverändert zurück (Beispiel +21: Zelle 7553); eine leere Zelle wird ohne Prüfung so übernommen. B 2.5 ruft das Unterprogramm nicht selbst auf; es wird erst beim Lauf des gespeicherten Programms aufgerufen.
+   - 6 Codes mit Unterprogramm des Minimalprogramms (+31, +32, +33, +51, +52, +53; Zellen 0276, 0100, 0053, 0262, 0316, 0263): Diese Zellen sind andersartige Anschlusszellen: feste Sprünge (`000 …`), kein `aaaa 025` (so die Festlegung vom 20.11.2026; seit 05.12.2026 stehen auch in den Ansprungzellen der Bausteine Sprünge `000 aaaa`; im Quelltext des Minimalprogramms, Stand 05.12.2026, ist es bisher nur bei 0276, 0262 und 0316 ein `000`-Sprung, bei 0053, 0100 und 0263 beginnt das Unterprogramm selbst, Umstellung offen, aufgabe Punkt d). B 2.5 bildet hier den Befehl aus Tabelle 33 und 34 der BIS-Dokumentation selbst (Beispiel +51: `0262 025`).
+5. **Parameter lesen und addieren,** soweit der Code Parameter hat (BIS-Dokumentation 5.2, „Lage der Parameter im Maschinenbefehl“): p₁, p₂, p₃ als Tetraden in die ersten zwölf Dualstellen des Befehlswortes; bei +15, +16, +25, +26 nur q als Triade in die führende Oktalziffer. Wertebereiche: Tabelle 37 der BIS-Dokumentation. Bei den 30 Codes der zweiten Art werden die Parameter zum geladenen Wort `000 aaaa` addiert.
 6. **Eingabeende lesen:** den Punkt (Wortmarke). Das ist Sache von B 2.5, nicht des Minimalprogramms (B 1.1): B 2.5 muss wegen der Parameter einiger Befehle ohnehin weiterlesen, also liest es auch bis zum Punkt (Festlegung des Inhabers, 20.11.2026). Für den Punkt gilt die **Vornull-Auto-Ergänzung**: Fehlen führende Parameterziffern p₃ p₂ p₁ (oder alle), sind sie Nullen und müssen nicht getippt werden. *Annahme:* Technisch wie im Minimalprogramm (die Ziffern werden ins Wort geschoben, ohne Ziffern ist der Wert 0; Anhang B), nicht geprüft.
 7. **Rücksprung** nach B 1.1 mit dem fertigen Maschinenbefehl im AC (kein Ausführen, kein Speichern in B 2.5). B 1.1 speichert den AC als laufendes Wort und liest dann das nächste Kennzeichen.
 
@@ -230,10 +240,10 @@ B 2.5 setzt einen Externbefehl (Pseudobefehl) in den zugehörigen Maschinenbefeh
 
 Festlegung des Inhabers, 22.11.2026. Statt eines Externbefehls (K₁ = `+`, Anschlusszelle 0220) soll auch das Kennzeichen K₁ = B oder D ausgewertet werden. B 1.1 unterscheidet `+`, B und D schon durch die Anschlusszellen (0220, 0222, 0224) und durch die Rückkehr: Bei `+` speichert B 1.1 den zurückgegebenen AC als laufendes Wort, bei B und D führt das Rückkehrwort `000 7705` (PB1, `rs0`) ohne Speichern zum nächsten Kennzeichen (Minimalprogramm: Anschlusszellen 0222 und 0224, Ausführung auf PB). B 2.5 bekommt deshalb einen zweiten Eingang und besteht aus zwei Teilen:
 
-- **B/D-Teil (Kennzeichenvermittlung):** beginnt fest auf 0400 und bleibt stehen; die Begrenzung auf die Spur 0400 bis 0437 ist aufgehoben (Inhaber, 22.11.2026), er darf darüber hinausgehen; fest liegen nur die Anschlusszellen, weil die anderen Bausteine dort eintragen. Der Streifen wird mit `;#PRECOMMAND=210400.` geladen (HLA = 0400); der B/D-Teil steht am Anfang. Er enthält die Anschlusszellen D0 bis D8 (0400 bis 0410) und B0 bis B7 (0430 bis 0437) und dazwischen Code (B/D-Dekodierung, Zellen 0411 bis 0427, also 15 Zellen); was dort nicht Platz hat, liegt ab 0440 (hinter den Zellen 0430 bis 0437), ebenso die Zweige D0 bis D2 und der Hilfscode. Sein einziger Zweck ist die Vermittlung von K₁ K₂ an das ausführende Serviceprogramm (D0 bis D2 siehe unten). Er bleibt stehen, auch wenn der hintere Teil überschrieben wird, und benutzt deshalb nichts aus dem hinteren Teil.
-- **Externbefehlsteil (hinterer Teil):** der Rest des Bausteins (Aufgaben 1 bis 7 oben, Anschlusszelle 0220). Er wird nach hinten gerückt: eine Anweisung `equ 0aaaa` (Relativadresse, bei HLA 0400 liegt der Teil ab absolut 0400 + aaaa) legt seinen Anfang so, dass sein Ende dicht an die Spur 7540 bis 7577 (Ansprungzellen, Tabelle 27 der BIS-Dokumentation) angrenzt. Kennt man seine Länge, ist aaaa = 07140 − Länge (oktal; 07140 = 07540 − 0400). **Zum Programmieren vorläufig `equ 06000`** (Inhaber, 22.11.2026; absolut ab 06400); läuft der Teil, wird die Adresse nach der bekannten Länge korrigiert. Hat B 1.1 zusammen mit B 2.5 das Band mit den Externbefehlen eingelesen und steht das Programm im Speicher, darf der Externbefehlsteil überschrieben werden; danach darf kein K₁ = `+` mehr eingegeben werden (die Anschlusszelle 0220 zeigt dann ins Leere; Folgerung).
+- **B/D-Teil (Kennzeichenvermittlung):** beginnt fest auf 0400 und bleibt stehen; die Begrenzung auf die Spur 0400 bis 0437 ist aufgehoben (Inhaber, 22.11.2026), er darf darüber hinausgehen; fest liegen nur die Anschlusszellen, weil die anderen Bausteine dort eintragen. Der Streifen wird mit `;#PRECOMMAND=210000.` geladen (HLA = 0; der Baustein ist absolut adressiert, Stand 03.12.2026, Entwicklungsstand 1); der B/D-Teil steht am Anfang. Er enthält die Anschlusszellen D0 bis D8 (0400 bis 0410) und B0 bis B7 (0430 bis 0437) und dazwischen Code (B/D-Dekodierung, Zellen 0411 bis 0427, also 15 Zellen); was dort nicht Platz hat, liegt ab 0440 (hinter den Zellen 0430 bis 0437), ebenso die Zweige D0 bis D2 und der Hilfscode. Sein einziger Zweck ist die Vermittlung von K₁ K₂ an das ausführende Serviceprogramm (D0 bis D2 siehe unten). Er bleibt stehen, auch wenn der hintere Teil überschrieben wird, und benutzt deshalb nichts aus dem hinteren Teil.
+- **Externbefehlsteil (hinterer Teil):** der Rest des Bausteins (Aufgaben 1 bis 7 oben, Anschlusszelle 0220). Er wird nach hinten gerückt: eine Anweisung `equ 0aaaa` (Relativadresse, bei HLA 0400 liegt der Teil ab absolut 0400 + aaaa) legt seinen Anfang so, dass sein Ende dicht an die Spur 7540 bis 7577 (Ansprungzellen, Tabelle 27 der BIS-Dokumentation) angrenzt. **Stand 03.12.2026:** Das `equ` entfällt; der Externbefehlsteil steht in Blöcken `begin RELOC-ALL` ohne `equ`, und `;#VERSCHIEBEGRENZE=07540` legt sie dicht unter 07540 (die frühere Angabe `equ 06000`, absolut ab 06400 bei HLA 0400, ist überholt). Hat B 1.1 zusammen mit B 2.5 das Band mit den Externbefehlen eingelesen und steht das Programm im Speicher, darf der Externbefehlsteil überschrieben werden; danach darf kein K₁ = `+` mehr eingegeben werden (die Anschlusszelle 0220 zeigt dann ins Leere; Folgerung).
 
-**Eingänge:** `einsprung_plus` (Anschlusszelle 0220, Externbefehlsteil), `einsprung_B` (0222) und `einsprung_D` (0224), beide im B/D-Teil. B 1.1 führt den Inhalt der Anschlusszelle aus, im AC steht bei `einsprung_plus` das Rückkehrwort `000 7750` (PA1), bei `einsprung_B` und `einsprung_D` `000 7705` (PB1). `einsprung_B` und `einsprung_D` unterscheiden sich nur in der Basis der Zellentabelle (B: 0430, D: 0400); der Rest ist gemeinsam.
+**Eingänge:** `einspr_plus` (Anschlusszelle 0220, Externbefehlsteil), `einspr_B` (0222) und `einspr_D` (0224), beide im B/D-Teil. B 1.1 ruft die Anschlusszelle mit `025` auf (dort steht der Sprung auf den Eingang), im AC steht bei `einspr_plus` das Rückkehrwort `000 7750` (PA1), bei `einspr_B` und `einspr_D` `000 7705` (PB1). `einspr_B` und `einspr_D` unterscheiden sich nur in der Basis der Zellentabelle (B: 0430, D: 0400); der Rest ist gemeinsam.
 
 **Aufgaben des B/D-Teils in der Reihenfolge der Ausführung**
 
@@ -242,12 +252,48 @@ Festlegung des Inhabers, 22.11.2026. Statt eines Externbefehls (K₁ = `+`, Ansc
 3. **K₂ lesen:** ein Zeichen. Der Code einer Ziffer ist ihr Wert (Tabelle 10 der BIS-Dokumentation).
 4. **Zelle bilden und laden:** Basis + K₂ (D3 → 0403, D8 → 0410, B0 → 0430, B7 → 0437).
 5. **Leere Zelle** (Inhalt 0): sofort zurück nach B 1.1 (`000 rs_bd`), keine Meldung (Inhaber, 22.11.2026). B 1.1 speichert bei B und D nichts und liest das nächste Kennzeichen; das ist in B 1.1 verwirklicht.
-6. **Sonst den Inhalt ausführen:** Er ist der Zeigerbefehl `aaaa 025`, den das Serviceprogramm beim Laden dort abgelegt hat (Tabelle 26 der BIS-Dokumentation, Vorlagen B 4.1, B 6.1 bis B 6.3). Er wird in eine Ausführungszelle im B/D-Teil gebracht und dort ausgeführt, dahinter steht `000 rs_bd`; so kehrt das Serviceprogramm in den B/D-Teil zurück.
+6. **Sonst die Dienstzelle aufrufen:** Ihr Inhalt ist der Sprungbefehl `000 aaaa`, den das Serviceprogramm beim Laden dort abgelegt hat (Tabelle 26 der BIS-Dokumentation, Vorlagen B 4.1, B 6.1 bis B 6.3). Der B/D-Teil bildet den Aufruf `025 <Dienstzelle>` (`210 c_025`: Operationscode 025 plus Adresse der Zelle), bringt ihn in die Ausführungszelle `ausf` und führt ihn dort aus; der Aufruf legt das Rückkehrwort in den AC und springt in die Dienstzelle, von dort mit `000` ins Serviceprogramm. Hinter `ausf` steht `000 rs_bd`; so kehrt das Serviceprogramm in den B/D-Teil zurück (Festlegung des Inhabers, 05.12.2026; bis 04.12.2026 wurde der Inhalt der Zelle, der Zeigerbefehl `aaaa 025`, selbst ausgeführt).
 7. **Rücksprung** nach B 1.1 mit `000 rs_bd`. Ein Ergebnis im AC ist nicht nötig; B 1.1 speichert es nicht.
 
-**D0 bis D2** (Druck des Inhalts von 7777 als Triaden, Gk-Zahl oder ganze Dezimalzahl) gehören nach der Quelle zum Ansprungprogramm (BIS-Dokumentation 1.6.3) und damit zum B/D-Teil; ihre Anschlusszellen sind 0400 bis 0402. D0, D1 und D2 müssen in beliebiger Folge hintereinander dasselbe Wort drucken (BIS-Dokumentation 1.6.5, „der Inhalt von 7777 nicht verändert“), die Druckprogramme von B 1.1 benutzen 7777 aber als Arbeitskopie (`adr7777` in `BIS-Minimalprogramm.asm`): 7777 muss vor dem Druck nach R1 kopiert und danach wiederhergestellt werden. Die Zweige D0 bis D2 liegen im B/D-Teil, wenn nötig hinter 0437 (Entscheidung des Inhabers, 22.11.2026). Die Anschlusszellen 0400 bis 0402 enthalten je einen unbedingten Sprung auf den Zweig (`000 einsprung_D0` bis `000 einsprung_D2`), jeder Zweig endet mit `000 rs_bd`.
+**D0 bis D2** (Druck des Inhalts von 7777 als Triaden, Gk-Zahl oder ganze Dezimalzahl) gehören nach der Quelle zum Ansprungprogramm (BIS-Dokumentation 1.6.3) und damit zum B/D-Teil; ihre Anschlusszellen sind 0400 bis 0402. D0, D1 und D2 müssen in beliebiger Folge hintereinander dasselbe Wort drucken (BIS-Dokumentation 1.6.5, „der Inhalt von 7777 nicht verändert“), die Druckprogramme von B 1.1 benutzen 7777 aber als Arbeitskopie (`adr7777` in `BIS-Minimalprogramm.asm`): 7777 muss vor dem Druck nach R1 kopiert und danach wiederhergestellt werden. Die Zweige D0 bis D2 liegen im B/D-Teil, wenn nötig hinter 0437 (Entscheidung des Inhabers, 22.11.2026). Die Anschlusszellen 0400 bis 0402 enthalten je einen unbedingten Sprung auf den Zweig (`000 einspr_D0` bis `000 einspr_D2`), jeder Zweig endet mit `000 rs_bd`.
 
 **Nicht Aufgabe des B/D-Teils:** das Eingabebild nach K₂ und die Ausführung (Sache des Serviceprogramms); das Speichern oder Auswerten eines Ergebnisses (B 1.1 speichert bei B und D nichts); das Belegen der Zellen 0403 bis 0410 und 0430 (das tun B 4.1, B 6.1 bis B 6.3 beim Laden; der B/D-Teil legt sie nur mit 0 an); eine Meldung bei leerer Zelle.
+
+### Baustein 2.5 programmiert: Lage, Anschlusszellen, Laden, Prüfung (Entwicklungsstand 1, 03.12.2026)
+
+Quelle: `Assembler/BIS-Bausteine/Bst2.5/bst2_5.asm` (c82ass 1.04-025, `;#VERSCHIEBEGRENZE=07540`, assembliert mit `--BAUSTEIN --OHNE-ENDEKZ`); ladbarer Streifen `Lochstreifen/im_BIS-Format/BIS-Bausteine/bst2_5.obj`. Der Baustein ist **absolut adressiert** (Hauptleitadresse 0, der Streifen setzt sie mit `210000.` selbst); alle Adressen unten sind absolut und oktal, aus `bst2_5.sym` und `bst2_5.dmp`. Die Definition des Inhabers (1) und (2) und die Regel zur Eingabe von `b` und `d` stehen in der Vorlage B 2.5 (Abschnitt „Bausteine schreiben“, Unterabschnitt 9).
+
+**Lage und Größe** (283 Zellen im Streifen, der Hilfscode ist darin enthalten):
+
+| Zellen | Inhalt |
+|---|---|
+| 0400 bis 0402 | D0, D1, D2: je `000 einspr_Dn` |
+| 0403 bis 0410 | D3 bis D8 (`init_25` füllt mit Stopp; B 6.2, B 6.1, B 4.1 tragen beim Laden ein) |
+| 0411 bis 0421 | `einspr_D` 0411, `einspr_B` 0414, `wahl` 0416 (`010 tabK2`, `210 c_025`, `240 ausf`, `000 ausf`); 0422 und 0423 frei. Die Ausführungszelle `ausf` (enthält `025 <Dienstzelle>`) liegt seit 06.12.2026 im Arbeitsbereich auf 7751, ihre Folgezelle ist `rs_bd` (7752, Rückkehrwort von B 1.1), weil die Bahn 0400 bis 0577 im Betrieb (BASP 111111) nicht beschrieben werden darf |
+| 0424 bis 0426 | Konstanten `c_D` (0400 · 01000), `c_B` (0430 · 01000) und `c_025` (Operationscode 025 des Aufrufs, seit 05.12.2026) |
+| 0430 bis 0437 | B0 bis B7 (`init_25` füllt mit Stopp) |
+| 0440 bis 0454 | `dz_B8` 0440 (`000 rs_bd`, B8 als Dienstzelle: Sprung auf `rs_bd` 7752), Zweige `einspr_D0` 0441, `einspr_D1` 0445, `einspr_D2` 0451 |
+| 0500 bis 0511, 0533 | `tabK2`: Ziffer d = d · 01000; Punkt 0533 = `000 rs_bd` |
+| 0534 bis 0616 | Hilfscode `init_25` (nur beim Laden, danach frei): `fuell` 0564, Arbeitszellen `rs_init` 0563, `ex` 0572, `rs_f` 0601, `cnt` 0602, `lim` 0603, Konstanten 0604 bis 0613, Sprungwörter `befp` 0614, `befB` 0615, `befD` 0616 (`000 einspr_...`) |
+| 7206 bis 7256 | Externbefehlsteil: `einspr_plus` 7206 (`bad` 7216, `g_ok` 7222, Parameterschleife `pl` 7231, `pk` 7236, `pk_q` 7244), `rs` 7250, `tp` 7251, `w` 7252, `pv` 7253, Konstanten `c_leer` 7254, `c_77` 7255, `p_leer` 7256 |
+| 7257 bis 7277 | Quellzellen `cst01` bis `cst76` (Maschinenbefehle ohne Unterprogramm eines Bausteins) |
+| 7300 bis 7377 | Zeigertabelle `tsrc` (Index O1 · 8 + O2) |
+| 7400 bis 7433 | `tabP` (Eingabetabelle der Parameter) |
+| 7500 bis 7533 | `tabC` (Eingabetabelle des Codes) |
+
+Der Externbefehlsteil liegt dicht unter der Spur 7540 und darf nach dem Einlesen des Externbefehlsbandes überschrieben werden; danach darf kein K₁ = `+` mehr eingegeben werden.
+
+**B 2.5 ist der einzige Baustein, der fest für das Laden ab 0400 programmiert ist** (Hinweis des Inhabers, 03.12.2026). Der B/D-Teil muss auf 0400 liegen, weil die Anschlusszellen D0 bis D8 und B0 bis B7 feste Adressen auf der Spur 0400 bis 0437 haben. Deshalb ist der Baustein **absolut adressiert** (`;#; LEITADRESSE 00`) und sein Streifen `bst2_5.obj` ist ein absolut adressierter Streifen mit `210000.` als erstem Wort; es ist keine Hauptleitadresse einzugeben, und der Baustein kann nicht an anderer Stelle geladen werden. Alle anderen Bausteine sind verschiebbar (Hauptleitadresse beim Laden). Von der Spur 0400 bis 0437 belegt B 2.5 die Anschlusszellen und den Code 0411 bis 0425; frei bleiben 0426 und 0427, der Rest des Codes liegt ab 0440.
+
+**Anschlusszellen nach dem Laden:** 0220 = `000 einspr_plus` (7206), 0222 = `000 einspr_B` (0414), 0224 = `000 einspr_D` (0411); 0400 bis 0402 springen auf die Zweige 0441, 0445 und 0451; 0403 bis 0410, 0430 bis 0437 und 7540 bis 7577 enthalten den Stopp `020 <eigene Adresse>`, bis ein Baustein dort einträgt.
+
+**Wirkung der Externbefehle:** Die Quellzellen `cst01` bis `cst76` liefern die Befehle ohne Unterprogramm eines Bausteins (+01 bis +04: Transport des AC nach R1, R2, R3 und 7745; +31 bis +33 und +51 bis +53: Aufrufe des Minimalprogramms; +70 bis +76: Kanalanwahl, WRZL, Zeilenvorschub, Tabulator, Zwischenraum). Alle anderen gültigen Codes laden die Ansprungzelle 7540 bis 7577 des jeweiligen Bausteins (Beispiel +21: Zelle 7553). Bei den q-Befehlen (+15, +16, +25, +26) steht q als Triade in z0 bis z2 (q · 2³⁰), die Parameter p₃ p₂ p₁ stehen als Tetraden in z0 bis z11. Ungültige Codes ergeben den Leerbefehl `164 0000`; der Rest bis zum Punkt wird überlesen.
+
+**Laden:** Der Streifen beginnt mit `210000.`, enthält den Baustein und endet mit dem Sofortbefehl `11 init_25 025` (POSTCOMMAND). `init_25` trägt 0220, 0222 und 0224 ein und füllt die Anschlusszellen mit Stopp; danach hält der Rechner im Stopp `sx` (Halt nach jedem Sofortbefehl). Der Ladetest prüft, dass die Ablage dem Assemblerergebnis gleicht.
+
+**Prüfung:** `Assembler/BIS-Bausteine/Bst2.5/bst2_5_ladetest.sh` (Rückgabecode 0 = in Ordnung; zuletzt am 05.12.2026 (Lieferung 269) mit c82ass 1.04-025: alles in Ordnung). Geprüft werden: Laden auf einer Trommel mit dem BIS-Minimalprogramm (Anschlusszellen, Stopp-Füllung); jede geladene Zelle gegen die Assemblerliste (259 Zellen, 0 abweichend, außerhalb des Bausteins keine Änderung); Betrieb mit 13 Externbefehlen (Sollwerte von Hand, darunter ungültige Codes +78., +08. und +17123.); B/D-Teil mit den Bändern `d4b1d1` (Sprungbefehle `000` in D4 und B1, Zähler), `d2`, `d3`, `b7` (Stopp in der aufgerufenen Dienstzelle selbst, BZ = Zelle + 1; bis 04.12.2026 in `ausf`) und `d0` (Druck von 7777 auf dem Schreibwerk).
+
+**Offen:** Umschaltzeichen im Externbefehlsteil (Annahme: keine, der Teil liest nur `+`, Ziffern und Punkt).
 
 ## Ablauf der Externbefehle: Weg und Teiltabellen je Funktionsbaustein
 
@@ -552,7 +598,7 @@ Je Funktionsbaustein gibt es eine eigene Tabelle. Die Anordnung folgt dem Ablauf
 
 ## Ablauf der Kennzeichen B und D: Weg und Teiltabellen je Funktionsbaustein
 
-Statt eines Externbefehls wählt hier das Kennzeichen K₁ = `D` oder `B` zusammen mit dem zweiten Kennzeichen K₂ ein Serviceprogramm (Festlegung des Inhabers, 22.11.2026). Die Anordnung folgt dem Abschnitt „Ablauf der Externbefehle“: je Funktionsbaustein eine Tabelle, je Kombination K₁ K₂ eine **Spalte** (S1 bis Sn; Kopfzeile 2 nennt K₁ K₂), die Zeilen Z1 bis Z9 von oben nach unten, Formate in Z5 bis Z7 wie dort. **Unterschiede:** Z1 nennt das Kennzeichen statt des Externbefehls; Z2 die Anschlusszelle 0224 (D) oder 0222 (B); Z3 die Auswahl im B/D-Teil von B 2.5, der K₂ liest und die Zelle 0400 + K₂ (D) oder 0430 + K₂ (B) bildet; Z4 nennt das Serviceprogramm (bei D0 bis D2 das Ausgabe-UP); Z8 nennt den Baustein mit seiner Anschlusszelle (die Serviceprogramme haben keine Ansprungzelle, Tabelle 001) und den Zeigerbefehl `aaaa 025`, den er beim Laden dort ablegt. Die Rückkehr führt über B 2.5 zu B 1.1 und zum nächsten Kennzeichen; B 1.1 speichert bei B und D nichts. Zurzeit Bst. 2.5 (D0 bis D2), 4.1 (D8), 6.1 (D6, D7), 6.2 (D3 bis D5) und 6.3 (B0); B1 bis B7 (Zellen 0431 bis 0437) sind im BIS nicht belegt. Die Auswahl selbst beschreibt der Unterabschnitt „Zweiter Teil von Baustein 2.5“. Ein Feld dieses Abschnitts heißt z. B. „B/D Bst. 6.2 S1 Z8“.
+Statt eines Externbefehls wählt hier das Kennzeichen K₁ = `D` oder `B` zusammen mit dem zweiten Kennzeichen K₂ ein Serviceprogramm (Festlegung des Inhabers, 22.11.2026). Die Anordnung folgt dem Abschnitt „Ablauf der Externbefehle“: je Funktionsbaustein eine Tabelle, je Kombination K₁ K₂ eine **Spalte** (S1 bis Sn; Kopfzeile 2 nennt K₁ K₂), die Zeilen Z1 bis Z9 von oben nach unten, Formate in Z5 bis Z7 wie dort. **Unterschiede:** Z1 nennt das Kennzeichen statt des Externbefehls; Z2 die Anschlusszelle 0224 (D) oder 0222 (B); Z3 die Auswahl im B/D-Teil von B 2.5, der K₂ liest und die Zelle 0400 + K₂ (D) oder 0430 + K₂ (B) bildet; Z4 nennt das Serviceprogramm (bei D0 bis D2 das Ausgabe-UP); Z8 nennt den Baustein mit seiner Anschlusszelle (die Serviceprogramme haben keine Ansprungzelle, Tabelle 001) und den Sprungbefehl `000 aaaa`, den er beim Laden dort ablegt (bis 05.12.2026 der Zeigerbefehl `aaaa 025`). Die Rückkehr führt über B 2.5 zu B 1.1 und zum nächsten Kennzeichen; B 1.1 speichert bei B und D nichts. Zurzeit Bst. 2.5 (D0 bis D2), 4.1 (D8), 6.1 (D6, D7), 6.2 (D3 bis D5) und 6.3 (B0); B1 bis B7 (Zellen 0431 bis 0437) sind im BIS nicht belegt. Die Auswahl selbst beschreibt der Unterabschnitt „Zweiter Teil von Baustein 2.5“. Ein Feld dieses Abschnitts heißt z. B. „B/D Bst. 6.2 S1 Z8“.
 
 ### Bst. 2.5  Druck von 7777 mit D0 bis D2 (B/D-Teil)
 
@@ -585,7 +631,7 @@ Statt eines Externbefehls wählt hier das Kennzeichen K₁ = `D` oder `B` zusamm
 | **Z5**<br>Format Hingabe | E02 |
 | **Z6**<br>Format Rückgabe | A02 |
 | **Z7**<br>Assemblerdefinition | `da` |
-| **Z8** | *Bereichsausstanzen*<br>**B 4.1 Anschlusszelle 0410**<br>Eintrag: Zeigerbefehl `aaaa 025`, vom Baustein beim Laden abgelegt<br>**Anschlussbedingung 0410:** `02 … 000.` (Wert fehlt in der BIS-Dokumentation, Tabelle 26) |
+| **Z8** | *Bereichsausstanzen*<br>**B 4.1 Anschlusszelle 0410**<br>Eintrag: Sprungbefehl `000 aaaa`, vom Baustein beim Laden abgelegt<br>**Anschlussbedingung 0410:** `02 … 000.` (Wert fehlt in der BIS-Dokumentation, Tabelle 26) |
 | **Z9** | Bereichsausstanzen in Triaden auf Lochband |
 
 ### Bst. 6.1  Protokollprogramm (D6, D7)
@@ -602,7 +648,7 @@ Statt eines Externbefehls wählt hier das Kennzeichen K₁ = `D` oder `B` zusamm
 | **Z5**<br>Format Hingabe | E02 | E02 |
 | **Z6**<br>Format Rückgabe | A01, A03 | A01, A05 |
 | **Z7**<br>Assemblerdefinition | `da` | `da` |
-| **Z8** | *Protokollprogramm (Gk-Zahl oder Triaden)*<br>**B 6.1 Anschlusszelle 0406**<br>Eintrag: Zeigerbefehl `aaaa 025`, vom Baustein beim Laden abgelegt<br>**Anschlussbedingung 0406:** `02 … 000.` (Wert fehlt in der BIS-Dokumentation, Tabelle 26) | *Protokollprogramm (Fk-Zahl oder Triaden)*<br>**B 6.1 Anschlusszelle 0407**<br>Eintrag: Zeigerbefehl `aaaa 025`, vom Baustein beim Laden abgelegt<br>**Anschlussbedingung 0407:** `02 144 000.` (Tabelle 26) |
+| **Z8** | *Protokollprogramm (Gk-Zahl oder Triaden)*<br>**B 6.1 Anschlusszelle 0406**<br>Eintrag: Sprungbefehl `000 aaaa`, vom Baustein beim Laden abgelegt<br>**Anschlussbedingung 0406:** `02 … 000.` (Wert fehlt in der BIS-Dokumentation, Tabelle 26) | *Protokollprogramm (Fk-Zahl oder Triaden)*<br>**B 6.1 Anschlusszelle 0407**<br>Eintrag: Sprungbefehl `000 aaaa`, vom Baustein beim Laden abgelegt<br>**Anschlussbedingung 0407:** `02 144 000.` (Tabelle 26) |
 | **Z9** | Protokollprogramm, Ausgabe des AC als Gk-Zahl oder Triaden | Protokollprogramm, Ausgabe des AC als Fk-Zahl oder Triaden |
 
 ### Bst. 6.2  Bereichsausschreiben (D3 bis D5)
@@ -619,7 +665,7 @@ Statt eines Externbefehls wählt hier das Kennzeichen K₁ = `D` oder `B` zusamm
 | **Z5**<br>Format Hingabe | E02 | E02 | E02 |
 | **Z6**<br>Format Rückgabe | A01 | A01, A03 | A01, A05 |
 | **Z7**<br>Assemblerdefinition | `da` | `da` | `da` |
-| **Z8** | *Bereichsausschreiben (Befehl, Triaden)*<br>**B 6.2 Anschlusszelle 0403**<br>Eintrag: Zeigerbefehl `aaaa 025`, vom Baustein beim Laden abgelegt<br>**Anschlussbedingung 0403:** `02 10 000.` (Tabelle 26) | *Bereichsausschreiben mit Gk-Zahl*<br>**B 6.2 Anschlusszelle 0404**<br>Eintrag: Zeigerbefehl `aaaa 025`, vom Baustein beim Laden abgelegt<br>**Anschlussbedingung 0404:** `02 26 000.` (Tabelle 26) | *Bereichsausschreiben mit Fk-Zahl*<br>**B 6.2 Anschlusszelle 0405**<br>Eintrag: Zeigerbefehl `aaaa 025`, vom Baustein beim Laden abgelegt<br>**Anschlussbedingung 0405:** `02 55 000.` (Tabelle 26) |
+| **Z8** | *Bereichsausschreiben (Befehl, Triaden)*<br>**B 6.2 Anschlusszelle 0403**<br>Eintrag: Sprungbefehl `000 aaaa`, vom Baustein beim Laden abgelegt<br>**Anschlussbedingung 0403:** `02 10 000.` (Tabelle 26) | *Bereichsausschreiben mit Gk-Zahl*<br>**B 6.2 Anschlusszelle 0404**<br>Eintrag: Sprungbefehl `000 aaaa`, vom Baustein beim Laden abgelegt<br>**Anschlussbedingung 0404:** `02 26 000.` (Tabelle 26) | *Bereichsausschreiben mit Fk-Zahl*<br>**B 6.2 Anschlusszelle 0405**<br>Eintrag: Sprungbefehl `000 aaaa`, vom Baustein beim Laden abgelegt<br>**Anschlussbedingung 0405:** `02 55 000.` (Tabelle 26) |
 | **Z9** | Bereichsausschreiben, Triaden oder Befehl | Bereichsausschreiben, Triaden, Befehl oder Gk-Zahl | Bereichsausschreiben, Triaden, Befehl oder Fk-Zahl |
 
 **Auszunehmende Zellen (D3 bis D5; Festlegung des Inhabers, 23.11.2026):** Das Bereichsausschreiben schreibt alle Arbeitszellen ab 07600 nicht aus.
@@ -638,7 +684,7 @@ Statt eines Externbefehls wählt hier das Kennzeichen K₁ = `D` oder `B` zusamm
 | **Z5**<br>Format Hingabe | E01 |
 | **Z6**<br>Format Rückgabe | A01 |
 | **Z7**<br>Assemblerdefinition | `dw` |
-| **Z8** | *Vergleichsprogramm*<br>**B 6.3 Anschlusszelle 0430**<br>Eintrag: Zeigerbefehl `aaaa 025`, vom Baustein beim Laden abgelegt<br>**Anschlussbedingung 0430:** `02 … 000.` (Wert fehlt in der BIS-Dokumentation, Tabelle 26) |
+| **Z8** | *Vergleichsprogramm*<br>**B 6.3 Anschlusszelle 0430**<br>Eintrag: Sprungbefehl `000 aaaa`, vom Baustein beim Laden abgelegt<br>**Anschlussbedingung 0430:** `02 … 000.` (Wert fehlt in der BIS-Dokumentation, Tabelle 26) |
 | **Z9** | Vergleich der Eingabe mit dem Speicher |
 
 **Eingabegerät (B0; Festlegung des Inhabers, 23.11.2026):** Lochbandleser.
@@ -650,8 +696,10 @@ Statt eines Externbefehls wählt hier das Kennzeichen K₁ = `D` oder `B` zusamm
 - **Offen:** In Tabelle 26 fehlen die Anschlussbedingungen von D6 (0406), D8 (0410) und B0 (0430) („Wert fehlt in dieser Dokumentation“).
 - **Externbefehle +64M. und +66M.** (Tabelle 35) rufen 7572 und 7564 auf; „M“ ist ein Parameter im Einsprungbefehl. B 6.3 und die Serviceprogramme haben keinen Externbefehl.
 - **Ohne Ablauftabelle:** `+17.` und `+27.` (nur im GIS) sowie `+42.` und `+43.` (7576, 7577; die Quelle nennt sie nur mit „\*“ und ohne Baustein) werden nicht realisiert (Festlegung des Inhabers, 20.11.2026); keine Tabelle nötig. `+01.` bis `+04.` und `+70.` bis `+76.` sind direkte Maschinenbefehle (Tabellen 30 und 36); B 2.5 ist dafür selbst zuständig (Auskunft des Inhabers, 20.11.2026), Tabelle Bst. 2.5. B 6.1 bis B 6.3 haben keinen Externbefehl. +64M und +66M stehen nicht in Tabelle 21; Bst. 2.4 stützt sich auf die Tabellen 27 und 35, bei +66M ist „Leitadresse in R₄“ nur Folgerung (wie bei +65).
-- **B 2.5, Stand 20.11.2026:** Geklärt (Inhaber): B 2.5 liest den Punkt selbst; B 2.5 führt den Maschinenbefehl weder aus noch speichert es ihn, sondern gibt ihn im AC zurück; B 1.1 speichert den AC als laufendes Wort und liest dann das nächste Kennzeichen. Offen: (a) *Rückkehr:* Erledigt im neuen Minimalprogramm (Stand 03.12.2026): Bei K₁ = `+` und 3 bis 9 führt das Rückkehrwort `000 7750` (PA1) über `pa_ret` zum Speichern des AC (RA danach + 01000), bei B, D und `/` das Rückkehrwort `000 7705` (PB1) über `rs0` ohne Speichern. B 2.5 kehrt mit `000 rs` zurück und springt nicht selbst auf eine Speicherzelle. (b) *Punkt lesen* (geklärt, Inhaber, 20.11.2026: B 2.5 liest den Punkt, wegen der Parameter unvermeidlich; Vornull-Auto-Ergänzung, Aufgabe 4, Schritt 6): Der Zeicheneingabebefehl `011 ztab` springt bei einem Punkt in die Zeichentabelle (Zelle 0333, Rückkehrzelle `rueck_eig_w` des Worteingabe-Unterprogramms); B 2.5 braucht dafür eine eigene Behandlung des Punkts (Hinweis zum Bau, aus dem Quelltext gelesen, nicht im Lauf geprüft). (c) Gilt „AC als laufendes Wort speichern“ auch für K₁ = 3 bis 9? Im neuen Minimalprogramm ja (PA1, `pa_ret`). (d) *Ungültiger Code* (nicht realisierte Codes, nicht vorhandene Codes wie +00 oder +08, Ziffern 8 und 9 als O₁ O₂): Geklärt (Inhaber, 20.11.2026): Leerbefehl ohne Löschen des AC im AC, keine Meldung (Aufgabe 4, Schritt 3). Auch nach dem Erkennen des ungültigen Codes überliest B 2.5 die restlichen Zeichen bis zum Punkt (Inhaber, 20.11.2026); der Leerbefehl ist `164 0000`. Nichts mehr offen. (e) Im Wortlaut des Inhabers gelesen: „K0“ als Kanal 0 (Tastatur). (f) *Wort aus der Ansprungzelle* (Entscheidung des Inhabers, 20.11.2026, Beispiel +21): B 2.5 lädt das Wort `aaaa 025` aus der Ansprungzelle und gibt es zurück; aaaa bildet der Baustein beim Laden aus seiner Leitadresse. Eine leere Zelle (Baustein nicht geladen) wird ohne Prüfung mit ihrem leeren Inhalt übernommen: Der Rechner ist so klein, dass programmseitig praktisch nichts ausgeschlossen wird. Ein Befehl `025 7553` wird nie gebildet und nie aufgerufen. Tabelle 015, Zeile Z8 („Aufruf 7553 025“, „Anschlussbedingung 7553“) gibt unverändert die BIS-Dokumentation wieder; „Aufruf 7553 025“ benennt den Zeigerbefehl der Zelle 7553 (siehe Lesehilfe). Die sechs Zellen von B 1.1 (Aufgabe 4, dritte Art) sind andersartige Anschlusszellen (bestätigt, 20.11.2026).
-- **B 2.5, B/D-Teil, Stand 22.11.2026 (Inhaber):** B 2.5 hat zwei Teile (Unterabschnitt „Zweiter Teil von Baustein 2.5“). *Entschieden:* (a) Der B/D-Teil beginnt auf 0400 (Streifen mit `;#PRECOMMAND=210400.`), die Begrenzung auf 0400 bis 0437 ist aufgehoben (Inhaber, 22.11.2026), und er besorgt neben der Kennzeichenvermittlung die Zweige D0 bis D2; (b) der Externbefehlsteil liegt hinter `equ 0aaaa`, vorläufig `equ 06000`; (c) bei leerer Anschlusszelle springt B 2.5 nur zu B 1.1 zurück; (d) Tabellen im neuen Abschnitt „Ablauf der Kennzeichen B und D“ (Tabellen 020 bis 024; die Tabellen dahinter folgen fortlaufend: Aufbau des Bausteinstreifens 025, Funktionen der Bausteine 026, Arbeitszellen der Bausteine 027). *Offen:* (1) *Platz:* (erledigt, Inhaber 22.11.2026) Die Begrenzung auf 0400 bis 0437 ist aufgehoben; Code, der nicht in 0411 bis 0427 passt, liegt ab 0440. (2) *D0 bis D2:* (erledigt, Inhaber 22.11.2026) Die Zweige liegen im B/D-Teil; 0400 bis 0402 enthalten je `000 einsprung_Dn`, jeder Zweig endet mit `000 rs_bd`. (3) *Ende des Externbefehlsteils:* Der Inhaber nannte „dicht an 07600“; unter 07600 liegt die Spur 7540 bis 7577 mit den Ansprungzellen der Bausteine (Tabelle 27), der Teil endet deshalb spätestens bei 07537 (Auslegung). Außerdem ist `equ` relativ zur HLA: `equ 06000` liegt bei HLA 0400 ab absolut 06400. (4) *K₂ außerhalb der Tabelle* (D mit 9, B mit 8 oder 9, Nichtziffern): D9 träfe Zelle 0411 (Code), B8 und B9 träfen 0440 und 0441 (jetzt Code des B/D-Teils); die Quelle sagt nichts. Vorschlag: wie eine leere Zelle behandeln (kostet 2 bis 3 Zellen), sonst würde Code oder fremder Speicher ausgeführt. (5) *V und N bei D2* (B 4.4): (erledigt, Inhaber 23.11.2026) Werte in der Tabelle B/D Bst. 2.5, Feld D2 Z8; bei N = 0 wird kein Komma gedruckt. (6) *Ladereihenfolge:* B 2.5 zuerst (`dbn` überschreibt sonst schon eingetragene Anschlusszellen). (7) Das Prüfskript `bausteine_tabellen_pdf.py` prüft nur den Abschnitt „Ablauf der Externbefehle“, nicht den neuen. (8) Der Wortlaut der BIS-Dokumentation („Ansprungprogramm, kein Baustein“) bleibt unverändert; maßgeblich ist hier die Festlegung des Inhabers (L3).
+- **B 2.5, Stand 20.11.2026:** Geklärt (Inhaber): B 2.5 liest den Punkt selbst; B 2.5 führt den Maschinenbefehl weder aus noch speichert es ihn, sondern gibt ihn im AC zurück; B 1.1 speichert den AC als laufendes Wort und liest dann das nächste Kennzeichen. Offen: (a) *Rückkehr:* Erledigt im neuen Minimalprogramm (Stand 03.12.2026): Bei K₁ = `+` und 3 bis 9 führt das Rückkehrwort `000 7750` (PA1) über `pa_ret` zum Speichern des AC (RA danach + 01000), bei B, D und `/` das Rückkehrwort `000 7705` (PB1) über `rs0` ohne Speichern. B 2.5 kehrt mit `000 rs` zurück und springt nicht selbst auf eine Speicherzelle. (b) *Punkt lesen* (geklärt, Inhaber, 20.11.2026: B 2.5 liest den Punkt, wegen der Parameter unvermeidlich; Vornull-Auto-Ergänzung, Aufgabe 4, Schritt 6): Der Zeicheneingabebefehl `011 ztab` springt bei einem Punkt in die Zeichentabelle (Zelle 0333, Rückkehrzelle `rueck_eig_w` des Worteingabe-Unterprogramms); B 2.5 braucht dafür eine eigene Behandlung des Punkts (Hinweis zum Bau, aus dem Quelltext gelesen, nicht im Lauf geprüft). (c) Gilt „AC als laufendes Wort speichern“ auch für K₁ = 3 bis 9? Im neuen Minimalprogramm ja (PA1, `pa_ret`). (d) *Ungültiger Code* (nicht realisierte Codes, nicht vorhandene Codes wie +00 oder +08, Ziffern 8 und 9 als O₁ O₂): Geklärt (Inhaber, 20.11.2026): Leerbefehl ohne Löschen des AC im AC, keine Meldung (Aufgabe 4, Schritt 3). Auch nach dem Erkennen des ungültigen Codes überliest B 2.5 die restlichen Zeichen bis zum Punkt (Inhaber, 20.11.2026); der Leerbefehl ist `164 0000`. Nichts mehr offen. (e) Im Wortlaut des Inhabers gelesen: „K0“ als Kanal 0 (Tastatur). (f) *Wort aus der Ansprungzelle* (Entscheidung des Inhabers, 20.11.2026, Beispiel +21): B 2.5 lädt das Wort aus der Ansprungzelle und gibt es zurück (damals `aaaa 025`, seit 05.12.2026 der Sprung `000 aaaa`); aaaa bildet der Baustein beim Laden aus seiner Leitadresse. Eine leere Zelle (Baustein nicht geladen) wird ohne Prüfung mit ihrem leeren Inhalt übernommen: Der Rechner ist so klein, dass programmseitig praktisch nichts ausgeschlossen wird. B 2.5 bildet den Aufruf `025 7553` nie (seit 05.12.2026 wird die Zelle immer mit `025 7553` aufgerufen). Tabelle 015, Zeile Z8 („Aufruf 7553 025“, „Anschlussbedingung 7553“) gibt unverändert die BIS-Dokumentation wieder; „Aufruf 7553 025“ benennt den Aufruf der Zelle 7553 (siehe Lesehilfe). Die sechs Zellen von B 1.1 (Aufgabe 4, dritte Art) sind andersartige Anschlusszellen.
+- **B 2.5, B/D-Teil, Stand 22.11.2026 (Inhaber):** B 2.5 hat zwei Teile (Unterabschnitt „Zweiter Teil von Baustein 2.5“). *Entschieden:* (a) Der B/D-Teil beginnt auf 0400 (Streifen mit `;#PRECOMMAND=210400.`), die Begrenzung auf 0400 bis 0437 ist aufgehoben (Inhaber, 22.11.2026), und er besorgt neben der Kennzeichenvermittlung die Zweige D0 bis D2; (b) der Externbefehlsteil liegt hinter `equ 0aaaa`, vorläufig `equ 06000`; (c) bei leerer Anschlusszelle springt B 2.5 nur zu B 1.1 zurück; (d) Tabellen im neuen Abschnitt „Ablauf der Kennzeichen B und D“ (Tabellen 020 bis 024; die Tabellen dahinter folgen fortlaufend: Aufbau des Bausteinstreifens 025, Funktionen der Bausteine 026, Arbeitszellen der Bausteine 027). *Offen:* (1) *Platz:* (erledigt, Inhaber 22.11.2026) Die Begrenzung auf 0400 bis 0437 ist aufgehoben; Code, der nicht in 0411 bis 0427 passt, liegt ab 0440. (2) *D0 bis D2:* (erledigt, Inhaber 22.11.2026) Die Zweige liegen im B/D-Teil; 0400 bis 0402 enthalten je `000 einspr_Dn`, jeder Zweig endet mit `000 rs_bd`. (3) *Ende des Externbefehlsteils:* Der Inhaber nannte „dicht an 07600“; unter 07600 liegt die Spur 7540 bis 7577 mit den Ansprungzellen der Bausteine (Tabelle 27), der Teil endet deshalb spätestens bei 07537 (Auslegung). Außerdem ist `equ` relativ zur HLA: `equ 06000` liegt bei HLA 0400 ab absolut 06400. (4) *K₂ außerhalb der Tabelle* (D mit 9, B mit 8 oder 9, Nichtziffern): D9 träfe Zelle 0411 (Code), B8 und B9 träfen 0440 und 0441 (jetzt Code des B/D-Teils); die Quelle sagt nichts. Vorschlag: wie eine leere Zelle behandeln (kostet 2 bis 3 Zellen), sonst würde Code oder fremder Speicher ausgeführt. (5) *V und N bei D2* (B 4.4): (erledigt, Inhaber 23.11.2026) Werte in der Tabelle B/D Bst. 2.5, Feld D2 Z8; bei N = 0 wird kein Komma gedruckt. (6) *Ladereihenfolge:* B 2.5 zuerst (`dbn` überschreibt sonst schon eingetragene Anschlusszellen). (7) Das Prüfskript `bausteine_tabellen_pdf.py` prüft nur den Abschnitt „Ablauf der Externbefehle“, nicht den neuen. (8) Der Wortlaut der BIS-Dokumentation („Ansprungprogramm, kein Baustein“) bleibt unverändert; maßgeblich ist hier die Festlegung des Inhabers (L3).
+- **B 2.5, Stand 03.12.2026 (Entwicklungsstand 1, Inhaber):** Der Baustein ist absolut adressiert (`;#PRECOMMAND=210000.`, `;#; LEITADRESSE 00`); `init_25` füllt die Anschlusszellen 7540 bis 7577, 0403 bis 0410 und 0430 bis 0437 mit Stopp (Definition (1) und (2) in der Vorlage B 2.5); `b` und `d` als K₁ sind immer klein, kein Umschaltzeichen vor K₂. Ladetest `Assembler/BIS-Bausteine/Bst2.5/bst2_5_ladetest.sh` (laden, Zellenvergleich, 13 Externbefehle, d0 bis d3, b7): alle Test wahr; Ablage `Lochstreifen/im_BIS-Format/BIS-Bausteine/bst2_5.obj`; Beschreibung im Unterabschnitt „Baustein 2.5 programmiert“ (Festlegung des Inhabers, 03.12.2026: auch B 2.5 bekommt eine `.readme`, als einseitige Karte, Regel 8 der Checkliste; Vorlage `Lochstreifen/im_BIS-Format/BIS-Bausteine/bst2_5.readme`). Offen: Umschaltzeichen im Externbefehlsteil (Annahme: keine).
+- **B 4.4, Stand 06.12.2026 (Freigabe des neuen Stands, Inhaber):** Der neue Baustein (verkürzter Patchweg, 485 Zellen, Anlauf im Mittel 91 ms, Ziel unter 99 ms) gilt; der zuerst abgenommene Stand (Plan 4, 480 Zellen, Anlauf 94 ms) und der alte Baustein (Lieferung 008) sind abgelöst. Ablage `Lochstreifen/im_BIS-Format/BIS-Bausteine/bst4_4.obj` (6357 Zeichen) und `bst4_4.readme`; Quelle `Assembler/BIS-Bausteine/Bst4.4/bst4_4.asm`, erzeugt von `gen/bst4_4_gen.py`. Anschluss: 7557 = `000 <HLA + 0004>`; Hauptleitadresse ein Vielfaches von 040. *Offen:* (1) Dauerleistung 64,4 Zeichen/s und größter Abstand 59 ms (nur im Fall V > 0, N > 0 mit Leerschritt) sind nur noch durch weitere Codeänderung zu verbessern, nicht beauftragt (Ansätze in der `aufgabe`: `tb` schon bei `iv` und `it` addieren, feste Rückkehrpaare je Patch, Komma-Abstand, Nachlauf bei V + N > 10); (2) die dauerhafte Arbeitszelle `jw2` (7707) fällt mit der Arbeitszelle zusammen, die die BIS-Dokumentation für B 5.1 nennt (Tabelle 027); schreibt B 5.1 zwischen zwei Aufrufen von B 4.4 in 7707, ist die Sprungzelle `jw2` zerstört; (3) `X1` (7701) ist seit diesem Stand keine dauerhafte Zelle mehr (jeder Patch schreibt es neu), `ptr` (7737) hat keine Funktion mehr.
 - **Konstantenspur 0340 bis 0377 (Festlegung des Inhabers, 23.11.2026):** entfällt, sie wird nicht programmiert.
 
 ## Bausteine schreiben: Anschlusszelle belegen und als Lochstreifen laden
@@ -663,9 +711,9 @@ Quellen: `Assembler/Claude/BIS-Anschlusstest/BIS-Anschlusstest.asm` (Beispiel, b
 ### 1. Das Prinzip
 
 1. Ein **Baustein** ist ein Unterprogramm (UP), das irgendwo im Speicher liegt (Lage = Hauptleitadresse HLA beim Laden) und über ein Kennzeichen K1 erreichbar sein soll.
-2. Jedes dieser K1 hat eine **Anschlusszelle** mit fester Adresse `0200 + Zeichencode` (K1 = 3 bis 9: 0203 bis 0211, `+`: 0220, `B`: 0222, `D`: 0224). Sie enthält im leeren BIS-Minimalprogramm 0.
-3. Der Baustein trägt **beim Laden** in seine Anschlusszelle einen **Unterprogrammaufruf** ein: `025 <Beginn des Bausteins>`. Mehr braucht das BIS nicht zu wissen.
-4. Tippt der Bediener später K1, liest das BIS-Minimalprogramm die Anschlusszelle (`251 0200`, Adressfeld ODER K1), kopiert den Inhalt nach PB (7704; bei K1 = 3 bis 9 und `+` nach PA 7747) und führt ihn dort aus. Damit läuft der Baustein; der Rückkehrbefehl steht im AC (`000 7705` bzw. `000 7750`).
+2. Jedes dieser K1 hat eine **Anschlusszelle** mit fester Adresse `0200 + Zeichencode` (K1 = 3 bis 9: 0203 bis 0211, `+`: 0220, `B`: 0222, `D`: 0224). Sie enthält im leeren BIS-Minimalprogramm `.STOP <eigene Adresse>` (`020 aaaa`; bis 04.12.2026 0); der Baustein trägt dort einen unbedingten Sprung `000 <Einsprung>` ein.
+3. Der Baustein trägt **beim Laden** in seine Anschlusszelle einen **unbedingten Sprung** ein: `000 <Beginn des Bausteins>` (Festlegung des Inhabers, 05.12.2026; bis dahin stand dort ein Aufruf `025 <Beginn des Bausteins>`). Mehr braucht das BIS nicht zu wissen.
+4. Tippt der Bediener später K1, ruft das BIS-Minimalprogramm die Anschlusszelle selbst auf: `210 c_az` bildet aus K1 · 01000 den Befehl `025 (0200 + K1)`, er wird auf PB (7704; bei K1 = 3 bis 9 und `+` auf PA 7747) ausgeführt, der Sprung in der Anschlusszelle führt in den Baustein. Damit läuft der Baustein; der Rückkehrbefehl steht im AC (`000 7705` bzw. `000 7750`).
 5. Wer die Anschlusszelle beim Laden belegt, braucht **Hilfscode**. Der Hilfscode wird nur beim Laden gebraucht. Er steht deshalb **am Ende des Bausteinstreifens** und darf nach dem Laden mit anderen Daten überschrieben werden. Gestartet wird er durch einen **Sofortbefehl (K1 = 1) mit Aufruf `025`**, der als letztes Programmwort auf dem Streifen steht. Der Hilfscode endet mit `000 rs`, der Rechner hält im Stopp `sx` (BZ 0041): der Baustein hat sich geladen und in die Kennzeichenverarbeitung des BIS eingeklinkt (Abschnitt 3, Punkt 5). Das `/` am Streifenende wird nicht mehr gelesen.
 
 Im Praxisfall belegt ein Baustein nur ein oder wenige Kennzeichen. Der Anschlusstest belegt zu Testzwecken alle zehn.
@@ -678,7 +726,7 @@ Im Praxisfall belegt ein Baustein nur ein oder wenige Kennzeichen. Der Anschluss
 |---|---|---|---|
 | 1 | `212000.` | `;#PRECOMMAND=212000.` | HLA := 02000 und RA := 0. Man kann es weglassen, wenn der Bediener die HLA selbst eingibt (`2 1 aaaa .`); dann den Baustein ausschließlich relativ schreiben (Nr. 4) |
 | 2 | Wörter `00…`/`01…` | Code und Daten des Bausteins, die **bleiben** müssen | werden der Reihe nach auf HLA + RA gespeichert (Anhang B, „Verarbeitung je Wort“) |
-| 3 | Wörter hinter `20 0 a.` | **Hilfscode** (Beginn bei einer Marke, z. B. `einricht`) und das Befehlswort `025 up` | liegen im Speicher hinter dem bleibenden Teil; nach dem Laden frei |
+| 3 | Wörter hinter `20 0 a.` | **Hilfscode** (Beginn bei einer Marke, z. B. `einricht`) und das Befehlswort `000 up` (unbedingter Sprung auf das UP, seit 05.12.2026; vorher `025 up`) | liegen im Speicher hinter dem bleibenden Teil; nach dem Laden frei |
 | 4 | `11"einricht"025.` | `;#POSTCOMMAND=11"einricht"025.` | **Sofortbefehl-Aufruf** des Hilfscodes: K1 = 1, K2 = 1 (HLA wird addiert, der Baustein bleibt verschieblich), Symbolform (Assemblerdokumentation 3.1e, ab c82ass 1.04-005), Operationsteil 025 (der Hilfscode endet mit `000 rs`, Stopp `sx`) |
 | 5 | `/` | vom Assembler angehängt (mit `--OHNE-ENDEKZ` entfällt es) | wird nach dem Stopp `sx` nicht mehr gelesen |
 
@@ -689,9 +737,9 @@ Die feste Operandenadresse einer Anschlusszelle schreibt man als `abs`-Symbol (`
 ### 3. Ablauf beim Laden, Wort für Wort
 
 1. `212000.` setzt HLA und RA.
-2. Die bleibenden Wörter und der Hilfscode werden gespeichert; `20 0 a.` (aus `db`, `dw`) springt in RA über reservierte Zellen. Das Befehlswort `025 up` (z. B. `befb: 025 up_b`) ist ein gewöhnliches Datenwort mit K2 = 1: beim Laden wird die HLA addiert, im Speicher steht dann `025 <HLA + up>`.
+2. Die bleibenden Wörter und der Hilfscode werden gespeichert; `20 0 a.` (aus `db`, `dw`) springt in RA über reservierte Zellen. Das Befehlswort `000 up` (z. B. `befb: 000 up_b`) ist ein gewöhnliches Datenwort mit K2 = 1: beim Laden wird die HLA addiert, im Speicher steht dann `000 <HLA + up>`.
 3. Der Sofortbefehl `11"einricht"000.` wird gebildet (K2 = 1: plus HLA) und **nicht gespeichert**, sondern in der Ausführungszelle PX (7755) ausgeführt (PX1 7756 = `000 sx`); bei `000` ist der AC 0, bei `025` steht das Rückkehrwort `000 7756` im AC. Er startet den Hilfscode.
-4. Der Hilfscode trägt für jedes beanspruchte Kennzeichen zwei Befehle ein: `211 <Befehlswort>` (Befehlswort `025 up` in den AC) und `240 <Anschlusszelle>` (in die Anschlusszelle schreiben).
+4. Der Hilfscode trägt für jedes beanspruchte Kennzeichen zwei Befehle ein: `211 <Befehlswort>` (Befehlswort `000 up` in den AC) und `240 <Anschlusszelle>` (in die Anschlusszelle schreiben).
 5. **Der Hilfscode wird mit `025` gestartet und endet mit `000 rs`** (neues Minimalprogramm, Festlegung des Inhabers, 02.12.2026): Beim Start steht das Rückkehrwort `000 7756` (PX1) im AC; der Hilfscode sichert es als Erstes (`240 rs`) und kehrt am Ende mit `000 rs` nach PX1 zurück. Dort steht `000 sx`: der Rechner hält im Stopp `sx` (Zelle 0040, BZ 0041, US 1). Das ist der Halt nach **jedem** Sofortbefehl; das Laden endet damit, das Bandende wird nicht mehr gelesen, weiter geht es mit HGR. Die Wege des früheren Minimalprogramms (`000 xw2` über XW2 7604, Halt auf XW1 7603 mit Taste R, Rückkehr über `211 rueck_kz` und `000 0263`) gibt es nicht mehr.
    - **B 2.3 als Beispiel (Stand 03.12.2026):** `;#POSTCOMMAND=11"init_23"025.` (am Streifen `110341025.`); der Hilfscode `init_23` (0341 bis 0352 plus vier Befehlswörter bis 0356) trägt die Anschlusszellen ein und endet mit `000 rs`. Der Ladetest `Assembler/BIS-Bausteine/Bst2.3/bst2_3_ladetest.sh` (0.01-004) erwartet BZ 0041, US 1 und assembliert mit `--BAUSTEIN --OHNE-ENDEKZ`. `rueck_kz` (7715) steht weiter auf der Sperrliste von `--BAUSTEIN`; der Baustein beschreibt sie nicht.
    - **Initialisierung von Hand:** Ohne Assembler-POSTCOMMAND gibt der Bediener denselben Sofortbefehl selbst ein: nach den Zellen des Bausteins als Letztes auf dem Band (danach hält der Rechner, ein `/` wird nicht mehr gelesen) die Zeichen `11 <init_NN relativ> 025 .` (bei B 2.3 `110341025.`; K2 = 1, die Hauptleitadresse kommt dazu). Die Initialisierung ist unverzichtbar: ohne sie bleiben die Anschlusszellen und Ansprungzellen des Bausteins leer. Am Pult nicht geprüft.
@@ -711,8 +759,8 @@ Anmerkung des Anschlusstests zu `060 muell` hinter `240 rs`: Beim Sofortbefehl, 
 
 ### 4. Der Aufruf im Betrieb
 
-1. Bediener gibt K1 ein (z. B. `B`). Das BIS springt sofort (ohne K2 und ohne Ziffern) zur Anschlusszelle 0222, kopiert deren Inhalt `025 <HLA + up_b>` nach PB (7704) und führt ihn dort aus (bei 3 bis 9 und `+`: nach PA 7747).
-2. Wirkung des Aufrufs `025`: **AC := `000 7705`** (Rückkehrbefehl: Sprung auf die Folgezelle PB1 = 7705; bei Ausführung auf PA: `000 7750`) und Sprung zum UP. Der AC ist beim Einsprung also immer das Rückkehrwort und darf vor dem Sichern nicht verändert werden.
+1. Bediener gibt K1 ein (z. B. `B`). Das BIS ruft sofort (ohne K2 und ohne Ziffern) die Anschlusszelle 0222 auf: `025 0222` wird auf PB (7704) ausgeführt (bei 3 bis 9 und `+`: auf PA 7747); in der Zelle steht `000 <HLA + up_b>`.
+2. Wirkung des Aufrufs `025 0222`: **AC := `000 7705`** (Rückkehrbefehl: Sprung auf die Folgezelle PB1 = 7705; bei Ausführung auf PA: `000 7750`) und Sprung in die Anschlusszelle, von dort mit `000` zum UP. Der AC ist beim Einsprung also immer das Rückkehrwort und darf vor dem Sichern nicht verändert werden.
 3. Das UP **sichert als erstes das Rückkehrwort in einer eigenen Zelle** (`240 rs`), nicht in seiner eigenen ersten Zelle (sonst überschreibt es seinen Anfang, ein zweiter Aufruf liefe ins Leere).
 4. Das UP erledigt alles Weitere selbst: Kanal anwählen, weitere Zeichen lesen (K2, Ziffern, Eingabeende), ausgeben, rechnen. Hilfsprogramme des BIS dafür stehen in der Tabelle am Kopf von Anhang B (Adresseneingabe 0316, Druck 0053, 0100, 0276, Eingabe eines Wortes 0262, Programmstück 0263).
 5. Rückkehr: **`000 rs`** (das gesicherte Wort `000 7705` bzw. `000 7750`) führt über PB1 (`rs0`, nichts speichern) bzw. PA1 (`pa_ret`, AC speichern) zur Eingabe des nächsten Kennzeichens. Ein Sprung auf einen anderen Eingabeeinstieg (z. B. 0262, so beschrieb es der frühere Kopfkommentar des Anschlusstests) ist nicht verprobt.
@@ -736,43 +784,43 @@ up_b:           240     rs               ; Rückkehrwort des Aufrufs sichern
                 000     rs               ; zurück ins BIS (PB1, nichts speichern)
 rs:             db      1                ; Rückkehrwort
 einricht:       240     rs               ; Hilfscode ab hier: Rückkehrwort des Starts (025) sichern
-                211     befb             ; Aufrufbefehl holen
+                211     befb             ; Sprungbefehl holen
                 240     anschl_b         ; in Anschlusszelle 0222 schreiben
                 000     rs               ; Rückkehr nach PX1, dort Stopp sx (BZ 0041)
-befb:           025     up_b             ; Befehlswort: Aufruf des Bausteins
+befb:           000     up_b             ; Befehlswort: unbedingter Sprung in den Baustein (seit 05.12.2026, vorher 025)
                 end
 ```
 
-Der Streifen (`.obj`, als Zeichen dargestellt, 145 Zeichen, 1305 Byte): `212000.` `010007240.` `004500030.` `000570030.` `000620030.` `000620030.` `002720030.` `010007000.` `200010.` `010007240.` `010014211.` `000222240.` `010007000.` `010000025.` `110010025.` `/`. Lesart: `010007240.` = `240 rs` mit HLA (K2 = 1); `200010.` = RA := 0010 (Zelle `rs` 0007 bleibt leer, Hilfscode ab 0010); `010014211.` = `211 befb` (befb liegt jetzt auf 0014); `000222240.` = `240 0222` absolut; `110010025.` = Sofortbefehl: Aufruf `025` des Hilfscodes bei HLA + 0010. Hinter dem Sofortbefehl wird nichts mehr gelesen, auch das `/` nicht.
+Der Streifen (`.obj`, als Zeichen dargestellt, 145 Zeichen, 1305 Byte): `212000.` `010007240.` `004500030.` `000570030.` `000620030.` `000620030.` `002720030.` `010007000.` `200010.` `010007240.` `010014211.` `000222240.` `010007000.` `010000000.` `110010025.` `/`. Lesart: `010007240.` = `240 rs` mit HLA (K2 = 1); `200010.` = RA := 0010 (Zelle `rs` 0007 bleibt leer, Hilfscode ab 0010); `010014211.` = `211 befb` (befb liegt jetzt auf 0014); `000222240.` = `240 0222` absolut; `010000000.` = `000 up_b` mit HLA (seit 05.12.2026, vorher `010000025.` = `025 up_b`); `110010025.` = Sofortbefehl: Aufruf `025` des Hilfscodes bei HLA + 0010. Hinter dem Sofortbefehl wird nichts mehr gelesen, auch das `/` nicht.
 
-Geprüft am 03.12.2026 im Interpreter mit dem neuen Minimalprogramm (`bash testscripte/bis_band_laden_und_starten.sh <band.obj> 2000 2000 BZ=0041`): Test wahr, Lauf endet im Stopp `sx` (Zelle 0040, BZ 0041, US 1); der Hilfscode kehrt über PX1 (7756) nach `sx` zurück. Zelle 0222 enthält danach `025 2000` (HLA 02000, der AC am Ende ist `00002000025`), Zelle 2000 = `240 2007`. Der Aufruf mit K1 = B ist für diese Vorlage mit dem neuen Minimalprogramm nicht erneut gemessen (die Rückkehr `000 rs` nach PB1 ohne Speichern prüft Test_b des Minimalprogramms); nach dem Stopp geht es mit HGR weiter, dann K1 = B: das Schreibwerk druckt `BB`, das BIS liest das nächste Kennzeichen (so war es am 18.11.2026 mit dem früheren Minimalprogramm gemessen).
+Geprüft am 03.12.2026 im Interpreter mit dem neuen Minimalprogramm (`bash testscripte/bis_band_laden_und_starten.sh <band.obj> 2000 2000 BZ=0041`): Test wahr, Lauf endet im Stopp `sx` (Zelle 0040, BZ 0041, US 1); der Hilfscode kehrt über PX1 (7756) nach `sx` zurück. Zelle 0222 enthielt danach `025 2000` (HLA 02000, der AC am Ende war `00002000025`), Zelle 2000 = `240 2007`; seit der Umstellung vom 05.12.2026 steht dort `000 2000` und der AC am Ende ist `00002000000` (gemessen am 05.12.2026 mit dem Minimalprogramm vom 05.12.2026: Streifen 1305 Byte aus dem hier gezeigten Quelltext, `bash testscripte/bis_band_laden_und_starten.sh <band.obj> 2000 2000 BZ=0041 0222=00002000000 2000=00002007240`, Test wahr). Der Aufruf mit K1 = B ist am 03.12.2026 mit dem neuen Minimalprogramm gemessen: zweiter Lauf auf der behaltenen Trommel nach dem Laden (`BAND_BEHALTEN=1 bash testscripte/bis_band_laden_und_starten.sh <band.obj> 2000 2000 BZ=0041`; Testdatei mit `#TROMMEL=KEEP`, bei 1000 `030 04700`, `025 0263`, `020 0`, Tastenfolge `H SW=1 M+ E M- R`, K0-Datei mit dem Zeichen `B`, `--leser2` mit dem Zeichen `/`, `--sw-ausgabe`): das Schreibwerk druckt `BB` und eine Zeilenschaltung, die Rückkehr `000 rs` führt über PB1 ohne Speichern zum BIS, das nächste Kennzeichen kommt von Kanal 2 (der Baustein hat ihn angewählt, Abschnitt 4 Punkt 6), das `/` von dort beendet die Eingabe: Test wahr, BZ 1003, AC `00007710000` (`000 ende_c`); mit dem Minimalprogramm vom 05.12.2026 ist der AC am Ende `00007705000` (`000 PB1`), weil K1 = `/` jetzt ebenfalls mit `025 0221` über PB aufgerufen wird (so im Test BIS-Anschlusstest_ablauf). Dieses Beispiel ist am 05.12.2026 mit dem Minimalprogramm vom 05.12.2026 neu gemessen: zweiter Lauf auf der behaltenen Trommel wie oben beschrieben, das Schreibwerk druckt `BB` und eine Zeilenschaltung, Test wahr, BZ 1003, AC am Ende `00007705000` (`000 PB1`).
 
 ### 6. Checkliste für einen neuen Baustein
 
 1. Kennzeichen wählen (3 bis 9, `+`, `B`, `D`), Anschlusszelle = 0200 + Zeichencode; je Kennzeichen ein `abs`-Symbol.
 2. UP schreiben: erster Befehl `240 rs` (Rückkehrwort sichern), Arbeit, letzter Befehl `000 rs`; `rs: db 1` hinter dem UP, innerhalb des bleibenden Teils.
-3. Hilfscode **hinter** allen bleibenden Zellen: je Kennzeichen `211 <Befehlswort>`, `240 <Anschlusszelle>`; Befehlswörter `025 <up>` als Datenwörter; erster Befehl `240 rs` (Rückkehrwort des Starts mit `025` sichern), Ende `000 rs` (Rückkehr nach PX1, Stopp `sx`).
+3. Hilfscode **hinter** allen bleibenden Zellen: je Kennzeichen `211 <Befehlswort>`, `240 <Anschlusszelle>`; Befehlswörter `000 <up>` als Datenwörter (unbedingte Sprünge); erster Befehl `240 rs` (Rückkehrwort des Starts mit `025` sichern), Ende `000 rs` (Rückkehr nach PX1, Stopp `sx`).
 4. Streifen: `;#PRECOMMAND=212000.` (oder HLA vom Bediener) und `;#POSTCOMMAND=11"<marke_hilfscode>"025.` (der Hilfscode wird als Unterprogramm gestartet und endet mit `000 rs`; immer symbolisch und mit K2 = 1, nicht absolut wie `102212025.`); Quelltext relativ, `start` ohne Operand, kein `;#; LEITADRESSE`, kein `beginn`/`equ 02000` (diese Zeilen sind nur für das KEP).
 5. Assemblieren und mit der Marke des Hilfscodes in `.sym` prüfen: Speicher ab dort ist nach dem Laden frei.
 6. Laden und Aufrufen wie im Unterabschnitt „Ladeversuch im Interpreter“ (Anhang B, Abschnitt „Laden einer `.obj`“): erst das Minimalprogramm, dann `030 4600`, `025 0263` und der Streifen; danach den Aufruf mit einem zweiten Lauf (K1 im Streifen, `--sw-ausgabe` für die Ausgabe). Für das Laden eines Bausteins genügt `bash testscripte/bis_band_laden_und_starten.sh <band.obj> 2000 2000 BZ=0041` (Test wahr, wenn der Hilfscode im Stopp `sx` endet). In der Praxis werden mehrere Bausteine nacheinander geladen, zuletzt das zu testende Programm.
 7. Ein Baustein überschreibt nur die Anschlusszellen, die ihm gehören (Abschnitt „Anschlusszellen“ in Anhang B).
-8. **Festlegung des Inhabers (23.11.2026): Zu jedem Baustein, der programmiert wird, ist eine `<baustein>.readme` auszugeben**, aufgebaut wie `Assembler/BIS-Bausteine/Bst2.3/bst2_3.readme`, im Ordner des Bausteins neben der `.asm` (zum Beispiel `Assembler/BIS-Bausteine/Bst2.2/bst2_2.readme`) und in derselben Lieferung wie der Baustein. Gliederung der B-2.3-Vorlage (Adressen oktal, „relativ“ = Abstand von der Hauptleitadresse HLA): Kopfzeile mit Stand, Quelle und Streifen; 1 Kurzbeschreibung; 2 Leitadressen (Bedingung an die HLA, zum Beispiel Vielfaches von 0100); 3 Lage und Größe in Zellen (geladene Zellen, Arbeitszellen, Hilfscode); 4 Einsprünge (relativ); 5 Anschlusszellen und Ansprungzellen mit ihrem Inhalt (Tabelle 75xy); 6 Arbeitsspuren ab 7600; 7 sonstige Arbeitszellen; 8 Wirkung mit Beispielwerten; 9 Laden; 10 Prüfung (Ladetest und Sollwerte). Die Angaben stammen aus `.asm`, `.sym` und `.dmp`, nicht aus dem Gedächtnis; die `readme` gehört zur Fertigstellung des Bausteins, so wie der ladbare Streifen unter `Lochstreifen/im_BIS-Format/BIS-Bausteine`.
+8. **Festlegung des Inhabers (23.11.2026, Form geändert am 03.12.2026): Zu jedem Baustein, der programmiert wird, ist eine `<baustein>.readme` auszugeben, und zwar als Karte** (ebenso für das Minimalprogramm B 1.1, `Lochstreifen/im_KEP-Format/BIS-Minimalprogramm/BIS-Minimalprogramm.readme`, und für Programme, die über das BIS geladen werden, zum Beispiel `Lochstreifen/im_BIS-Format/Spiele/namen_raten.readme`, `Lochstreifen/im_BIS-Format/BIS-Bausteine/BIS-Anschlusstest.readme` und `Lochstreifen/im_BIS-Format/Unterprogramme/gk_ausgabe.readme`; bei Programmen nur die Stichworte, die zutreffen): eine Seite (rund 40 Zeilen zu höchstens 120 Zeichen), nur die wichtigsten Parameter, je Stichwort höchstens ein Satz, besser eine Wortgruppe oder eine Einzelangabe; keine Zellenlisten, keine Rechnungen, keine Beispielwerte (die stehen in `.asm`, `.dmp` und im Ladetest). Die Karte liegt im Lochstreifenordner neben dem Streifen (zum Beispiel `Lochstreifen/im_BIS-Format/BIS-Bausteine/bst2_2.readme`), **nicht** im Assembler-Ordner des Bausteins (Festlegung des Inhabers, 03.12.2026), und kommt in derselben Lieferung wie der Baustein. Aufbau (Vorlagen: `Lochstreifen/im_BIS-Format/BIS-Bausteine/bst2_3.readme` (ohne PRECOMMAND) und `Lochstreifen/im_BIS-Format/BIS-Bausteine/bst2_5.readme` (mit PRECOMMAND); für Programme `Lochstreifen/im_BIS-Format/Spiele/namen_raten.readme`; Adressen oktal, „relativ“ = Abstand von der Hauptleitadresse HLA): Titelzeile mit Baustein und Zweck; Zeile `Stand` mit Datum, Quelle, Assemblerstand und Streifen; dann die Stichworte in fester Reihenfolge, jedes in einer Zeile `Stichwort: Angabe` (Fortsetzung eingerückt): `Zweck`, `Aufruf` (Externbefehle, Kennzeichen), `Anschlusszellen` (nur die Funktionen, die der Baustein selbst programmiert hat: je Zelle Kennzeichen oder Externbefehl, Subfunktionsbezeichnung und Einsprung; dazu bei Bedarf eine Zeile `Eigene Externbefehle ohne Anschlusszelle`; Zellen, die der Hilfscode nur mit Stopp füllt und die anderen Bausteinen gehören, nur in einer Zeile `Fremde Anschlusszellen` mit Bereich und Zahl, ohne Subfunktionen und ohne dass sie zur Länge zählen), `Eingabe` und `Ergebnis` (AC, Übergabe), `Leitadresse` (Bedingung an die HLA oder absolut; dazu immer, ob der Streifen mit einem PRECOMMAND `21aaaa.` beginnt: gelesen aus dem ersten Wort des Streifens, den `python3 Hilfsprogramme/c8205_lochstreifen_umwandlung.py --ls-leser <band> --ls-stanzer <text> --in-txt` in Text umwandelt, und mit `;#PRECOMMAND=` im Quelltext verglichen; sonst „kein PRECOMMAND“ mit dem ersten Wort des Streifens), `Übersetzung` (Pflicht bei jedem `.obj`-Band, eine Zeile: `relativ ab Rel 0` (auch bei `equ` unter 0100 am Anfang), `relativ ab Rel <adr>` (`equ` ab 0100 am Anfang) oder `absolut, Leitadresse <aaaa>, Code ab <adr>`; Bestimmung: Programmierhandbuch, Abschnitt 3, „Regeln für die Lochstreifen im Ordner `Lochstreifen/`“, Nr. 8), `Einsprung` (Pflicht bei jedem `.obj`-Band: der Startpunkt des geladenen Bandes als relative Einsprungadresse ab der Ladeadresse, bei Einsprung auf Rel 0 also die Ladeadresse selbst, sonst Ladeadresse + relativ; auch bei einem absolut übersetzten Band, dort auf die feste Ladeadresse bezogen; **bei einem Baustein `keiner`** (Festlegung des Inhabers, 09.12.2026): ein Baustein hat keinen Einsprung, er ist nicht selbst startbar und wird nur über seine Anschlusszellen aufgerufen (deren Einsprünge stehen unter `Anschlusszellen`); der Hilfscode (init-Zweig), den ein vorprogrammierter POSTCOMMAND-Startbefehl aufruft, zählt nicht; ebenso `keiner` bei einem als Bausteinersatz programmierten Band ohne Hauptprogramm (BIS-Anschlusstest); bei einem Unterprogrammband das erste Unterprogramm), `POSTCOMMAND` (Pflicht bei einem Baustein, einem Bausteinersatz und einem Selbststartprogramm, sonst weglassen oder `keiner`; Form `POSTCOMMAND: Pflicht (Initialisierungszweig)` bzw. `POSTCOMMAND: Pflicht (Definition)` am Zeilenanfang, danach das Startwort des Bandes; ein Baustein hat einen Initialisierungszweig, dessen Start immer ein POSTCOMMAND ist; `lochstreifen_regeln_pruefen.py` liest die Zeile, Festlegung des Inhabers, 09.12.2026), `Länge` (bleibender Code ohne Hilfscode in Zellen, oktal und dezimal, mit Aufschlüsselung; alle Kernteile des Bausteins zählen, zum Beispiel bei B 2.5 auch der Externbefehlsteil; was nicht gezählt ist, in einer Zeile), `Lage` (Bereich, Hilfscode), `Arbeitszellen` (eigene Zellen im Baustein, benutzte Einzelzellen des BIS auf 7700 bis 7777 jeweils mit „beschrieben“ oder „nur gelesen“) und `Arbeitsspuren` (Spur 7600 und Spur 7640, soweit der Baustein sie mit Spurbefehlen benutzt, mit „beschrieben“ oder „nur gelesen“; sonst „keine“), `Braucht` (andere Bausteine, KEP-Zellen), `Laden` (Streifen, Start, Halt; ob ein POSTCOMMAND am Ende steht, zum Beispiel `11.` = Sprung nach LA1 + 0, der das Programm selbsttätig startet, oder ob der Startbefehl von Hand getippt wird; ob der Streifen mit `/` endet), `Tasten` (die Tastenfolge am Pult: mit PRECOMMAND im Streifen `H G K1 R` (Leser 1) oder `H G K2 R` (Leser 2), nichts tippen; ohne PRECOMMAND `H G K0 SW R`, `2 1 aaaa .` tippen, dann `K1` oder `K2`; ein Startbefehl von Hand mit `H G K0 SW R`), `Benutzer-Script` (die Skripte in `Benutzer-Scripte/`, die den Streifen laden oder prüfen, je mit einem Halbsatz; gibt es keines, entfällt die Zeile; nennt der Echotext eines Skripts etwas anderes als Streifen und Klickspur, steht der Unterschied in `Besonderheiten`), `Assemblieren` (`;#VERSCHIEBEGRENZE=07540`, `--BAUSTEIN`), `Prüfung` (Ladetest, Ergebnis), `Besonderheiten` (nur, was ein Nutzer sonst falsch macht). Fehlt ein Stichwort, entfällt die Zeile. Die Angaben stammen aus `.asm`, `.sym` und `.dmp`, nicht aus dem Gedächtnis; die `readme` gehört zur Fertigstellung des Bausteins, so wie der ladbare Streifen unter `Lochstreifen/im_BIS-Format/BIS-Bausteine`.
 
 ### 7. Das Beispiel `BIS-Anschlusstest.asm` (Stand 18.11.2026, Fassung des Inhabers)
 
-Es belegt alle zehn Anschlusszellen (0203 bis 0211, 0220, 0222, 0224). Zehn Einsprungstellen (`einsprung3` bis `einsprung_D`) sichern als **erste Anweisung das Rückkehrwort** (`240 rs`), wählen Kanal 2, drucken `K1 = <Zeichen>` und kehren mit `000 rs` zurück. Der Hilfscode `fill_anschl` (Relativadresse 0212) holt je Kennzeichen das Befehlswort (`bef3: 025 einsprung3` und so fort) und schreibt es mit `240 anschl3` usw. in die Zelle. Der Streifen endet mit den Befehlswörtern `010000025.` … und dem Sofortbefehl `102212025.` (= `025 2212`, **absolut**, also nur für HLA 02000 richtig). Besser ist die symbolische Form `;#POSTCOMMAND=11"fill_anschl"025.` (oder ausnummeriert `110212025.`, K2 = 1): sie läuft mit jeder Hauptleitadresse `21xxxx.` (Abschnitt 3, Punkt 5). Im Quelltext des Anschlusstests ist derzeit die absolute Form aktiv. Das Laden endet im Stopp `sx` (BZ 0041), weil der Hilfscode mit `025` gestartet wird und mit `000 rs` endet (Abschnitt 3, Punkt 5).
+Es belegt alle zehn Anschlusszellen (0203 bis 0211, 0220, 0222, 0224). Zehn Einsprungstellen (`einsprung3` bis `einsprung_D`) sichern als **erste Anweisung das Rückkehrwort** (`240 rs`), wählen Kanal 2, drucken `K1 = <Zeichen>` und kehren mit `000 rs` zurück. Der Hilfscode `fill_anschl` (Relativadresse 0212, im Stand 03.12.2026 0226) holt je Kennzeichen das Befehlswort (`bef3: 000 einsprung3` und so fort; bis 04.12.2026 `025 einsprung3`) und schreibt es mit `240 anschl3` usw. in die Zelle. Der Streifen endet mit den zehn Befehlswörtern (bis 04.12.2026 `025 <Einsprung>`, seit 05.12.2026 `000 <Einsprung>`) und dem Sofortbefehl `102212025.` (= `025 2212`, **absolut**, also nur für HLA 02000 richtig). Besser ist die symbolische Form `;#POSTCOMMAND=11"fill_anschl"025.` (oder ausnummeriert `110212025.`, K2 = 1): sie läuft mit jeder Hauptleitadresse `21xxxx.` (Abschnitt 3, Punkt 5). Im Quelltext des Anschlusstests ist (Stand 03.12.2026) die symbolische Form `;#POSTCOMMAND=11"fill_anschl"025.` aktiv: `fill_anschl` liegt relativ 0226, der Streifen endet mit `110226025.` und `/` (Karte `Lochstreifen/im_BIS-Format/BIS-Bausteine/BIS-Anschlusstest.readme`); die absolute Form `102212025.` und die Adresse 0212 gehören zur Fassung vom 18.11.2026. Das Laden endet im Stopp `sx` (BZ 0041), weil der Hilfscode mit `025` gestartet wird und mit `000 rs` endet (Abschnitt 3, Punkt 5).
 
 Der Fehler der früheren Fassung (Rückkehrwort nur einmal beim Laden gesichert, Rückkehr deshalb auf den Stopp XW1 des früheren Minimalprogramms; erste Zelle von `einsprung3` mit `240` ohne Operand) ist behoben: **jede Einsprungstelle sichert das Rückkehrwort selbst**, so wie es die Vorlage in Abschnitt 5 und die Regel in Abschnitt 4 verlangen. Das ist die Form, die Claude für neue Bausteine übernimmt.
 
-Der Kopfkommentar der Datei ist seit dem 18.11.2026 an diese Fassung angepasst (nur Kommentare, der Code ist unverändert): Anschlusszellen absolut (`000203240.`, K2 = 0), Anschlusszelle mit Aufruf `025 <Einsprung>`, Rückkehr über `rs` zum BIS (PB1 bzw. PA1), Hilfscode mit `025` gestartet (Halt im Stopp `sx`). Das Symbol `eingabewortkz` (0262) steht noch im Quelltext, wird aber nicht mehr verwendet (Warnung „unbenutztes Symbol“ des Assemblers).
+Der Kopfkommentar der Datei (drei Zeilen `#DOK-0001`, Stand 05.12.2026, Lieferung 260; nur Kommentare, der Code ist unverändert) beschreibt die heutige Fassung: jede Anschlusszelle 0203 bis 0211, 0220, 0222, 0224 enthält nach dem Laden den unbedingten Sprung `000 <Einsprung>` (vor dem Laden den Stopp `.STOP <eigene Adresse>`); das BIS-Minimalprogramm ruft die Anschlusszelle mit `025` auf, im AC steht das Rückkehrwort; die Einsprungstelle sichert es, wählt Kanal 2, druckt `K1 = <Zeichen>`, gibt eine Zeilenschaltung und kehrt über `rs` zum BIS zurück (PB1 bzw. PA1, nächstes Kennzeichen); der Hilfscode wird mit `025` gestartet und das Laden endet im Stopp `sx`. Das frühere Symbol `eingabewortkz` (0262) gibt es im Quelltext nicht mehr (auch nicht im Ausgangsstand 0.98.5-017).
 
 ### 8. Was gemessen wurde und was nicht
 
 Gemessen am 18.11.2026 mit dem früheren Minimalprogramm (die Angaben zu XW1, `lb_neu` und BZ 1003 gelten für das neue nicht mehr; Messung am neuen: Abschnitt 5; Interpreter, leere Trommel, BIS-Minimalprogramm geladen, Streifen über Leser 1 mit `030 4600`, `025 0263`):
 
-- Anschlusstest, Fassung des Inhabers: Laden endet auf XW1 (BZ 7604, US = 1); alle Anschlusszellen stehen auf `025 <Einsprung>` (0203 = `025 2000`, 0224 = `025 2175`). Aufruf mit `3` (Leser 1) und `4/` (Leser 2): Ausgabe `K1 = 3` und `K1 = 4` in zwei Zeilen, danach endet `/` normal (BZ 1003). Das zeigt, dass zwei verschiedene Kennzeichen nacheinander durch die Rückkehr über `lb_neu` laufen.
-- Mini-Baustein (früheres Minimalprogramm): Laden endet nach `/` ohne Halt (BZ 1003); Zelle 0222 = `025 2000`; K1 = B druckt `BB`.
-- Neues Minimalprogramm, 03.12.2026: Mini-Baustein aus Abschnitt 5 (Hilfscode mit `240 rs` am Anfang, Start `025`, Ende `000 rs`) mit `testscripte/bis_band_laden_und_starten.sh` geladen: Test wahr, BZ 0041, US 1; Zelle 0222 = `025 2000`. Der Aufruf K1 = B ist dort nicht gemessen.
+- Anschlusstest, Fassung des Inhabers: Laden endet auf XW1 (BZ 7604, US = 1); alle Anschlusszellen standen auf `025 <Einsprung>` (0203 = `025 2000`, 0224 = `025 2175`; seit 05.12.2026 `000 <Einsprung>`). Aufruf mit `3` (Leser 1) und `4/` (Leser 2): Ausgabe `K1 = 3` und `K1 = 4` in zwei Zeilen, danach endet `/` normal (BZ 1003). Das zeigt, dass zwei verschiedene Kennzeichen nacheinander durch die Rückkehr über `lb_neu` laufen.
+- Mini-Baustein (früheres Minimalprogramm): Laden endet nach `/` ohne Halt (BZ 1003); Zelle 0222 = `025 2000` (seit 05.12.2026 `000 2000`); K1 = B druckt `BB`.
+- Neues Minimalprogramm, 03.12.2026: Mini-Baustein aus Abschnitt 5 (Hilfscode mit `240 rs` am Anfang, Start `025`, Ende `000 rs`) mit `testscripte/bis_band_laden_und_starten.sh` geladen: Test wahr, BZ 0041, US 1; Zelle 0222 = `025 2000` (seit 05.12.2026 `000 2000`). Der Aufruf K1 = B ist am 03.12.2026 gemessen (Abschnitt 5): Ausgabe `BB`, Rückkehr über PB1, BZ 1003.
 - Nach der Ausgabe auf Kanal 2 (`030 04500`) liest das BIS das nächste Kennzeichen von Kanal 2 (Leser 2), nicht mehr von Leser 1.
 
 Nicht verprobt: zweiter Aufruf desselben Kennzeichens; Zurückwählen des Eingabekanals nach der Ausgabe; mehrere Bausteine nacheinander; Verhalten mit einer anderen HLA als 02000.
@@ -781,12 +829,12 @@ Nicht verprobt: zweiter Aufruf desselben Kennzeichens; Zurückwählen des Eingab
 
 Vorlagen nach dem Muster von B 2.2 (Festlegung des Inhabers, 20.11.2026) für alle Bausteine außer B 1.1; B 1.1 ist das Minimalprogramm und wird nicht als Baustein geladen. Aufbau und Regeln:
 
-- **Streifen:** nur der Baustein. Es gibt kein `;#PRECOMMAND` (Ausnahme B 2.5: `;#PRECOMMAND=210400.`, der B/D-Teil liegt fest auf 0400); die Hauptleitadresse gibt der Bediener beim Laden ein (`2 1 aaaa .`), der Quelltext ist relativ (`start` ohne Operand).
+- **Streifen:** nur der Baustein. Es gibt kein `;#PRECOMMAND` (Ausnahme B 2.5: `;#PRECOMMAND=210000.`, der Baustein ist absolut adressiert, der B/D-Teil liegt fest auf 0400); die Hauptleitadresse gibt der Bediener beim Laden ein (`2 1 aaaa .`), der Quelltext ist relativ (`start` ohne Operand).
 - **Start des Hilfscodes:** `;#POSTCOMMAND=11"init_NN"025.` (NN = Nummer des Bausteins ohne Punkt). Der Wert endet mit einem Punkt, sonst meldet der Assembler einen Fehler (Assemblerdokumentation 3.1e). Weil der Hilfscode mit `025` gestartet wird und mit `000 rs` endet, hält der Rechner nach dem Laden im Stopp `sx` (BZ 0041; Abschnitt 3, Punkt 5). Verbindlich für alle Bausteine ist der Ablauf von B 2.3 (Festlegung des Inhabers, 02.12.2026): Start `;#POSTCOMMAND=11"init_NN"025.`, Ende des Hilfscodes `000 rs`. Der Quelltext der Vorlagen entspricht dem (Start mit `025`, Ende `000 rs`).
 - **Einsprünge:** je Zelle ein Einsprung `einspr<xx>` (xx = Externbefehl ohne `+`, bei K₁ = D oder B das Kennzeichen mit Ziffer, z. B. `D8`, `B0`; `plus` für K₁ = +). Erster Befehl `240 rs`, dann `... befehle` (Platzhalter für den Code des Bausteins, kein Assemblerbefehl), letzter Befehl `000 rs`. Die Rücksprungzelle `rs` ist allen Einsprüngen gemeinsam und bleibt im Betrieb.
-- **Zellen:** `anschl<xx>` ist die feste Zelle (Ansprungzelle 7540 bis 7575 oder Anschlusszelle) als `abs`-Symbol, `upruf_<xx>` das Befehlswort `025 einspr<xx>`. Der Hilfscode `init_NN` holt je Zelle `211 upruf_<xx>` und schreibt es mit `240 anschl<xx>`; er endet mit `000 rs`. Alles ab `init_NN` ist nach dem Laden frei, `einspr<xx>` und `rs` liegen davor.
-- **Belegte Zellen:** Reihenfolge wie in Tabelle 001. Belegt werden die Ansprungzellen (Spalte 4); hat der Baustein keine, die Anschlusszelle (Spalte 5: B 2.5, D8 in B 4.1, B 6.1 bis B 6.3). Die Anschlusszellen K₁ = 3 bis 9 der Bausteine 2.1 bis 2.3 werden zusätzlich belegt (Festlegung des Inhabers, 22.11.2026): je Anschlusszelle ein eigener Aufruf `025 einspr_k<n>` (die Anschlussbedingungen der Tabellen 26 und 27 sind verschieden), direkt eingetragen, nicht über die Ansprungzellentabelle 7540 bis 7577 (ein Baustein kann sich in zwei Zellen registrieren). Zuordnung nach Tabelle 001: 0203 = +55, 0204 = +54, 0210 = +57, 0205 = +61, 0211 = +65, 0206 = +62, 0207 = +63.
-- **Prüfung (20.11.2026):** Alle Vorlagen ohne die Zeile `... befehle` mit einem Testrahmen (Aufruf `025 init_NN`, danach `020 0`) assembliert und mit `asm_und_test.sh` geprüft: die Ansprungzellen bzw. Anschlusszellen enthalten danach `025 <einspr>`. Das Laden über das BIS-Minimalprogramm ist nicht geprüft.
+- **Zellen:** `anschl<xx>` ist die feste Zelle (Ansprungzelle 7540 bis 7575 oder Anschlusszelle) als `abs`-Symbol, `upruf_<xx>` das Befehlswort `000 einspr<xx>` (Ansprungzellen, unbedingter Sprung; bis 05.12.2026 `025 einspr<xx>`). Für die Anschlusszellen der Kennzeichen K₁ (0203 bis 0211, 0220, 0222, 0224) heißt das Wort `sprung_<xx>` und ist ebenfalls ein unbedingter Sprung `000 einspr<xx>` (Festlegung des Inhabers, 05.12.2026). Der Hilfscode `init_NN` holt je Zelle `211 upruf_<xx>` (Ansprungzellen) bzw. `211 sprung_<xx>` (Anschlusszellen; B 2.5 nennt diese Wörter `befp`, `befB`, `befD`) und schreibt es mit `240 anschl<xx>`; er endet mit `000 rs`. Alles ab `init_NN` ist nach dem Laden frei, `einspr<xx>` und `rs` liegen davor.
+- **Belegte Zellen:** Reihenfolge wie in Tabelle 001. Belegt werden die Ansprungzellen (Spalte 4); hat der Baustein keine, die Anschlusszelle (Spalte 5: B 2.5, D8 in B 4.1, B 6.1 bis B 6.3); die Dienstzellen D8 und B 6.1 bis B 6.3 tragen wie alle Ansprungzellen den Sprung `000 einspr<xx>` und werden vom B/D-Teil von B 2.5 mit `025` aufgerufen (Festlegung des Inhabers, 05.12.2026). Die Anschlusszellen K₁ = 3 bis 9 der Bausteine 2.1 bis 2.3 werden zusätzlich belegt (Festlegung des Inhabers, 22.11.2026): je Anschlusszelle ein eigener unbedingter Sprung `000 einspr_k<n>` (Wort `sprung_k<n>`; bis 04.12.2026 ein Aufruf `025 einspr_k<n>`; die Anschlussbedingungen der Tabellen 26 und 27 sind verschieden), direkt eingetragen, nicht über die Ansprungzellentabelle 7540 bis 7577 (ein Baustein kann sich in zwei Zellen registrieren). Zuordnung nach Tabelle 001: 0203 = +55, 0204 = +54, 0210 = +57, 0205 = +61, 0211 = +65, 0206 = +62, 0207 = +63.
+- **Prüfung (20.11.2026):** Alle Vorlagen ohne die Zeile `... befehle` mit einem Testrahmen (Aufruf `025 init_NN`, danach `020 0`) assembliert und mit `asm_und_test.sh` geprüft: die Ansprungzellen bzw. Anschlusszellen enthielten danach `025 <einspr>`; seit 05.12.2026 enthalten alle `000 <einspr>` (die Vorlagen sind dafür von Hand umgestellt, nicht neu assembliert). Das Laden über das BIS-Minimalprogramm ist nicht geprüft.
 
 #### Vorlage B 2.1  Eingabe von Gleitkomma- und Dezimalzahlen
 
@@ -836,21 +884,21 @@ init_21:    240      rs              ; Hilfscode ab hier, nach dem Laden frei
             240      anschl57
             211      upruf_56
             240      anschl56
-            211      upruf_k3
+            211      sprung_k3
             240      k1_3
-            211      upruf_k4
+            211      sprung_k4
             240      k1_4
-            211      upruf_k8
+            211      sprung_k8
             240      k1_8
             000      rs
 ;
-upruf_55:   025      einspr55
-upruf_54:   025      einspr54
-upruf_57:   025      einspr57
-upruf_56:   025      einspr56
-upruf_k3:   025      einspr_k3
-upruf_k4:   025      einspr_k4
-upruf_k8:   025      einspr_k8
+upruf_55:   000      einspr55
+upruf_54:   000      einspr54
+upruf_57:   000      einspr57
+upruf_56:   000      einspr56
+sprung_k3:   000      einspr_k3
+sprung_k4:   000      einspr_k4
+sprung_k8:   000      einspr_k8
             end
 ```
 
@@ -886,16 +934,16 @@ init_22:    240      rs              ; Hilfscode ab hier, nach dem Laden frei
             240      anschl61
             211      upruf_65
             240      anschl65
-            211      upruf_k5
+            211      sprung_k5
             240      k1_5
-            211      upruf_k9
+            211      sprung_k9
             240      k1_9
             000      rs
 ;
-upruf_61:   025      einspr61
-upruf_65:   025      einspr65
-upruf_k5:   025      einspr_k5
-upruf_k9:   025      einspr_k9
+upruf_61:   000      einspr61
+upruf_65:   000      einspr65
+sprung_k5:   000      einspr_k5
+sprung_k9:   000      einspr_k9
             end
 ```
 
@@ -931,16 +979,16 @@ init_23:    240      rs              ; Hilfscode ab hier, nach dem Laden frei
             240      anschl62
             211      upruf_63
             240      anschl63
-            211      upruf_k6
+            211      sprung_k6
             240      k1_6
-            211      upruf_k7
+            211      sprung_k7
             240      k1_7
             000      rs
 ;
-upruf_62:   025      einspr62
-upruf_63:   025      einspr63
-upruf_k6:   025      einspr_k6
-upruf_k7:   025      einspr_k7
+upruf_62:   000      einspr62
+upruf_63:   000      einspr63
+sprung_k6:   000      einspr_k6
+sprung_k7:   000      einspr_k7
             end
 ```
 
@@ -970,14 +1018,18 @@ init_24:    240      rs              ; Hilfscode ab hier, nach dem Laden frei
             240      anschl66
             000      rs
 ;
-upruf_64:   025      einspr64
-upruf_66:   025      einspr66
+upruf_64:   000      einspr64
+upruf_66:   000      einspr66
             end
 ```
 
 #### Vorlage B 2.5  Externbefehle mit direktem Maschinenbefehl zur laufenden Speicherung, und Kennzeichenvermittlung B und D
 
-Anschlusszellen 0220 (K₁ = +), 0222 (K₁ = B) und 0224 (K₁ = D); B 2.5 hat keine Ansprungzelle. Zwei Teile (Festlegung des Inhabers, 22.11.2026): Der **B/D-Teil** beginnt fest auf 0400 (Streifen mit `;#PRECOMMAND=210400.`, Ausnahme von der Regel oben) und bleibt stehen; die Begrenzung auf 0400 bis 0437 ist aufgehoben (Inhaber, 22.11.2026), fest sind nur die Anschlusszellen 0400 bis 0410 und 0430 bis 0437, der übrige Code liegt in 0411 bis 0427 und ab 0440. Der **Externbefehlsteil** liegt in einem Block `begin RELOC-ALL` … `bend` ohne `equ` am Blockanfang; die **Tabelle der Anschlusszellen** (`dbn 040`) steht hinter dem Block auf der festen Adresse 07540 (`equ40 07540`). Das Pragma `;#VERSCHIEBEGRENZE=07540` (c82ass ab 1.04-018) setzt die Obergrenze, unter die der Assembler den Block legt: Er endet dicht unter 07540, mit `rs` als letzter Zelle auf 07537, und liegt nicht mehr bis 07600, wo er sich mit der Tabelle überschnitte; ohne das Pragma meldet der Assembler diese Überschneidung als Fehler. Der Externbefehlsteil steht dadurch unmittelbar vor der Tabelle (Anfang je nach Umfang des Befehlsteils); nach dem Einlesen des Externbefehlsbandes darf er überschrieben werden. Mit `equ40 *` oder `equ100 *` am Blockanfang würde der Block auf 040 bzw. 0100 ausgerichtet und rückte unter 07540 nach unten ab. Das Pragma `;#; LEITADRESSE 00` und `;#PRECOMMAND=210000.` erzwingen die Leitadresse, damit der Bediener sie nicht eingeben muss und nicht falsch eingeben kann; der Quelltext ist absolut adressiert: `equ 0400` nach `start` setzt den Zähler auf 0400, `equ 0430` und `equ 0440` sind absolute Adressen. Der Hilfscode folgt ohne eigenes `equ` auf den B/D-Teil (ab 0440), damit er bei dicht an 07540 gerücktem Externbefehlsteil keine Ansprungzelle überschreibt. B 2.5 vor den Serviceprogrammen laden, weil `dbn` die Anschlusszellen 0403 bis 0410 und 0430 bis 0437 mit 0 anlegt; 0400 bis 0402 enthalten Sprünge auf die Zweige D0 bis D2, 0220, 0222 und 0224 trägt `init_25` mit Aufrufen auf die Einsprünge ein, nicht die Werte der Tabelle 26 (die gehören zum Original, Inhaber, 22.11.2026). Form des Inhabers (20.11.2026) mit eigenen Namen: `einsprung_plus`, `einsprung_B`, `einsprung_D`, `anschlp`, `anschlB`, `anschlD`, `init_25`, `befp`, `befB`, `befD`. Aufgabe und Aufrufkette: Abschnitt „Aufrufkette eines Externbefehls und Aufgabe von Baustein 2.5“ mit dem Unterabschnitt „Zweiter Teil von Baustein 2.5“. `...befehle` steht im Externbefehlsteil für die Aufgaben 2 bis 6 (Code lesen bis Punkt lesen; der Rücksprung mit dem Befehl im AC ist Aufgabe 7), im B/D-Teil für die Aufgaben 2 bis 6 des Unterabschnitts.
+Anschlusszellen 0220 (K₁ = +), 0222 (K₁ = B) und 0224 (K₁ = D); B 2.5 hat keine Ansprungzelle. Zwei Teile (Festlegung des Inhabers, 22.11.2026): Der **B/D-Teil** beginnt fest auf 0400 (Streifen mit `;#PRECOMMAND=210000.`, absolut adressiert, Ausnahme von der Regel oben) und bleibt stehen; die Begrenzung auf 0400 bis 0437 ist aufgehoben (Inhaber, 22.11.2026), fest sind nur die Anschlusszellen 0400 bis 0410 und 0430 bis 0437, der übrige Code liegt in 0411 bis 0427 und ab 0440. Der **Externbefehlsteil** liegt in einem Block `begin RELOC-ALL` … `bend` ohne `equ` am Blockanfang; die **Tabelle der Anschlusszellen** (`dbn 040`) steht hinter dem Block auf der festen Adresse 07540 (`equ40 07540`). Das Pragma `;#VERSCHIEBEGRENZE=07540` (c82ass ab 1.04-018) setzt die Obergrenze, unter die der Assembler den Block legt: Er endet dicht unter 07540, mit `rs` als letzter Zelle auf 07537, und liegt nicht mehr bis 07600, wo er sich mit der Tabelle überschnitte; ohne das Pragma meldet der Assembler diese Überschneidung als Fehler. Der Externbefehlsteil steht dadurch unmittelbar vor der Tabelle (Anfang je nach Umfang des Befehlsteils); nach dem Einlesen des Externbefehlsbandes darf er überschrieben werden. Mit `equ40 *` oder `equ100 *` am Blockanfang würde der Block auf 040 bzw. 0100 ausgerichtet und rückte unter 07540 nach unten ab. Das Pragma `;#; LEITADRESSE 00` und `;#PRECOMMAND=210000.` erzwingen die Leitadresse, damit der Bediener sie nicht eingeben muss und nicht falsch eingeben kann; der Quelltext ist absolut adressiert: `equ 0400` nach `start` setzt den Zähler auf 0400, `equ 0430` und `equ 0440` sind absolute Adressen. Der Hilfscode folgt ohne eigenes `equ` auf den B/D-Teil (ab 0440), damit er bei dicht an 07540 gerücktem Externbefehlsteil keine Ansprungzelle überschreibt. B 2.5 vor den Serviceprogrammen laden, weil `dbn` die Anschlusszellen 0403 bis 0410 und 0430 bis 0437 mit 0 anlegt; 0400 bis 0402 enthalten Sprünge auf die Zweige D0 bis D2, 0220, 0222 und 0224 trägt `init_25` mit unbedingten Sprüngen auf die Einsprünge ein (bis 04.12.2026 mit Aufrufen `025`), nicht die Werte der Tabelle 26 (die gehören zum Original, Inhaber, 22.11.2026). Form des Inhabers (20.11.2026) mit eigenen Namen: `einsprung_plus`, `einsprung_B`, `einsprung_D`, `anschlp`, `anschlB`, `anschlD`, `init_25`, `befp`, `befB`, `befD`. Die ausgeführte Quelle `Assembler/BIS-Bausteine/Bst2.5/bst2_5.asm` (nachgelesen 05.12.2026) nennt die Einsprünge kürzer `einspr_plus`, `einspr_B`, `einspr_D` und `einspr_D0` bis `einspr_D2`, die übrigen Namen gleich; diese Fassung der Namen steht im Gerüst unten und in den Abläufen (Maßstab ist der Code). Der Anschlusstest `BIS-Anschlusstest.asm` behält `einsprung3` bis `einsprung_D`. Aufgabe und Aufrufkette: Abschnitt „Aufrufkette eines Externbefehls und Aufgabe von Baustein 2.5“ mit dem Unterabschnitt „Zweiter Teil von Baustein 2.5“. `...befehle` steht im Externbefehlsteil für die Aufgaben 2 bis 6 (Code lesen bis Punkt lesen; der Rücksprung mit dem Befehl im AC ist Aufgabe 7), im B/D-Teil für die Aufgaben 2 bis 6 des Unterabschnitts.
+
+**Definition des Inhabers (03.12.2026, Stand 132; umgesetzt in `Assembler/BIS-Bausteine/Bst2.5/bst2_5.asm`, Entwicklungsstand 1):** (1) Der Initialisierungsteil `init_25` füllt die Anschlusszellen des Bausteins mit einem unbedingten Stopp (`020`), dessen Adressteil die Adresse der Zelle selbst ist: die Ansprungzellen 7540 bis 7577 und die Anschlusszellen 0403 bis 0410 (D3 bis D8) und 0430 bis 0437 (B0 bis B7). Ein nicht geladener Baustein hält dann beim Aufruf mit der Zelladresse in BZ − 1 (der Stopp zeigt, welcher Baustein fehlt). 0400 bis 0402 (D0 bis D2) sind Sprungzellen von B 2.5 selbst. (2) Organisatorisch: Wenn B 2.5 geladen wird, werden alle geladenen Bausteine undefiniert; Bausteine, die über B 2.5 angesprochen werden sollen, werden **immer nach B 2.5** geladen.
+
+**Eingabe von B und D (Festlegung des Inhabers, 03.12.2026):** `b` und `d` als K₁ sind **immer Kleinbuchstaben** (KB; die Eingabe geschieht meist über die Pulttastatur; auch wo im Text Großbuchstaben stehen, ist es das K₁-Steuerzeichen b oder d). Zwischen dem Buchstaben und der Ziffer K₂ steht deshalb **kein Umschaltzeichen**, und der B/D-Teil liest K₂ unmittelbar mit `010 tabK2`. Wer ein Testband aus Text erzeugt, schreibt `d2` und `b7` klein: ein Großbuchstabe `D` würde der Wandler als Um. GB, D, Um. KB setzen (Um. KB = Code 057, Um. GB = 037, beide mit Sprungumstellung), und die Eingabe spränge auf eine Tabellenzelle außerhalb der Tabelle. Der Ladetest `bst2_5_ladetest.sh` verwendet deshalb `d4b1d1`, `d2`, `d3` und `b7`.
 
 ```
 ;Leitadresse erzwingen, damit keine Fehlbedienung erfolgen kann
@@ -991,14 +1043,14 @@ Anschlusszellen 0220 (K₁ = +), 0222 (K₁ = B) und 0224 (K₁ = D); B 2.5 hat 
 ; ---- B/D-Teil: beginnt auf 0400, bleibt im Betrieb; Anschlusszellen fest 0400 bis 0410 und 0430 bis 0437 ----
                 start
                 equ     0400            ; Zähler auf 0400 (absolut adressiert)
-                000     einsprung_D0    ; 0400 D0: Sprung auf den Zweig Druck 7777 als Triaden
-                000     einsprung_D1    ; 0401 D1: Sprung auf den Zweig Druck 7777 als Gk-Zahl
-                000     einsprung_D2    ; 0402 D2: Sprung auf den Zweig Druck 7777 als ganze Dezimalzahl
+                000     einspr_D0    ; 0400 D0: Sprung auf den Zweig Druck 7777 als Triaden
+                000     einspr_D1    ; 0401 D1: Sprung auf den Zweig Druck 7777 als Gk-Zahl
+                000     einspr_D2    ; 0402 D2: Sprung auf den Zweig Druck 7777 als ganze Dezimalzahl
                 dbn     6               ; 0403 bis 0410: D3 bis D8 (Inhalt 0 = leer; belegen B 6.2, B 6.1, B 4.1)
-einsprung_D:    240     rs_bd           ; 0411 K1 = D: Rückkehrwort sichern
+einspr_D:    240     rs_bd           ; 0411 K1 = D: Rückkehrwort sichern
                 ...befehle              ; Basis D = 0400 wählen
                 000     wahl
-einsprung_B:    240     rs_bd           ; K1 = B: Rückkehrwort sichern
+einspr_B:    240     rs_bd           ; K1 = B: Rückkehrwort sichern
                 ...befehle              ; Basis B = 0430 wählen
 wahl:           ...befehle              ; K2 lesen, Zelle Basis + K2 laden; Inhalt 0: Sprung nach rs_bd
                 ...befehle              ; Inhalt in die Ausführungszelle ausf bringen und dort ausführen
@@ -1009,11 +1061,11 @@ ausf:           db      1               ; Ausführungszelle
                 dbn     8               ; 0430 bis 0437: B0 bis B7 (Inhalt 0 = leer)
 ; ---- Fortsetzung des B/D-Teils ab 0440 (ohne equ, folgt auf die Zellen 0430 bis 0437) ----
 rs_bd:          db      1               ; Rücksprungzelle des B/D-Teils (Rückkehrwort von B 1.1)
-einsprung_D0:   ...befehle              ; D0: 7777 nach R1, Triadendruck (B 1.1, 0276 025), 7777 wiederherstellen
+einspr_D0:   ...befehle              ; D0: 7777 nach R1, Triadendruck (B 1.1, 0276 025), 7777 wiederherstellen
                 000     rs_bd           ; Zweig fertig: Rücksprung
-einsprung_D1:   ...befehle              ; D1: 7777 nach R1, Gk-Ausgabe (B 4.2, 7562 025), 7777 wiederherstellen
+einspr_D1:   ...befehle              ; D1: 7777 nach R1, Gk-Ausgabe (B 4.2, 7562 025), 7777 wiederherstellen
                 000     rs_bd           ; Zweig fertig: Rücksprung
-einsprung_D2:   ...befehle              ; D2: 7777 nach R1, Fk-Ausgabe Variante I (B 4.4, 7557 025), 7777 wiederherstellen
+einspr_D2:   ...befehle              ; D2: 7777 nach R1, Fk-Ausgabe Variante I (B 4.4, 7557 025), 7777 wiederherstellen
                 000     rs_bd           ; Zweig fertig: Rücksprung
 ;
 ; ---- Hilfscode (nur beim Laden), folgt auf den B/D-Teil, nach dem Laden frei ----
@@ -1025,14 +1077,14 @@ init_25:        240     rs_bd           ; Rückkehrwort sichern
                 211     befD
                 240     anschlD
                 000     rs_bd
-befp:           025     einsprung_plus
-befB:           025     einsprung_B
-befD:           025     einsprung_D
+befp:           000     einspr_plus
+befB:           000     einspr_B
+befD:           000     einspr_D
 ;
                 begin   RELOC-ALL
 ; ---- Externbefehlsteil und Tabelle: weit hinten, nach dem Einlesen des Externbefehlsbandes überschreibbar ----
 ; Kein equ am Blockanfang; die Lage bestimmt ;#VERSCHIEBEGRENZE=07540: der Block endet dicht unter 07540 (rs auf 07537).
-einsprung_plus: 240     rs
+einspr_plus: 240     rs
                 ...befehle              ; Aufgaben 2 bis 6 (Code lesen bis Punkt lesen)
                 000     rs
 rs:             db      1               ; Rücksprungbefehl aus den Unterprogrammen
@@ -1073,8 +1125,8 @@ init_41:    240      rs              ; Hilfscode ab hier, nach dem Laden frei
             240      anschlD8
             000      rs
 ;
-upruf_41:   025      einspr41
-upruf_D8:   025      einsprD8
+upruf_41:   000      einspr41
+upruf_D8:   000      einsprD8
             end
 ```
 
@@ -1098,7 +1150,7 @@ init_42:    240      rs              ; Hilfscode ab hier, nach dem Laden frei
             240      anschl34
             000      rs
 ;
-upruf_34:   025      einspr34
+upruf_34:   000      einspr34
             end
 ```
 
@@ -1128,8 +1180,8 @@ init_43:    240      rs              ; Hilfscode ab hier, nach dem Laden frei
             240      anschl36
             000      rs
 ;
-upruf_35:   025      einspr35
-upruf_36:   025      einspr36
+upruf_35:   000      einspr35
+upruf_36:   000      einspr36
             end
 ```
 
@@ -1153,7 +1205,7 @@ init_44:    240      rs              ; Hilfscode ab hier, nach dem Laden frei
             240      anschl44
             000      rs
 ;
-upruf_44:   025      einspr44
+upruf_44:   000      einspr44
             end
 ```
 
@@ -1189,9 +1241,9 @@ init_45:    240      rs              ; Hilfscode ab hier, nach dem Laden frei
             240      anschl47
             000      rs
 ;
-upruf_45:   025      einspr45
-upruf_46:   025      einspr46
-upruf_47:   025      einspr47
+upruf_45:   000      einspr45
+upruf_46:   000      einspr46
+upruf_47:   000      einspr47
             end
 ```
 
@@ -1233,10 +1285,10 @@ init_51:    240      rs              ; Hilfscode ab hier, nach dem Laden frei
             240      anschl22
             000      rs
 ;
-upruf_11:   025      einspr11
-upruf_21:   025      einspr21
-upruf_12:   025      einspr12
-upruf_22:   025      einspr22
+upruf_11:   000      einspr11
+upruf_21:   000      einspr21
+upruf_12:   000      einspr12
+upruf_22:   000      einspr22
             end
 ```
 
@@ -1266,8 +1318,8 @@ init_52:    240      rs              ; Hilfscode ab hier, nach dem Laden frei
             240      anschl23
             000      rs
 ;
-upruf_13:   025      einspr13
-upruf_23:   025      einspr23
+upruf_13:   000      einspr13
+upruf_23:   000      einspr23
             end
 ```
 
@@ -1297,8 +1349,8 @@ init_53:    240      rs              ; Hilfscode ab hier, nach dem Laden frei
             240      anschl24
             000      rs
 ;
-upruf_14:   025      einspr14
-upruf_24:   025      einspr24
+upruf_14:   000      einspr14
+upruf_24:   000      einspr24
             end
 ```
 
@@ -1328,8 +1380,8 @@ init_54:    240      rs              ; Hilfscode ab hier, nach dem Laden frei
             240      anschl25
             000      rs
 ;
-upruf_15:   025      einspr15
-upruf_25:   025      einspr25
+upruf_15:   000      einspr15
+upruf_25:   000      einspr25
             end
 ```
 
@@ -1359,8 +1411,8 @@ init_55:    240      rs              ; Hilfscode ab hier, nach dem Laden frei
             240      anschl26
             000      rs
 ;
-upruf_16:   025      einspr16
-upruf_26:   025      einspr26
+upruf_16:   000      einspr16
+upruf_26:   000      einspr26
             end
 ```
 
@@ -1390,8 +1442,8 @@ init_61:    240      rs              ; Hilfscode ab hier, nach dem Laden frei
             240      anschlD7
             000      rs
 ;
-upruf_D6:   025      einsprD6
-upruf_D7:   025      einsprD7
+upruf_D6:   000      einsprD6
+upruf_D7:   000      einsprD7
             end
 ```
 
@@ -1435,9 +1487,9 @@ init_62:    240      rs              ; Hilfscode ab hier, nach dem Laden frei
             240      anschlD5
             000      rs
 ;
-upruf_D3:   025      einsprD3
-upruf_D4:   025      einsprD4
-upruf_D5:   025      einsprD5
+upruf_D3:   000      einsprD3
+upruf_D4:   000      einsprD4
+upruf_D5:   000      einsprD5
             end
 ```
 
@@ -1461,13 +1513,13 @@ init_63:    240      rs              ; Hilfscode ab hier, nach dem Laden frei
             240      anschlB0
             000      rs
 ;
-upruf_B0:   025      einsprB0
+upruf_B0:   000      einsprB0
             end
 ```
 
 ## Funktionen der Bausteine
 
-Je Funktion eine Zeile (alle Bausteine der Tabelle 001). Spalte 3 nennt das Standardmakro aus `c82ass.makros` (Beschreibung: `Assembler/Dokumentation/C8205_Standardmakros_c82ass.md`), das **genau dieselbe** Funktion im Assemblerprogramm liefert, sonst „–ohne–“. Spalte 4 ist das Eintrittssymbol des Unterprogramms im Makro („–“: kein Unterprogramm, das Makro erzeugt die Befehle an der Aufrufstelle). Spalte 5 ist ein Aufrufbeispiel: bei einem Makro der Aufruf des Makro-Unterprogramms, sonst der Aufruf des Bausteins (Ansprungzelle `aaaa 025`, Externbefehl oder Tastenfolge).
+Je Funktion eine Zeile (alle Bausteine der Tabelle 001). Spalte 3 nennt das Standardmakro aus `c82ass.makros` (Beschreibung: `Assembler/Dokumentation/C8205_Standardmakros_c82ass.md`), das **genau dieselbe** Funktion im Assemblerprogramm liefert, sonst „–ohne–“. Spalte 4 ist das Eintrittssymbol des Unterprogramms im Makro („–“: kein Unterprogramm, das Makro erzeugt die Befehle an der Aufrufstelle). Spalte 5 ist ein Aufrufbeispiel: bei einem Makro der Aufruf des Makro-Unterprogramms, sonst der Aufruf des Bausteins (Aufruf der Ansprungzelle mit `025`, Externbefehl oder Tastenfolge).
 
 **Tabelle 026**
 
@@ -1565,12 +1617,12 @@ Quellen: BIS-Dokumentation 1.5.1, 1.5.2.5 (Tabelle 11 als Sperrtabelle, Tabelle 
 | B 2.1 | keine | Ergebnis im AC; liest bei der Satzeingabe die Leitadresse aus R₄ | keine genannt | Konstanten auf Spur 0340 bis 0377 liegen im Bereich von B 1.1; B 2.1 führt sie selbst |
 | B 2.2 | keine | Ergebnis im AC; liest die Leitadresse aus R₄ (Satzeingabe) | keine genannt | – |
 | B 2.3 | keine | Ergebnis im AC | keine genannt | Konstanten wie B 2.1 |
-| B 2.4 | keine | Ergebnis im AC; liest die Leitadresse aus R₄ (Satzeingabe) | keine genannt | Lage von M und Kommainformation unbekannt (L1) |
-| B 2.5 | keine | Maschinenbefehl im AC; schreibt R₄ (`+04`), R1 (`+01`), R2 (`+02`), R3 (`+03`) über die direkten Befehle | keine genannt | Rückkehrwort wird im Baustein gesichert (`rs`, Vorlage); B/D-Teil: ab 0400, Begrenzung auf 0437 aufgehoben (22.11.2026), eigene Rücksprungzelle `rs_bd` |
+| B 2.4 | keine | Ergebnis im AC; liest die Leitadresse aus R₄ (Satzeingabe) | keine genannt | – |
+| B 2.5 | `ausf` 7751, `rs_bd` 7752 (dauerhaft, B/D-Teil) | Maschinenbefehl im AC; schreibt R₄ (`+04`), R1 (`+01`), R2 (`+02`), R3 (`+03`) über die direkten Befehle | keine genannt | Rückkehrwort wird im Baustein gesichert (`rs`, Vorlage); B/D-Teil: ab 0400, Begrenzung auf 0437 aufgehoben (22.11.2026), Ausführungszelle `ausf` 7751 und Rücksprungzelle `rs_bd` 7752 im Arbeitsbereich (seit 06.12.2026, Bahn 0400 bis 0577 im Betrieb gesperrt; frei laut Tabelle 11, nicht von B 4.4 belegt) |
 | B 4.1 | keine | R1 (7773), nur gelesen | keine genannt | Anschlusszelle D8 = 0410 |
 | B 4.2 | keine | R1 (7773), nur gelesen | Arbeitszellen von B 4.2 werden vom Bereichsausschreiben D4 ausgenommen, ohne Adressen | – |
 | B 4.3 | keine | R1 (7773), nur gelesen | keine genannt | – |
-| B 4.4 | keine | R1 (7773), nur gelesen | Arbeitszellen von B 4.4 werden vom Bereichsausschreiben D5 ausgenommen, ohne Adressen | – |
+| B 4.4 | nachprogrammiert seit 06.12.2026: 24 Zellen in 7700 bis 7767, dauerhaft jw0 bis jw9, je Aufruf X 7700, X1 7701 und 12 Merkzellen (Liste: `bst4_4.readme`) | R1 (7773), nur gelesen | Arbeitszellen von B 4.4 werden vom Bereichsausschreiben D5 ausgenommen, ohne Adressen | `jw2` (7707, dauerhaft) fällt mit der Arbeitszelle von B 5.1 zusammen (offen) |
 | B 4.5 | keine | R1 (7773), nur gelesen | keine genannt | – |
 | B 5.1 | Rücksprungpaar: zwei aufeinanderfolgende nicht gesperrte Arbeitszellen oder zwei Zellen im Baustein | R1, R2; mit Speicherung R1 := AC | 7707 (ohne Speicherung), 7710 (mit Speicherung); bei Speicherung steht in 7707 der Befehl `7773 240` | Die erste Zelle ersetzt 7707, die zweite 7710. Ohne Speicherung Rücksprung über die erste Zelle; mit Speicherung enthält sie den Befehl `7773 240` und fällt in die zweite durch. Beide Zellen müssen aufeinander folgen |
 | B 5.2 | eine nicht gesperrte Arbeitszelle oder eine Zelle im Baustein | R1, R3; mit Speicherung R1 := AC | 7766 (gemeinsam mit B 5.3) | ersetzt 7766; gemeinsam mit B 5.3 (zeitlich nacheinander) |

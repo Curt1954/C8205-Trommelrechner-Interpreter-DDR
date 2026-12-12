@@ -1,0 +1,435 @@
+# macro_bis_bausteine.macro -- projektspezifische Makrodatei: Aufruf der Unterprogramme der BIS-Bausteine über ihre Ansprungzellen 7540 bis 7575
+#
+# Einbindung im Quelltext:  ;#MACRODATEI1=<Pfad>   (relativ zum Verzeichnis der Quelldatei, sonst zum Arbeitsverzeichnis); Suchreihenfolge: Quelltext, Datei 1 bis 9, c82ass.makros.
+# Quelle der Funktionen, Ansprungzellen und Übergaben: Bausteininterpretiersystem BIS/markdown-dateien/Funktionale Nachprogrammierung BIS-Bausteine.md (Tabelle 001, Tabelle 026, Zeile Z8 je Baustein).
+#
+# Festlegung (Inhaber, 05.12.2026): Ein Makro je Ansprungzelle. Ein Makro übernimmt NUR die Parameterversorgung und den Aufruf `025 <Ansprungzelle>`. Es gibt keinen Parameter für ein Ergebnisziel;
+#   kein Makro speichert oder verschiebt das Ergebnis. Das Ergebnis liegt danach dort, wo der Baustein es abliefert (Kommentar im Makrokopf). Der Name zeigt, wo das Ergebnis steht:
+#   Endung _O (ohne Rückspeicherung): Ergebnis nur im AC; Endung _M (mit Rückspeicherung): Ergebnis im AC und in R1; Funktionen ohne Rückspeicherung (Ein- und Ausgaben) haben keine Endung.
+#
+# Parameterversorgung (immer in dieser Reihenfolge der Aufrufparameter): zuerst die Quellen der Register, dann die Leitadresse, dann die Parameter des Einsprungbefehls.
+#   Quelle für R1, R2, R3: Adresse (Zahl oder Symbol) der Zelle, die den Operanden enthält; das Makro lädt sie in den AC und speichert nach R1 (7773), R2 (7776) bzw. R3 (7774). Steht der Operand schon im Register,
+#     schreibt man statt der Adresse ein Minus `-`: dann entfällt das Laden und Speichern dieses Registers.
+#   Leitadresse (Satzeingabe): Adresse (Marke) des Zielbereichs; das Makro bildet den Transportbefehl `240 <Leitadresse>` und speichert ihn nach R4 (7745), wie die Bausteine ihn erwarten (R4 enthält den Befehl `aaaa 240`).
+#     Statt der Marke `-`: R4 ist schon gesetzt, nichts wird geladen.
+#   Parameter des Einsprungbefehls (Wortstellen z0 bis z11 des Aufrufworts): q (0 bis 7) in z0 bis z2; D in z0 bis z3 (0 bis 9, bei BST_TETR_AUS 0 bis 7), V in z4 bis z7 und N in z8 bis z11 (je 0 bis 15). Der Aufruf ist dann das Wort `dw`
+#     D*2^29 + V*2^25 + N*2^21 (bzw. q*2^30) + Ansprungzelle*2^9 + 025 (wie im Makro TROUT); ohne solche Parameter steht der Befehl `025 <Ansprungzelle>`.
+#   M (Kommainformation, B 2.4, 1 bis 15): M steht allein in z8 bis z11 (Tetrade p1, Faktor 2^21 wie N). Die Bedeutung von M ist nicht definiert (Funktionale Nachprogrammierung Tabelle 003b). BIS-Dokumentation 5.2 „Lage der Parameter im Maschinenbefehl“: Eingabebild `+ O1 O2 p3 p2 p1 .`, jeder Parameter eine Tetrade, p3 = z0 bis z3, p2 = z4 bis z7,
+#     p1 = z8 bis z11; als einzige Ausnahme steht q (+15, +16, +25, +26) als Triade in z0 bis z2. `+64M.` und `+66M.` haben nur den einen Parameter M (Tabellen 35 und 37: 1 bis 15); die Ziffern stehen rechtsbündig, die letzte
+#     gehört zum letzten Buchstaben (Externbefehlserfassung-Dokumentation 7 und 8), also ist M = p1. Beispiel: `+643.` (M = 3) speichert `0003 7572 025`; das ist das Wort von `BST_FKK_EIN 3`. Die Lage steht nur in den zwei
+#     Makros BST_FKK_EIN und BST_FKK_SATZ (Faktor 2097152 = 2^21).
+#   Die Leitadresse der Satzeingabe von B 2.4 (R4) ist nicht belegt (Funktionale Nachprogrammierung, B 2.4: `Folgerung, nicht belegt`); BST_FKK_SATZ versorgt R4 wie die Satzeingabe der Bausteine B 2.1 und B 2.2.
+#
+# Zerstört wird in jedem Makro der AC (Versorgung und Rückkehrwort des Aufrufs). Voraussetzung: der Baustein ist geladen (Ansprungzelle belegt mit dem Sprung `000 aaaa`); sonst läuft der Aufruf in eine leere Zelle.
+# Alle Makros haben `$SPEC TYP=A` (Befehle an der Aufrufstelle, kein Unterprogramm-Rumpf, keine Marke); eine Marke auf der Aufrufzeile steht auf der ersten erzeugten Zelle.
+# Hilfsmakros (nur von den Makros dieser Datei benutzt): BST_RLAD (Register versorgen), BST_R4LAD (R4 versorgen).
+#
+# Übersicht (Name: Ansprungzelle, Baustein)
+#   BST_GK_EIN_DEZ       07574  B 2.1  E(Dez.-Zahl) in Gk-Zahl
+#   BST_GK_EIN_EXT       07575  B 2.1  E(ext. Gk-Zahl)
+#   BST_GK_SATZ_DEZ      07566  B 2.1  E(Dez.-Zahlen im Satz) in Gk-Zahlen
+#   BST_GK_SATZ_EXT      07567  B 2.1  E(ext. Gk-Zahlen im Satz)
+#   BST_FK10_EIN         07573  B 2.2  E(Fk10-Zahl), Dezimalzahl mit höchstens 10 Ziffern in Fk-Zahl
+#   BST_FK10_SATZ        07565  B 2.2  E(Fk10-Zahlen im Satz)
+#   BST_TETR_EIN         07570  B 2.3  E(Zahl in Tetraden), höchstens 8 Ziffern
+#   BST_FK8_EIN          07571  B 2.3  E(Fk8-Zahl), höchstens 8 Ziffern in Fk-Zahl
+#   BST_FKK_EIN          07572  B 2.4  E(Dez.-Zahl mit Kommainformation)
+#   BST_FKK_SATZ         07564  B 2.4  E(Dez.-Zahlen mit Kommainformation im Satz)
+#   BST_TRIAD_STANZ      07563  B 4.1  Triadenstanzen auf Lochband
+#   BST_GK_AUS           07562  B 4.2  Gk-Ausgabe als externe Gk-Zahl
+#   BST_GK_DEZ_AUS       07560  B 4.3  Dez.-Ausgabe einer Gk-Zahl ohne Runden
+#   BST_GK_DEZ_AUS_RUND  07561  B 4.3  Dez.-Ausgabe einer Gk-Zahl mit Runden
+#   BST_FK_AUS_I         07557  B 4.4  Fk-Ausgabe, Variante I
+#   BST_FK_AUS_II        07555  B 4.5  Fk-Ausgabe, Variante II, ohne Runden
+#   BST_FK_AUS_II_RUND   07556  B 4.5  Fk-Ausgabe, Variante II, mit Runden
+#   BST_TETR_AUS         07554  B 4.5  Tetradenausgabe
+#   BST_GK_ADD_O         07552  B 5.1  Gk-Addition ohne Rückspeicherung
+#   BST_GK_ADD_M         07553  B 5.1  Gk-Addition mit Rückspeicherung
+#   BST_GK_SUB_O         07550  B 5.1  Gk-Subtraktion ohne Rückspeicherung
+#   BST_GK_SUB_M         07551  B 5.1  Gk-Subtraktion mit Rückspeicherung
+#   BST_GK_MUL_O         07546  B 5.2  Gk-Multiplikation ohne Rückspeicherung
+#   BST_GK_MUL_M         07547  B 5.2  Gk-Multiplikation mit Rückspeicherung
+#   BST_GK_DIV_O         07544  B 5.3  Gk-Division ohne Rückspeicherung
+#   BST_GK_DIV_M         07545  B 5.3  Gk-Division mit Rückspeicherung
+#   BST_FK_MUL_O         07542  B 5.4  Fk-Multiplikation ohne Rückspeicherung
+#   BST_FK_MUL_M         07543  B 5.4  Fk-Multiplikation mit Rückspeicherung
+#   BST_FK_DIV_O         07540  B 5.5  Fk-Division ohne Rückspeicherung
+#   BST_FK_DIV_M         07541  B 5.5  Fk-Division mit Rückspeicherung
+
+BST_RLAD: MACRO 2
+         $SPEC TYP=A ACTION=None
+# Hilfsmakro: Register `$2` mit dem Wort der Zelle `$1` versorgen (AC := <`$1`>, <`$2`> := AC). `$1` = `-`: nichts erzeugen (Operand steht schon im Register).
+# Aufruf:  BST_RLAD <quelle|-> <registeradresse>      (Registeradressen: R1 = 07773, R2 = 07776, R3 = 07774)
+# AC: <`$1`>. Zerstörte Zellen: das Register `$2`.
+$IF $1 != -
+         211 $1                ; AC := Operand aus der Quellzelle
+         dw    $CALCO($2*01000+0240)  ; Register := Operand (240 mit absoluter Registeradresse)
+$ENDIF
+         MEND
+
+BST_R4LAD: MACRO 1
+         $SPEC TYP=A ACTION=None
+# Hilfsmakro: R4 (7745) mit dem Transportbefehl `240 <`$1`>` versorgen (Leitadresse der Satzeingabe). `$1` = `-`: nichts erzeugen.
+# Aufruf:  BST_R4LAD <leitadresse|->      (`$1` ist eine Marke oder ein Symbol; die Adresse wird mit dem Literal `@$1` um 9 Stellen verschoben geholt)
+# AC: der Befehl `240 <`$1`>`. Zerstörte Zellen: R4 = 7745. Zwei Literalzellen (`@$1` und `#0240`), die der Optimierer verlegt.
+$IF $1 != -
+         211 @$1               ; AC := Adresse des Zielbereichs (um 9 Stellen verschoben)
+         210 #0240             ; plus Operationscode 240 (Transport): Befehl `240 <Leitadresse>`
+         dw    $CALCO(07745*01000+0240)  ; R4 := Transportbefehl (240 mit absoluter Adresse 7745)
+$ENDIF
+         MEND
+
+BST_GK_EIN_DEZ: MACRO
+         $SPEC TYP=A ACTION=None
+# E(Dez.-Zahl) in Gk-Zahl, Baustein B 2.1, Ansprungzelle 7574. Wirkung: liest eine Dezimalzahl (Beispiel `-22,64407.`) und konvertiert sie in eine Gk-Zahl.
+# Aufruf:  BST_GK_EIN_DEZ
+# Ergebnis: Gk-Zahl im AC. AC nach dem Aufruf: siehe Ergebnis (das Makro speichert und verschiebt nichts). Zerstört: nichts auf Registern (keine Übergabe).
+         dw    $CALCO(07574*01000+025)  ; Aufruf der Ansprungzelle 7574 (absolutes Wort)
+         MEND
+
+BST_GK_EIN_EXT: MACRO
+         $SPEC TYP=A ACTION=None
+# E(ext. Gk-Zahl), Baustein B 2.1, Ansprungzelle 7575. Wirkung: liest eine externe Gk-Zahl (Beispiel `-2307.2.`) und konvertiert sie in eine Gk-Zahl.
+# Aufruf:  BST_GK_EIN_EXT
+# Ergebnis: Gk-Zahl im AC. AC nach dem Aufruf: siehe Ergebnis (das Makro speichert und verschiebt nichts). Zerstört: nichts auf Registern (keine Übergabe).
+         dw    $CALCO(07575*01000+025)  ; Aufruf der Ansprungzelle 7575 (absolutes Wort)
+         MEND
+
+BST_GK_SATZ_DEZ: MACRO 1
+         $SPEC TYP=A ACTION=None
+# E(Dez.-Zahlen im Satz) in Gk-Zahlen, Baustein B 2.1, Ansprungzelle 7566. Wirkung: liest Dezimalzahlen im Satz (Beispiel `401,3. 422,6. 470,0. SM`) und speichert sie als Gk-Zahlen ab der Leitadresse.
+# Aufruf:  BST_GK_SATZ_DEZ <leitadresse>
+#   `$1` = Marke des Zielbereichs (Leitadresse); oder `-`: R4 ist schon gesetzt
+# Ergebnis: Gk-Zahlen im Zielbereich ab der Leitadresse; AC siehe Baustein. AC nach dem Aufruf: siehe Ergebnis (das Makro speichert und verschiebt nichts). Zerstört: R4 (Leitadresse, vom Baustein fortgezählt).
+         BST_R4LAD $1               ; R4 mit dem Transportbefehl 240 <Leitadresse> versorgen
+         dw    $CALCO(07566*01000+025)  ; Aufruf der Ansprungzelle 7566 (absolutes Wort)
+         MEND
+
+BST_GK_SATZ_EXT: MACRO 1
+         $SPEC TYP=A ACTION=None
+# E(ext. Gk-Zahlen im Satz), Baustein B 2.1, Ansprungzelle 7567. Wirkung: liest externe Gk-Zahlen im Satz (Beispiel `-897.-1. 125.-1. 102.1. BM`) und speichert sie als Gk-Zahlen ab der Leitadresse.
+# Aufruf:  BST_GK_SATZ_EXT <leitadresse>
+#   `$1` = Marke des Zielbereichs (Leitadresse); oder `-`: R4 ist schon gesetzt
+# Ergebnis: Gk-Zahlen im Zielbereich ab der Leitadresse; AC siehe Baustein. AC nach dem Aufruf: siehe Ergebnis (das Makro speichert und verschiebt nichts). Zerstört: R4 (Leitadresse, vom Baustein fortgezählt).
+         BST_R4LAD $1               ; R4 mit dem Transportbefehl 240 <Leitadresse> versorgen
+         dw    $CALCO(07567*01000+025)  ; Aufruf der Ansprungzelle 7567 (absolutes Wort)
+         MEND
+
+BST_FK10_EIN: MACRO
+         $SPEC TYP=A ACTION=None
+# E(Fk10-Zahl), Dezimalzahl mit höchstens 10 Ziffern in Fk-Zahl, Baustein B 2.2, Ansprungzelle 7573. Wirkung: liest eine Dezimalzahl mit höchstens 10 Ziffern und konvertiert sie in eine Fk-Zahl.
+# Aufruf:  BST_FK10_EIN
+# Ergebnis: Fk-Zahl im AC. AC nach dem Aufruf: siehe Ergebnis (das Makro speichert und verschiebt nichts). Zerstört: nichts auf Registern (keine Übergabe).
+         dw    $CALCO(07573*01000+025)  ; Aufruf der Ansprungzelle 7573 (absolutes Wort)
+         MEND
+
+BST_FK10_SATZ: MACRO 1
+         $SPEC TYP=A ACTION=None
+# E(Fk10-Zahlen im Satz), Baustein B 2.2, Ansprungzelle 7565. Wirkung: liest Dezimalzahlen mit höchstens 10 Ziffern im Satz und speichert sie als Fk-Zahlen ab der Leitadresse.
+# Aufruf:  BST_FK10_SATZ <leitadresse>
+#   `$1` = Marke des Zielbereichs (Leitadresse); oder `-`: R4 ist schon gesetzt
+# Ergebnis: Fk-Zahlen im Zielbereich ab der Leitadresse; AC siehe Baustein. AC nach dem Aufruf: siehe Ergebnis (das Makro speichert und verschiebt nichts). Zerstört: R4 (Leitadresse, vom Baustein fortgezählt).
+         BST_R4LAD $1               ; R4 mit dem Transportbefehl 240 <Leitadresse> versorgen
+         dw    $CALCO(07565*01000+025)  ; Aufruf der Ansprungzelle 7565 (absolutes Wort)
+         MEND
+
+BST_TETR_EIN: MACRO
+         $SPEC TYP=A ACTION=None
+# E(Zahl in Tetraden), höchstens 8 Ziffern, Baustein B 2.3, Ansprungzelle 7570. Wirkung: liest eine Dezimalzahl mit höchstens 8 Ziffern und konvertiert sie in Tetradendarstellung.
+# Aufruf:  BST_TETR_EIN
+# Ergebnis: Zahl in Tetradendarstellung im AC. AC nach dem Aufruf: siehe Ergebnis (das Makro speichert und verschiebt nichts). Zerstört: nichts auf Registern (keine Übergabe).
+         dw    $CALCO(07570*01000+025)  ; Aufruf der Ansprungzelle 7570 (absolutes Wort)
+         MEND
+
+BST_FK8_EIN: MACRO
+         $SPEC TYP=A ACTION=None
+# E(Fk8-Zahl), höchstens 8 Ziffern in Fk-Zahl, Baustein B 2.3, Ansprungzelle 7571. Wirkung: liest eine Dezimalzahl mit höchstens 8 Ziffern und konvertiert sie in eine Fk-Zahl.
+# Aufruf:  BST_FK8_EIN
+# Ergebnis: Fk-Zahl im AC. AC nach dem Aufruf: siehe Ergebnis (das Makro speichert und verschiebt nichts). Zerstört: nichts auf Registern (keine Übergabe).
+         dw    $CALCO(07571*01000+025)  ; Aufruf der Ansprungzelle 7571 (absolutes Wort)
+         MEND
+
+BST_FKK_EIN: MACRO 1
+         $SPEC TYP=A ACTION=None
+# E(Dez.-Zahl mit Kommainformation), Baustein B 2.4, Ansprungzelle 7572. Wirkung: liest eine Dezimalzahl mit Kommainformation M und konvertiert sie in eine Fk-Zahl, Komma hinten.
+# Aufruf:  BST_FKK_EIN <M>
+#   `$1` = M, Zahl 1 bis 15 (Wortstellen z8 bis z11 des Aufrufworts, Lage im Kopf der Datei)
+# Ergebnis: Fk-Zahl im AC. AC nach dem Aufruf: siehe Ergebnis (das Makro speichert und verschiebt nichts). Zerstört: nichts auf Registern.
+$PR1 $TYPZAHL 1 15
+         dw    $CALCO($1*2097152+07572*01000+025)  ; Aufruf `025 7572` mit Parameterwort (z8 bis z11)
+         MEND
+
+BST_FKK_SATZ: MACRO 2
+         $SPEC TYP=A ACTION=None
+# E(Dez.-Zahlen mit Kommainformation im Satz), Baustein B 2.4, Ansprungzelle 7564. Wirkung: liest Dezimalzahlen mit Kommainformation M im Satz ohne Kennzeichen und konvertiert sie in Fk-Zahlen.
+# Aufruf:  BST_FKK_SATZ <leitadresse> <M>
+#   `$1` = Marke des Zielbereichs (Leitadresse); oder `-`: R4 ist schon gesetzt
+#   `$2` = M, Zahl 1 bis 15 (Wortstellen z8 bis z11 des Aufrufworts, Lage im Kopf der Datei)
+# Ergebnis: Fk-Zahlen im Zielbereich ab der Leitadresse; AC siehe Baustein. AC nach dem Aufruf: siehe Ergebnis (das Makro speichert und verschiebt nichts). Zerstört: R4 (Leitadresse, vom Baustein fortgezählt).
+$PR2 $TYPZAHL 1 15
+         BST_R4LAD $1               ; R4 mit dem Transportbefehl 240 <Leitadresse> versorgen
+         dw    $CALCO($2*2097152+07564*01000+025)  ; Aufruf `025 7564` mit Parameterwort (z8 bis z11)
+         MEND
+
+BST_TRIAD_STANZ: MACRO 1
+         $SPEC TYP=A ACTION=None
+# Triadenstanzen auf Lochband, Baustein B 4.1, Ansprungzelle 7563. Wirkung: stanzt das Wort in R1 in Triaden mit K1 = K2 = 0 und Wortmarke Punkt.
+# Aufruf:  BST_TRIAD_STANZ <quelle1>
+#   `$1` = Adresse der Zelle mit dem Operanden für R1 (oder `-`: schon im Register)
+# Ergebnis: keine Rückgabe; Wort bleibt in R1. AC nach dem Aufruf: siehe Ergebnis (das Makro speichert und verschiebt nichts). Zerstört: siehe Baustein B 4.1.
+         BST_RLAD $1 07773            ; R1 versorgen
+         dw    $CALCO(07563*01000+025)  ; Aufruf der Ansprungzelle 7563 (absolutes Wort)
+         MEND
+
+BST_GK_AUS: MACRO 1
+         $SPEC TYP=A ACTION=None
+# Gk-Ausgabe als externe Gk-Zahl, Baustein B 4.2, Ansprungzelle 7562. Wirkung: gibt die Gk-Zahl in R1 als externe Gk-Zahl aus (Beispiel `-1500000-01`, 11 Zeichen).
+# Aufruf:  BST_GK_AUS <quelle1>
+#   `$1` = Adresse der Zelle mit dem Operanden für R1 (oder `-`: schon im Register)
+# Ergebnis: keine Rückgabe; Gk-Zahl bleibt in R1. AC nach dem Aufruf: siehe Ergebnis (das Makro speichert und verschiebt nichts). Zerstört: siehe Baustein B 4.2.
+         BST_RLAD $1 07773            ; R1 versorgen
+         dw    $CALCO(07562*01000+025)  ; Aufruf der Ansprungzelle 7562 (absolutes Wort)
+         MEND
+
+BST_GK_DEZ_AUS: MACRO 3
+         $SPEC TYP=A ACTION=None
+# Dez.-Ausgabe einer Gk-Zahl ohne Runden, Baustein B 4.3, Ansprungzelle 7560. Wirkung: gibt die Gk-Zahl in R1 als Dezimalzahl mit V Stellen vor und N Stellen nach dem Komma aus, ohne Runden.
+# Aufruf:  BST_GK_DEZ_AUS <quelle1> <V> <N>
+#   `$1` = Adresse der Zelle mit dem Operanden für R1 (oder `-`: schon im Register)
+#   `$2` = V, Zahl 0 bis 15 (Wortstellen z4 bis z7 des Aufrufworts)
+#   `$3` = N, Zahl 0 bis 15 (Wortstellen z8 bis z11 des Aufrufworts)
+# Ergebnis: keine Rückgabe; Gk-Zahl bleibt in R1. AC nach dem Aufruf: siehe Ergebnis (das Makro speichert und verschiebt nichts). Zerstört: siehe Baustein B 4.3.
+$PR2 $TYPZAHL 0 15
+$PR3 $TYPZAHL 0 15
+         BST_RLAD $1 07773            ; R1 versorgen
+         dw    $CALCO($2*33554432+$3*2097152+07560*01000+025)  ; Aufruf `025 7560` mit Parameterwort (z4 bis z7, z8 bis z11)
+         MEND
+
+BST_GK_DEZ_AUS_RUND: MACRO 3
+         $SPEC TYP=A ACTION=None
+# Dez.-Ausgabe einer Gk-Zahl mit Runden, Baustein B 4.3, Ansprungzelle 7561. Wirkung: gibt die Gk-Zahl in R1 als Dezimalzahl mit V Stellen vor und N Stellen nach dem Komma aus, gerundet.
+# Aufruf:  BST_GK_DEZ_AUS_RUND <quelle1> <V> <N>
+#   `$1` = Adresse der Zelle mit dem Operanden für R1 (oder `-`: schon im Register)
+#   `$2` = V, Zahl 0 bis 15 (Wortstellen z4 bis z7 des Aufrufworts)
+#   `$3` = N, Zahl 0 bis 15 (Wortstellen z8 bis z11 des Aufrufworts)
+# Ergebnis: keine Rückgabe; Gk-Zahl bleibt in R1. AC nach dem Aufruf: siehe Ergebnis (das Makro speichert und verschiebt nichts). Zerstört: siehe Baustein B 4.3.
+$PR2 $TYPZAHL 0 15
+$PR3 $TYPZAHL 0 15
+         BST_RLAD $1 07773            ; R1 versorgen
+         dw    $CALCO($2*33554432+$3*2097152+07561*01000+025)  ; Aufruf `025 7561` mit Parameterwort (z4 bis z7, z8 bis z11)
+         MEND
+
+BST_FK_AUS_I: MACRO 3
+         $SPEC TYP=A ACTION=None
+# Fk-Ausgabe, Variante I, Baustein B 4.4, Ansprungzelle 7557. Wirkung: gibt die Fk-Zahl in R1 (vorher kommagerecht aufbereitet) als Dezimalzahl mit V Stellen vor und N Stellen nach dem Komma aus.
+# Aufruf:  BST_FK_AUS_I <quelle1> <V> <N>
+#   `$1` = Adresse der Zelle mit dem Operanden für R1 (oder `-`: schon im Register)
+#   `$2` = V, Zahl 0 bis 15 (Wortstellen z4 bis z7 des Aufrufworts)
+#   `$3` = N, Zahl 0 bis 15 (Wortstellen z8 bis z11 des Aufrufworts)
+# Ergebnis: keine Rückgabe; Fk-Zahl bleibt in R1. AC nach dem Aufruf: siehe Ergebnis (das Makro speichert und verschiebt nichts). Zerstört: siehe Baustein B 4.4.
+$PR2 $TYPZAHL 0 15
+$PR3 $TYPZAHL 0 15
+         BST_RLAD $1 07773            ; R1 versorgen
+         dw    $CALCO($2*33554432+$3*2097152+07557*01000+025)  ; Aufruf `025 7557` mit Parameterwort (z4 bis z7, z8 bis z11)
+         MEND
+
+BST_FK_AUS_II: MACRO 4
+         $SPEC TYP=A ACTION=None
+# Fk-Ausgabe, Variante II, ohne Runden, Baustein B 4.5, Ansprungzelle 7555. Wirkung: gibt die Fk-Zahl in R1 als Dezimalzahl aus, beginnend mit der D-ten Ziffer, V Stellen vor und N Stellen nach dem Komma, ohne Runden.
+# Aufruf:  BST_FK_AUS_II <quelle1> <D> <V> <N>
+#   `$1` = Adresse der Zelle mit dem Operanden für R1 (oder `-`: schon im Register)
+#   `$2` = D, Zahl 0 bis 9 (Wortstellen z0 bis z3 des Aufrufworts)
+#   `$3` = V, Zahl 0 bis 15 (Wortstellen z4 bis z7 des Aufrufworts)
+#   `$4` = N, Zahl 0 bis 15 (Wortstellen z8 bis z11 des Aufrufworts)
+# Ergebnis: keine Rückgabe; Wort bleibt in R1. AC nach dem Aufruf: siehe Ergebnis (das Makro speichert und verschiebt nichts). Zerstört: siehe Baustein B 4.5.
+$PR2 $TYPZAHL 0 9
+$PR3 $TYPZAHL 0 15
+$PR4 $TYPZAHL 0 15
+         BST_RLAD $1 07773            ; R1 versorgen
+         dw    $CALCO($2*536870912+$3*33554432+$4*2097152+07555*01000+025)  ; Aufruf `025 7555` mit Parameterwort (z0 bis z3, z4 bis z7, z8 bis z11)
+         MEND
+
+BST_FK_AUS_II_RUND: MACRO 4
+         $SPEC TYP=A ACTION=None
+# Fk-Ausgabe, Variante II, mit Runden, Baustein B 4.5, Ansprungzelle 7556. Wirkung: wie BST_FK_AUS_II, gerundet.
+# Aufruf:  BST_FK_AUS_II_RUND <quelle1> <D> <V> <N>
+#   `$1` = Adresse der Zelle mit dem Operanden für R1 (oder `-`: schon im Register)
+#   `$2` = D, Zahl 0 bis 9 (Wortstellen z0 bis z3 des Aufrufworts)
+#   `$3` = V, Zahl 0 bis 15 (Wortstellen z4 bis z7 des Aufrufworts)
+#   `$4` = N, Zahl 0 bis 15 (Wortstellen z8 bis z11 des Aufrufworts)
+# Ergebnis: keine Rückgabe; Wort bleibt in R1. AC nach dem Aufruf: siehe Ergebnis (das Makro speichert und verschiebt nichts). Zerstört: siehe Baustein B 4.5.
+$PR2 $TYPZAHL 0 9
+$PR3 $TYPZAHL 0 15
+$PR4 $TYPZAHL 0 15
+         BST_RLAD $1 07773            ; R1 versorgen
+         dw    $CALCO($2*536870912+$3*33554432+$4*2097152+07556*01000+025)  ; Aufruf `025 7556` mit Parameterwort (z0 bis z3, z4 bis z7, z8 bis z11)
+         MEND
+
+BST_TETR_AUS: MACRO 4
+         $SPEC TYP=A ACTION=None
+# Tetradenausgabe, Baustein B 4.5, Ansprungzelle 7554. Wirkung: gibt das Wort in R1 als Zahl in Tetradendarstellung wie bei Variante II aus (D höchstens 7, Zahl höchstens 10^8 - 1).
+# Aufruf:  BST_TETR_AUS <quelle1> <D> <V> <N>
+#   `$1` = Adresse der Zelle mit dem Operanden für R1 (oder `-`: schon im Register)
+#   `$2` = D, Zahl 0 bis 7 (Wortstellen z0 bis z3 des Aufrufworts)
+#   `$3` = V, Zahl 0 bis 15 (Wortstellen z4 bis z7 des Aufrufworts)
+#   `$4` = N, Zahl 0 bis 15 (Wortstellen z8 bis z11 des Aufrufworts)
+# Ergebnis: keine Rückgabe; Wort bleibt in R1. AC nach dem Aufruf: siehe Ergebnis (das Makro speichert und verschiebt nichts). Zerstört: siehe Baustein B 4.5.
+$PR2 $TYPZAHL 0 7
+$PR3 $TYPZAHL 0 15
+$PR4 $TYPZAHL 0 15
+         BST_RLAD $1 07773            ; R1 versorgen
+         dw    $CALCO($2*536870912+$3*33554432+$4*2097152+07554*01000+025)  ; Aufruf `025 7554` mit Parameterwort (z0 bis z3, z4 bis z7, z8 bis z11)
+         MEND
+
+BST_GK_ADD_O: MACRO 2
+         $SPEC TYP=A ACTION=None
+# Gk-Addition ohne Rückspeicherung, Baustein B 5.1, Ansprungzelle 7552. Wirkung: AC := R1 + R2.
+# Aufruf:  BST_GK_ADD_O <quelle1> <quelle2>
+#   `$1` = Adresse der Zelle mit dem Operanden für R1 (oder `-`: schon im Register)
+#   `$2` = Adresse der Zelle mit dem Operanden für R2 (oder `-`: schon im Register)
+# Ergebnis: im AC; R1 und R2 behalten die Ausgangswerte. AC nach dem Aufruf: siehe Ergebnis (das Makro speichert und verschiebt nichts). Zerstört: AC.
+         BST_RLAD $1 07773            ; R1 versorgen
+         BST_RLAD $2 07776            ; R2 versorgen
+         dw    $CALCO(07552*01000+025)  ; Aufruf der Ansprungzelle 7552 (absolutes Wort)
+         MEND
+
+BST_GK_ADD_M: MACRO 2
+         $SPEC TYP=A ACTION=None
+# Gk-Addition mit Rückspeicherung, Baustein B 5.1, Ansprungzelle 7553. Wirkung: R1 := AC := R1 + R2.
+# Aufruf:  BST_GK_ADD_M <quelle1> <quelle2>
+#   `$1` = Adresse der Zelle mit dem Operanden für R1 (oder `-`: schon im Register)
+#   `$2` = Adresse der Zelle mit dem Operanden für R2 (oder `-`: schon im Register)
+# Ergebnis: im AC und in R1; R2 behält den Ausgangswert. AC nach dem Aufruf: siehe Ergebnis (das Makro speichert und verschiebt nichts). Zerstört: R1 (Ergebnis), AC.
+         BST_RLAD $1 07773            ; R1 versorgen
+         BST_RLAD $2 07776            ; R2 versorgen
+         dw    $CALCO(07553*01000+025)  ; Aufruf der Ansprungzelle 7553 (absolutes Wort)
+         MEND
+
+BST_GK_SUB_O: MACRO 2
+         $SPEC TYP=A ACTION=None
+# Gk-Subtraktion ohne Rückspeicherung, Baustein B 5.1, Ansprungzelle 7550. Wirkung: AC := R2 - R1 (R1 ist der Subtrahend); R1 := -R1.
+# Aufruf:  BST_GK_SUB_O <quelle1> <quelle2>
+#   `$1` = Adresse der Zelle mit dem Operanden für R1 (oder `-`: schon im Register)
+#   `$2` = Adresse der Zelle mit dem Operanden für R2 (oder `-`: schon im Register)
+# Ergebnis: im AC; R2 behält den Ausgangswert, R1 enthält den mit (-1) multiplizierten Ausgangswert. AC nach dem Aufruf: siehe Ergebnis (das Makro speichert und verschiebt nichts). Zerstört: R1, AC.
+         BST_RLAD $1 07773            ; R1 versorgen
+         BST_RLAD $2 07776            ; R2 versorgen
+         dw    $CALCO(07550*01000+025)  ; Aufruf der Ansprungzelle 7550 (absolutes Wort)
+         MEND
+
+BST_GK_SUB_M: MACRO 2
+         $SPEC TYP=A ACTION=None
+# Gk-Subtraktion mit Rückspeicherung, Baustein B 5.1, Ansprungzelle 7551. Wirkung: R1 := AC := R2 - R1 (R1 ist der Subtrahend).
+# Aufruf:  BST_GK_SUB_M <quelle1> <quelle2>
+#   `$1` = Adresse der Zelle mit dem Operanden für R1 (oder `-`: schon im Register)
+#   `$2` = Adresse der Zelle mit dem Operanden für R2 (oder `-`: schon im Register)
+# Ergebnis: im AC und in R1; R2 behält den Ausgangswert. AC nach dem Aufruf: siehe Ergebnis (das Makro speichert und verschiebt nichts). Zerstört: R1 (Ergebnis), AC.
+         BST_RLAD $1 07773            ; R1 versorgen
+         BST_RLAD $2 07776            ; R2 versorgen
+         dw    $CALCO(07551*01000+025)  ; Aufruf der Ansprungzelle 7551 (absolutes Wort)
+         MEND
+
+BST_GK_MUL_O: MACRO 2
+         $SPEC TYP=A ACTION=None
+# Gk-Multiplikation ohne Rückspeicherung, Baustein B 5.2, Ansprungzelle 7546. Wirkung: AC := R1 x R3.
+# Aufruf:  BST_GK_MUL_O <quelle1> <quelle3>
+#   `$1` = Adresse der Zelle mit dem Operanden für R1 (oder `-`: schon im Register)
+#   `$2` = Adresse der Zelle mit dem Operanden für R3 (oder `-`: schon im Register)
+# Ergebnis: im AC; R1 und R3 sind zerstört. AC nach dem Aufruf: siehe Ergebnis (das Makro speichert und verschiebt nichts). Zerstört: R1, R3, AC.
+         BST_RLAD $1 07773            ; R1 versorgen
+         BST_RLAD $2 07774            ; R3 versorgen
+         dw    $CALCO(07546*01000+025)  ; Aufruf der Ansprungzelle 7546 (absolutes Wort)
+         MEND
+
+BST_GK_MUL_M: MACRO 2
+         $SPEC TYP=A ACTION=None
+# Gk-Multiplikation mit Rückspeicherung, Baustein B 5.2, Ansprungzelle 7547. Wirkung: R1 := AC := R1 x R3.
+# Aufruf:  BST_GK_MUL_M <quelle1> <quelle3>
+#   `$1` = Adresse der Zelle mit dem Operanden für R1 (oder `-`: schon im Register)
+#   `$2` = Adresse der Zelle mit dem Operanden für R3 (oder `-`: schon im Register)
+# Ergebnis: im AC und in R1; R3 ist zerstört. AC nach dem Aufruf: siehe Ergebnis (das Makro speichert und verschiebt nichts). Zerstört: R1 (Ergebnis), R3, AC.
+         BST_RLAD $1 07773            ; R1 versorgen
+         BST_RLAD $2 07774            ; R3 versorgen
+         dw    $CALCO(07547*01000+025)  ; Aufruf der Ansprungzelle 7547 (absolutes Wort)
+         MEND
+
+BST_GK_DIV_O: MACRO 2
+         $SPEC TYP=A ACTION=None
+# Gk-Division ohne Rückspeicherung, Baustein B 5.3, Ansprungzelle 7544. Wirkung: AC := R1 / R3.
+# Aufruf:  BST_GK_DIV_O <quelle1> <quelle3>
+#   `$1` = Adresse der Zelle mit dem Operanden für R1 (oder `-`: schon im Register)
+#   `$2` = Adresse der Zelle mit dem Operanden für R3 (oder `-`: schon im Register)
+# Ergebnis: im AC; R1 und R3 sind zerstört. AC nach dem Aufruf: siehe Ergebnis (das Makro speichert und verschiebt nichts). Zerstört: R1, R3, AC.
+         BST_RLAD $1 07773            ; R1 versorgen
+         BST_RLAD $2 07774            ; R3 versorgen
+         dw    $CALCO(07544*01000+025)  ; Aufruf der Ansprungzelle 7544 (absolutes Wort)
+         MEND
+
+BST_GK_DIV_M: MACRO 2
+         $SPEC TYP=A ACTION=None
+# Gk-Division mit Rückspeicherung, Baustein B 5.3, Ansprungzelle 7545. Wirkung: R1 := AC := R1 / R3.
+# Aufruf:  BST_GK_DIV_M <quelle1> <quelle3>
+#   `$1` = Adresse der Zelle mit dem Operanden für R1 (oder `-`: schon im Register)
+#   `$2` = Adresse der Zelle mit dem Operanden für R3 (oder `-`: schon im Register)
+# Ergebnis: im AC und in R1; R3 ist zerstört. AC nach dem Aufruf: siehe Ergebnis (das Makro speichert und verschiebt nichts). Zerstört: R1 (Ergebnis), R3, AC.
+         BST_RLAD $1 07773            ; R1 versorgen
+         BST_RLAD $2 07774            ; R3 versorgen
+         dw    $CALCO(07545*01000+025)  ; Aufruf der Ansprungzelle 7545 (absolutes Wort)
+         MEND
+
+BST_FK_MUL_O: MACRO 3
+         $SPEC TYP=A ACTION=None
+# Fk-Multiplikation ohne Rückspeicherung, Baustein B 5.4, Ansprungzelle 7542. Wirkung: AC := R1 x R3 x 10^(-q).
+# Aufruf:  BST_FK_MUL_O <quelle1> <quelle3> <q>
+#   `$1` = Adresse der Zelle mit dem Operanden für R1 (oder `-`: schon im Register)
+#   `$2` = Adresse der Zelle mit dem Operanden für R3 (oder `-`: schon im Register)
+#   `$3` = q, Zahl 0 bis 7 (Wortstellen z0 bis z2 des Aufrufworts)
+# Ergebnis: im AC; R1 und R3 unverändert. AC nach dem Aufruf: siehe Ergebnis (das Makro speichert und verschiebt nichts). Zerstört: AC.
+$PR3 $TYPZAHL 0 7
+         BST_RLAD $1 07773            ; R1 versorgen
+         BST_RLAD $2 07774            ; R3 versorgen
+         dw    $CALCO($3*1073741824+07542*01000+025)  ; Aufruf `025 7542` mit Parameterwort (z0 bis z2)
+         MEND
+
+BST_FK_MUL_M: MACRO 3
+         $SPEC TYP=A ACTION=None
+# Fk-Multiplikation mit Rückspeicherung, Baustein B 5.4, Ansprungzelle 7543. Wirkung: R1 := AC := R1 x R3 x 10^(-q).
+# Aufruf:  BST_FK_MUL_M <quelle1> <quelle3> <q>
+#   `$1` = Adresse der Zelle mit dem Operanden für R1 (oder `-`: schon im Register)
+#   `$2` = Adresse der Zelle mit dem Operanden für R3 (oder `-`: schon im Register)
+#   `$3` = q, Zahl 0 bis 7 (Wortstellen z0 bis z2 des Aufrufworts)
+# Ergebnis: im AC und in R1; R3 bleibt erhalten. AC nach dem Aufruf: siehe Ergebnis (das Makro speichert und verschiebt nichts). Zerstört: R1 (Ergebnis), AC.
+$PR3 $TYPZAHL 0 7
+         BST_RLAD $1 07773            ; R1 versorgen
+         BST_RLAD $2 07774            ; R3 versorgen
+         dw    $CALCO($3*1073741824+07543*01000+025)  ; Aufruf `025 7543` mit Parameterwort (z0 bis z2)
+         MEND
+
+BST_FK_DIV_O: MACRO 3
+         $SPEC TYP=A ACTION=None
+# Fk-Division ohne Rückspeicherung, Baustein B 5.5, Ansprungzelle 7540. Wirkung: AC := R1 : R3 x 10^(+q).
+# Aufruf:  BST_FK_DIV_O <quelle1> <quelle3> <q>
+#   `$1` = Adresse der Zelle mit dem Operanden für R1 (oder `-`: schon im Register)
+#   `$2` = Adresse der Zelle mit dem Operanden für R3 (oder `-`: schon im Register)
+#   `$3` = q, Zahl 0 bis 7 (Wortstellen z0 bis z2 des Aufrufworts)
+# Ergebnis: im AC; R1 und R3 unverändert. AC nach dem Aufruf: siehe Ergebnis (das Makro speichert und verschiebt nichts). Zerstört: AC.
+$PR3 $TYPZAHL 0 7
+         BST_RLAD $1 07773            ; R1 versorgen
+         BST_RLAD $2 07774            ; R3 versorgen
+         dw    $CALCO($3*1073741824+07540*01000+025)  ; Aufruf `025 7540` mit Parameterwort (z0 bis z2)
+         MEND
+
+BST_FK_DIV_M: MACRO 3
+         $SPEC TYP=A ACTION=None
+# Fk-Division mit Rückspeicherung, Baustein B 5.5, Ansprungzelle 7541. Wirkung: R1 := AC := R1 : R3 x 10^(+q).
+# Aufruf:  BST_FK_DIV_M <quelle1> <quelle3> <q>
+#   `$1` = Adresse der Zelle mit dem Operanden für R1 (oder `-`: schon im Register)
+#   `$2` = Adresse der Zelle mit dem Operanden für R3 (oder `-`: schon im Register)
+#   `$3` = q, Zahl 0 bis 7 (Wortstellen z0 bis z2 des Aufrufworts)
+# Ergebnis: im AC und in R1; R3 bleibt erhalten. AC nach dem Aufruf: siehe Ergebnis (das Makro speichert und verschiebt nichts). Zerstört: R1 (Ergebnis), AC.
+$PR3 $TYPZAHL 0 7
+         BST_RLAD $1 07773            ; R1 versorgen
+         BST_RLAD $2 07774            ; R3 versorgen
+         dw    $CALCO($3*1073741824+07541*01000+025)  ; Aufruf `025 7541` mit Parameterwort (z0 bis z2)
+         MEND
+

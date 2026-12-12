@@ -1,0 +1,6 @@
+kennzeichen_alle.ls - Kennzeichenband für den BIS-Anschlusstest, Lauf B (Karte)
+Stand: 06.12.2026, Textdatei mit 11 Lochzeilen (je Zeile 8 Löcher als Ziffern 0/1), 99 Byte; Format wie `--leser1`/`--leser2`
+
+Zweck:        Kennzeichenband, das der BIS-Anschlusstest im Lauf B von Leser 2 liest
+Laden:        als Lochstreifen in Leser 2, Lauf B mit `H G K2 R` (Ablauf und Auswertung mit `diff`: Lochstreifen/im_BIS-Format/Testbaender/BIS-Anschlusstest.readme)
+Besonderheiten: kein Programm, nur Daten; kein BIS-Format (Inhalt der Zeilen nicht ausgewertet, vom Inhaber abgelegt)

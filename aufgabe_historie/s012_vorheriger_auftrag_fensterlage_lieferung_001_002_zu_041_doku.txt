@@ -1,0 +1,27 @@
+=== VORHERIGER AUFTRAG (Fensterlage, Lieferung 001/002 zu 041; Doku offen) ===
+Arbeitsstand 08.12.2026 (Zip 0.98.5-041), Checkpoint 1 (nur Programmierung; Punkt c der Doku-Schritte danach geprueft, siehe unten): der Bedien-Commander behaelt die Position seines Anzeigefensters zwischen mehreren Starts. Doku folgt nach dem Download (zweiter Schritt, wie ueblich).
+
+AUFGABE (Inhaber, 08.12.2026): "programmiere bitte, daß der Bediencommander die position seines fensters beibehält zwischen mehreren starts"
+
+ERLEDIGT (Programmierung, Lieferung 001 zu 0.98.5-041)
+ 1. NEU Bedien-Commander/bc_fensterlage.py 0.97-001: merkt die Ecke links oben (x, y) in commander_fensterlage.json im Benutzerordner (Windows %APPDATA%\C8205, macOS ~/Library/Application Support/C8205, sonst $XDG_CONFIG_HOME/c8205 beziehungsweise ~/.config/c8205). Eigenes Modul und eigene Datei, weil der Commander laut Grundsatz voellig unabhaengig von GRAFIK ist (grafik_fensterlage.py wird nicht importiert, nur dieselbe Konvention: wm geometry lesen, sichtbare Lage pruefen, jeder Fehler still). Umgebungsvariable C8205_COMMANDER_FENSTERLAGE ueberschreibt den Pfad, =aus schaltet das Merken ab.
+ 2. Bedien-Commander/bedien_commander.py 0.97-006 -> 0.97-007 (Zeile Version, Konstante VERSION_COMMANDER, Aenderungsvermerk): FensterAnzeige setzt das Fenster beim Anlegen auf die gemerkte Lage und merkt sich die neue Lage (nach 1 s Ruhe im 40-ms-Takt und sofort beim Schliessen: Fenster zu, Taste nach Skriptende, Fehlerfall, Strg+C). Geschrieben wird nur, wenn der Bediener das Fenster wirklich verschoben hat (Startlage = Lage nach dem ersten Erscheinen). Die Taste nach Skriptende ging bisher direkt ueber root.destroy und geht jetzt ueber _schliessen, damit auch dort gemerkt wird. --ohne-fenster und die Konsolenanzeige beruehren die Datei nicht; Ablauf der Scripte, Port und Rueckgabecodes unveraendert.
+
+GEPRUEFT
+ - Syntax beider Dateien (py_compile).
+ - Logik von bc_fensterlage.py mit einem Fenster-Ersatz (15 Pruefungen: keine Datei, Startlage, kein Schreiben ohne Verschieben, Schreiben erst nach Ruhe, Schreiben beim Schliessen, negative Ecke, zweiter Start wendet an, Lage ausserhalb des Bildschirms gilt nicht, kaputte Datei, aus, nicht schreibbare Datei, Standardpfad): alle in Ordnung.
+ - FensterAnzeige mit einem tkinter-Ersatz (Anlegen, erster Takt, Schliessen merkt, zweiter Start wendet an, Taste nach Skriptende merkt): in Ordnung.
+ - testscripte/bedien_commander_tests.py: 78 Tests, 12 Abweichungen (5 Fehlschlaege, 7 Fehler) wie vor der Aenderung in der schlanken Fassung (Punkt E, nicht von dieser Aenderung).
+ - NICHT geprueft: ein echtes tkinter-Fenster (in der Sitzung fehlt tkinter), also das Verhalten mit einem echten Fenstermanager (X11 oder Windows). Das ist beim Inhaber zu pruefen: Commander zweimal starten, dazwischen das Fenster verschieben.
+
+NAECHSTER SCHRITT (nach dem Download, Doku)
+ a) Commander-Beschreibung (Bedien-Commander/Dokumentation/C8205_Bedien-Commander_Beschreibung.md): ein Absatz zum Fenster (Lage wird gemerkt, Datei, Umgebungsvariable); Version +1. Dabei mit dem Auftrag "Anforderungsdatei aufloesen" (unten) zusammenfassen, damit die Datei nur einmal angefasst wird.
+ b) markdown-dateien/C8205-Projektstruktur.md: bc_fensterlage.py neben bc_shell.py nennen.
+ c) ERLEDIGT 08.12.2026 (c8205_zip_packen.sh aus Teil 1 von 041 gelesen und die Packmuster mit zip -sf gegen den Baum mit bc_fensterlage.py durchgespielt): das Skript packt den Projektstamm mit * und nennt keine Datei des Commanders einzeln; bc_fensterlage.py kommt in das Gesamt-Zip und in die Claude-Variante, ohne Aenderung am Skript (wie bc_shell.py). Nichts zu liefern.
+   Nebenbefund, nicht angefasst: der Kopfkommentar des Skripts sagt, die schlanke Variante enthalte keine .bat und kein Assembler/_Windows; im Code steht dafuer kein Ausschluss, und das Claude-Zip 041 enthaelt tatsaechlich .bat (z. B. Bedien-Commander/bedien_commander.bat). Kommentar oder Code ist veraltet; Entscheidung beim Inhaber.
+
+ANNAHMEN
+ a) Eigene Datei commander_fensterlage.json statt gemeinsamer fensterlage.json (Unabhaengigkeit von GRAFIK); Ort wie bei GRAFIK.
+ b) Gemerkt wird nur die Position, nicht die Groesse (das Fenster hat feste Groesse, nicht veraenderbar).
+ c) Keine neue Pruefdatei in testscripte/ (Festlegung des Inhabers 07.12.2026: kein Pruefprogramm fuer den Commander); die Pruefungen oben waren Einmalaufrufe in /tmp.
+

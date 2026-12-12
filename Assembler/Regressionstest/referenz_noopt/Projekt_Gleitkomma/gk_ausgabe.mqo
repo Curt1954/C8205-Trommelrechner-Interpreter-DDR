@@ -10,10 +10,10 @@ gk_c:          211            zabs           ; AC := |z|
                330            l0002          ; mit 0 vergleichen
                170            gk_null        ; gleich: Null
                200            l0003          ; Mantisse (26 Bit) ausblenden
-               644            07662          ; 6 links: Bruch m = 0,5 bis 1 (32 Bit)
+               644            sch6           ; 6 links: Bruch m = 0,5 bis 1 (32 Bit)
                240            aa             ; Bruch a merken
                211            zabs           ; AC := |z|
-               642            07656          ; 26 rechts: e' = e + 32
+               642            sch26          ; 26 rechts: e' = e + 32
                240            e1             ; e' merken
                211            l0004          ; AC := Adresse des letzten Tabellenworts (10^9)
                240            idx            ; Suchzeiger
@@ -31,13 +31,13 @@ gk_gef:        211            idx            ; Zeiger i
                220            l0006          ; i - 9 = E (in Adresseneinheiten)
                240            ea             ; E * 01000 merken
                211            aa             ; Bruch a
-               440            07640          ; a in alle Zellen der Arbeitsspur
+               440            sp7640         ; a in alle Zellen der Arbeitsspur
                211            idx            ; Zeiger
                210            l0007          ; 20 Worte weiter: Tabelle P
                251            0              ; AC := P (Faktor)
-               472            07640          ; Teilprodukte
+               472            sp7640         ; Teilprodukte
                211            l0008          ; Rundung 2^-1
-               412            07640          ; AC := a * P
+               412            sp7640         ; AC := a * P
                240            ww             ; Produkt merken
                211            idx            ; Zeiger
                210            l0009          ; 40 Worte weiter: Tabelle p
@@ -185,7 +185,7 @@ gk_te:         211            dcnt           ; Phase
                240            zabs           ; merken
                000            gk_nx          ; weiter
 gk_x:          211            ww             ; Exponentenwert
-               644            07653          ; 9 links: in Adresseneinheiten
+               644            sch9           ; 9 links: in Adresseneinheiten
                240            tmp            ; merken
                211            pwv            ; Vorzeichen des Exponenten
                330            l0002          ; Vergleich mit 0
@@ -225,17 +225,17 @@ gk_b:          240            tmp            ; Schritt j
                251            0              ; AC := Tabellenwort (dwg)
                240            idx            ; merken
                200            l0003          ; Mantisse (26 Bit)
-               644            07662          ; 6 links: Bruch m (32 Bit)
+               644            sch6           ; 6 links: Bruch m (32 Bit)
                240            ww             ; merken
                211            aa             ; Bruch a
-               440            07640          ; a in alle Zellen der Arbeitsspur
+               440            sp7640         ; a in alle Zellen der Arbeitsspur
                211            ww             ; m
-               472            07640          ; Teilprodukte
+               472            sp7640         ; Teilprodukte
                211            l0008          ; Rundung 2^-1
-               412            07640          ; AC := a * m
+               412            sp7640         ; AC := a * m
                240            aa             ; merken
                211            idx            ; Tabellenwort
-               642            07656          ; 26 rechts: Exponentenfeld
+               642            sch26          ; 26 rechts: Exponentenfeld
                210            e1             ; + e1
                220            l0025          ; - 32
                240            e1             ; merken
@@ -252,16 +252,16 @@ gk_n1:         211            ea             ; k
                240            ea             ; merken
                000            gk_ml          ; weiter
 gk_pk:         211            aa             ; Packen: Bruch a
-               642            07677          ; 5 rechts
+               642            sch5           ; 5 rechts
                210            l0011          ; + 1 (Rundung, kein Ueberlauf moeglich)
-               642            07663          ; 1 rechts: M = 26-Bit-Mantisse (2^25 bis 2^26)
+               642            sch1           ; 1 rechts: M = 26-Bit-Mantisse (2^25 bis 2^26)
                240            aa             ; merken
-               642            07656          ; 26 rechts: 1 bei Rundungsueberlauf (M = 2^26), sonst 0
-               644            07673          ; 25 links: 2^25 bei Ueberlauf (Exponent +1, Mantisse 0,5)
+               642            sch26          ; 26 rechts: 1 bei Rundungsueberlauf (M = 2^26), sonst 0
+               644            sch25          ; 25 links: 2^25 bei Ueberlauf (Exponent +1, Mantisse 0,5)
                210            aa             ; + M
                240            aa             ; merken
                211            e1             ; Exponentenfeld
-               644            07656          ; 26 links
+               644            sch26          ; 26 links
                210            aa             ; + Mantisse
                240            aa             ; merken
                211            zabs           ; Vorzeichen
@@ -282,26 +282,26 @@ tab:           dw             0              ; 00: Ziffer 0 (Tabellenanfang)
                dw             8              ; 10: Ziffer 8
                dw             9              ; 11: Ziffer 9
                000            gk_rd          ; 12: Leertaste: Sprungzeichen, uebergehen
-zabs:          db             1              ; 13: Arbeitszelle |z| bzw. Vorzeichen der Mantisse
-aa:            db             1              ; 14: Arbeitszelle Bruch der Mantisse
+               dw             0              ; 13: frei (Arbeitszelle zabs liegt jetzt abs auf 07700)
+               dw             0              ; 14: frei (Arbeitszelle aa liegt jetzt abs auf 07701)
                000            gk_rd          ; 15: Doppelpunkt: Sprungzeichen, uebergehen
                000            gk_rd          ; 16: Irrung Satz: Sprungzeichen, uebergehen
-e1:            db             1              ; 17: Arbeitszelle e'
+               dw             0              ; 17: frei (Arbeitszelle e1 liegt jetzt abs auf 07703)
                dw             10             ; 20: Plus: Wert 10
-idx:           db             1              ; 21: Arbeitszelle Suchzeiger bzw. Tabellenwort
-tmp:           db             1              ; 22: Arbeitszelle Tabellenwert bzw. Ziffer
-ea:            db             1              ; 23: Arbeitszelle E * 01000 bzw. k
-ww:            db             1              ; 24: Arbeitszelle Produkt bzw. Exponentenwert
+               dw             0              ; 21: frei (Arbeitszelle idx liegt jetzt abs auf 07706)
+               dw             0              ; 22: frei (Arbeitszelle tmp liegt jetzt abs auf 07707)
+               dw             0              ; 23: frei (Arbeitszelle ea liegt jetzt abs auf 07711)
+               dw             0              ; 24: frei (Arbeitszelle ww liegt jetzt abs auf 07712)
                dw             11             ; 25: e: Wert 11
-pq:            db             1              ; 26: Arbeitszelle p
-cnt:           db             1              ; 27: Arbeitszelle Zaehler
-nn:            db             1              ; 30: Arbeitszelle N
-pwi:           db             1              ; 31: Arbeitszelle Zeiger Zehnerpotenz
+               dw             0              ; 26: frei (Arbeitszelle pq liegt jetzt abs auf 07713)
+               dw             0              ; 27: frei (Arbeitszelle cnt liegt jetzt abs auf 07714)
+               dw             0              ; 30: frei (Arbeitszelle nn liegt jetzt abs auf 07716)
+               dw             0              ; 31: frei (Arbeitszelle pwi liegt jetzt abs auf 07731)
                000            gk_rd          ; 32: WRZL: Sprungzeichen, uebergehen
                000            gk_te          ; 33: Punkt: Sprungzeichen, Eingabeende
-dcnt:          db             1              ; 34: Arbeitszelle Ziffernzaehler bzw. Phase
-pwv:           db             1              ; 35: Arbeitszelle Zehnerpotenz bzw. Vorzeichenmerker
-dg:            db             1              ; 36: Arbeitszelle Ziffer * 01000
+               dw             0              ; 34: frei (Arbeitszelle dcnt liegt jetzt abs auf 07732)
+               dw             0              ; 35: frei (Arbeitszelle pwv liegt jetzt abs auf 07735)
+               dw             0              ; 36: frei (Arbeitszelle dg liegt jetzt abs auf 07736)
                000            gk_rd          ; 37: Um. GB: Sprungzeichen, uebergehen
                000            gk_mi          ; 40: Minus: Sprungzeichen, Vorzeichen
 zif:           dto            0123456789     ; 41 bis 52: Ausgabebefehle der Ziffern 0 bis 9
@@ -395,32 +395,6 @@ t10_19:        dwg            1E9            ; i=19: 10^9
                dw             1              ; i=17: p
                dw             -3             ; i=18: p
                dw             -6             ; i=19: p
-               equ            02000          ; relative Adresse 02000
-haupt:         030            04500          ; 4500 oder K2 oder LSL2 oder SW1 Output
-               dz             $inkb          ; Umschaltung in Kleinbuchstabe
-               dz             $wrzl          ; Zeilenschaltung
-               030            04700          ; 4700 oder K0 oder SW1 Input oder KON Input
-lese:          211            rwe            ; Rueckkehrwort der Eingabe
-               240            gk_rueck_ein   ; in die Rueckkehrzelle von gk_eingabe
-               000            gk_eingabe     ; Zahl einlesen, Ergebnis im AC
-nache:         240            zw             ; gk-Zahl merken
-               030            04500          ; 4500 oder K2 oder LSL2 oder SW1 Output
-               dz             $inkb          ; Umschaltung in Kleinbuchstabe
-               211            rwa            ; Rueckkehrwort der Ausgabe
-               240            gk_rueck       ; in die Rueckkehrzelle von gk_ausgabe
-               211            zw             ; gk-Zahl in den AC
-               000            gk_ausgabe     ; Zahl ausgeben
-nacha:         dz             $wrzl          ; Zeilenschaltung
-               030            04700          ; 4700 oder K0 oder SW1 Input oder KON Input
-               211            zn             ; Zaehler
-               220            l0011          ; - 1
-               240            zn             ; merken
-               050            lese           ; noch nicht fertig: naechste Zahl
-               020            0              ; Halt
-rwe:           da             nache          ; Rueckkehrwort der Eingabe
-rwa:           da             nacha          ; Rueckkehrwort der Ausgabe
-zw:            db             1              ; gelesene gk-Zahl
-zn:            dw             10             ; Zaehler: 11 Zahlen
 l0001          dw             037777777777   
 l0002          dw             000000000000   
 l0003          dw             000377777777   

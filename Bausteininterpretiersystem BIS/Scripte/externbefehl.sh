@@ -74,8 +74,7 @@ aufwaerts() {   # $1 = Ordner; gibt die erste Wurzel aufwaerts aus
 }
 suche_wurzel() {
     local w
-    w="$(dirname "$(dirname "$SELF")")"
-    hat_wurzel "$w" && { echo "$w"; return; }
+    aufwaerts "$(dirname "$SELF")" && return   # wie externbefehl.py: aufwaerts vom eigenen Ort (Skript liegt unter dem Stamm)
     if [ -n "$projekt" ] && [ -d "$projekt" ]; then
         aufwaerts "$(readlink -f "$projekt")" && return
     fi

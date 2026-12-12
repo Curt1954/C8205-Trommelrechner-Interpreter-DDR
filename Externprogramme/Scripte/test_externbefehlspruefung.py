@@ -376,7 +376,7 @@ class Aufruf(unittest.TestCase):
         self.assertEqual(E.main(['-p', self.d, '-s', 'a']), 0)
         self.assertTrue(os.path.isfile(os.path.join(self.d, 'a.obj')))
         self.assertTrue(os.path.isfile(os.path.join(self.d, 'a.lst')))
-        with open(os.path.join(self.d, 'a.obj')) as f:
+        with open(os.path.join(self.d, 'a.obj'), encoding='ascii') as f:
             self.assertEqual(len(f.read().split()), len('+71.+41./'))
 
     def test_rc0_mit_warnung(self):

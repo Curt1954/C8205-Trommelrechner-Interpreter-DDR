@@ -1,5 +1,5 @@
 ; gk_ausgabe.asm  --  Projekt_Gleitkomma: Gleitkommazahl (dwg-Format) zur Basis 10 ausgeben (gk_ausgabe) und einlesen (gk_eingabe)
-; STAND 07.11.2026: gk_ausgabe (Entwurf S1 bis S8) und gk_eingabe in einer Datei, gemeinsame Tabellen. Siehe Datei aufgabe.
+; STAND 06.12.2026: UP-Fassung ohne Testhauptprogramm (Regel 5 fuer Lochstreifen). Das Testhauptprogramm steht in gk_ausgabe_test.asm (erzeugt: gen/gk_ausgabe_test_gen.py). Siehe Datei aufgabe.
 ;
 ; ===== UP gk_ausgabe: <AC> als normalisierte Gleitkommazahl zur Basis 10 auf dem angewaehlten Kanal (Schreibwerk) ausgeben, gibt nichts zurueck.
 ; ANNAHMEN (offen, bitte bestaetigen): A1 dvg = dwg (Doku 3.3.21: z0 Vorzeichen, z1..z6 Exponent e+32, z7..z32 Mantisse 0,5<=m<1).
@@ -22,32 +22,29 @@
 ; VERFAHREN: Betrag aus Stellen als ganze Zahl N, Dezimalexponent k = Exponent - Zahl der Nachkommastellen; N auf 32-Bit-Bruch a (0,5 bis 1) normieren;
 ;   a mal 10^k aus T10 (Schritte zu hoechstens 10^+-9, Bruchmultiplikation 6.1.1, nach jedem Schritt normiert); Rundung auf 26 Bit, Packen, Vorzeichen.
 ; Zeichentabelle tab (0100-Grenze, 64 Zellen, Festlegung 014): in den Zellen unbelegter Zeichen liegen die Zeichen-Ausgabebefehle zif,
-;   die Zehnerpotenzen pw0 und alle Arbeitszellen beider UP (Eingabe und Ausgabe laufen nie gleichzeitig, sie teilen sich die Arbeitszellen).
+;   die Zehnerpotenzen pw0 und Fuellzellen mit 0; die Arbeitszellen beider UP liegen abs auf 7700 bis 7736 (Liste am Dateiende; Eingabe und Ausgabe laufen nie gleichzeitig, sie teilen sich die Arbeitszellen).
+;   REGEL (Inhaber 09.12.2026): Arbeitszellen und Spur-/Schiebeoperanden (7640, sch1 bis sch26) nur ueber abs-Symbole ansprechen; eine oktale Adressangabe im Operandenfeld ist relativ (Ladeadresse wird addiert).
 ; Zellenverwendung Eingabe: nn = N, dcnt = Phase (0 vor Punkt, 1 hinter Punkt, 2 Exponent), pwv = Vorzeichenmerker, ww = Exponentenwert,
 ;   ea = Dezimalexponent k in Adresseneinheiten (01000), idx = Ziffer-gelesen-Merker, zabs = Vorzeichen der Mantisse, tmp = Ziffer bzw. Schritt,
 ;   aa = Bruch a, e1 = Exponentenfeld; die Tabelle T10 mit Faktoren und die Arbeitsspur 7640 dienen der Multiplikation.
-; Speicher: ohne Testhauptprogramm beginnt gk_ausgabe bei 0000, dann gk_eingabe, Literale in der Luecke vor tab, Zeichentabelle tab (0500), Tabellen T10/P/p.
-; Das Testhauptprogramm liegt relativ ab 02000 (hinter den UP). Ein BIS-Objektprogramm laedt nie nach 0000 bis 0377 und beschreibt keine Zelle von 0000 bis 01777;
-; Laden: 212000. (Leitadresse 2000), dann Band gk_ausgabe.obj (Leser 1).
-; Start: 104000000. (Sprung nach 4000 = Leitadresse 2000 + equ 02000).
-; Eingabe: Zahlen mit Punkt beenden, z. B. 56,789. ; Ausgabe: +0,56789000e+02. Das Hauptprogramm liest 11 Zahlen.
-; Andere Leitadresse L: Start 10 (L+2000) 000 .
+; Speicher: gk_ausgabe beginnt bei relativ 0000, dann gk_eingabe, Literale in der Luecke vor tab, Zeichentabelle tab (0500), Tabellen T10/P/p.
+; Ein BIS-Objektprogramm laedt nie nach 0000 bis 0377 und beschreibt keine Zelle von 0000 bis 01777; die Lage bestimmt der Lader (Leitadresse, durch 0100 teilbar).
+; Laden: 21 aaaa . (Leitadresse aaaa, durch 0100 teilbar, mind. 0400), dann Band gk_ausgabe.obj (Leser 1); das Band startet nicht selbst (kein POSTCOMMAND).
+; Aufruf aus einem eigenen Programm: gk_ausgabe relativ 0000, gk_eingabe relativ 0174 (siehe A4 und Rueckkehrzellen gk_rueck, gk_rueck_ein).
+; AUFRUF UEBER DIE 2. LEITADRESSE (Inhaber 09.12.2026): dieses Band bleibt ein eigenes Band (Laden: 21 aaaa .); das Hauptprogramm bekommt beim Laden
+;   die Lage der UP als 2. Leitadresse (22 aaaa .), nennt in seinem Quelltext ;#SYMFILE2=gk_ausgabe.sym (die .sym entsteht beim Assemblieren dieser Datei,
+;   Symbole gk_ausgabe, gk_eingabe, gk_rueck, gk_rueck_ein) und setzt vor jede Zeile mit einem dieser Symbole den Vorsatz 2§ (Kennzeichen K1K2=02, der Lader
+;   addiert die 2. Leitadresse). Vorbild: gk_ausgabe_haupt.asm. Die UP selbst aendern sich dadurch nicht; ihre Arbeitszellen liegen abs (7700 bis 7736).
+; Test: gk_ausgabe_test.asm (UP plus Testhauptprogramm in einem Band, relativ ab 02000, liest 11 Zahlen von K0, gibt jede mit gk_ausgabe aus); Tests/gk_ausgabe_test.test.
+; Test mit getrennten Baendern: gk_ausgabe_haupt.asm (Hauptprogramm als eigenes Band, ruft die UP ueber die 2. Leitadresse).
 ;
-; Testfaelle: Das Hauptprogramm liest Zahlen ein (K0, Datei Test-virtuelleGeraete/T-SW-Eingabe/gk_ausgabe.txt, jede Zahl mit Punkt beendet) und gibt jede mit gk_ausgabe aus.
+; Testfaelle (im Testhauptprogramm; K0-Datei Test-virtuelleGeraete/T-SW-Eingabe/gk_ausgabe.txt, jede Zahl mit Punkt beendet):
 ;     Eingabe -16.        -> -0,16000000e+02      Eingabe 0,5.         -> +0,50000000e+00      Eingabe 1,5e3.       -> +0,15000000e+04
 ;     Eingabe 2147483616. -> +0,21474836e+10      Eingabe 0,001.       -> +0,10000000e-02      Eingabe 0.           -> +0,00000000e+00
 ;     Eingabe 100.        -> +0,10000000e+03      Eingabe -12,5e+1.    -> -0,12500000e+03      Eingabe 123456789.   -> +0,12345679e+09
 ;     Eingabe 999999999.  -> +0,10000000e+10      Eingabe -0,0000000000001E5. -> -0,10000000e-07
 ;
-;#TROMMEL=LEER
-;#PROT STUFE=2
-;#BZ=1777
-;#TASTENFOLGE H SW=1 M+ E M- R
-; Test: Befehlszaehler 1777 (#BZ), Tastenfolge H SW=1 M+ E M- R (E zaehlt 1 dazu: Start bei 02000); Schalter SW=1 noetig fuer die K0-Eingabe von e und WRZL.
-; --k0 datei=Test-virtuelleGeraete/T-SW-Eingabe/gk_ausgabe.txt
-; --sw-ausgabe Test-virtuelleGeraete/SW-Ausgabe/gk_ausgabe
-; --pruefe-sw-ausgabe Test-Ergebnisvergleiche/gk_ausgabe-sw-ausgabe.txt
-                start                ; Zaehlung beginnt bei 0000 (relativ): die UP ab 0000, das Testhauptprogramm ab 02000
+                start                ; Zaehlung beginnt bei 0000 (relativ): die UP ab 0000
 gk_ausgabe:     240     zabs         ; Eintritt, Zahl im AC: merken
                 040     gk_n         ; z0 gesetzt: negativ
                 dto     +            ; Vorzeichen + drucken
@@ -60,10 +57,10 @@ gk_c:           211     zabs         ; AC := |z|
                 330     #0           ; mit 0 vergleichen
                 170     gk_null      ; gleich: Null
                 200     #0377777777  ; Mantisse (26 Bit) ausblenden
-                644     07662        ; 6 links: Bruch m = 0,5 bis 1 (32 Bit)
+                644     sch6         ; 6 links: Bruch m = 0,5 bis 1 (32 Bit)
                 240     aa           ; Bruch a merken
                 211     zabs         ; AC := |z|
-                642     07656        ; 26 rechts: e' = e + 32
+                642     sch26        ; 26 rechts: e' = e + 32
                 240     e1           ; e' merken
                 211     @t10_19      ; AC := Adresse des letzten Tabellenworts (10^9)
                 240     idx          ; Suchzeiger
@@ -81,13 +78,13 @@ gk_gef:         211     idx          ; Zeiger i
                 220     @t10_9       ; i - 9 = E (in Adresseneinheiten)
                 240     ea           ; E * 01000 merken
                 211     aa           ; Bruch a
-                440     07640        ; a in alle Zellen der Arbeitsspur
+                440     sp7640        ; a in alle Zellen der Arbeitsspur
                 211     idx          ; Zeiger
                 210     #024000      ; 20 Worte weiter: Tabelle P
                 251     0            ; AC := P (Faktor)
-                472     07640        ; Teilprodukte
+                472     sp7640        ; Teilprodukte
                 211     #020000000000 ; Rundung 2^-1
-                412     07640        ; AC := a * P
+                412     sp7640        ; AC := a * P
                 240     ww           ; Produkt merken
                 211     idx          ; Zeiger
                 210     #050000      ; 40 Worte weiter: Tabelle p
@@ -237,7 +234,7 @@ gk_te:          211     dcnt         ; Phase
                 240     zabs         ; merken
                 000     gk_nx        ; weiter
 gk_x:           211     ww           ; Exponentenwert
-                644     07653        ; 9 links: in Adresseneinheiten
+                644     sch9         ; 9 links: in Adresseneinheiten
                 240     tmp          ; merken
                 211     pwv          ; Vorzeichen des Exponenten
                 330     #0           ; Vergleich mit 0
@@ -277,17 +274,17 @@ gk_b:           240     tmp          ; Schritt j
                 251     0            ; AC := Tabellenwort (dwg)
                 240     idx          ; merken
                 200     #0377777777  ; Mantisse (26 Bit)
-                644     07662        ; 6 links: Bruch m (32 Bit)
+                644     sch6         ; 6 links: Bruch m (32 Bit)
                 240     ww           ; merken
                 211     aa           ; Bruch a
-                440     07640        ; a in alle Zellen der Arbeitsspur
+                440     sp7640        ; a in alle Zellen der Arbeitsspur
                 211     ww           ; m
-                472     07640        ; Teilprodukte
+                472     sp7640        ; Teilprodukte
                 211     #020000000000 ; Rundung 2^-1
-                412     07640        ; AC := a * m
+                412     sp7640        ; AC := a * m
                 240     aa           ; merken
                 211     idx          ; Tabellenwort
-                642     07656        ; 26 rechts: Exponentenfeld
+                642     sch26        ; 26 rechts: Exponentenfeld
                 210     e1           ; + e1
                 220     #040         ; - 32
                 240     e1           ; merken
@@ -304,16 +301,16 @@ gk_n1:          211     ea           ; k
                 240     ea           ; merken
                 000     gk_ml        ; weiter
 gk_pk:          211     aa           ; Packen: Bruch a
-                642     07677        ; 5 rechts
+                642     sch5         ; 5 rechts
                 210     #1           ; + 1 (Rundung, kein Ueberlauf moeglich)
-                642     07663        ; 1 rechts: M = 26-Bit-Mantisse (2^25 bis 2^26)
+                642     sch1         ; 1 rechts: M = 26-Bit-Mantisse (2^25 bis 2^26)
                 240     aa           ; merken
-                642     07656        ; 26 rechts: 1 bei Rundungsueberlauf (M = 2^26), sonst 0
-                644     07673        ; 25 links: 2^25 bei Ueberlauf (Exponent +1, Mantisse 0,5)
+                642     sch26        ; 26 rechts: 1 bei Rundungsueberlauf (M = 2^26), sonst 0
+                644     sch25        ; 25 links: 2^25 bei Ueberlauf (Exponent +1, Mantisse 0,5)
                 210     aa           ; + M
                 240     aa           ; merken
                 211     e1           ; Exponentenfeld
-                644     07656        ; 26 links
+                644     sch26        ; 26 links
                 210     aa           ; + Mantisse
                 240     aa           ; merken
                 211     zabs         ; Vorzeichen
@@ -338,26 +335,26 @@ tab:            dw      0            ; 00: Ziffer 0 (Tabellenanfang)
                 dw      8            ; 10: Ziffer 8
                 dw      9            ; 11: Ziffer 9
                 000     gk_rd        ; 12: Leertaste: Sprungzeichen, uebergehen
-zabs:           db      1            ; 13: Arbeitszelle |z| bzw. Vorzeichen der Mantisse
-aa:             db      1            ; 14: Arbeitszelle Bruch der Mantisse
+                dw      0            ; 13: frei (Arbeitszelle zabs liegt jetzt abs auf 07700)
+                dw      0            ; 14: frei (Arbeitszelle aa liegt jetzt abs auf 07701)
                 000     gk_rd        ; 15: Doppelpunkt: Sprungzeichen, uebergehen
                 000     gk_rd        ; 16: Irrung Satz: Sprungzeichen, uebergehen
-e1:             db      1            ; 17: Arbeitszelle e'
+                dw      0            ; 17: frei (Arbeitszelle e1 liegt jetzt abs auf 07703)
                 dw      10           ; 20: Plus: Wert 10
-idx:            db      1            ; 21: Arbeitszelle Suchzeiger bzw. Tabellenwort
-tmp:            db      1            ; 22: Arbeitszelle Tabellenwert bzw. Ziffer
-ea:             db      1            ; 23: Arbeitszelle E * 01000 bzw. k
-ww:             db      1            ; 24: Arbeitszelle Produkt bzw. Exponentenwert
+                dw      0            ; 21: frei (Arbeitszelle idx liegt jetzt abs auf 07706)
+                dw      0            ; 22: frei (Arbeitszelle tmp liegt jetzt abs auf 07707)
+                dw      0            ; 23: frei (Arbeitszelle ea liegt jetzt abs auf 07711)
+                dw      0            ; 24: frei (Arbeitszelle ww liegt jetzt abs auf 07712)
                 dw      11           ; 25: e: Wert 11
-pq:             db      1            ; 26: Arbeitszelle p
-cnt:            db      1            ; 27: Arbeitszelle Zaehler
-nn:             db      1            ; 30: Arbeitszelle N
-pwi:            db      1            ; 31: Arbeitszelle Zeiger Zehnerpotenz
+                dw      0            ; 26: frei (Arbeitszelle pq liegt jetzt abs auf 07713)
+                dw      0            ; 27: frei (Arbeitszelle cnt liegt jetzt abs auf 07714)
+                dw      0            ; 30: frei (Arbeitszelle nn liegt jetzt abs auf 07716)
+                dw      0            ; 31: frei (Arbeitszelle pwi liegt jetzt abs auf 07731)
                 000     gk_rd        ; 32: WRZL: Sprungzeichen, uebergehen
                 000     gk_te        ; 33: Punkt: Sprungzeichen, Eingabeende
-dcnt:           db      1            ; 34: Arbeitszelle Ziffernzaehler bzw. Phase
-pwv:            db      1            ; 35: Arbeitszelle Zehnerpotenz bzw. Vorzeichenmerker
-dg:             db      1            ; 36: Arbeitszelle Ziffer * 01000
+                dw      0            ; 34: frei (Arbeitszelle dcnt liegt jetzt abs auf 07732)
+                dw      0            ; 35: frei (Arbeitszelle pwv liegt jetzt abs auf 07735)
+                dw      0            ; 36: frei (Arbeitszelle dg liegt jetzt abs auf 07736)
                 000     gk_rd        ; 37: Um. GB: Sprungzeichen, uebergehen
                 000     gk_mi        ; 40: Minus: Sprungzeichen, Vorzeichen
 zif:            dto     0123456789   ; 41 bis 52: Ausgabebefehle der Ziffern 0 bis 9
@@ -446,32 +443,30 @@ t10_19:         dwg     1E9         ; i=19: 10^9
                 dw      -6           ; i=19: p
                 bend
 
-; ===== TESTHAUPTPROGRAMM, relativ ab 02000 (Zahl lesen, mit gk_eingabe wandeln, mit gk_ausgabe drucken). Fuer den Routinebetrieb den Abschnitt bis
-; 'ENDE TESTHAUPTPROGRAMM' entfernen. Die UP liegen relativ ab 0000, die Lage bestimmt der Lader (Leitadresse, durch 0100 teilbar).
-                equ     02000        ; relative Adresse 02000
-haupt:          ANWAHL  K2           ; Kanal 2 = Schreibwerk
-                KB                   ; Schreibwerk auf Kleinbuchstaben (KB) schalten
-                WRZL                 ; Zeilenschaltung, danach ist K0 (Eingabe) angewaehlt
-lese:           211     rwe          ; Rueckkehrwort der Eingabe
-                240     gk_rueck_ein ; in die Rueckkehrzelle von gk_eingabe
-                000     gk_eingabe   ; Zahl einlesen, Ergebnis im AC
-nache:          240     zw           ; gk-Zahl merken
-                ANWAHL  K2           ; Kanal 2 = Schreibwerk
-                KB                   ; Schreibwerk auf Kleinbuchstaben (KB) schalten
-                211     rwa          ; Rueckkehrwort der Ausgabe
-                240     gk_rueck     ; in die Rueckkehrzelle von gk_ausgabe
-                211     zw           ; gk-Zahl in den AC
-                000     gk_ausgabe   ; Zahl ausgeben
-nacha:          WRZL                 ; Zeilenschaltung, danach ist K0 (Eingabe) angewaehlt
-                211     zn           ; Zaehler
-                220     #1           ; - 1
-                240     zn           ; merken
-                050     lese         ; noch nicht fertig: naechste Zahl
-                020     0            ; Halt
-rwe:            da      nache        ; Rueckkehrwort der Eingabe
-rwa:            da      nacha        ; Rueckkehrwort der Ausgabe
-zw:             db      1            ; gelesene gk-Zahl
-zn:             dw      10           ; Zaehler: 11 Zahlen
-; ===== ENDE TESTHAUPTPROGRAMM
 ende:           end                  ; Ende
-sp7640:         abs     07640        ; Arbeitsspur (nur Bezug)
+sp7640:         abs     07640        ; Arbeitsspur: Operand der Spurbefehle 440, 472, 412
+; ---- Schiebeoperanden auf der Arbeitsspur 7640 (Handbuch Festlegung 026): die Zahl nach dem Namen ist die Zahl der Schiebeschritte.
+; Eine oktale Adressangabe im Operandenfeld waere relativ (Kennzeichen 01, die Ladeadresse wuerde dazuaddiert): deshalb nur ueber diese abs-Symbole.
+sch1:           abs     07663        ; 1 Schritt
+sch5:           abs     07677        ; 5 Schritte
+sch6:           abs     07662        ; 6 Schritte
+sch9:           abs     07653        ; 9 Schritte
+sch25:          abs     07673        ; 25 Schritte
+sch26:          abs     07656        ; 26 Schritte
+; ---- Arbeitszellen der UP gk_ausgabe und gk_eingabe: immer abs (Regel des Inhabers 09.12.2026: die Ladeadresse darf nicht dazuaddiert werden).
+; Einzelzellen im Arbeitsbereich 7700 bis 7777, nicht in Tabelle 11 des BIS (7702, 7704 ... 7766), nicht R4 (7745), nicht R1 bis R3 (7773 bis 7776) und nicht 7777;
+; Eingabe und Ausgabe laufen nie gleichzeitig und teilen sich die Zellen (Bedeutung je UP in den Kommentaren der Befehle).
+zabs:           abs     07700        ; Arbeitszelle (nie verschoben)
+aa:             abs     07701        ; Arbeitszelle (nie verschoben)
+e1:             abs     07703        ; Arbeitszelle (nie verschoben)
+idx:            abs     07706        ; Arbeitszelle (nie verschoben)
+tmp:            abs     07707        ; Arbeitszelle (nie verschoben)
+ea:             abs     07711        ; Arbeitszelle (nie verschoben)
+ww:             abs     07712        ; Arbeitszelle (nie verschoben)
+pq:             abs     07713        ; Arbeitszelle (nie verschoben)
+cnt:            abs     07714        ; Arbeitszelle (nie verschoben)
+nn:             abs     07716        ; Arbeitszelle (nie verschoben)
+pwi:            abs     07731        ; Arbeitszelle (nie verschoben)
+dcnt:           abs     07732        ; Arbeitszelle (nie verschoben)
+pwv:            abs     07735        ; Arbeitszelle (nie verschoben)
+dg:             abs     07736        ; Arbeitszelle (nie verschoben)

@@ -1,0 +1,22 @@
+Trommeldatei:
+#DOK-0001
+#SPEI-0001 0000-0000
+#PROT STUFE=2
+0000: 00000020000 # 000 anf ; Zelle 0000: Sprung zum Anfang
+0020: 00000033211 # anf: 211 w ; AC := Wort mit Sprung 000 fin und hohen Bits 26 bis 32 gesetzt (wie AC nach 520 mit Einheit 2^25)
+0021: 00000024240 # 240 zelle ; als Befehl ablegen
+0022: 00000024000 # 000 zelle ; ausfuehren: wenn die hohen Bits ignoriert werden, Sprung nach fin
+0023: 00000030000 # 000 fehl ; (nicht erreicht)
+0024: 00000000000 # zelle: dw 0 ; Befehlszelle (Laufzeit)
+0025: 00000031211 # fin: 211 marke ; Marke laden
+0026: 00000032240 # 240 erg ; erg := Marke (nur erreicht, wenn der Sprung klappt)
+0027: 00000000020 # 020 0 ; Halt
+0030: 00000000020 # fehl: 020 0 ; Halt bei Fehler
+0031: 00000000123 # marke: dw 0123
+0032: 00000000000 # erg: dw 0
+0033: 77400025000 # w: dw 077400025000
+Tastenfolge:
+H G R
+Prüfungen:
+BZ=0030 US=1
+0032: 00000000123   # erg

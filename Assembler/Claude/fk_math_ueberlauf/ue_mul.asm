@@ -19,5 +19,5 @@ haupt:          211     wa           ; AC := a
                 FK_MATH alle         ; alle vier UP
 ende:           end                  ; Ende
 ;#PRUEFE-START
-; BZ=0216 AC=40000000000 FUE=1 US=0   # Halt wegen Ueberlauf in fk_mul (2^16 * 2^15)
+; BZ=0267 AC=40000000000 FUE=1 US=0   # Halt wegen Ueberlauf in fk_mul (2^16 * 2^15)
 ;#PRUEFE-ENDE

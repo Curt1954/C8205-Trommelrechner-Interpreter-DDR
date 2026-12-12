@@ -219,13 +219,13 @@
 0332: 00 4600 030                    030 lb_kanal                                ; Kanal, von dem das Lochbandende gelesen werden kann
 0333: 01 0225 000                    000 rs                                      ; Rückkehr in die Folgezelle des Sofortbefehls (PX1): dort hält das BIS-Minimalprogramm (Stopp sx), Normalverhalten
 0334: 20 0335        muell:          db  1                                       
-0335: 01 0000 025    bef3:           025 einsprung3                              ; K1 = 3
-0336: 01 0017 025    bef4:           025 einsprung4                              
-0337: 01 0036 025    bef5:           025 einsprung5                              
-0340: 01 0055 025    bef6:           025 einsprung6                              
-0341: 01 0074 025    bef7:           025 einsprung7                              
-0342: 01 0113 025    bef8:           025 einsprung8                              
-0343: 01 0132 025    bef9:           025 einsprung9                              
-0344: 01 0151 025    befp:           025 einsprung_plus                          
-0345: 01 0170 025    befb:           025 einsprung_B                             
-0346: 01 0206 025    befd:           025 einsprung_D                             
+0335: 01 0000 000    bef3:           000 einsprung3                              ; K1 = 3
+0336: 01 0017 000    bef4:           000 einsprung4                              
+0337: 01 0036 000    bef5:           000 einsprung5                              
+0340: 01 0055 000    bef6:           000 einsprung6                              
+0341: 01 0074 000    bef7:           000 einsprung7                              
+0342: 01 0113 000    bef8:           000 einsprung8                              
+0343: 01 0132 000    bef9:           000 einsprung9                              
+0344: 01 0151 000    befp:           000 einsprung_plus                          
+0345: 01 0170 000    befb:           000 einsprung_B                             
+0346: 01 0206 000    befd:           000 einsprung_D                             

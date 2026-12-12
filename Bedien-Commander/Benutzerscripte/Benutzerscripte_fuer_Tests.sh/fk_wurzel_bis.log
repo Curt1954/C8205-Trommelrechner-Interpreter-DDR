@@ -1,0 +1,125 @@
+13:49:50 LOG:fk_wurzel_bis.log -> ein
+13:49:50 Testzweck: Laedt B 4.4, B 5.4 und B 5.5 sowie das Hauptprogramm
+         fk_wurzel_bis_haupt in GRAFIK und prueft auf dem Papier von SW1, ob
+         Multiplikation und Division der Bausteine zusammen die Quadratwurzeln
+         von 1 bis 5 mit sieben Nachkommastellen richtig rechnen.
+13:49:50 Achtung: Der Ablauf laeuft in echter Trommelzeit und dauert mehrere
+         Minuten.
+13:49:50 LESER:KORB <LESER1> -> kein Lochstreifen
+13:49:50 PAPIER:KORB <PAPIER> -> keine Papierdatei
+13:49:50 AUSFUEHREN:test -f <BB>/bst4_4.obj
+13:49:50 AUSFUEHREN:test -f <BB>/bst5_4.obj
+13:49:50 AUSFUEHREN:test -f <BB>/bst5_5.obj
+13:49:50 AUSFUEHREN:test -f <HAUPTBAND>
+13:49:50 AUSFUEHREN:test -f <SOLL>
+13:49:50 $KEPMP=TROMMEL:ZELLE <TROMMEL>/trommel.… -> JA (18 Zellen, trommel.txt)
+13:49:50 ABBRUCH:$KEPMP=FEHLT trommel.txt oder eine Zelle von K… -> kein Abbruch
+13:49:50 ABBRUCH:$KEPMP=NEIN auf trommel.txt stehen KEP und BIS… -> kein Abbruch
+13:49:50 AUSFUEHREN:cp <BB>/bst4_4.obj <LESER1>/fkwb_1_bst4_4.bin
+13:49:50 AUSFUEHREN:test -f <LESER1>/fkwb_1_bst4_4.bin
+13:49:50 AUSFUEHREN:cd <BASIS> && ./c8205_grafik.sh --trommel <TRO… -> gestartet
+13:49:50 NETZ:EIN
+13:49:50 verbinde mit dem Pult, Port 8205 ...
+         verbunden mit dem Pult, Port 8205
+13:49:51 wartet auf FLAGTEST:B=EIN MAX=60000
+         FLAGTEST:B=EIN MAX=60000 -> erfüllt nach 11307 ms
+13:50:02 $BFLAG=FLAGTEST:B -> EIN
+13:50:02 ABBRUCH:$BFLAG=AUS der Rechner wird nicht bereit -> kein Abbruch
+13:50:02 Baustein B 4.4 laden: Leitadresse 210400.
+13:50:02 KLICK:H
+13:50:02 KLICK:G
+13:50:02 KLICK:K0
+13:50:02 KLICK:R
+13:50:03 MKLICK:"210400."
+13:50:04 wartet auf FLAGTEST:E=EIN WEILE=120 MAX=2000
+         FLAGTEST:E=EIN WEILE=120 MAX=2000 -> erfüllt nach 0 ms
+13:50:04 WARTEN:<BANDPAUSE>
+13:50:07 wartet auf FLAGTEST:US=AUS
+         FLAGTEST:US=AUS -> erfüllt nach 0 ms
+13:50:07 KLICK:K1
+13:50:07 wartet auf FLAGTEST:US=EIN WEILE=120
+         FLAGTEST:US=EIN WEILE=120 -> erfüllt nach 54825 ms
+13:51:02 LOG -> ein
+13:51:02 KLICK:H
+13:51:02 KLICK:G
+13:51:02 KLICK:K0
+13:51:02 KLICK:R
+13:51:02 wartet auf FLAGTEST:E=EIN WEILE=120 MAX=5000
+         FLAGTEST:E=EIN WEILE=120 MAX=5000 -> erfüllt nach 194 ms
+13:51:03 LESER:KORB <LESER1> -> kein Lochstreifen
+13:51:03 AUSFUEHREN:cp <BB>/bst5_4.obj <LESER1>/fkwb_2.bin
+13:51:03 AUSFUEHREN:test -f <LESER1>/fkwb_2.bin
+13:51:03 Baustein bst5_4 laden: Leitadresse 211640.
+13:51:03 KLICK:H
+13:51:03 KLICK:G
+13:51:03 KLICK:K0
+13:51:03 KLICK:R
+13:51:03 MKLICK:"211640."
+13:51:05 wartet auf FLAGTEST:E=EIN WEILE=120 MAX=2000
+         FLAGTEST:E=EIN WEILE=120 MAX=2000 -> erfüllt nach 0 ms
+13:51:05 WARTEN:<BANDPAUSE>
+13:51:08 wartet auf FLAGTEST:US=AUS
+         FLAGTEST:US=AUS -> erfüllt nach 0 ms
+13:51:08 KLICK:K1
+13:51:08 wartet auf FLAGTEST:US=EIN WEILE=120
+         FLAGTEST:US=EIN WEILE=120 -> erfüllt nach 67717 ms
+13:52:15 LOG -> ein
+13:52:15 KLICK:H
+13:52:15 KLICK:G
+13:52:15 KLICK:K0
+13:52:16 KLICK:R
+13:52:16 wartet auf FLAGTEST:E=EIN WEILE=120 MAX=5000
+         FLAGTEST:E=EIN WEILE=120 MAX=5000 -> erfüllt nach 192 ms
+13:52:16 LESER:KORB <LESER1> -> kein Lochstreifen
+13:52:16 AUSFUEHREN:cp <BB>/bst5_5.obj <LESER1>/fkwb_3.bin
+13:52:16 AUSFUEHREN:test -f <LESER1>/fkwb_3.bin
+13:52:16 Baustein bst5_5 laden: Leitadresse 212500.
+13:52:16 KLICK:H
+13:52:16 KLICK:G
+13:52:16 KLICK:K0
+13:52:16 KLICK:R
+13:52:17 MKLICK:"212500."
+13:52:18 wartet auf FLAGTEST:E=EIN WEILE=120 MAX=2000
+         FLAGTEST:E=EIN WEILE=120 MAX=2000 -> erfüllt nach 0 ms
+13:52:18 WARTEN:<BANDPAUSE>
+13:52:21 wartet auf FLAGTEST:US=AUS
+         FLAGTEST:US=AUS -> erfüllt nach 0 ms
+13:52:21 KLICK:K1
+13:52:21 wartet auf FLAGTEST:US=EIN WEILE=120
+         FLAGTEST:US=EIN WEILE=120 -> erfüllt nach 64549 ms
+13:53:26 LOG -> ein
+13:53:26 AUSFUEHREN:cd <BASIS> && python3 -I Hilfsprogramme/c8205_basp_setzen.p…
+13:53:26 WARTEN:1000
+13:53:27 KLICK:H
+13:53:27 KLICK:G
+13:53:27 KLICK:K0
+13:53:27 KLICK:R
+13:53:27 wartet auf FLAGTEST:E=EIN WEILE=120 MAX=5000
+         FLAGTEST:E=EIN WEILE=120 MAX=5000 -> erfüllt nach 194 ms
+13:53:27 LESER:KORB <LESER1> -> kein Lochstreifen
+13:53:27 $EFLAG=FLAGTEST:E -> EIN
+13:53:27 ABBRUCH:$EFLAG=AUS das BIS wartet nicht auf Eingabe vo… -> kein Abbruch
+13:53:27 MKLICK:"213340."
+13:53:29 WARTEN:<BANDPAUSE>
+13:53:32 AUSFUEHREN:cp <HAUPTBAND> <LESER1>/fkwb_4_haupt.bin
+13:53:32 AUSFUEHREN:test -f <LESER1>/fkwb_4_haupt.bin
+13:53:32 MESSUNG:SCHARF
+13:53:32 wartet auf FLAGTEST:US=AUS
+         FLAGTEST:US=AUS -> erfüllt nach 0 ms
+13:53:32 KLICK:K1
+13:53:32 wartet auf FLAGTEST:US=EIN WEILE=120
+13:55:32 Messung ab 3353: 70563 Befehle in 80,400 s Trommelzeit = 878 Befehle/s
+         (Wanduhr 102,2 s); Ende us
+         FLAGTEST:US=EIN WEILE=120 -> erfüllt nach 120709 ms
+13:55:32 WARTEN:2000
+13:55:34 $GLEICH=DATEI:GLEICH "<PA… -> JA (SW1-ENDLOSPAPIER_20261210-134951.txt)
+13:55:34 gleich der Soll-Datei: 7 Zeilen
+13:55:34 ABBRUCH:$GLEICH=FEHLT keine Papierdatei in SW1 -> kein Abbruch
+13:55:34 ABBRUCH:$GLEICH=NEIN das Papier weicht von der Soll-Da… -> kein Abbruch
+13:55:34 NETZ:AUS
+13:55:34 AUSFUEHREN:sh -c 'while pgrep -f "[c]8205_grafik.py" > /dev/null; do s…
+13:55:37 PAPIER:KORB <PAPIER> -> 1 Datei in PAPIERKORB
+13:55:37 Test bestanden: die Wurzeltabelle mit B 5.4 und B 5.5 steht auf SW1 wie
+         in der Soll-Datei.
+13:55:37 EXIT:0
+13:55:37 Ende, Rückkehrcode 0

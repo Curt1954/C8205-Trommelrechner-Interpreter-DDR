@@ -24,13 +24,13 @@ haupt:          ANWAHL  K1               ; 2000: Kanal K1 (Leser 1) anwählen
                 241     RA               ; 2005: RA := 0, AC := 0
                 211     c_ha1            ; 2006: AC := 01000 * 01000
                 240     LA1              ; 2007: LA1
-                211     bef4             ; 2010: AC := 025 up4
+                211     bef4             ; 2010: AC := 000 up4
                 240     0204             ; 2011: Anschlusszelle K1 = 4
                 025     lpr              ; 2012: UP-LPR aufrufen (Rückkehrwort 000 2013)
                 .STOP   0                ; 2013: Rücksprung bei / landet hier (BZ 2014)
 c_ha1:          dw      01000000         ; 2014: Hauptleitadresse 01000 (Adresse mal 01000)
 c_777:          dw      0777             ; 2015
-bef4:           025     up4              ; 2016: Inhalt der Anschlusszelle K1 = 4
+bef4:           000     up4              ; 2016: Inhalt der Anschlusszelle (Sprung zum Test-UP) K1 = 4
 ;
 ; Test-UP K1 = 4: Rückkehrwort sichern, Adreßeingabe 0316 (liest 1 2 ZWR 3 4 .), Ergebnis im AC, Rückkehr über die gesicherte Zelle
 up4:            240     rs4              ; 2017: Rückkehrwort sichern

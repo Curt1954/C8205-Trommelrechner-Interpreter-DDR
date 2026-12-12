@@ -15,7 +15,7 @@
 ; Parameter, Rueckgabe: keine. Aufrufe der Rechen-UP: gk_sin ueber den Parameterblock gks_x; gk_mul und gk_add ueber R1 (7773) und R2 (7776), Ergebnis im AC (Festlegungen 031 bis 033).
 ; Zerstoert: R1, R2, die Arbeitsspur 7640 bis 7677 (gk_add, gk_mul, gk_sin), die eigenen Zellen. Verwendete Maschinenmittel: Kanal K2 (Schreibwerk); das KB/GB-Merkmal (030): das Programm beginnt
 ;   und endet jede Zeile im Zustand KB, mitten in der Zeile steht es auf GB; es ruft keine E/A-UP auf, ein Merkmal in einer Zelle ist deshalb nicht noetig.
-; Speicher: GK_SIN (mit gk_add, gk_sub, gk_mul, gk_sin und gk_cos) 0636 Zellen ab 0001, dahinter das Hauptprogramm; Gesamtgroesse siehe Listing (.dmp). Empfehlung nach 001: Ladeadresse auf eine 040-Grenze,
+; Speicher: GK_SIN (mit gk_add, gk_sub, gk_mul, gk_sin und gk_cos) ab 0001, dahinter das Hauptprogramm; Umfang und Gesamtgroesse siehe .sym und Listing (.dmp). Empfehlung nach 001: Ladeadresse auf eine 040-Grenze,
 ;   kleinste Startzelle 0500 (0040 bis 0377 belegt das BIS-Minimalprogramm, 0400 bis 0477 sind seine Anschlusszellen), groesste so, dass das Programm vor 07540 endet; alle Spruenge relativ.
 ; ANNAHMEN (bitte bestaetigen): (a) Eine volle Periode y = sin(2*pi*x), x = 0 bis 1 einschliesslich (26 Spalten), das ganze Bild 15 Zeilen hoch (y = +1 bis y = -1, 7 Zeilen je Einheit, Achse auf Zeile 7).
 ;   (b) Rundung auf die naechste ganze Zeile. (c) Ohne Achsen und Beschriftung, nur *. (d) Der Test laeuft ab Zelle 0000 auf leerer Trommel; das Laden ueber das BIS ist nicht getestet,
@@ -104,32 +104,32 @@ ende:           end                      ; Ende
 ; Sollwerte von Hand hergeleitet (n_j = 7 + floor(7*sin(2*pi*j/25) + 0,5) mit exakter Mathematik, nicht aus dem Lauf): Halt auf Zelle 0776, BZ = 0777; die Tabelle tab liegt auf 0646 bis 0677 (n_j in Zelle 0646 + j).
 ; Die Zeilenzahlen n_j: 7 9 10 12 13 14 14 14 13 12 11 10 8 6 4 3 2 1 0 0 0 1 2 4 5 7. Die Schreibwerk-Ausgabe: zwei Leerzeilen, dann 15 Zeilen zu 26 Zeichen (Zeile r von 14 bis 0), Sollwert in der genannten Datei.
 ;#PRUEFE-START
-; BZ=0777 US=1
-; 0646: 00000000007   # tab[0]: n = 7
-; 0647: 00000000011   # tab[1]: n = 9
-; 0650: 00000000012   # tab[2]: n = 10
-; 0651: 00000000014   # tab[3]: n = 12
-; 0652: 00000000015   # tab[4]: n = 13
-; 0653: 00000000016   # tab[5]: n = 14
-; 0654: 00000000016   # tab[6]: n = 14
-; 0655: 00000000016   # tab[7]: n = 14
-; 0656: 00000000015   # tab[8]: n = 13
-; 0657: 00000000014   # tab[9]: n = 12
-; 0660: 00000000013   # tab[10]: n = 11
-; 0661: 00000000012   # tab[11]: n = 10
-; 0662: 00000000010   # tab[12]: n = 8
-; 0663: 00000000006   # tab[13]: n = 6
-; 0664: 00000000004   # tab[14]: n = 4
-; 0665: 00000000003   # tab[15]: n = 3
-; 0666: 00000000002   # tab[16]: n = 2
-; 0667: 00000000001   # tab[17]: n = 1
-; 0670: 00000000000   # tab[18]: n = 0
-; 0671: 00000000000   # tab[19]: n = 0
-; 0672: 00000000000   # tab[20]: n = 0
-; 0673: 00000000001   # tab[21]: n = 1
-; 0674: 00000000002   # tab[22]: n = 2
-; 0675: 00000000004   # tab[23]: n = 4
-; 0676: 00000000005   # tab[24]: n = 5
-; 0677: 00000000007   # tab[25]: n = 7
+; BZ=0710 US=1
+; 0557: 00000000007   # tab[0]: n = 7
+; 0560: 00000000011   # tab[1]: n = 9
+; 0561: 00000000012   # tab[2]: n = 10
+; 0562: 00000000014   # tab[3]: n = 12
+; 0563: 00000000015   # tab[4]: n = 13
+; 0564: 00000000016   # tab[5]: n = 14
+; 0565: 00000000016   # tab[6]: n = 14
+; 0566: 00000000016   # tab[7]: n = 14
+; 0567: 00000000015   # tab[8]: n = 13
+; 0570: 00000000014   # tab[9]: n = 12
+; 0571: 00000000013   # tab[10]: n = 11
+; 0572: 00000000012   # tab[11]: n = 10
+; 0573: 00000000010   # tab[12]: n = 8
+; 0574: 00000000006   # tab[13]: n = 6
+; 0575: 00000000004   # tab[14]: n = 4
+; 0576: 00000000003   # tab[15]: n = 3
+; 0577: 00000000002   # tab[16]: n = 2
+; 0600: 00000000001   # tab[17]: n = 1
+; 0601: 00000000000   # tab[18]: n = 0
+; 0602: 00000000000   # tab[19]: n = 0
+; 0603: 00000000000   # tab[20]: n = 0
+; 0604: 00000000001   # tab[21]: n = 1
+; 0605: 00000000002   # tab[22]: n = 2
+; 0606: 00000000004   # tab[23]: n = 4
+; 0607: 00000000005   # tab[24]: n = 5
+; 0610: 00000000007   # tab[25]: n = 7
 ; --pruefe-sw-ausgabe Test-Ergebnisvergleiche/sinusfunktion_zeichnen-sw-ausgabe.txt
 ;#PRUEFE-ENDE

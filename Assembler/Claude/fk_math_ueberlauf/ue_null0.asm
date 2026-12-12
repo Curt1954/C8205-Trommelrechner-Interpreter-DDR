@@ -18,5 +18,5 @@ haupt:          211     wa           ; AC := a
                 FK_MATH alle         ; alle vier UP
 ende:           end                  ; Ende
 ;#PRUEFE-START
-; BZ=0156 AC=40000000000 FUE=1 US=0   # Halt im kuenstlichen Ueberlauf von fk_div
+; BZ=0166 AC=40000000000 FUE=1 US=0   # Halt im kuenstlichen Ueberlauf von fk_div
 ;#PRUEFE-ENDE

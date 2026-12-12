@@ -131,13 +131,13 @@
 0202: 01 0253 241               241    ML0003CKQ        ; g := 0 (laufende Spur 0 bis 511)
 0203: 01 0253 211    ML0004CKQ: 211    ML0003CKQ        ; AC := g
 0204: 01 1516 200               200    l0015            ; nur d (Bit 7 und 8 von g, d * 0200)
-0205: 01 7670 644               644    07670            ; 8 mal Linksverschiebung (Operand nach Festlegung 026)
+0205: 00 7670 644               644    ML0001IQW        ; 8 mal Linksverschiebung
 0206: 01 1517 210               210    l0016            ; plus Anwahl ZT 0: 5k00 030 (k = d + 1)
 0207: 01 0210 240               240    ML0005CKQ        ; Anwahlbefehl auf die naechste Zelle
 0210: 20 0211        ML0005CKQ: db     1                ; Laufzeit: 5k00 030 (k = d + 1), ZT d anwaehlen
 0211: 01 0253 211               211    ML0003CKQ        ; AC := g
 0212: 01 1520 200               200    l0017            ; nur s (Bit 0 bis 6 von g)
-0213: 01 7656 644               644    07656            ; 26 mal Linksverschiebung (Operand nach Festlegung 026)
+0213: 00 7656 644               644    ML0001LTZ        ; 26 mal Linksverschiebung
 0214: 00 7773 210               210    ML0010CKQ        ; plus R1 (Adresse SPUF-00)
 0215: 01 1521 210               210    l0018            ; plus Operationscode 601 (Ausgabe HT -> ZT)
 0216: 01 0217 240               240    ML0006CKQ        ; Ausgabebefehl auf die naechste Zelle
@@ -176,7 +176,7 @@
 0257: 00 0000 251               251    0                ; R-Lesebefehl: AC := Z
 0260: 01 0336 240               240    ML0002OWC        ; Z merken
 0261: 01 0336 210               210    ML0002OWC        ; AC := 2 * Z (Zellen des Eintrags vor dem neuen; Eintrag = 2 Zellen)
-0262: 01 7653 644               644    07653            ; 9 mal Linksverschiebung (Operand nach Festlegung 026)
+0262: 00 7653 644               644    ML0001RZF        ; 9 mal Linksverschiebung
 0263: 00 7773 210               210    ML0012OWC        ; plus R1: Adresse von Wort 1 des neuen Eintrags
 0264: 01 0337 240               240    ML0003OWC        ; Adresse des Eintrags merken
 0265: 01 1523 210               210    l0020            ; plus Operationscode 240 (Speichern): Befehl 240 <Wort 1>
@@ -186,20 +186,20 @@
 0271: 20 0272        ML0008OWC: db     1                ; Laufzeit: 240 <Wort 1>, Wort 1 := Name
 0272: 01 0336 211               211    ML0002OWC        ; AC := Z
 0273: 01 1503 210               210    l0004            ; AC := ID = Z + 1
-0274: 01 7646 644               644    07646            ; 2 mal Linksverschiebung (Operand nach Festlegung 026)
+0274: 00 7646 644               644    ML0001UCI        ; 2 mal Linksverschiebung
 0275: 01 0340 240               240    ML0004OWC        ; Zwischenwert
 0276: 00 7774 211               211    ML0013OWC        ; AC := R3
 0277: 01 1531 210               210    l0026            ; plus 18 Zellen (022 okt): Zelle 18 = letzte belegte Trommel T
 0300: 00 0000 251               251    0                ; AC := T
 0301: 01 0340 210               210    ML0004OWC        ; AC := ID * 4 + T
-0302: 01 7645 644               644    07645            ; 7 mal Linksverschiebung (Operand nach Festlegung 026)
+0302: 00 7645 644               644    ML0001XFL        ; 7 mal Linksverschiebung
 0303: 01 0340 240               240    ML0004OWC        ; Zwischenwert
 0304: 00 7774 211               211    ML0013OWC        ; AC := R3
 0305: 01 1532 210               210    l0027            ; plus 19 Zellen (023 okt): Zelle 19 = letzte belegte Spur S
 0306: 00 0000 251               251    0                ; AC := S
 0307: 01 0340 210               210    ML0004OWC        ; AC := (ID * 4 + T) * 128 + S
 0310: 01 1503 210               210    l0004            ; plus 1: naechste Spur (Uebertrag S = 127 in die Trommel)
-0311: 01 7644 644               644    07644            ; 12 mal Linksverschiebung (Operand nach Festlegung 026)
+0311: 00 7644 644               644    ML0001AJO        ; 12 mal Linksverschiebung
 0312: 01 1533 210               210    l0028            ; plus Typ 10 (2 * 2^30)
 0313: 01 0340 240               240    ML0004OWC        ; neue Felder von Wort 2
 0314: 01 0337 211               211    ML0003OWC        ; AC := Adresse von Wort 1
@@ -225,19 +225,19 @@
 0340: 20 0341        ML0004OWC: db     1                ; Arbeitszelle: Zwischenwert und neue Felder von Wort 2
 0341: 01 0364 240    neuanl:    240    ML0001DMR        ; Rueckkehrwort sichern
 0342: 00 7776 211               211    ML0011DMR        ; AC := R2 (Trommelnummer d)
-0343: 01 7675 644               644    07675            ; 15 mal Linksverschiebung (Operand nach Festlegung 026)
+0343: 00 7675 644               644    ML0001GPU        ; 15 mal Linksverschiebung
 0344: 01 1517 210               210    l0016            ; plus Anwahl ZT 0: 5k00 030 (k = d + 1)
 0345: 01 0346 240               240    ML0002DMR        ; Anwahlbefehl auf die naechste Zelle
 0346: 20 0347        ML0002DMR: db     1                ; Laufzeit: 5k00 030 (k = d + 1), ZT d anwaehlen
 0347: 00 7774 211               211    ML0012DMR        ; AC := R3 (Spurnummer s)
-0350: 01 7656 644               644    07656            ; 26 mal Linksverschiebung (Operand nach Festlegung 026)
+0350: 00 7656 644               644    ML0001JSX        ; 26 mal Linksverschiebung
 0351: 00 7773 210               210    ML0010DMR        ; plus R1 (Adresse SPUF-PN)
 0352: 01 1521 210               210    l0018            ; plus Operationscode 601 (Ausgabe HT -> ZT)
 0353: 01 0354 240               240    ML0003DMR        ; Ausgabebefehl auf die naechste Zelle
 0354: 20 0355        ML0003DMR: db     1                ; Laufzeit: s zzz0 bbbb 601, Zellen 0 bis 31 von SPUF-PN auf Spur s
 0355: 00 7774 211               211    ML0012DMR        ; AC := R3 (Spurnummer s)
 0356: 01 1503 210               210    l0004            ; plus 1: zweite Spur
-0357: 01 7656 644               644    07656            ; 26 mal Linksverschiebung (Operand nach Festlegung 026)
+0357: 00 7656 644               644    ML0001MVA        ; 26 mal Linksverschiebung
 0360: 00 7773 210               210    ML0010DMR        ; plus R1 (Adresse SPUF-PN)
 0361: 01 1537 210               210    l0032            ; plus 32 Zellen (040 * 01000 = 040000) und Operationscode 601
 0362: 01 0363 240               240    ML0004DMR        ; Ausgabebefehl auf die naechste Zelle
@@ -249,7 +249,7 @@
 0370: 00 7775 211               211    ML0053PYD        ; AC := KBGB
 0371: 01 0471 240               240    ML0031PYD        ; KBGB merken (der Streifen fuehrt KBGB nach, am Ende wird zurueckgestellt)
 0372: 00 7776 211               211    ML0051PYD        ; AC := R2 (Trommelnummer d)
-0373: 01 7645 644               644    07645            ; 7 mal Linksverschiebung (Operand nach Festlegung 026)
+0373: 00 7645 644               644    ML0001SBG        ; 7 mal Linksverschiebung
 0374: 00 7774 210               210    ML0052PYD        ; plus R3 (Spurnummer s)
 0375: 01 0464 240               240    ML0002PYD        ; p := 128 * d + s (laufende Zielspur)
 0376: 01 0465 241               241    ML0003PYD        ; Sektorzaehler := 0, AC := 0
@@ -282,13 +282,13 @@
 0431: 01 0455 170               170    ML0020PYD        ; Puffer leer: keine Spur mehr zu schreiben
 0432: 01 0464 211    ML0015PYD: 211    ML0002PYD        ; Spur schreiben: AC := p
 0433: 01 1516 200               200    l0015            ; nur die Trommelnummer (Bit 7 und 8 von p)
-0434: 01 7670 644               644    07670            ; 8 mal Linksverschiebung (Operand nach Festlegung 026)
+0434: 00 7670 644               644    ML0001VEJ        ; 8 mal Linksverschiebung
 0435: 01 1517 210               210    l0016            ; plus Anwahl ZT 0: 5k00 030 (k = d + 1)
 0436: 01 0437 240               240    ML0016PYD        ; Anwahlbefehl auf die naechste Zelle
 0437: 20 0440        ML0016PYD: db     1                ; Laufzeit: 5k00 030, ZT d anwaehlen (K1 bleibt angewaehlt)
 0440: 01 0464 211               211    ML0002PYD        ; AC := p
 0441: 01 1520 200               200    l0017            ; nur die Spur s (Bit 0 bis 6 von p)
-0442: 01 7656 644               644    07656            ; 26 mal Linksverschiebung (Operand nach Festlegung 026)
+0442: 00 7656 644               644    ML0001YHM        ; 26 mal Linksverschiebung
 0443: 01 0470 210               210    ML0030PYD        ; plus Adresse des Spurpuffers
 0444: 01 1521 210               210    l0018            ; plus Operationscode 601 (Ausgabe HT -> ZT)
 0445: 01 0446 240               240    ML0017PYD        ; Ausgabebefehl auf die naechste Zelle
@@ -330,7 +330,7 @@
 0511: 01 1503 220               220    l0004            ; AC := zaehler - 1
 0512: 01 0617 240               240    ML0017BKP        ; zaehler := zaehler - 1
 0513: 01 0614 211               211    ML0014BKP        ; AC := Wort 2 bisher
-0514: 01 7662 644               644    07662            ; 6 mal Linksverschiebung (Operand nach Festlegung 026)
+0514: 00 7662 644               644    ML0001ENS        ; 6 mal Linksverschiebung
 0515: 01 0634 210               210    ML0016BKP        ; plus Code des neuen Kennzeichens
 0516: 01 0614 240               240    ML0014BKP        ; Wort 2 := neues Wort 2
 0517: 01 0477 000               000    ML0003BKP        ; naechstes Zeichen
@@ -339,7 +339,7 @@
 0522: 01 1503 220               220    l0004            ; AC := AC - 1 (negativ, wenn Oktalziffer)
 0523: 01 0477 050               050    ML0003BKP        ; AC >= 0: 8, 9 oder +: ignorieren
 0524: 01 0613 211               211    ML0013BKP        ; AC := Wort 1 bisher
-0525: 01 7671 644               644    07671            ; 3 mal Linksverschiebung (Operand nach Festlegung 026)
+0525: 00 7671 644               644    ML0001HQV        ; 3 mal Linksverschiebung
 0526: 01 0634 210               210    ML0016BKP        ; plus Code der neuen Ziffer
 0527: 01 0613 240               240    ML0013BKP        ; Wort 1 := neues Wort 1
 0530: 01 0477 000               000    ML0003BKP        ; naechstes Zeichen
@@ -348,7 +348,7 @@
 0533: 01 0535 170               170    ML0007BKP        ; 1: nur ein Kennzeichen gelesen, es gehoert nach Kennzeichen 1
 0534: 01 0540 000               000    ML0008BKP        ; sonst: Wort 2 ist richtig (0 oder 2 Kennzeichen; bei 2 ist Wort 2 = 0)
 0535: 01 0614 211    ML0007BKP: 211    ML0014BKP        ; AC := Wort 2 (ein Kennzeichen)
-0536: 01 7662 644               644    07662            ; 6 mal Linksverschiebung (Operand nach Festlegung 026)
+0536: 00 7662 644               644    ML0001KTY        ; 6 mal Linksverschiebung
 0537: 01 0614 240               240    ML0014BKP        ; Wort 2 := Kennzeichen 1 und 0
 0540: 00 7773 211    ML0008BKP: 211    ML0050BKP        ; AC := R1 (Adresse des Bereichs)
 0541: 01 1523 210               210    l0020            ; plus Operationscode 240: Befehl 240 <Wort 1>
@@ -542,12 +542,12 @@
 1123: 01 1550 330               330    l0041            ; Vergleich mit kat4 117 (Um. KB)
 1124: 01 1154 170               170    ML0013NWB        ; Um. KB: KBGB := 0
 1125: 01 1150 211    ML0014NWB: 211    ML0011NWB        ; AC := Zeichen (Rueckkehr der Zustandsbehandlung)
-1126: 01 7644 644               644    07644            ; 12 mal Linksverschiebung (Operand nach Festlegung 026)
+1126: 00 7644 644               644    ML0001QZE        ; 12 mal Linksverschiebung
 1127: 01 1551 210               210    l0042            ; Operationscode 030 (Ausgabe) dazu
 1130: 01 1131 240               240    ML0004NWB        ; Ausgabebefehl auf die naechste Zelle speichern
 1131: 20 1132        ML0004NWB: db     1                ; Laufzeit: Ausgabebefehl, wird sofort ausgefuehrt
 1132: 01 1146 211               211    ML0008NWB        ; AC := Zeichenrest
-1133: 01 7670 642               642    07670            ; 8 mal Rechtsverschiebung (Operand nach Festlegung 026)
+1133: 00 7670 642               642    ML0001TCH        ; 8 mal Rechtsverschiebung
 1134: 01 1146 240               240    ML0008NWB        ; wort := Rest
 1135: 01 1114 000               000    ML0003NWB        ; naechstes Zeichen
 1136: 01 1145 211    ML0005NWB: 211    ML0007NWB        ; AC := Textwort mit z0 (negativ beim letzten Wort)

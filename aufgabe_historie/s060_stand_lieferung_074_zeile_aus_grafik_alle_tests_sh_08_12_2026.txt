@@ -1,0 +1,19 @@
+Stand Lieferung 074 (Zeile aus grafik_alle_tests.sh, 08.12.2026; Wortlaut aus aufgabe, ersetzt durch 075)
+LIEFERUNG 074 (Skriptkorrektur, 08.12.2026; baut auf 073 auf; enthaelt nur testscripte/grafik_alle_tests.sh, aufgabe, aufgabe_historie).
+AUFTRAG (Inhaber, 08.12.2026): Antwort auf die Frage aus 073 (OFFEN 2): "ja, Zeile raus". Also den Block "Bedien-Commander gegen den echten Port (bedien_commander.py)", der das am 07.12. gestrichene testscripte/bedien_commander_tests.py aufrief, aus testscripte/grafik_alle_tests.sh nehmen.
+ERLEDIGT 074
+ a. testscripte/grafik_alle_tests.sh: die eine block-Zeile (Zeile 42) entfernt, sonst nichts geaendert (Datei nicht versioniert, Rechte 0755 wie vorher). Der Sammellauf hat damit einen Block weniger; der Fehlschlag "Datei nicht gefunden" entfaellt.
+GEPRUEFT 074: bash -n (Syntax in Ordnung); grep bedien_commander_tests im Skript: 0 Treffer. Kein Testlauf von grafik_alle_tests.sh (Claude-Zip ohne pult/ und ton/, sieben Bloecke dort nicht auswertbar, siehe 072; die Aenderung entfernt nur eine Zeile).
+OFFEN
+ 1. Test fuer sw_tippen in testscripte/grafik_pultport_tests.py: wartet auf das komplette Beispiel des Inhabers nach Abschluss; nichts bauen, bis es da ist.
+ 2. (erledigt in 074, entfaellt)
+ 3. bst2_2 baut seine Baender noch mit Shellzeilen; BAND:BAUEN wuerde sie ersetzen. Nur auf Anweisung.
+ 4. mt-0001/ablauf.commander nennt in einem Kommentar (Zeile 41) bst4_4_test als Muster; mt-0001 bleibt unveraendert.
+ 5. Backslash mitten im Text von MSW<x>KLICK: bleibt unbemerkt, keine Meldung (beschrieben in 3.10).
+ 6. Unveraendert offen aus 051 bis 055 (Wortlaut im Block "Stand Lieferung 055"): Tests mit GRAFIK ohne papierkorb_sauber, PAPIER:KORB in anschlusszellentest-BIS, SW-Fenster zeigt nur den Text des laufenden Starts, Doku-Auffindbarkeit (Stand 002), Luecken (b), (c), (f), (g) am Commander.
+ 7. Aus 069 d: bei NETZ:AUS gleich nach dem Halt war die Papierausgabe abgeschnitten (Ursache nicht untersucht); der Mini-Test wartet vor NETZ:AUS 1,5 s.
+ 8. Bricht ein Ablauf mit Fehler ab (rc 16), bleibt GRAFIK laufen; der naechste Start meldet "GRAFIK laeuft bereits" (Cloud: pkill -f '[c]8205_grafik.py').
+ 9. Im Claude-Zip fehlen pult/ und ton/: sieben Bloecke von grafik_alle_tests.sh --schnell sind dort nicht auswertbar (siehe 072).
+ 10. Neu, nur Hinweis: Wo Doku oder Karten das gestrichene bedien_commander_tests.py noch nennen, wurde nicht durchsucht (Claude-Zip nicht entpackt); bei Bedarf Auftrag zum Nachziehen.
+VON HAND LOESCHEN (Inhaber): wie bisher alte logfile1.log; ablauf.log in Mini-Tests/mt-0002_sw_klick/ (nicht in der Lieferung).
+ANNAHMEN: 1. Lieferungsnummer 074. 2. "ja !!" gelesen als Zustimmung zu "ja, Zeile raus"; nur diese eine Zeile entfernt. 3. Keine versionierte Datei geaendert, daher kein Build-Zaehler und kein .build-nummer. 4. Arbeitsgrundlage: Basis-Zip plus Lieferungen bis 073 (grafik_alle_tests.sh stammt unveraendert aus dem Basis-Zip, keine Lieferung hat sie beruehrt).

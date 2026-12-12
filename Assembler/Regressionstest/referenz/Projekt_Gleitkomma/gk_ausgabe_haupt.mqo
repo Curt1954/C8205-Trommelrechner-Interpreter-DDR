@@ -1,0 +1,26 @@
+haupt:         030            04500          ; 4500 oder K2 oder LSL2 oder SW1 Output
+               dz             $inkb          ; Umschaltung in Kleinbuchstabe
+               dz             $wrzl          ; Zeilenschaltung
+               030            04700          ; 4700 oder K0 oder SW1 Input oder KON Input
+lese:          211            rwe            ; Rueckkehrwort der Eingabe
+               240            gk_rueck_ein   ; in die Rueckkehrzelle von gk_eingabe (2. Leitadresse)
+               000            gk_eingabe     ; Zahl einlesen (UP ueber 2. Leitadresse), Ergebnis im AC
+nache:         240            zw             ; gk-Zahl merken
+               030            04500          ; 4500 oder K2 oder LSL2 oder SW1 Output
+               dz             $inkb          ; Umschaltung in Kleinbuchstabe
+               211            rwa            ; Rueckkehrwort der Ausgabe
+               240            gk_rueck       ; in die Rueckkehrzelle von gk_ausgabe (2. Leitadresse)
+               211            zw             ; gk-Zahl in den AC
+               000            gk_ausgabe     ; Zahl ausgeben (UP ueber 2. Leitadresse)
+nacha:         dz             $wrzl          ; Zeilenschaltung
+               030            04700          ; 4700 oder K0 oder SW1 Input oder KON Input
+               211            zn             ; Zaehler
+               220            l0001          ; - 1
+               240            zn             ; merken
+               050            lese           ; noch nicht fertig: naechste Zahl
+               020            0              ; Halt
+rwe:           da             nache          ; Rueckkehrwort der Eingabe (springt nach nache, 1. Leitadresse)
+rwa:           da             nacha          ; Rueckkehrwort der Ausgabe (springt nach nacha, 1. Leitadresse)
+zw:            db             1              ; gelesene gk-Zahl
+zn:            dw             10             ; Zaehler: 11 Zahlen
+l0001          dw             1              

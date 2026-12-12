@@ -1,0 +1,22 @@
+Stand Lieferung 073 (Doku Hinweis sw_tippen, 08.12.2026; Wortlaut aus aufgabe, ersetzt durch 074)
+LIEFERUNG 073 (Doku, 08.12.2026; baut auf 072 auf; enthaelt nur Bedien-Commander/Dokumentation/C8205_Bedien-Commander_Beschreibung.md, aufgabe, aufgabe_historie).
+AUFTRAG (Inhaber, 08.12.2026): "1) mache den Hinweis 2) komplettes Beispiel folgt nach Abschluss; mache mit deiner Doku was du willst". Also: Hinweis in Abschnitt 7 schreiben; den Test fuer sw_tippen NICHT bauen, das Beispiel des Inhabers kommt nach Abschluss; freie Hand bei der Doku.
+ERLEDIGT 073 (nur Doku, Commander-Beschreibung 0.97-048)
+ a. Abschnitt 7: neuer Absatz "Text am Schreibwerk tippen: erst K0 und Wippe SW, dann SW<x>KLICK" (Ablauf waehlt K0 und SW vor dem Tippen, sonst nicht_k0_sw; Programm schaltet erst nach dem letzten Zeichen auf K2; Zeichenlage Falle 6).
+ b. Abschnitt 7 (Cloud-Absatz): "keine Eingabe" und "K0-Zeicheneingabe nur ueber die Kanaltaste" auf den Stand G4-038 gebracht (Text nur ueber sw_tippen, keine Tastatur).
+ c. Abschnitt 2: Zeile --version nannte 0.97-009; jetzt "Bedien-Commander <Version>" aus VERSION_COMMANDER (Stand der Beschreibung 0.97-019). Damit ist der Teilpunkt aus 051 bis 055 (Aenderungstabelle/--version) erledigt.
+ d. Abschnitt 3.9 gegen bc_makro.py 0.97-018, bedienfolgen.inc 0.01-001, die vier Ablaeufe und den Commander gegengelesen (offen 3 aus 065): kein Befund, keine Aenderung an 3.9; Ergebnis als Absatz in Abschnitt 9. Probelaeufe --nur-pruefen: Zeile 47 im Fehlerbeispiel und die Meldungen stimmen.
+GEPRUEFT 073: Doku gegen Code; md_namen_pruefen 0 doppelt; --nur-pruefen der Fehlerfaelle. Keine Testlaeufe (nur Doku).
+OFFEN
+ 1. Test fuer sw_tippen in testscripte/grafik_pultport_tests.py: wartet auf das komplette Beispiel des Inhabers nach Abschluss; nichts bauen, bis es da ist.
+ 2. Frage an den Inhaber, unbeantwortet: Block "Bedien-Commander gegen den echten Port" (ruft das gestrichene bedien_commander_tests.py) aus testscripte/grafik_alle_tests.sh nehmen? Nichts geaendert.
+ 3. bst2_2 baut seine Baender noch mit Shellzeilen; BAND:BAUEN wuerde sie ersetzen. Nur auf Anweisung.
+ 4. mt-0001/ablauf.commander nennt in einem Kommentar (Zeile 41) bst4_4_test als Muster; mt-0001 bleibt unveraendert.
+ 5. Backslash mitten im Text von MSW<x>KLICK: bleibt unbemerkt, keine Meldung (beschrieben in 3.10).
+ 6. Unveraendert offen aus 051 bis 055 (Wortlaut im Block "Stand Lieferung 055"): Tests mit GRAFIK ohne papierkorb_sauber, PAPIER:KORB in anschlusszellentest-BIS, SW-Fenster zeigt nur den Text des laufenden Starts, Doku-Auffindbarkeit (Stand 002), Luecken (b), (c), (f), (g) am Commander.
+ 7. Aus 069 d: bei NETZ:AUS gleich nach dem Halt war die Papierausgabe abgeschnitten (Ursache nicht untersucht); der Mini-Test wartet vor NETZ:AUS 1,5 s.
+ 8. Bricht ein Ablauf mit Fehler ab (rc 16), bleibt GRAFIK laufen; der naechste Start meldet "GRAFIK laeuft bereits" (Cloud: pkill -f '[c]8205_grafik.py').
+ 9. Im Claude-Zip fehlen pult/ und ton/: sieben Bloecke von grafik_alle_tests.sh --schnell sind dort nicht auswertbar (siehe 072).
+VON HAND LOESCHEN (Inhaber): wie bisher alte logfile1.log; ablauf.log in Mini-Tests/mt-0002_sw_klick/ (nicht in der Lieferung).
+ANNAHMEN: 1. Lieferungsnummer 073. 2. "mache was du willst" gelesen als freie Hand bei der Doku, nicht als Auftrag fuer Programmaenderungen. 3. Build +1 der Commander-Beschreibung (047 auf 048), weitere Dateien unveraendert. 4. Arbeitsgrundlage: Basis-Zip plus 052 bis 071 plus 072.
+========================================

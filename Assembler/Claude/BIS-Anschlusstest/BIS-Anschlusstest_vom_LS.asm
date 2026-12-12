@@ -6,8 +6,9 @@
 ; Start der Initialisierung
 ;#POSTCOMMAND=11"fill_anschl"025.
 ;
-; #DOK-0001 BIS-Anschlusstest: BIS-Objektcode-Hauptprogramm (geladen mit 2 1 2000 . auf 02000); jede Anschlusszelle 0203 bis 0211, 0220, 0222, 0224 enthält nach dem Laden einen Aufruf 025 auf eine eigene Einsprungstelle,
-; #DOK-0001         die das Rückkehrwort sichert, Kanal 2 (SW1) anwählt, das Kennzeichen K1 druckt, eine Zeilenschaltung gibt und über das gesicherte Rückkehrwort zum BIS-Minimalprogramm (lb_neu, nächstes Kennzeichen) zurückkehrt.
+; #DOK-0001 BIS-Anschlusstest: BIS-Objektcode-Hauptprogramm (geladen mit 2 1 2000 . auf 02000); jede Anschlusszelle 0203 bis 0211, 0220, 0222, 0224 enthält nach dem Laden einen unbedingten Sprung `000 <Einsprung>`
+; #DOK-0001         auf eine eigene Einsprungstelle (das BIS-Minimalprogramm ruft die Anschlusszelle mit 025 auf, im AC steht das Rückkehrwort; vor dem Laden steht dort ein Stopp `.STOP <eigene Adresse>`),
+; #DOK-0001         die das Rückkehrwort sichert, Kanal 2 (SW1) anwählt, das Kennzeichen K1 druckt, eine Zeilenschaltung gibt und über das gesicherte Rückkehrwort zum BIS-Minimalprogramm (PA1 bzw. PB1, nächstes Kennzeichen) zurückkehrt.
 ; #PROT STUFE=2
 ; #TROMMEL=LEER
 ;
@@ -39,52 +40,52 @@ einsprung3:     240     rs
                 030     a_kanal         ; Kanal 2 (Ausgabe SW1) anwählen
                 dtm     K1 = 3          ; Text mit Umschaltzeichen für Kleinbuchstaben/Großbuchstaben
                 dz      $wrzl           ; Zeilenschaltung
-                000     rs-1            ; Rückkehr über das gesicherte Rückkehrwort (000 0167 -> lb_neu): nächstes Kennzeichen
+                000     rs-1            ; Rückkehr über das gesicherte Rückkehrwort (000 7750 -> PA1, pa_ret): AC speichern, nächstes Kennzeichen
 einsprung4:     240     rs
                 030     a_kanal
                 dtm     K1 = 4
                 dz      $wrzl           ; Zeilenschaltung
-                000     rs-1            ; Rückkehr über das gesicherte Rückkehrwort (000 0167 -> lb_neu): nächstes Kennzeichen
+                000     rs-1            ; Rückkehr über das gesicherte Rückkehrwort (000 7750 -> PA1, pa_ret): AC speichern, nächstes Kennzeichen
 einsprung5:     240     rs
                 030     a_kanal
                 dtm     K1 = 5
                 dz      $wrzl
-                000     rs-1            ; Rückkehr über das gesicherte Rückkehrwort (000 0167 -> lb_neu): nächstes Kennzeichen
+                000     rs-1            ; Rückkehr über das gesicherte Rückkehrwort (000 7750 -> PA1, pa_ret): AC speichern, nächstes Kennzeichen
 einsprung6:     240     rs
                 030     a_kanal
                 dtm     K1 = 6
                 dz      $wrzl
-                000     rs-1            ; Rückkehr über das gesicherte Rückkehrwort (000 0167 -> lb_neu): nächstes Kennzeichen
+                000     rs-1            ; Rückkehr über das gesicherte Rückkehrwort (000 7750 -> PA1, pa_ret): AC speichern, nächstes Kennzeichen
 einsprung7:     240     rs
                 030     a_kanal
                 dtm     K1 = 7
                 dz      $wrzl
-                000     rs-1            ; Rückkehr über das gesicherte Rückkehrwort (000 0167 -> lb_neu): nächstes Kennzeichen
+                000     rs-1            ; Rückkehr über das gesicherte Rückkehrwort (000 7750 -> PA1, pa_ret): AC speichern, nächstes Kennzeichen
 einsprung8:     240     rs
                 030     a_kanal
                 dtm     K1 = 8
                 dz      $wrzl
-                000     rs-1            ; Rückkehr über das gesicherte Rückkehrwort (000 0167 -> lb_neu): nächstes Kennzeichen
+                000     rs-1            ; Rückkehr über das gesicherte Rückkehrwort (000 7750 -> PA1, pa_ret): AC speichern, nächstes Kennzeichen
 einsprung9:     240     rs
                 030     a_kanal
                 dtm     K1 = 9
                 dz      $wrzl
-                000     rs-1            ; Rückkehr über das gesicherte Rückkehrwort (000 0167 -> lb_neu): nächstes Kennzeichen
+                000     rs-1            ; Rückkehr über das gesicherte Rückkehrwort (000 7750 -> PA1, pa_ret): AC speichern, nächstes Kennzeichen
 einsprung_plus: 240     rs
                 030     a_kanal
                 dtm     K1 = +
                 dz      $wrzl
-                000     rs-1            ; Rückkehr über das gesicherte Rückkehrwort (000 0167 -> lb_neu): nächstes Kennzeichen
+                000     rs-1            ; Rückkehr über das gesicherte Rückkehrwort (000 7750 -> PA1, pa_ret): AC speichern, nächstes Kennzeichen
 einsprung_B:    240     rs
                 030     a_kanal
                 dtm     K1 = B
                 dz      $wrzl
-                000     rs-1            ; Rückkehr über das gesicherte Rückkehrwort (000 0167 -> lb_neu): nächstes Kennzeichen
+                000     rs-1            ; Rückkehr über das gesicherte Rückkehrwort (000 7705 -> PB1, rs0): nichts speichern, nächstes Kennzeichen
 einsprung_D:    240     rs
                 030     a_kanal
                 dtm     K1 = D
                 dz      $wrzl
-                000     rs-1            ; Rückkehr über das gesicherte Rückkehrwort (000 0167 -> lb_neu): nächstes Kennzeichen
+                000     rs-1            ; Rückkehr über das gesicherte Rückkehrwort (000 7705 -> PB1, rs0): nichts speichern, nächstes Kennzeichen
 
 ; ---- Anschlusszellen des BIS-Minimalprogramms (0200 + Zeichencode von K1), absolut (abs): im Streifen ohne Hauptleitadresse ----
 anschl3:        abs     0203
@@ -131,14 +132,14 @@ fill_anschl:    240     rs            ; Rücksprung sichern
                 000     rs
 muell:          db      1
 ;
-bef3:           025     einsprung3      ; K1 = 3
-bef4:           025     einsprung4
-bef5:           025     einsprung5
-bef6:           025     einsprung6
-bef7:           025     einsprung7
-bef8:           025     einsprung8
-bef9:           025     einsprung9
-befp:           025     einsprung_plus
-befb:           025     einsprung_B
-befd:           025     einsprung_D
+bef3:           000     einsprung3      ; K1 = 3
+bef4:           000     einsprung4
+bef5:           000     einsprung5
+bef6:           000     einsprung6
+bef7:           000     einsprung7
+bef8:           000     einsprung8
+bef9:           000     einsprung9
+befp:           000     einsprung_plus
+befb:           000     einsprung_B
+befd:           000     einsprung_D
                 end

@@ -22,6 +22,8 @@ if [ -n "$5" ]; then   # Zelle 0000 der Messkopie := 000 SPRUNG (Wort = Adresse 
   sed -i "s/^0000: .*/0000: $WORT0/" $W/tr.txt
 fi
 cp "$BAND" $W/l1/band.txt
+PK_VOR=$(python3 testscripte/papierkorb_sauber.py vor)    # Aufgabe 025 A6: GRAFIK legt eine Papierdatei an, nach dem Lauf wieder entfernen
 timeout 120 python3 c8205_grafik.py --ohne-fenster --STUMM --trommelzeit schnell --trommel $W/tr.txt \
   --leser1 $W/l1 --leser2 $W/l2 --entwickler-tasten "H G K1 R" --taktprotokoll $W/takt.tsv | grep -E "^Ende" || true
+python3 testscripte/papierkorb_sauber.py nach "$PK_VOR"
 python3 testscripte/grafik_pfad_takte.py $W/takt.tsv $START

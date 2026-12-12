@@ -1,0 +1,38 @@
+=== aufgabe vom Stand Lieferung 029 (Checkpoint 1, 08.12.2026), vor Beginn der Lieferung 030 hierher verlagert ===
+LESEREGEL (Inhaber): Zu Beginn nur diese Datei lesen; aus CLAUDE.md (mehrere tausend Woerter) nur die Abschnitte "Zuerst", "Regeln des Projektinhabers", "Tests nach Art der Aenderung" und die Fallen (heisst dort "Sechs Fallen", vom Inhaber "Vier Fallen" genannt), gezielt mit python3 -I zipfile oder unzip -p; Zip nicht auflisten, nur bei Bedarf oeffnen. Grundsatz: erst programmieren, nur bei Bedarf nachlesen.
+PFLEGE: Diese Datei bleibt kurz (Stand, Auftrag, erledigt, geprueft, offen, Annahmen). Der Verlauf (fruehere Staende, Wortlaute) wandert nach aufgabe_historie; dort steht auch das Protokoll der Anweisungen des Inhabers und der Wortlaut der Aufgabenstellung 025 (Block "aufgabe vom Stand Lieferung 025").
+
+Arbeitsstand 08.12.2026 05:42 (Zip 0.98.5-043 Claude plus Lieferung 028), Lieferung 029 Checkpoint 1 (nach 7 Minuten): Befund "nach mt-0001 keine Tasten im Terminal": die Laeufe a) und b) des Inhabers entlasten das Pult-Fenster ALLEIN und die Eingabemethode; der Vergleich mit der alten c8205_grafik.py (G4-032, Tasten ok) zeigt im Treiber nichts am Terminal oder an der Tastatur; Ursache weiter nicht gefunden, keine Programmaenderung in diesem Checkpoint.
+
+AUFTRAG (Inhaber, 08.12.2026): "nach dem Lauf mt-0001 gehen im Terminal keine Tasten mehr, maus funktioniert noch. terminal schliessen bringt die tasten zurueck ???" Standardanweisungen: CLAUDE.md per unzip -p lesen, Zip nicht auflisten und nur bei Bedarf oeffnen, Anschluss in aufgabe, aufgabe nach jedem Schritt, asm_und_test.sh nur wenn ein Assemblerprogramm gebraucht wird, nur Aenderungen in der Zip-Pfadstruktur liefern, Checkpoint nach 7 Minuten.
+
+BEFUNDE DES INHABERS (alle 08.12.2026, Reihenfolge der Meldung)
+ B1. mt-0001 mit Fenstern (Commander, Pult mit --HWCHECK, SW): Tasten im Terminal weg, Maus geht, Terminal schliessen bringt sie zurueck; kein Ausgabestopp (Strg+Q), Mausklick ins Terminal und Klick auf ein anderes Fenster helfen nicht; Desktop X11.
+ B2. Pult-Fenster klein (unsichtbar), HW-Check, SW und Commander sichtbar: Tasten danach da. Pult-Fenster gross (sichtbar): Tasten danach weg.
+ B3. Vor dem Einbau von --VIRTUELLPULT ging es; geaendert wurde ausser der Papierdatei auch die 40-ms-Schleife (Inhaber).
+ B4. "python3 c8205_grafik.py --tasten da." und "XMODIFIERS=@im=none python3 c8205_grafik.py --tasten da" (gelesen als: Pult allein ohne Commander, mit und ohne XMODIFIERS: Tasten danach DA; "--" als Pfeil, nicht als Schalter).
+ B5. Alte Fassung "alt_mit_funktionierenden_teasten___c8205_grafik.py" (VERSION_GRAFIK G4-032, 1689 Zeilen) hochgeladen: "vielleicht hilft das zum Vergleich".
+
+ERLEDIGT
+ 1. Aus Lieferung 028 (Wortlaut in aufgabe_historie, "aufgabe vom Stand Lieferung 028"): Code zu Terminalmodus, Fokus und Grab gelesen; Versuch in der Pseudo-Konsole ohne Befund; mt_lauf.py tty_merken/tty_nachpruefen ("HINWEIS Terminal"); testscripte/tasten_tk_probe.py.
+ 2. Vergleich alte c8205_grafik.py (G4-032) gegen aktuelle (G4-037): 213 Diff-Zeilen in 20 Bloecken. Inhalt: Import grafik_papier.SwPapier; befehlslog_einhaengen und befehlslog_geraete_einhaengen (G4-033 bis 035, nur mit --befehlsprotokoll); papier_anlegen und virtuell_betrieb (nur mit --VIRTUELLPULT bzw. Papierdatei); im Fensterbetrieb SwPapier(here, 1) vor SwFenster(..., papier=...) und papier.schliessen() an den Ausgaengen; Schalter --befehlsprotokoll, --befehle-max, --VIRTUELLPULT samt Pruefungen. Kein Zugriff auf Terminalmodus, X11, Fokus, Grab, Signale (ausser im fensterlosen virtuell_betrieb: SIGINT) oder Unterprozesse. Der Fensterbetrieb im Treiber (pult_betrieb, Takt) ist bis auf die Papierdatei unveraendert. Eine Ursache, falls im Code, liegt also in den Modulen (grafik_pult_fenster.py, grafik_pult.py, grafik_sw_fenster.py, grafik_pultport.py), nicht im Treiber; davon liegen keine Altfassungen vor.
+ 3. grafik_papier.py gelesen (119 Zeilen): open(pfad, 'xb', buffering=0), eine stderr-Meldung; kein Terminalzugriff.
+ 4. takt() im Pult-Fenster gelesen: tick() der Steuerung, zeichnen(), Fensterlage merken, HW-Check aktualisieren(), Titel; kein Fokus-, Grab- oder Terminalaufruf. Suche in GRAFIK, Commander und mt_lauf nach grab, tk_popup, focus_force, xdotool, xset, xinput, termios, setsid, ioctl, Escape-Folgen: Treffer nur SW-Fenster-Kontextmenue (tk_popup mit grab_release), SW-Fenster tipp_wiedergabe (focus_force, nur Klickspur-Wiedergabe), Commander TerminalTaste (cbreak, stellt wieder her) und PRINT-Farbfolge \x1b[1;97m, mt_lauf tty_merken. Nichts davon ist neu seit G4-032 belegt (Altfassungen fehlen).
+
+GEPRUEFT
+ - diff alt/neu c8205_grafik.py vollstaendig gelesen; sonst nichts gelaufen (keine Programmaenderung, kein Interpreter, keine .md).
+
+OFFEN (Reihenfolge)
+ 1. URSACHE NICHT GEFUNDEN. Aus B1 bis B4: weder das Pult-Fenster allein noch die Eingabemethode (XIM/IBus) erklaeren es; es braucht den Lauf ueber den Commander MIT sichtbarem Pult-Fenster. Verdacht bleibt der Ablauf am Laufende (Pult wird im Commander-Lauf nicht per Fensterknopf, sondern ueber Netz-Aus/Port geschlossen und zerstoert; Fokus- und Fensterreihenfolge Pult, Commander, Terminal) oder der Commander-Weg selbst. NICHT belegt.
+ 2. Naechster Schritt: Messung des X11-Eingabefokus am Laufende (wo steht der Fokus, wenn die Tasten weg sind?), eingebaut in mt_lauf.py als eine HINWEIS-Zeile (kein Eingriff in GRAFIK); danach Entscheidung. Altfassungen von grafik_pult_fenster.py, grafik_pult.py, grafik_sw_fenster.py vom Stand mit funktionierenden Tasten wuerden den Vergleich der Module erlauben (beim Inhaber erfragen).
+ 3. Aus Lieferung 026 unveraendert: AM PULT das SW-Fenster mit papier= pruefen (Papierdatei entsteht beim Oeffnen); Ursache der drei nicht untersuchten Fehlschlaege des Schnelllaufs und des gelegentlichen Ausfalls von grafik_takt_tests.py nur auf Anweisung; Tests/pj2-BIS-alle-druck-up-BIS.test loescht der Inhaber; mt-0001_leitadressen_1_2 (Entscheidung Inhaber), Rueckfrage 14 Ladetests, asm_und_test.bat.
+ 4. Beobachtung am Rande (nicht Teil der Aufgabe): In der Cloud-Variante (virtuelles Pult) blieb im Ablauf mt-0001 schon "FLAGTEST:E=EIN WEILE=120 MAX=5000" nach 5001 ms ohne Erfuellung; nicht untersucht.
+ 5. Das Zip 0.98.5-043 enthaelt eine leere Papierdatei virtuelle_Geraete/SW1/PAPIERKORB/SW1-ENDLOSPAPIER_20261208-055158.txt (0 Byte); der Inhaber kann sie loeschen.
+
+ANNAHMEN
+ 1. "Terminal" = die Konsole, aus der start.sh gestartet wurde (Linux, X11); "keine Tasten" = Tastatureingabe geht nicht mehr, Mausklicks wirken; "Terminal schliessen" bringt die Tasten zurueck = in einem neuen Terminal geht die Tastatur wieder.
+ 2. Der Inhaber startet mt-0001 mit Fenstern (Commander-Fenster, Pult mit --HWCHECK) auf einem Linux-Desktop.
+ 3. B4 gelesen als Ergebnis "Tasten da" (nicht als neuer Schalter --tasten).
+ 4. Arbeitsbaum = Zip 0.98.5-043 plus Lieferung 028; die Lieferung enthaelt nur die geaenderten Dateien (Pfadstruktur des Zips).
+ 5. mt_lauf.py ist nicht versioniert (steht im Kopf des Skripts).
+

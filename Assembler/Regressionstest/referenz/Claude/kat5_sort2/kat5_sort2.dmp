@@ -149,7 +149,7 @@
 0224: 01 0261 240                240   ML0004GNU                  ; rest := Wort (nie negativ, z0 bis z2 sind 0)
 0225: 01 0341 330    ML0007GNU:  330   l0002                      ; Vergleich des Rests mit 0 (keine Operation), der AC bleibt der Rest
 0226: 01 0247 170                170   ML0001GNU                  ; Rest 0: Wort fertig, Rueckkehr
-0227: 01 7675 642                642   07675                      ; 15 mal Rechtsverschiebung (Operand nach Festlegung 026)
+0227: 00 7675 642                642   ML0001JQX                  ; 15 mal Rechtsverschiebung
 0230: 01 0353 200                200   l0012                      ; nur das Zeichen behalten
 0231: 01 0262 240                240   ML0005GNU                  ; zeichen := Code mal 01000
 0232: 01 0354 330                330   l0013                      ; Vergleich mit kat5 054 (Um. KB)
@@ -162,7 +162,7 @@
 0241: 20 0242        ML0009GNU:  db    1                          ; Laufzeit: Ausgabebefehl, wird sofort ausgefuehrt
 0242: 01 0261 211                211   ML0004GNU                  ; AC := Zeichenrest
 0243: 01 0357 200                200   l0016                      ; erstes Zeichen entfernen (die unteren 24 Bit bleiben)
-0244: 01 7662 644                644   07662                      ; 6 mal Linksverschiebung (Operand nach Festlegung 026)
+0244: 00 7662 644                644   ML0001MTA                  ; 6 mal Linksverschiebung
 0245: 01 0261 240                240   ML0004GNU                  ; rest := Rest
 0246: 01 0225 000                000   ML0007GNU                  ; naechstes Zeichen (der AC ist der Rest)
 0247: 20 0250        ML0001GNU:  db    1                          ; Laufzeit: Rueckkehrsprung, hier am Ende des UP sequentiell erreicht
@@ -171,7 +171,7 @@
 0252: 01 0256 240                240   ML0012GNU                  ; Speicherbefehl auf die uebernaechste Zelle
 0253: 01 0262 211                211   ML0005GNU                  ; AC := Code mal 01000 (054000 oder 055000)
 0254: 01 0354 220                220   l0013                      ; AC := 0 (Um. KB) oder 01000 (Um. GB)
-0255: 01 7653 642                642   07653                      ; 9 mal Rechtsverschiebung (Operand nach Festlegung 026)
+0255: 00 7653 642                642   ML0001PWD                  ; 9 mal Rechtsverschiebung
 0256: 20 0257        ML0012GNU:  db    1                          ; Laufzeit: 240 <Zustandszelle>, speichert den Zustand
 0257: 01 0262 211                211   ML0005GNU                  ; AC := Code mal 01000, zurueck zur Ausgabe des Zeichens
 0260: 01 0236 000                000   ML0008GNU                  ; Zeichen ausgeben

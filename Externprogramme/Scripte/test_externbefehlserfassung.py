@@ -251,9 +251,9 @@ class Logik(unittest.TestCase):
             self.assertEqual(X.projekt_neu_oder_vorhanden(neu), os.path.abspath(neu))
             self.assertEqual(X.quelldatei(d, 'a'), (os.path.join(d, 'a.ext'), False))
             self.assertEqual(X.quelldatei(d, 'a.ext'), (os.path.join(d, 'a.ext'), False))
-            open(os.path.join(d, 'b.ebf'), 'w').close()
+            open(os.path.join(d, 'b.ebf'), 'w', encoding='utf-8').close()
             self.assertEqual(X.quelldatei(d, 'b'), (os.path.join(d, 'b.ebf'), True))
-            open(os.path.join(d, 'c.ext'), 'w').close()
+            open(os.path.join(d, 'c.ext'), 'w', encoding='utf-8').close()
             self.assertEqual(X.quelldatei(d, 'c'), (os.path.join(d, 'c.ext'), True))
             self.assertEqual(X.quelldatei(d, 'c.ext'), (os.path.join(d, 'c.ext'), True))
         finally:

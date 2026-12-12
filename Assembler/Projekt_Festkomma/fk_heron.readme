@@ -1,0 +1,22 @@
+fk_heron - Unterprogramm-Band: Quadratwurzel nach Heron (Newton) im Festkomma dwf, mit den Grundrechenarten FK_MATH (fk_add, fk_sub, fk_mul, fk_div) (Karte)
+Stand: 10.12.2026, Quelle fk_heron.asm (Assembler/Projekt_Festkomma), c82ass 1.04-025, Band fk_heron.obj (Lochstreifen/im_BIS-Format/Unterprogramme/, dort die maßgebliche Karte fk_heron.readme)
+Alle Adressen oktal; relativ = Abstand von der Leitadresse LA1. Aufbau nach sinusfunktion_zeichnen_ausgabe.readme (Regel Karte zu jedem .asm in CLAUDE.md).
+
+Art:          Unterprogramme (Festlegung des Inhabers 10.12.2026); ohne Hauptprogramm nicht startbar, ohne PRECOMMAND, ohne POSTCOMMAND, ohne --BAUSTEIN; das Band liegt unter Lochstreifen/im_BIS-Format/Unterprogramme/
+Zweck:        Danach kann jedes Hauptprogramm die Quadratwurzel über die 2. Leitadresse rufen, ohne das Verfahren selbst zu enthalten (Aufruf wie fk_add: R1 und R2 laden, 025 fk_heron). Das Band bringt FK_MATH mit; das Hauptprogramm ist reiner Aufrufer
+Funktionsablauf:
+              Eintritt    Rückkehrwort sichern; N aus R1, Startwert x0 aus R2 übernehmen; Zähler aus fk_hn
+              je Iteration  q = N / x (fk_div); s = x + q (fk_add); x = s / 2 (fk_div, Divisor 2 bleibt fk_div)
+              Ende        Ergebnis x im AC (dwf-Wort), Rückkehr über die eigene Rückkehrzelle fkh_rueck am Ende des Bandes (wird durchlaufen)
+Aufruf:       R1 (7773) := N (Radikand als dwf-Wort), R2 (7776) := x0 (Startwert, dwf-Wort), dann 025 fk_heron; Ergebnis im AC. Parameter fk_hn = Zahl der Iterationen (ganze Zahl, mindestens 1, Vorgabe 8); der Aufrufer darf sie vor dem Aufruf ändern, das UP ändert sie nie
+Verhalten:    Annahmen: N > 0 und x0 > 0 (x0 = 0 ist eine Division durch 0: künstlicher Überlauf von fk_div, Halt beim nächsten Befehl); keine Prüfung der Eingabe (Festlegung 005). Maßstab: das UP rechnet nur mit Worten; liegt der Wert A im Maßstab S (Wort 2 * A), ist N = A * S der Radikand und das Ergebnis die Wurzel im Maßstab S; ein guter Startwert ist A selbst. Ergebnis wie die Grundrechenarten: Wort = 2 * Z + z32, abgeschnitten, nicht gerundet; Überlauf meldet die Maschine selbst (FUE)
+Dauer:        Die Laufzeit bestimmt die Bitschleife von fk_div (zwei Divisionen je Iteration); Messwerte stehen nicht hier, sondern im Kopfkommentar des Ablaufs und im Test-Hauptprogramm (Karte fk_wurzeltabelle_haupt.readme)
+Optimierung:  Status: nicht untersucht, nicht optimiert (die Laufzeit liegt in fk_div, Karte FK_MATH.makro.readme, Feld Optimierung: nicht untersucht)
+Lage:         relativ ab Rel 0000: FK_MATH alle (fk_add 0000, fk_sub 0004, fk_mul 0014, fk_div 0017), danach Parameter und Arbeitszellen (fkh_n, fkh_x, fkh_q, fkh_it, fk_hn), Einsprung fk_heron, Rückkehrzelle fkh_rueck, zuletzt die Literale; die genauen Werte liefert fk_heron.sym. Das Band beginnt ohne Adreßsetzwort bei Rel 0000; kein Zugriff unter 02000
+Start:        nicht selbst startbar; das Hauptprogramm ruft über die 2. Leitadresse (Lage + relative Adresse, Symbole aus fk_heron.sym)
+Arbeitszellen: R1 (7773) und R2 (7776); eigene Zellen fkh_n, fkh_x, fkh_q, fkh_it, fkh_rueck und die Zellen fkm_* von FK_MATH; die Arbeitsspur 7640 bis 7677 und R3 bleiben unberührt
+Bahnsperre:   Betrieb mit 111111 (Festlegung 06.12.2026); der Prüflauf mit lochstreifen_basp_pruefen.sh gilt nur für Bänder, die allein laufen: das UP-Band braucht ein Hauptprogramm, deshalb über den getrennten Test mit `BASP=111111` (nachgewiesen am 10.12.2026, Karte des Bandes)
+Zeichenlage:  druckt nichts, berührt kein Gerät
+Assemblieren: Art Unterprogramme: Assembler/c82ass.sh -p Projekt_Festkomma -s fk_heron.asm; erzeugt fk_heron.obj und fk_heron.sym (erst diese Datei, dann das Hauptprogramm); das Band nach Lochstreifen/im_BIS-Format/Unterprogramme/ kopieren. Allein mit asm_und_test.sh hält das Band am ersten Rechenbefehl ohne Hauptprogramm: das ist kein Test dieses Bandes
+Test:         bash testscripte/fk_wurzeltabelle_getrennt_test.sh (assembliert UP und Hauptprogramm, lädt beide Bänder über das BIS, UP ab 3000, Hauptprogramm ab 2000, vergleicht die SW-Ausgabe mit der Soll-Datei)
+Verwandt:     fk_wurzeltabelle_haupt.readme (Test-Hauptprogramm), fk_math_op.asm (Rechentest der vier UP), Karte FK_MATH.makro.readme, gk_ausgabe.readme (Gleitkomma-Gegenstück mit eigenem UP-Band)

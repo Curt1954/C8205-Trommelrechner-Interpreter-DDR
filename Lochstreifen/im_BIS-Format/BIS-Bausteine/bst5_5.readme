@@ -1,0 +1,45 @@
+bst5_5 - BIS-Baustein B 5.5: Festkommadivision mit Korrekturfaktor, c = a : b * 10^(p1) (Karte)
+Stand: 10.12.2026, Quelle Assembler/BIS-Bausteine/Bst5.5/bst5_5.asm (Aufbau testscripte/b55_lage.py, Lage testscripte/b55_lage_sa.py; nicht von Hand ändern), c82ass wie im Zip, Streifen bst5_5.obj
+Alle Adressen oktal; relativ = Abstand von der Hauptleitadresse HLA.
+
+Zweck:        Festkommadivision a : b, skaliert mit 10^(p1) (p1 = 0 bis 7), Zahlen im Festkommaformat dwf (Wort = 2 * Z, negativ im Zweierkomplement
+              über 33 Stellen, |Z| höchstens 2147483647); a = R1 (7773), b = R3 (7774)
+Aufruf:       Externbefehl 7540 / 7541; Aufrufwort `p1 * 2^30 + Ansprungzelle * 01000 + 025` (p1 in z0 bis z2), Aufruf immer mit `025`
+Anschlusszellen (der Hilfscode init_55 trägt in beiden Zellen den Sprung `000 <HLA + Einsprung>` ein):
+              7540  Division ohne Rückspeicherung        Einsprung relativ 0001 (einspr_o): AC := a : b * 10^(p1), R1 und R3 unverändert
+              7541  Division mit Rückspeicherung         Einsprung relativ 0004 (einspr_m): R1 := AC := a : b * 10^(p1), R3 unverändert
+Eingabe:      R1 = a, R3 = b; p1 liest der Baustein selbst aus dem Aufrufwort (Zelle Rückkehradresse - 1); der AC enthält nur das Rückkehrwort.
+              Eingabeworte mit z32 = 1 werden auf z32 = 0 abgeschnitten (Z = Wort / 2)
+Ergebnis:     Betrag = Za * 10^p1 : Zb abgeschnitten (gegen Null, nicht gerundet), Wort = 2 * Betrag, Vorzeichen zuletzt (negativ bei ungleichen Vorzeichen);
+              a = 0 liefert 0 (bei b ungleich 0); die Zwischenrechnung ist exakt (zweiwortiger Dividend in Basis 2^31)
+Überlauf:     b = 0 (auch 0 : 0) oder |Ergebnis| größer als 2147483647: künstlicher Überlauf (AC := 2^32 - 1, danach + 1): FUE und US, Halt hinter dem eigenen
+              Additionsbefehl des Bausteins (die Anzeige 7540 des Originals ist nicht nachgebildet); die Wiederaufnahme kehrt ohne Ergebnis zurück (R1 bleibt)
+Leitadresse:  HLA funktional beliebig (ganz relativ, K2 = 1); die zeitoptimierte Lage gilt nur bei einer HLA, die ein Vielfaches von 040 ist (Sektor = Relativadresse mod 040),
+              sonst läuft der Baustein richtig, aber langsamer; Eingabe `2 1 aaaa .`; kein PRECOMMAND; geprüft bei HLA 0400, 1040, 2000 und 2040
+Übersetzung:  relativ ab Rel 0 (Zelle 0000 unbelegt, `equ 0001` am Anfang; das Band beginnt mit `2000000001.`)
+Einsprung:    keiner (Baustein, nur über Anschlusszellen; der vom POSTCOMMAND `110227025.` gestartete Hilfscode init_55 zählt nicht)
+Länge:        Zellenzahl und Lage aus der Assemblerliste bst5_5.dmp (`Assembler/asm_und_test.sh` oder der Ladetest liefert sie); der Hilfscode init_55 liegt hinter allen
+              bleibenden Zellen und ist nach dem Laden frei
+Arbeitszellen: alle im Arbeitsbereich 7700 bis 7777 (absolut, nie verschoben, keine Zelle in den Spuren des Bausteins; nicht gesperrt nach Tabelle 11 der BIS-Dokumentation);
+              die Adressen wählt die Lagesuche, sie stehen im Kopf der erzeugten bst5_5.asm; R1 (7773) bei 7541 beschrieben, sonst nur gelesen, R3 (7774) nur gelesen;
+              nicht die dauerhaften Zellen jw0 bis jw9 von B 4.4 (7703 7706 7707 7711 7712 7713 7714 7716 7731 7732)
+Arbeitsspuren: keine; der Drehbefehl 616 liest die Nullzelle 7644 des Minimalprogramms (12 Drehungen), schreibt nicht
+Optimierung:  Status: abgeschlossen am 10.12.2026 vom Inhaber (Aufbau umgesetzt, Lage mit b55_lage_sa.py gesucht und abgelegt, Aufruf im Kopf der .asm; die letzte Lagesuche brachte kaum noch Gewinn; weitere Lagesuche nur auf neue Anweisung des Inhabers). Maßstab des Inhabers: Rechenzeit je Aufruf bei dauerhafter Nutzung in mehreren Rechenprojekten, nicht der Wurzeltest. Entscheidung von Claude am 10.12.2026 nach dem Pult-Lauf fk_wurzel_bis (Log des Inhabers):
+              B 5.5 trägt den größten Teil der Rechenzeit des Wurzeltests, fast jeder Befehl wartete rund eine Umdrehung; Umbau vom Inhaber am 10.12.2026 freigegeben
+              (Auftrag "programmiere die optimierung."). Reihenfolge: erst Aufbau (Tabelle 10^p1, Schieberegister der Bits von 10^p1, Horner von oben), dann Lage
+              (Sektoren; gilt nur bei Leitadresse = Vielfaches von 040), erzeugt von testscripte/b55_lage.py (Ketten, Strahlsuche, Konstantenkopien, Zufallssuche der
+              Arbeitszellen). Wiederholungsbefehle verworfen (Rest und Dividendenbits passen nicht zusammen in den AC). Mittel: Taktprotokoll aus GRAFIK
+              (--trommelzeit schnell --taktprotokoll), testscripte/bis_takt_profil.py, testscripte/b55_messen.sh (Takte je Aufruf); Messwerte in aufgabe_historie (Stand 181)
+              und im Stand der jeweiligen Lieferung (aufgabe)
+Read-only:    Der Baustein schreibt zur Laufzeit in keine Zelle seiner eigenen Spuren und nie unter 02000: laden unter Bahnsperrenschalter BASP 100000, ausführen unter BASP 111111;
+              Nachweis im Ladetest (Read-only-Prüfung)
+Laden:        B 1.1 auf der Trommel (Benutzer-Script trommel-vorbereiten_BIS-Minimalprogramm.sh); `2 1 aaaa .` tippen, dann Streifen; der Sofortbefehl `110227025.` am Streifenende
+              (POSTCOMMAND) startet init_55; Halt in sx (Zelle 0040, BZ 0041, US 1); weiter mit HGR; R allein wiederholt den Sofortbefehl
+POSTCOMMAND: Pflicht (Initialisierungszweig)
+Tasten:       H G K0 SW R, `2 1 aaaa .` tippen, K1 (Streifen in Leser 1) oder K2 (Leser 2)
+Assemblieren: `;#VERSCHIEBEGRENZE=07540`, `--BAUSTEIN --OHNE-ENDEKZ` (kein `/` am Streifenende)
+Prüfung:      Assembler/BIS-Bausteine/Bst5.5/bst5_5_ladetest.sh (Rückgabecode 0; Laden, Vergleich mit der Assemblerliste, Betrieb mit allen Fällen von 7540 und 7541,
+              Read-only; Leitadresse mit B55_HLA wählbar); direkter Testrahmen: `Assembler/asm_und_test.sh BIS-Bausteine/Bst5.5/direkt direkt` und `ueber1` bis `ueber4`
+              Laufzeit: `bash testscripte/b55_messen.sh`; Lage neu suchen: `python3 testscripte/b55_lage_sa.py suchen <zuege> <keim>` (ausgehend von der Ablage; Modellzeit: `bewerten`), nach einer Änderung am Aufbau zuerst `python3 testscripte/b55_lage.py einbau <versuche> <keim>`; danach alle Prüfungen und das Band neu ablegen
+Besonderheiten: Der Baustein dividiert mit eigener bitweiser Division (zweiwortiger Dividend), nicht mit fk_div aus FK_MATH (dessen Dividend ist einwortig);
+              p1 > 7 ist nicht vorgesehen

@@ -1,5 +1,5 @@
 #!/bin/bash
-# bst2_3_ladetest.sh - Lade- und Betriebstest des BIS-Bausteins B 2.3 (bst2_3.asm), Version 0.01-004
+# bst2_3_ladetest.sh - Lade- und Betriebstest des BIS-Bausteins B 2.3 (bst2_3.asm), Version 0.01-006
 #
 # Aufruf (von überall):  bash Assembler/BIS-Bausteine/Bst2.3/bst2_3_ladetest.sh
 #   B23_ARBEIT=<Ordner>  behält Trommeln, Bänder und Testdateien in diesem Ordner (sonst temporärer Ordner, am Ende gelöscht)
@@ -10,7 +10,7 @@
 #      Lochstreifen/im_BIS-Format/BIS-Bausteine/bst2_3.obj vergleichen (muss gleich sein).
 #   1. Leere Trommel, BIS-Minimalprogramm laden (KEP laden, das KEP liest BIS-Minimalprogramm.kep von Leser 2: testscripte/bis_ueber_kep_laden.sh). Band = Vorspann 212000. (Hauptleitadresse 2000) + bst2_3.obj.
 #      Test "laden": Start bei 1000 (030 4600 = Kanal 1, 025 0263 = B 1.1, 020 0). Der Hilfscode init_23 wird mit Aufruf gestartet (Sofortbefehl 11 init_23 025) und kehrt mit 000 rs in die Folgezelle der Ausführungszelle PX1 zurück: das Laden endet im Stopp sx (Zelle 0040, BZ 0041, US 1; Normalverhalten, Festlegung des Inhabers 02.12.2026; das Bandende wird nicht gelesen);
-#      geprüft: Anschlusszellen 0206, 0207, 7570, 7571 mit den Aufrufen auf HLA + Einsprung.
+#      geprüft: Anschluss- und Ansprungzellen 0206, 0207, 7570, 7571 mit dem unbedingten Sprung 000 auf HLA + Einsprung (Festlegung des Inhabers 05.12.2026; aufgerufen wird sie immer mit 025).
 #   2. Zusatzprüfung: Zelle für Zelle der Trommel gegen die Assemblerliste (.dmp; Wörter mit K2 = 1 um die HLA verschoben);
 #      außerhalb des Bausteins, des Hilfscodes, der Anschlusszellen, der Starterzellen 1000 bis 1002, der Ausführungszelle ae_ex 0313 (bis Stand 097: 0166) und des Arbeitsbereichs 7600 bis 7777
 #      darf sich gegenüber der Trommel mit dem Minimalprogramm nichts geändert haben.
@@ -74,7 +74,7 @@ sym() { sed -n "s/^$1,\([0-7]*\)$/\1/p" "$W/asm/bst2_3.sym"; }
 for n in einspr62 einspr63 einspr_k6 einspr_k7 init_23; do
     [ -n "$(sym $n)" ] || { meld "Symbol $n fehlt in bst2_3.sym"; exit 3; }
 done
-aufruf() { printf '0000%04o025' "$((8#$HLA + 8#$(sym $1)))"; }   # Wort "025 HLA+Einsprung" (Aufrufbefehl, 11 Oktalziffern)
+sprung() { printf '0000%04o000' "$((8#$HLA + 8#$(sym $1)))"; }   # Wort "000 HLA+Einsprung" (unbedingter Sprung, Inhalt der Anschlusszellen K1)
 
 # 1. Trommel mit BIS-Minimalprogramm, Band 212000. + bst2_3.obj, Test "laden"
 python3 testscripte/erzeuge_leere_trommel.py --aus "$W/trommel.txt" > /dev/null || exit 3
@@ -98,10 +98,10 @@ cat "$W/vorspann.bin" "$OBJ" > "$W/band_laden.bin"
     echo
     echo "Prüfungen:"
     echo "BZ=0041 US=1   # init_23 (Aufruf 11 init_23 025) kehrt mit 000 rs nach PX1 (000 sx) zurueck: Stopp sx (Zelle 0040), BZ = sx + 1; das / am Bandende wird nicht gelesen"
-    echo "0206: $(aufruf einspr_k6)   # Anschlusszelle K1 = 6: 025 HLA+einspr_k6"
-    echo "0207: $(aufruf einspr_k7)   # Anschlusszelle K1 = 7: 025 HLA+einspr_k7"
-    echo "7570: $(aufruf einspr62)   # Ansprungzelle +62: 025 HLA+einspr62"
-    echo "7571: $(aufruf einspr63)   # Ansprungzelle +63: 025 HLA+einspr63"
+    echo "0206: $(sprung einspr_k6)   # Anschlusszelle K1 = 6: 000 HLA+einspr_k6 (unbedingter Sprung; B 1.1 ruft sie mit 025 0206 auf)"
+    echo "0207: $(sprung einspr_k7)   # Anschlusszelle K1 = 7: 000 HLA+einspr_k7 (unbedingter Sprung; B 1.1 ruft sie mit 025 0207 auf)"
+    echo "7570: $(sprung einspr62)   # Ansprungzelle +62: 000 HLA+einspr62 (unbedingter Sprung; aufgerufen mit 025 7570)"
+    echo "7571: $(sprung einspr63)   # Ansprungzelle +63: 000 HLA+einspr63 (unbedingter Sprung; aufgerufen mit 025 7571)"
 } > "$W/bst2_3_laden.test"
 lauf laden
 
@@ -163,9 +163,9 @@ bin "$W/betrieb.txt" "$W/betrieb.bin"
     echo "#STARTE 1000"
     echo "--leser1 $W/betrieb.bin"
     zelle 1000 4600 030 "030 04600 ; Kanal 1 (Leser 1) anwählen"
-    zelle 1001 7570 211 "211 7570 ; AC := Inhalt der Ansprungzelle 7570 (Aufruf 025 einspr62)"
+    zelle 1001 1200 211 "211 1200 ; AC := Aufruf 025 7570 (Konstante; die Ansprungzelle enthält den Sprung 000 HLA+einspr62 und wird mit 025 aufgerufen)"
     zelle 1002 1005 240 "240 1005 ; als Aufruf nach 1005 (wie ein Externbefehl +62 im Programm)"
-    zelle 1003 7571 211 "211 7571 ; AC := Inhalt der Ansprungzelle 7571 (Aufruf 025 einspr63)"
+    zelle 1003 1201 211 "211 1201 ; AC := Aufruf 025 7571 (Konstante; die Ansprungzelle enthält den Sprung 000 HLA+einspr63 und wird mit 025 aufgerufen)"
     zelle 1004 1007 240 "240 1007 ; als Aufruf nach 1007 (wie ein Externbefehl +63 im Programm)"
     zelle 1005 0000 000 "(von 1002 mit dem Aufruf +62 überschrieben) ; liest 65437100. als Tetraden, Rückkehr nach 1006"
     zelle 1006 1100 240 "240 1100 ; Ergebnis +62 speichern"
@@ -173,6 +173,8 @@ bin "$W/betrieb.txt" "$W/betrieb.bin"
     zelle 1010 1101 240 "240 1101 ; Ergebnis +63 speichern"
     zelle 1011 0263 025 "025 0263 ; B 1.1: 213000. 200. und K1 = 6, 7 über die Anschlusszellen, Ende mit /"
     zelle 1012 0000 020 "020 0 ; Stopp"
+    zelle 1200 7570 025 "Konstante: Aufruf 025 7570 (Ansprungzelle +62)"
+    zelle 1201 7571 025 "Konstante: Aufruf 025 7571 (Ansprungzelle +63)"
     echo
     echo "Prüfungen:"
     echo "BZ=1013 US=1"
@@ -188,6 +190,13 @@ bin "$W/betrieb.txt" "$W/betrieb.bin"
     echo "3007: 00110642547   # K1 = 6: 1234567. (7 Ziffern) Tetraden = 0x1234567"
 } > "$W/bst2_3_betrieb.test"
 lauf betrieb
+
+# Hinweis Bahnsperre (Festlegung 06.12.2026: Betrieb unter 111111); kein Fehler, solange der Baustein nicht read-only nachgewiesen ist:
+# das Band bei HLA 0400 laden (--BASP=100000) und 110341025. im Betrieb unter 111111 laufen lassen (testscripte/lochstreifen_basp_pruefen.sh)
+if [ -f testscripte/lochstreifen_basp_pruefen.sh ]; then
+    bp="$(bash testscripte/lochstreifen_basp_pruefen.sh "$OBJ" 0400 - BETRIEB='110341025.' BZ1=0041 BZ=0041 2>&1 | grep -E 'lauf[12]_|ABWEICHUNG|in Ordnung' | tr '\n' ' ')"
+    meld "Hinweis Bahnsperre (HLA 0400, Betrieb 111111; kein Fehler): $bp"
+fi
 
 if [ $fehler -eq 0 ]; then
     meld "alles in Ordnung (Laden, Vergleich mit der Assemblerliste, Betrieb)"

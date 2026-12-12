@@ -5,7 +5,9 @@ bis_doku_karte.py - erzeugt und pflegt zwei Lesehilfen in der BIS-Dokumentation
 `Bausteininterpretiersystem BIS/markdown-dateien/C8205-Interpreter-BIS.md`:
 
   (1) die "Karte für Claude" (Abschnitt, Zeilenbereich, Wortzahl, Inhalt) hinter dem Vorwort, vor Abschnitt 1
-      (Reihenfolge: Titel, Version, Vorwort, Karte; im PDF steht das Vorwort vor der Karte, die auf eigener Seite beginnt),
+      (Reihenfolge: Titel, Version, Vorwort, Karte; im PDF steht das Vorwort vor der Karte, die auf eigener Seite beginnt);
+      zur Karte gehoeren auch die Tabelle "Fundstellen haeufiger Fragen" (Stichwort, Zeilen, Woerter; Fettabsaetze und Tabellen
+      ausserhalb der Ueberschriften, Liste STICHWORTE unten) und das Tabellenverzeichnis (Tabelle n, Zeile der Beschriftung),
   (2) den "Index der Externbefehle des FIPS" (Code, Name, Eingabebild, Zeilenbereich) am Anfang von Abschnitt 2.5.
 
 Die Zeilennummern stehen in der Datei selbst und veralten bei jeder Aenderung des Textes davor. Dieses Skript rechnet sie neu.
@@ -68,6 +70,54 @@ SEKTIONEN = [
     ('5.3', r'^### 5\.3 ', 'Beispiele zu Externbefehlen und Gleitkommaunterprogrammen', NACH),
 ]
 
+# Fundstellen haeufiger Fragen: (Stichwort, [(Regex der Startzeile, Regex der Zeile, vor der der Bereich endet), ...], Inhalt).
+# Gesucht wird ab Abschnitt 1 (hinter der Karte); der Bereich reicht von der Startzeile bis vor die Endzeile.
+# Hier pflegen, nicht in der .md. Schlaegt ein Regex fehl, bricht das Skript ab (rc 2): dann den Text oder diese Liste nachziehen.
+STICHWORTE = [
+    ('Wortstellen z₀ bis z₃₂ (Nummerierung der Stellen eines Maschinenwortes)',
+     [(r'^\*\*Nummerierung der Oktalstellen', r'^\*\*K₁ = 0: abzuspeicherndes Maschinenwort')],
+     'Ein Maschinenwort hat 33 Bit z₀ bis z₃₂, elf Triaden'),
+    ('Parameter q, D, V, N, M: Wortstellen im Einsprungbefehl und im Externbefehl',
+     [(r'^\(\\\*\) Die Übermittlung von D, V und N', r'^##### 1\.6\.2\.4 '),
+      (r'^\*\*Lage der Parameter im Maschinenbefehl', r'^\*\*Transporte\*\*'),
+      (r'^Anmerkung \(Wortstellen der Parameter', r'^Anmerkung \(Abgleich mit dem BIS-Handbuch')],
+     'Tabelle 25 (D, V, N im Einsprungbefehl), Lage von p₃ p₂ p₁ und q (Triade), zusammenfassende Anmerkung unter Tabelle 37'),
+    ('Wertebereich der Parameter V, N, D, M, q',
+     [(r'^\*Tabelle 37\*', r'^Anmerkung \(Wortstellen der Parameter')],
+     'Tabelle 37'),
+    ('Externbefehle des BIS: Code, Maschinenbefehl, Funktion (Tabellen 30 bis 36)',
+     [(r'^\*\*Transporte\*\*', r'^Die Parameter können die folgenden Werte')],
+     'Transporte, Rechen-, Ausgabe-, Eingabe- und Anwahlbefehle; Befehle der Eingabe mit K₁ = +'),
+    ('Anschlusszellen 0203 bis 0211, 0220, 0222, 0224 der Kennzeichen K₁ = 3 bis 9, +, B, D',
+     [(r'^\*\*Anschlusszellen der Kennzeichen K₁ = 3 bis 9', r'^\*\*Arbeitszellen\.\*\* Alle Arbeitszellen liegen')],
+     'Zuordnung K₁ zur Anschlusszelle (Tabelle 10), Aufruf der Zelle mit 025'),
+    ('Ansprungzellen 7540 bis 7575 der Rechen-, Ausgabe- und Satzeingabeprogramme (Tabelle 27)',
+     [(r'^\*\*Rechen-, Ausgabe- und Satzeingabeprogramme \(Ansprungzellen', r'^\*\*Funktionen des BIS-Minimalprogramms\.\*\*')],
+     'Tabelle 27: Baustein, Programm, Ansprungzelle, Anschlussbedingung'),
+    ('Funktionen des BIS-Minimalprogramms: Ansprungadresse, Parameterversorgung, Testscript (Tabelle 28)',
+     [(r'^\*\*Funktionen des BIS-Minimalprogramms\.\*\*', r'^\*\*Anschlu(ss|ß)zellen der Serviceprogramme')],
+     'Tabelle 28 und Erläuterung'),
+    ('Anschlusszellen der Eingabe- und Hilfsprogramme (Tabelle 26)',
+     [(r'^\*\*Eingabe- und Hilfsprogramme \(Anschlu', r'^\*\*Rechen-, Ausgabe- und Satzeingabeprogramme \(Ansprungzellen')],
+     'Tabelle 26: Baustein, Programm, Anschlusszelle, Anschlussbedingung (Zellen 201 bis 430)'),
+    ('Register R₁, R₂, R₃ und Arbeitsbereich 7600 bis 7777',
+     [(r'^\*\*Definition: Register R₁, R₂, R₃', r'^\*\*Feste Zellen mit besonderer Bedeutung')],
+     'Definitionen der Arbeitszellen, Register und des Arbeitsbereichs'),
+    ('Sperrtabelle (gesperrte Arbeitszellen), Tabelle 11, Sperrregeln',
+     [(r'^\*\*Tabelle 11 ist die Sperrtabelle', r'^\*\*Assemblieren der Bausteine'),
+      (r'^\*Tabelle 11\*', r'^\*\*Verkürzte Nullspur')],
+     'einzige Stelle mit den Adressen der gesperrten Arbeitszellen; Sperrregeln, essentielle Zellen'),
+    ('Bausteine assemblieren: --BAUSTEIN, ;#VERSCHIEBEGRENZE=07540 (Festlegung 02.12.2026)',
+     [(r'^\*\*Assemblieren der Bausteine', r'^\*Tabelle 11\*')],
+     'jeder Baustein außer B 1.1'),
+    ('Eingabe im Satz (K₁ = 8 und 9): Regeln',
+     [(r'^\*\*Regeln für die Eingabe im Satz', r'^\*\*K₁ = \+, B, D, ZR, /\.\*\*')],
+     'Regeln des Satzes, Satzende, Satzmarke'),
+    ('Programm laden: bitweise über das KEP oder Objektdatei über das Minimalprogramm',
+     [(r'^\*\*Laden eines Programms: bitweise', r'^\*\*Druck des Befehlszählers')],
+     'Weg 1 über das KEP, Weg 2 über das Minimalprogramm'),
+]
+
 
 def worte(zeilen):
     return sum(len(z.split()) for z in zeilen)
@@ -122,6 +172,33 @@ def bereiche(L):
     return erg
 
 
+def stichwort_zeilen(L):
+    """Je Eintrag aus STICHWORTE: Liste der Zeilenbereiche (von, bis), 1-basiert, ohne Leerzeilen am Ende."""
+    a0 = L.index(ANKER)
+    erg = []
+    for stich, bereichsliste, _ in STICHWORTE:
+        liste = []
+        for rx_start, rx_ende in bereichsliste:
+            s = finde_start(L, rx_start, a0)
+            e = finde_start(L, rx_ende, s + 1)
+            bis = e                      # 0-basiert Endzeile = 1-basiert letzte Zeile davor
+            while bis > s + 1 and not L[bis - 1].strip():
+                bis -= 1
+            liste.append((s + 1, bis))
+        erg.append(liste)
+    return erg
+
+
+def tabellenverzeichnis(L):
+    a0 = L.index(ANKER)
+    teile = []
+    for i in range(a0, len(L)):
+        m = re.match(r'^\*Tabelle (\d+)\*\s*$', L[i])
+        if m:
+            teile.append(f'{m.group(1)}: {i + 1}')
+    return ' · '.join(teile), len(teile)
+
+
 def baue_karte(L):
     sektionen = bereiche(L)
     gesamt = worte(ohne_bloecke(L))
@@ -132,8 +209,10 @@ def baue_karte(L):
         + 'sie werden mit `python3 testscripte/bis_doku_karte.py` neu berechnet (`--pruefen` meldet, ob sie noch stimmen).',
         '',
         f'- **Abschnitt lesen:** `sed -n \'<von>,<bis>p\' "{DATEIPFAD_ANZEIGE}"` mit den Zeilen aus der Tabelle.',
-        '- **Suchen:** Die Indexziffern und Klammern des Textes sind Sonderzeichen (K₁, S₁S₂, ⟨R⟩). Zum Suchen mit ASCII-Schreibweise vorher umsetzen; die Zeilennummern bleiben gleich: '
-        f'`sed \'y/₀₁₂₃₄₅₆₇₈₉⟨⟩/0123456789<>/\' "{DATEIPFAD_ANZEIGE}" | grep -n \'K1 = 3\'`.',
+        '- **Suchen:** Die Indexziffern und Klammern des Textes sind Sonderzeichen (K₁, S₁S₂, ⟨R⟩). Zum Suchen mit ASCII-Schreibweise vorher umsetzen; die Zeilennummern bleiben gleich. '
+        'Vorher `export LC_ALL=C.UTF-8` setzen: in der POSIX-Locale meldet `sed y` „strings for `y\' command are different lengths“ und bricht ab. '
+        f'`sed \'y/₀₁₂₃₄₅₆₇₈₉⟨⟩/0123456789<>/\' "{DATEIPFAD_ANZEIGE}" | grep -n \'K1 = 3\'`. '
+        'Wortstellen (z₈ usw.), Parameter und Einsprungbefehl: Tabelle „Fundstellen häufiger Fragen“ unten.',
         '- **Schreibweise:** „Anschlusszelle“ und „Anschlußzelle“ kommen beide vor, ebenso „Anschlussbedingung“ und „Anschlußbedingung“: mit `grep -nE \'Anschlu(ss|ß)\'` suchen.',
         '- **Tabellen:** Die Beschriftung (`*Tabelle n*`) steht vor der Tabelle.',
         '- **Quelle oder Deutung:** Absätze mit „Anmerkung (…)“ sind Lesehilfe oder Deutung des Projekts und nicht Wortlaut der Quelle (`grep -n \'Anmerkung (\'`).',
@@ -150,6 +229,22 @@ def baue_karte(L):
     for (schl, _, inhalt, gebrauch), (v, b) in zip(SEKTIONEN, sektionen):
         kopf.append(f'| {schl} | {v}-{b} | {worte(L[v - 1:b])} | {inhalt} | {gebrauch} |')
     kopf.append('')
+    kopf += [
+        '**Fundstellen häufiger Fragen** (Fettabsätze und Tabellen, die in der Tabelle oben unter einer Überschrift stehen; mehrere Bereiche je Zeile sind durch Semikolon getrennt)',
+        '',
+        '| Frage oder Stichwort | Zeilen | Wörter | Inhalt |',
+        '|---|---|---|---|',
+    ]
+    for (stich, _, inhalt), liste in zip(STICHWORTE, stichwort_zeilen(L)):
+        zl = '; '.join(f'{v}-{b}' for v, b in liste)
+        wz = sum(worte(L[v - 1:b]) for v, b in liste)
+        kopf.append(f'| {stich} | {zl} | {wz} | {inhalt} |')
+    kopf.append('')
+    verz, n = tabellenverzeichnis(L)
+    kopf += [
+        f'**Tabellenverzeichnis** ({n} Tabellen; Nummer: Zeile der Beschriftung `*Tabelle n*`, die Tabelle folgt gleich danach): ' + verz,
+        '',
+    ]
     return kopf
 
 

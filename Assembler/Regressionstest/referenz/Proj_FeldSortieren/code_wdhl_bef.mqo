@@ -1,7 +1,7 @@
                       241                   i                     ; i löschen, damit Programm mehrfach gestartet werden kann.
                       dz                    $ingb                 ; Umschaltung in Großbuchstabe
                       211                   len0                  ; Lade len0 in AC (keine Verschiebung)
-                      644                   07653                 ; 9 mal Linksverschiebung (Operand nach Festlegung 026)
+                      644                   ML0001JQX             ; 9 mal Linksverschiebung
                       240                   len                   
                       000                   firstEntry            
 loop1                 211                   i                     ; Lade i

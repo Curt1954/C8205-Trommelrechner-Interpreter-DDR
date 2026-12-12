@@ -1,0 +1,18 @@
+=== VORHERIGER STAND (Lieferung 006, unveraendert uebernommen) ===
+Arbeitsstand 08.12.2026 (Zip 0.98.5-041 plus Lieferung 002, 004, 005), Checkpoint 2 (Lieferung 006): mt-0001 startet GRAFIK wieder ohne --befehlsprotokoll.
+
+AUFGABE (Inhaber, 08.12.2026): "funktioniert: das --befehlsprotokoll bei mt-0001 bitte wieder ausschalten" (Lauf mit Pult-Fenster: ablauf.log von 02:33 bis 02:35, Rueckkehrcode 0; E=EIN WEILE=1000 nach PRG0001a nach 2182 ms, nach PRG0001b nach 3391 ms erfuellt; HALT:ART = EINGABE_HALT, HALT:ADRESSE = 0235 an beiden Stellen; Stanzer-Ausgabe gleich der Vergleichsdatei).
+
+ERLEDIGT
+ 1. Bedien-Commander/Mini-Tests/mt-0001_leitadressen_1_2/ablauf.commander, Zeile 38 (GRAFIK-Start): --befehlsprotokoll befprod.log entfernt, sonst unveraendert (--HWCHECK bleibt). Weitere Fundstellen in ablauf.commander, start.sh und start.bat: keine.
+
+BESTAETIGT DURCH DEN INHABER-LAUF (loest die Punkte "NICHT geprueft" aus Lieferung 005 fuer mt-0001 ein)
+ - Der umgebaute Ablauf laeuft mit GRAFIK, Pult-Fenster und Socket durch (Rueckkehrcode 0). Die Messung der Lieferung 005 stimmt: E geht nach K1 nach 10 bis 18 ms AUS, der Streifen laeuft 2,2 s (PRG0001a) und 3,4 s (PRG0001b) bis E wieder EIN ist (WEILE 1000 inbegriffen), die Halt-Art ist EINGABE_HALT an Adresse 0235.
+
+GEPRUEFT
+ - Vorabpruefung (start.sh --nur-pruefen): siehe unten. Kein Lauf mit GRAFIK in der Sitzung (kein tkinter); der Lauf ohne Befehlsprotokoll ist beim Inhaber zu sehen.
+
+OFFEN (unveraendert aus Lieferung 005)
+ a) Doku: Commander-Beschreibung Abschnitt 7 und 10 Regel 2 (5000 ms -> 1000 ms, Halt-Art als Gegenprobe), Version 0.97-023 -> 0.97-024.
+ b) Andere Ablaeufe mit E=EIN WEILE=5000 unveraendert; auf Wunsch umstellen.
+

@@ -1,0 +1,23 @@
+namen_raten - Ratespiel „Rate mal, welchen Namen ich mir gemerkt habe“ über das Schreibwerk (Karte)
+Stand: 06.12.2026, Quelle namen_raten.asm (Projekt_1), c82ass 1.04-025, Streifen namen_raten.obj (5344 Zeichen)
+Alle Adressen oktal; relativ = Abstand von der Leitadresse LA1.
+
+Zweck:        Wählt einen von fünf Namen (je 7 Buchstaben) und nennt den 1. Buchstaben; der Spieler tippt die übrigen
+              am SW; ein falscher Buchstabe darf einmal wiederholt werden; ein Punkt beendet das Programm
+Leitadresse:  kein PRECOMMAND (Festlegung des Inhabers 05.12.2026: Bänder im Ordner Lochstreifen sind frei ladbar); der Bediener
+              tippt vor dem Streifen die Leitadresse, z. B. `212000.` (LA1 = 02000); relativ adressiert (`start` ohne Operand)
+Laden:        Leitadresse tippen, dann Streifen im BIS-Format über das BIS-Minimalprogramm (B 1.1, KEP geladen), Leser 1; kein POSTCOMMAND
+              (Festlegung des Inhabers 06.12.2026): am `/` kehrt das BIS in die Kennzeicheneingabe zurück, das Spiel wird von Hand gestartet
+Tasten:       H G K0 SW R, `212000.` tippen, K1 (Streifen in Leser 1) lädt; Start von Hand: H G K0 SW R, dann `102000000.`
+              tippen (Sprung nach LA1 + 0, bei LA1 = 2000 also 2000, Symbol anfang)
+Benutzer-Script:bis-laden_namen_raten.sh und bis-laden_namen_raten.bat (noch auf Selbststart ausgelegt, Anpassung offen; Streifen nach Leser 1, GRAFIK mit der
+              Klickspur bis-laden_namen_raten.txt: NETZ, H, G, K0, SW, R, dann die Leitadresse `212000.` tippen
+              (2, 1, 2, 0, 0, 0, Punkt), dann K1; ohne diese Eingabe lädt der Streifen nicht an die gewünschte Adresse)
+Assemblieren: ohne `;#PRECOMMAND`, ohne `;#POSTCOMMAND`, ohne `--BAUSTEIN`; die Zeile `;#; LEITADRESSE 00` ist
+              auskommentiert und gilt nur für das KEP
+Bahnsperre:   Betrieb mit `111111` (Festlegung 06.12.2026; Band liegt ab Rel 0000, Hauptprogramm ab Rel 02000); nicht nachgewiesen (offen)
+Testablauf:   Commanderablauf bis-laden_namen_raten.commander (noch auf Selbststart ausgelegt, Anpassung gemeinsam mit dem Inhaber)
+Besonderheiten:Der Streifen enthält seit 05.12.2026 keine Leitadresse mehr und seit 06.12.2026 kein POSTCOMMAND mehr; Streifen byte-gleich
+              mit frischer Assemblierung (06.12.2026); geschwindigkeitstest.obj (Ordner Selbststartprogramme) ist die frühere Fassung
+              mit POSTCOMMAND `11.` (5347 Zeichen); die KEP-Fassung namen_raten.kep (12139 Zeichen, absolut) liegt in
+              im_KEP-Format/Spiele

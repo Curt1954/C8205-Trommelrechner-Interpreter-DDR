@@ -1,0 +1,31 @@
+gk_ausgabe - Unterprogramme: Gleitkommazahl (dwg-Format) zur Basis 10 ausgeben (gk_ausgabe) und einlesen (gk_eingabe) (Karte)
+Stand: 09.12.2026, Quelle gk_ausgabe.asm (Assembler/Projekt_Gleitkomma), c82ass 1.04-025, Streifen gk_ausgabe.obj
+Alle Adressen oktal; relativ = Abstand von der Leitadresse LA1.
+Art:          Unterprogramme (Band ohne Hauptprogramm, Festlegung des Inhabers 09.12.2026); nicht ohne Hauptprogramm startbar (das gilt für jedes Unterprogrammband)
+
+Zweck:        gk_ausgabe druckt den AC als normalisierte Gleitkommazahl [+|-]0,dddddddde[+|-]ee auf dem angewählten Kanal (Schreibwerk, KB);
+              gk_eingabe liest eine Zahl von K0 (bis zum Punkt) und gibt sie als dwg-Zahl im AC zurück
+Aufruf:       kein Externbefehl, keine Anschlusszelle; das Hauptprogramm legt das Rückkehrwort nach gk_rueck (Ausgabe) bzw. gk_rueck_ein (Eingabe)
+              und springt `000` auf den Einsprung; Ausgabe: Zahl vorher in den AC; Eingabe: Ergebnis im AC; Rückkehr über das Rückkehrwort
+Einsprünge:   gk_ausgabe relativ 0000 · gk_eingabe relativ 0174 · Rückkehrzellen gk_rueck relativ 0164, gk_rueck_ein relativ 0417
+Leitadresse:  Vielfaches von 0100 (Zeichentabelle tab auf 0500), mindestens 0400; Eingabe `2 1 aaaa .`; kein PRECOMMAND
+Übersetzung:  relativ ab Rel 0 (das Band beginnt ohne Adreßsetzwort bei Rel 0000)
+Einsprung:    relativ 0000 (gk_ausgabe) und relativ 0174 (gk_eingabe); das Band startet nicht selbst (kein POSTCOMMAND) und ist ohne Hauptprogramm
+              nicht startbar: ein Hauptprogramm ruft die Einsprünge auf (Lage + relative Adresse), wie bei jedem Unterprogrammband
+Lage:         relativ 0000 bis 0673 (Zeichentabelle tab 0500, Tabellen T10, P, p dahinter)
+Arbeitszellen: abs 7700 bis 7736 (Eingabe und Ausgabe laufen nie gleichzeitig und teilen sie)
+Arbeitsspuren: Arbeitsspur 7640 bis 7677 wird zerstört (Multiplikation); sonst keine Zelle außerhalb des Bandes
+Zeichenlage:  druckt nur KB-Zeichen, erwartet KB, lässt KB (der Aufrufer setzt nach der Anwahl von K2 die Zeichenlage, Handbuch 5.5)
+Aufruf aus einem Hauptprogramm in einem zweiten Band (Laden mit 2. Leitadresse):
+              Das UP-Band wird mit `21<LA_UP>.` geladen; das Hauptprogramm mit `21<LA_haupt>.` und `22<LA_UP>.`, trägt `;#SYMFILE2=gk_ausgabe.sym`
+              (die .sym entsteht beim Assemblieren der Unterprogramme) und vor jeder Zeile mit einem UP-Symbol den Vorsatz `2§`
+              (Assemblerdokumentation 3.3.22). Muster: Assembler/Projekt_Gleitkomma/gk_ausgabe_haupt.asm (Test-Hauptprogramm, bleibt im Assemblerprojekt)
+Tasten:       H G K0 SW R, `21<LA_UP>.` tippen, K1 (Streifen in Leser 1); danach das Hauptprogramm laden und von Hand starten
+Assemblieren: Art Unterprogramme; ohne `;#PRECOMMAND`, ohne `;#POSTCOMMAND`, ohne `--BAUSTEIN`; kein Test-Hauptprogramm im Band
+Prüfung:      bash testscripte/gk_ausgabe_getrennt_test.sh (UP ab 3000, Hauptprogramm ab 2000, Start 102000000., Test wahr 09.12.2026);
+              Kombi-Band gk_ausgabe_test (UP und Test-Hauptprogramm in einem Band): Assembler/asm_und_test.sh Projekt_Gleitkomma gk_ausgabe_test
+              Allein mit asm_und_test.sh endet gk_ausgabe mit Rückgabecode 8 (Unterprogramme ohne Hauptprogramm, Halt am ersten Ausgabebefehl ohne angewähltes Gerät): das ist kein Fehler und kein Test dieses Bandes
+Bahnsperre:   Betrieb mit `111111` (Festlegung 06.12.2026); unter `111111` noch nicht nachgewiesen (offen)
+Testablauf:   Standard-Test gk_ausgabe_sw_klick (Bedien-Commander/Commanderablaeufe/Commanderablaeufe_fuer_Tests/gk_ausgabe_sw_klick.commander, Start Benutzerscripte_fuer_Tests.sh/ bzw. .bat/gk_ausgabe_sw_klick; lief beim Inhaber am 09.12.2026 mit Rückkehrcode 0)
+Besonderheiten: Das Test-Hauptprogramm gk_ausgabe_haupt.asm (liest 11 Zahlen von K0, gibt sie aus) liegt nicht in Lochstreifen/, sondern im Assemblerprojekt;
+              die Ergebnisse sind wegen der 26-Bit-Mantisse und der Tabelle T10 bis etwa 2 Einheiten der letzten Stelle ungenau, wenn der Dezimalexponent nicht 0 ist

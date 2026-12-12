@@ -1,0 +1,7 @@
+Ich berechne und drucke 5 Wurzeln mit den Bausteinen B 5.4 und B 5.5 und bin dann beendet.
+      Zahl      Wurzel       Rest
+         1   1,0000000          0 
+         2   1,4142135          2 
+         3   1,7320508          1 
+         4   2,0000000          0 
+         5   2,2360679          4 

@@ -78,7 +78,7 @@
 0146: 01 0403 220               220    l0004        ; AC := zaehler - 1
 0147: 01 0317 240               240    ML0017GNU    ; zaehler := zaehler - 1
 0150: 01 0314 211               211    ML0014GNU    ; AC := Wort 2 bisher
-0151: 01 7662 644               644    07662        ; 6 mal Linksverschiebung (Operand nach Festlegung 026)
+0151: 00 7662 644               644    ML0001JQX    ; 6 mal Linksverschiebung
 0152: 01 0334 210               210    ML0016GNU    ; plus Code des neuen Kennzeichens
 0153: 01 0314 240               240    ML0014GNU    ; Wort 2 := neues Wort 2
 0154: 01 0136 000               000    ML0003GNU    ; naechstes Zeichen
@@ -87,7 +87,7 @@
 0157: 01 0403 220               220    l0004        ; AC := AC - 1 (negativ, wenn Oktalziffer)
 0160: 01 0136 050               050    ML0003GNU    ; AC >= 0: 8, 9 oder +: ignorieren
 0161: 01 0313 211               211    ML0013GNU    ; AC := Wort 1 bisher
-0162: 01 7671 644               644    07671        ; 3 mal Linksverschiebung (Operand nach Festlegung 026)
+0162: 00 7671 644               644    ML0001MTA    ; 3 mal Linksverschiebung
 0163: 01 0334 210               210    ML0016GNU    ; plus Code der neuen Ziffer
 0164: 01 0313 240               240    ML0013GNU    ; Wort 1 := neues Wort 1
 0165: 01 0136 000               000    ML0003GNU    ; naechstes Zeichen
@@ -96,7 +96,7 @@
 0170: 01 0172 170               170    ML0007GNU    ; 1: nur ein Kennzeichen gelesen, es gehoert nach Kennzeichen 1
 0171: 01 0175 000               000    ML0008GNU    ; sonst: Wort 2 ist richtig (0 oder 2 Kennzeichen; bei 2 ist Wort 2 = 0)
 0172: 01 0314 211    ML0007GNU: 211    ML0014GNU    ; AC := Wort 2 (ein Kennzeichen)
-0173: 01 7662 644               644    07662        ; 6 mal Linksverschiebung (Operand nach Festlegung 026)
+0173: 00 7662 644               644    ML0001PWD    ; 6 mal Linksverschiebung
 0174: 01 0314 240               240    ML0014GNU    ; Wort 2 := Kennzeichen 1 und 0
 0175: 00 7773 211    ML0008GNU: 211    ML0050GNU    ; AC := R1 (Adresse des Bereichs)
 0176: 01 0405 210               210    l0006        ; plus Operationscode 240: Befehl 240 <Wort 1>

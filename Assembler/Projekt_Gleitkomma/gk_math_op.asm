@@ -25,7 +25,7 @@
                 start                ; Zaehlung beginnt bei 0000 (relativ): die UP ab 0000, das Testhauptprogramm ab 02000
                 GK_MATH add          ; gk_add: R1 + R2 (erzeugt Kern der Addition und gemeinsamen Teil)
                 GK_MATH sub          ; gk_sub: R1 - R2 (nur der Einsprung, der Kern ist schon da)
-                GK_MATH mul          ; gk_mul: R1 * R2 (Kern von Multiplikation und Division)
+                GK_MATH mul          ; gk_mul: R1 * R2 (eigener Pfad der Multiplikation)
                 GK_MATH div          ; gk_div: R1 / R2 (nur der Einsprung)
                 GK_MATH alle         ; Wiederholung: erzeugt nichts, denn alle vier UP sind schon da (ein doppelter Code wuerde als doppelte Marke scheitern)
                 GK_MATH mul          ; Wiederholung: erzeugt nichts
@@ -160,7 +160,7 @@ r2:             abs     07776        ; Register R2 (nur Bezug)
 
 ; Sollwerte aus exakter Bruchrechnung (gk_modell.enc_exact), nicht aus dem Verfahren. Fall n, Operation o: Zelle 03000 + (o-1)*34 + (n-1).
 ;#PRUEFE-START
-; BZ=0201 AC=40000000000 FUE=1 US=0   # Halt im kuenstlichen Ueberlauf von gk_div (Fall 5/0), BZ = Adresse des Befehls hinter dem 210 in gk_fue + 1
+; BZ=0176 AC=40000000000 FUE=1 US=0   # Halt im kuenstlichen Ueberlauf von gk_div (Fall 5/0), BZ = Adresse des Befehls hinter dem 210 in gk_fue + 1
 ; 3000: 21200000000   # add Fall 1
 ; 3001: 21360000000   # add Fall 2
 ; 3002: 61240000000   # add Fall 3

@@ -410,7 +410,7 @@ r2:             abs     07776        ; Register R2 (nur Bezug)
 
 ; Sollwerte aus exakter Ganzzahlrechnung (fk_math_op_gen.py), nicht aus dem Verfahren. Aufgabe i: Zelle 03200 + (i-1).
 ;#PRUEFE-START
-; BZ=0137 AC=40000000000 FUE=1 US=0   # Halt im kuenstlichen Ueberlauf von fk_div (Aufgabe 109, a / 0), BZ = fkm_fue + 3
+; BZ=0166 AC=40000000000 FUE=1 US=0   # Halt im kuenstlichen Ueberlauf von fk_div (Aufgabe 109, a / 0), BZ = fkm_fue + 3
 ; 3200: 00000000000   # add Aufgabe 1
 ; 3201: 00000000000   # add Aufgabe 2
 ; 3202: 37777777777   # add Aufgabe 3

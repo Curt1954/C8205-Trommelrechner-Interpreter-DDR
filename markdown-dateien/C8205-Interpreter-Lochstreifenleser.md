@@ -1,6 +1,6 @@
 # Lochstreifenleser
 
-Version: 0.95-004
+Version: 0.95-005
 
 Hardwarebeschreibung des Lochstreifenlesers 303 am Rechner C 8205 (Standardleser; als zweiter Typ gibt es den Leser FS751, siehe A3).
 
@@ -172,6 +172,11 @@ wurde (Zeichenlage rechnerweit, Anfang KB, s. A4).
 - Der Streifen wird so lange transportiert, wie Eingabebefehle vorliegen,
   bis er aus dem Leser herausfällt. Liegen keine Eingabebefehle vor, bleibt
   der Streifen mittendrin stehen.
+- Folgen auf das letzte Lochbild nur noch Transportlochungen oder das Ende
+  des Streifens, läuft der Streifen mit diesem Lochbild aus (Festlegung des
+  Projektinhabers, 07.12.2026). Im Testinterpreter (ab 0.95-024) ist das der
+  Fall, sobald das letzte Lochbild der Datei gelesen ist (danach nur noch
+  Leerzeilen oder das Dateiende); der Leser ist dann leer, wie in GRAFIK.
 
 
 ## A5a Beispiel: Lochband kopieren (Leser 1 nach Stanzer 1)

@@ -1,0 +1,49 @@
+BIS-Minimalprogramm - BIS-Baustein B 1.1: Programmstückeingabe, Adreßeingabe, Druck (Karte)
+Stand: 05.12.2026, Entwicklungsstand 4, Quelle BIS-Minimalprogramm.asm, c82ass 1.04-025, Streifen .kep
+Alle Adressen oktal; absolut adressiert (`;#; LEITADRESSE 00`).
+
+Zweck:        Lochstreifenlader des BIS: Wörter der Programmstücke in die Trommel schreiben; Adreß- und Druck-UP
+Aufruf:       Pultstart bei 0000 (springt nach 0263); Unterprogramme mit `025 <Anschlusszelle>`
+Anschlusszellen (Unterprogramme des MP):
+              0263 UP-LPR (Programmstückeingabe, endet nur bei `/`)   0262 ein Wort lesen, AC liefern, nichts speichern
+              0316 Adreßeingabe, AC = Adresse * 01000   0053 Befehlsdruck   0100 Adreßdruck   0276 Triadendruck
+Anschlusszellen für Bausteine (K1; der Baustein trägt dort `000 <UP>` ein, das MP ruft die Zelle mit `025` auf (`210 c_az`, c_az = 0200025 auf 0345);
+              nach dem Laden steht dort `.STOP <eigene Adresse>`, ohne Baustein hält das MP beim Aufruf):
+              0203 bis 0211 K1 = 3 bis 9;  0220 K1 = +;  0222 K1 = B;  0224 K1 = D;  0221 K1 = / (UP verlassen)
+Kennzeichen:  K1 = 0 Wort speichern (K2 = Leitadresse); 1 Sofortbefehl (Stopp 0040); 2 Adresse setzen (K2 = 0 RA, 1 LA1,
+              2 bis 9 LA2 bis LA9)
+Eingabe:      Wortende `.` `:` BM Tab; Komma überlesen; ZR löscht K1, K2, Wort; `/` verwirft und verlässt; keine Prüfung
+              (11.11.2026); Ziffern 0 bis 7; `+` in K2 überlesen, zwischen den Ziffern nicht erkannt (01.12.2026)
+Ergebnis:     K1 = 0 speichert nach LAk + RA, danach RA + 01000; 0262 speichert nicht; 0316 `.` allein = 0
+Druck:        Wort aus R1 (7773) nur gelesen, Kanal vorher angewählt; Adreßdruck Ziffern 5 bis 8, Befehlsdruck 5 bis 11,
+              Triadendruck 11
+Leitadresse:  absolut; belegt 0000 und 0040 bis 0377, schreibt dort nie; KEP-Format, kein PRECOMMAND `21aaaa.`
+              (der Streifen beginnt mit `10100000:`)
+Länge:        216 (0330) von 224 Zellen in 0040 bis 0377 belegt, dazu Zelle 0000; Tabelle tab 0300 + Zeichencode
+              (0300 = tab[0] mit Wert 0 zählt als belegt)
+              frei (8): 0050, 0070, 0223, 0317, 0321, 0323, 0360, 0371 (0257 belegt c_blank, 0345 seit 05.12.2026 die Konstante c_az;
+              nachgezählt 05.12.2026 aus .dmp und MP.txt)
+Arbeitszellen: beschrieben (26): kzz 7702, PB 7704, PB1 7705, ende_c 7710, rueck_kz 7715, RA 7717, LA1 bis LA9 7720 bis
+              7730, pr 7733, k2adr 7734, PS 7740, PS1 7741, zr_c 7742, pm 7743, PA 7747, PA1 7750, pw 7753, wort 7754,
+              PX 7755, PX1 7756, lak 7761, LAC 7762, rueck_w 7763, ex 7765, ex1 7766; Spur 7640: k1h 7643, adr_rs 7650
+              R1 7773 nur gelesen; essentiell (ein Baustein darf sie nicht ändern, 17): rueck_kz, PS, PS1, LAC, PA1,
+              PB1, PX1, RA, LA1 bis LA9
+Arbeitsspuren: Spur 7640: `641 nz_16` setzt die 16 Nullzellen der Lagen 16 bis 31 auf 0 (beschrieben); Spur 7600: nicht
+              benutzt
+Braucht:      KEP geladen (Benutzer-Script trommel-vorbereiten_KEP.sh); Zellen 0025 (01000), 0037 (014000) nur gelesen
+Laden:        Streifen im KEP-Format über das KEP; mehrere Wege, Leser 1 oder Leser 2 (kein fester Weg)
+Tasten:       Laden über das KEP: H G M+ E E M- K1 R (Streifen in Leser 1) oder H G M+ E E M- K2 R (Leser 2)
+              Start bei 0000: H G R; Streifen lesen: H G K1 R (Leser 1), H G K2 R (Leser 2), H G K0 SW R (von Hand)
+Benutzer-Script: trommel-vorbereiten_BIS-Minimalprogramm.sh (Trommel leeren, KEP laden, MP aus Leser 1),
+              anschlusszellentest-BIS.sh, anschlusszellentest-BIS_vom_LS.sh (Anschlusstest),
+              geschwindigkeitstest_Minimalprogramm.sh (Messung); Leser 2: testscripte/bis_ueber_kep_laden.sh
+Geschwindigkeit: Messung mit testscripte/bis_messen.sh (frische Assemblierung, Messband
+              Selbststartprogramme/geschwindigkeitstest.obj); Vorgabe über 130 Zeichen/s; den Wert liefert das Skript, er steht hier nicht;
+              das Benutzer-Script misst die Trommel, wie sie ist
+Assemblieren: `;#; LEITADRESSE 00`, ohne `--BAUSTEIN` (B 1.1 ist die Ausnahme der Festlegung vom 02.12.2026)
+Prüfung:      Assembler/Claude/BIS-Minimalprogramm_Test, Tests a bis l, alle Test wahr, 03.12.2026
+Bahnsperre:   Betrieb mit `111100` (Festlegung 06.12.2026: nur das Minimalprogramm); Laden des MP selbst mit `000000`
+Testablauf:   offen (entsteht gemeinsam mit dem Inhaber)
+Besonderheiten: Der Streifen `.kep` ist byte-gleich mit einer frischen Assemblierung der `.asm` (geprüft 03.12.2026);
+              die Benutzer-Scripte laden dieses abgelegte Band und assemblieren nur, wenn es fehlt: nach jeder Änderung
+              der `.asm` den Streifen neu erzeugen

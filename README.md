@@ -1,6 +1,6 @@
 # C 8205 – Simulation eines DDR-Kleinrechners von 1968
 
-Version: 0.95-019
+Version: 0.95-020
 
 **Deutsch** | [English](README.en.md)
 
@@ -45,6 +45,7 @@ sich Läufe als Regressionstests wiederholen.
 | `CLAUDE.md`, `C8205-Programmierhandbuch_fuer_Claude.md` | Einstieg für KI-Sitzungen: Karte (kurz, zuerst lesen; mit Skriptliste) und Handbuch zum Programmieren in Assembler |
 | `c8205_grafik.py`, `c8205_grafik.sh`/`.bat`, `grafik-interpreter-module/grafik_*.py` | Modus GRAFIK: Pult-Fenster, Schreibwerk-Fenster, Töne (Mischer, Schreibwerk, Leser, Stanzer, Rechner) |
 | `c-module/` | C-Module: Trommel, Bahnsperre, Unterbrechung, Tonmischer `tonmisch`; Erweiterungsmodul in `c-module/python/` |
+| `Bedien-Commander/` | Bediener-Commander: bedient das Pult des GRAFIK-Interpreters über den Pult-Port nach einem Commander-Script (`bedien_commander.py`, Startscripte `.sh`/`.bat`, Abfrage `--version`), dazu `Dokumentation/` und `Commanderablaeufe/` |
 | `C8205Z/` | **Experimenteller Prototyp** der vier Zusatztrommeln des C 8205Z (einziger Zusatzpfad): Zeitmodell `zt/`, C-Modul `zt_modul/`, Tests `Tests_Z/`, Pultzeichnung `pult_z/`; wirkt nur mit dem Schalter `--C8205Z` |
 | `c8205_zt.py` | Anbindung des Prototyps C8205Z an den Python-Interpreter (nur Modus TEST); wird nur mit `--C8205Z` geladen. Für GRAFIK: `grafik-interpreter-module/grafik_zt.py` |
 | `Benutzer-Scripte/` | Skripte des Inhabers für den eigenen Rechner (feste Pfade); nicht Teil der Testläufe |
@@ -78,6 +79,7 @@ C8205/
 ├── aufgabe                         Arbeitsstand für KI-Sitzungen
 ├── grafik-interpreter-module/      Module des Modus GRAFIK (grafik_*.py)
 ├── c-module/                       C-Module (Trommel, Bahnsperre, Unterbrechung, Tonmischer)
+├── Bedien-Commander/               Bediener-Commander für das GRAFIK-Pult (Pult-Port, Commander-Scripte)
 ├── ton/                            Klänge und Ton-Testrahmen
 ├── pult/                           Bilder und Manifest des Pult-Fensters
 ├── Hilfsprogramme/                 Lochstreifen-Hilfsprogramme
@@ -240,32 +242,6 @@ Projekt enthält (Interpreter, Assembler, BIS), in welcher Reihenfolge man die D
 3. Danach nach Interesse: Hardware (`Magnettrommel`, `Bedienpult_mit_Schaltern`, `Lochstreifenleser`), Ablauflogik
    (`Eingänge_der_Knoten`, `Beschreibung_der_Knoten`, `Befehlsliste`), Praxis (`Python_Interpreter`,
    `Durchführung_eines_Tests`).
-
-## PDF-Dokumente
-
-Im Ordner `PDF/` liegen Lesefassungen im Format A4, gestaltet nach der Richtlinie
-`markdown-dateien/C8205-Interpreter-PDF.md`. Sie werden nicht automatisch aus den `.md`-Dateien nachgeführt und
-können deshalb einen älteren Stand haben (der Stand steht im Dokument). Maßgeblich sind die `.md`-Dateien.
-
-| PDF | Inhalt |
-|---|---|
-| `C8205-Projektueberblick_A4.pdf` | Überblick: Ziel, Architektur, Assembler, virtuelle Hardware, Testkonzept, Dokumentenlandkarte |
-| `C8205-Rechnerbeschreibung_A4.pdf` | Aufbau, Register, Maschinenwort, Magnettrommel, Befehlszyklus und Befehlsarten |
-| `C8205-Bedienpult_und_Peripherie_A4.pdf` | Tasten, Schalter, Lampen, Kanäle, Lochstreifenleser, Stanzer, Schreibwerk |
-| `C8205-Bedienungsanleitung_Interpreter_A4.pdf` | Bedienung von `c8205_interp.py`: Aufruf, Schalter, Geräte |
-| `C8205-Testhandbuch_A4.pdf` | Kurzanleitung „Test starten“ (Claude- und Python-Interpreter), Tests schreiben und Protokolle lesen |
-| `C8205-Durchfuehrung_eines_Tests_A4.pdf` | Das Testformat im Wortlaut der Quelle |
-| `C8205-GRAFIK_Beschreibung_A4.pdf` | Der GRAFIK-Interpreter: Zweck, Fenster, Geräte, Töne, Aufruf, Grenzen (Wortlaut der Quelle) |
-| `C8205-GRAFIK_Pruefverfahren_A4.pdf` | Prüfverfahren des GRAFIK-Interpreters: Läufe, Tests, Abnahme |
-| `C8205-Knotengraph_A4.pdf` | Der Knotengraph als Diagramm, auf A4-Kacheln aufgeteilt |
-| `C8205-Knotentabellen_A4.pdf` | Knotentabelle und Variablentabelle T2 im Wortlaut der Quellen |
-| `C8205-Einzelbefehlsliste_A4.pdf` | Generische Befehlsbeschreibung und Übersicht aller 512 Operationscodes |
-| `C8205-Kodetabellen_A4.pdf` | Zeichenkodetabelle (R 300-Lochstreifenkode) |
-| `C8205-Einstieg_fuer_Neueinsteiger_A4.pdf` | Orientierung für neue Leser: Inhalt des Projekts, Lesereihenfolge |
-| `C8205-Lochstreifen-Hilfsprogramme_A4.pdf` | Die Lochstreifen-Hilfsprogramme in `Hilfsprogramme/` |
-| `C8205-PDF_Gestaltungsrichtlinie_A4.pdf` | Gestaltungsrichtlinie für alle PDF-Ausgaben |
-| `Bausteininterpretiersystem BIS/markdown-dateien/C8205-BIS_A4.pdf` | Das Bausteininterpretiersystem BIS |
-| `Assembler/Dokumentation/C8205-Assemblerdokumentation_A4.pdf` | Assembler `c82ass`: Aufruf, Sprache, Makros, Beispiel |
 
 ## Stand
 

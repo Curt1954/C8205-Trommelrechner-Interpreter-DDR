@@ -5,7 +5,8 @@
 ; von der Spur 7640 bis 7677 sind nur die 16 Nullzellen der Lagen 16 bis 31 (7644..7646, 7652..7654, 7660..7663, 7667..7671, 7675..7677) bei jedem Spurbefehl 0 (641 nz_16 setzt sie); die übrigen 16 Zellen der Spur sind frei für Arbeitszellen.
 ; Es gibt nur dieses eine Minimalprogramm; getestet wird es mit dem Test-MP in ../BIS-Minimalprogramm_Test (bindet diese Datei mit $INCLUDE ein).
 ;
-; Ablauf je Wort: k1 (Vorbelegung, Wort := 0), K1 mit 011 aus der Tabelle tab (0300 + Zeichencode), 616 nz_14 macht daraus K1 * 01000; K1 >= 3 (3 bis 9, +, B, D, /): Anschlusszelle 0200 + K1;
+; Ablauf je Wort: k1 (Vorbelegung, Wort := 0), K1 mit 011 aus der Tabelle tab (0300 + Zeichencode), 616 nz_14 macht daraus K1 * 01000; K1 >= 3 (3 bis 9, +, B, D, /): Aufruf 025 der Anschlusszelle 0200 + K1;
+;   In der Anschlusszelle steht ein unbedingter Sprung zum Baustein (000 <Eintritt>), im AC das Rückkehrwort (Festlegung des Inhabers, 05.12.2026; vorher stand dort 025 und das Programm führte den Zelleninhalt aus).
 ;   K1 = 0, 1, 2: Wortende-Sprung k1h setzen, K2 (111, 616 nz_14) -> Leitadresse LAk, dann Ziffernschleife zs1..zs3 (das Wort bleibt im AC: 016 tab, 006, 006 = 3 Befehle je Ziffer), Wortende über die Tabellenzellen 006 k1h.
 ; Tabelle tab (Umbau 30.11.2026): T = Zeichencode * 01000 zyklisch rechts um 14 Bit (Ziffer d = 0..7: d * 2^28; + B D / haben Bit 32 gesetzt, sind also negativ); 011 plus 616 nz_14 gibt K1 * 01000, 8, 9, +, B, D und / liefern so den Versatz
 ;   010, 011, 020, 022, 024 und 015 (mal 01000) liefert (Anschlusszellen 0210, 0211, 0220, 0222, 0224; die Zelle 0221 enthält den Rücksprung für /: K1 = / hat den Wert 021000 und geht über den Weg ohne Speichern).
@@ -56,9 +57,9 @@ k2adr:          abs     07734            ; (7706 + K2) * 01000: Adresse von LAk 
 zr_c:           abs     07742            ; Sprungziel von ZR (000 k1; in der Adreßeingabe 001 eing)
 kzz:            abs     07702            ; Wortende bei K1 = 0 (000 h0: im UP-LPR über PS speichern; 000 ew0: im Aufruf 0262 nur den AC liefern)
 wort:           abs     07754            ; Zwischenablage des Wortes
-PA:             abs     07747            ; Ausführungszelle Anschlusszelle K1 = 3..9, + (und /), Folgezelle PA1 = 000 pa_ret
+PA:             abs     07747            ; Ausführungszelle des Aufrufs 025 <Anschlusszelle> für K1 = 3..9, + (und /), Folgezelle PA1 = 000 pa_ret (Rückkehrwort im AC)
 PA1:            abs     07750            ; Rückkehr nach der Anschlusszelle: AC speichern
-PB:             abs     07704            ; Ausführungszelle Anschlusszelle K1 = B, D, / und K1 = 2 (Adresse setzen), Folgezelle PB1 = 000 rs0
+PB:             abs     07704            ; Ausführungszelle des Aufrufs 025 <Anschlusszelle> für K1 = B, D, / und der Adresse setzen (K1 = 2), Folgezelle PB1 = 000 rs0
 PB1:            abs     07705            ; Rückkehr nach der Anschlusszelle: nichts speichern
 PX:             abs     07755            ; Ausführungszelle Sofortbefehl (K1 = 1), Folgezelle PX1 = 000 sx
 PX1:            abs     07756            ; Folgezelle des Sofortbefehls: Sprung zum Stopp
@@ -187,24 +188,24 @@ h2:             616     nz_9             ; K1 = 2: Wort * 01000 (Adresse * 01000
                 170     h2z              ; ja: RA := 0
 h2t:            211     wort             ; AC := Adresse * 01000
                 000     PB               ; LAk := AC, PB1 führt nach rs0 (Leitbefehl neu, nächstes Wort)
-                dbn     1                ; 0203: K1 = 3
-                dbn     1                ; 0204: K1 = 4
-                dbn     1                ; 0205: K1 = 5
-                dbn     1                ; 0206: K1 = 6
-                dbn     1                ; 0207: K1 = 7
-                dbn     1                ; 0210: K1 = 8
-                dbn     1                ; 0211: K1 = 9
+                .STOP   0203             ; 0203: K1 = 3: Stopp 020 0203, solange kein Baustein einen Sprung einträgt (BZ = 0204 zeigt die Zelle)
+                .STOP   0204             ; 0204: K1 = 4: Stopp 020 0204, solange kein Baustein einen Sprung einträgt (BZ = 0205 zeigt die Zelle)
+                .STOP   0205             ; 0205: K1 = 5: Stopp 020 0205, solange kein Baustein einen Sprung einträgt (BZ = 0206 zeigt die Zelle)
+                .STOP   0206             ; 0206: K1 = 6: Stopp 020 0206, solange kein Baustein einen Sprung einträgt (BZ = 0207 zeigt die Zelle)
+                .STOP   0207             ; 0207: K1 = 7: Stopp 020 0207, solange kein Baustein einen Sprung einträgt (BZ = 0210 zeigt die Zelle)
+                .STOP   0210             ; 0210: K1 = 8: Stopp 020 0210, solange kein Baustein einen Sprung einträgt (BZ = 0211 zeigt die Zelle)
+                .STOP   0211             ; 0211: K1 = 9: Stopp 020 0211, solange kein Baustein einen Sprung einträgt (BZ = 0212 zeigt die Zelle)
 pa_ret:         240     wort             ; Rückkehr aus einem Baustein (PA1): Ergebnis im AC merken
                 641     nz_16            ; Nullzellen := 0 (ein Baustein kann sie verändert haben), löscht auch den AC
                 211     j_k1             ; AC := 000 k1
                 240     zr_c             ; ZR neu (die Adreßeingabe eines Bausteins hat es verstellt)
                 211     wort             ; AC := Ergebnis des Bausteins
                 000     PS               ; speichern; PS1 führt nach inc
-                dbn     1                ; 0220: K1 = +
+                .STOP   0220             ; 0220: K1 = +: Stopp 020 0220, solange kein Baustein einen Sprung einträgt (BZ = 0221 zeigt die Zelle)
                 000     ende_c           ; 0221: K1 = / (Versatz 021): UP verlassen
-                dbn     1                ; 0222: K1 = B
+                .STOP   0222             ; 0222: K1 = B: Stopp 020 0222, solange kein Baustein einen Sprung einträgt (BZ = 0223 zeigt die Zelle)
                 equ     0224
-                dbn     1                ; 0224: K1 = D
+                .STOP   0224             ; 0224: K1 = D: Stopp 020 0224, solange kein Baustein einen Sprung einträgt (BZ = 0225 zeigt die Zelle)
 inc:            211     RA               ; nach dem Speichern (PS1): RA plus eine Adresseinheit
                 210     c_inc            ; plus 01000 (nächste Zelle; KEP-Zelle 0025)
                 240     RA
@@ -241,8 +242,8 @@ lpr:            240     rueck_kz         ; 0263: UP-LPR: Rückkehrwort sichern
                 211     c_jrk            ; AC := 000 rueck_kz
 lpr_e:          240     ende_c           ; / beendet das UP (gemeinsames Paar von lpr und up2, T1; up2 tritt hier mit AC = 000 ew0 ein)
                 000     init
-anschl:         330     c_21000          ; K1 >= 021000 (/, B, D)? (Vergleich zuerst: 251 ändert V nicht, so genügt ein 251 für beide Wege)
-                251     0200             ; AC := Anschlusszelle 0200 + K1
+anschl:         330     c_21000          ; K1 >= 021000 (/, B, D)? (Vergleich zuerst: 210 ändert V nicht, so genügt ein 210 für beide Wege)
+                210     c_az             ; AC := K1 * 01000 + 025 0200 = Befehl 025 (0200 + K1): Aufruf der Anschlusszelle (210 ändert V nicht)
                 150     as_b             ; V2 oder V3 (K1 >= 021000): /, B, D ohne Speichern
                 240     PA               ; auf die Ausführungszelle
                 000     PA               ; ausführen, PA1 führt nach pa_ret
@@ -285,6 +286,7 @@ pat_b:          dw      075600000000      ; Muster Befehlsdruck
 aend:           616     nz_9             ; Ende der Adreßeingabe: Adresse * 01000 (bis 8 Ziffern)
                 000     adr_rs           ; Rückkehr zum Aufrufer, Adresse im AC
 c_st:           dw      0240             ; Operationscode Speichern
+c_az:           dw      0200025          ; 0345: Befehl 025 mit Adresse 0200 (Basis des Aufrufs der Anschlusszelle 0200 + K1; in der Anschlusszelle steht ein Sprung zum Baustein)
                 equ     0346
 rs0:            641     nz_16            ; Nullzellen := 0 (ein Baustein kann sie verändert haben)
                 211     j_k1             ; AC := 000 k1

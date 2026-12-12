@@ -137,12 +137,12 @@ Trommeldatei:
 0202: 00000253241 # 241 ML0003CKQ ; g := 0 (laufende Spur 0 bis 511)
 0203: 00000253211 # ML0004CKQ: 211 ML0003CKQ ; AC := g
 0204: 00001516200 # 200 l0015 ; nur d (Bit 7 und 8 von g, d * 0200)
-0205: 00007670644 # 644 07670 ; 8 mal Linksverschiebung (Operand nach Festlegung 026)
+0205: 00007670644 # 644 ML0001IQW ; 8 mal Linksverschiebung
 0206: 00001517210 # 210 l0016 ; plus Anwahl ZT 0: 5k00 030 (k = d + 1)
 0207: 00000210240 # 240 ML0005CKQ ; Anwahlbefehl auf die naechste Zelle
 0211: 00000253211 # 211 ML0003CKQ ; AC := g
 0212: 00001520200 # 200 l0017 ; nur s (Bit 0 bis 6 von g)
-0213: 00007656644 # 644 07656 ; 26 mal Linksverschiebung (Operand nach Festlegung 026)
+0213: 00007656644 # 644 ML0001LTZ ; 26 mal Linksverschiebung
 0214: 00007773210 # 210 ML0010CKQ ; plus R1 (Adresse SPUF-00)
 0215: 00001521210 # 210 l0018 ; plus Operationscode 601 (Ausgabe HT -> ZT)
 0216: 00000217240 # 240 ML0006CKQ ; Ausgabebefehl auf die naechste Zelle
@@ -174,7 +174,7 @@ Trommeldatei:
 0257: 00000000251 # 251 0 ; R-Lesebefehl: AC := Z
 0260: 00000336240 # 240 ML0002OWC ; Z merken
 0261: 00000336210 # 210 ML0002OWC ; AC := 2 * Z (Zellen des Eintrags vor dem neuen; Eintrag = 2 Zellen)
-0262: 00007653644 # 644 07653 ; 9 mal Linksverschiebung (Operand nach Festlegung 026)
+0262: 00007653644 # 644 ML0001RZF ; 9 mal Linksverschiebung
 0263: 00007773210 # 210 ML0012OWC ; plus R1: Adresse von Wort 1 des neuen Eintrags
 0264: 00000337240 # 240 ML0003OWC ; Adresse des Eintrags merken
 0265: 00001523210 # 210 l0020 ; plus Operationscode 240 (Speichern): Befehl 240 <Wort 1>
@@ -183,20 +183,20 @@ Trommeldatei:
 0270: 00000000251 # 251 0 ; AC := Namenszelle (kat5-Wort)
 0272: 00000336211 # 211 ML0002OWC ; AC := Z
 0273: 00001503210 # 210 l0004 ; AC := ID = Z + 1
-0274: 00007646644 # 644 07646 ; 2 mal Linksverschiebung (Operand nach Festlegung 026)
+0274: 00007646644 # 644 ML0001UCI ; 2 mal Linksverschiebung
 0275: 00000340240 # 240 ML0004OWC ; Zwischenwert
 0276: 00007774211 # 211 ML0013OWC ; AC := R3
 0277: 00001531210 # 210 l0026 ; plus 18 Zellen (022 okt): Zelle 18 = letzte belegte Trommel T
 0300: 00000000251 # 251 0 ; AC := T
 0301: 00000340210 # 210 ML0004OWC ; AC := ID * 4 + T
-0302: 00007645644 # 644 07645 ; 7 mal Linksverschiebung (Operand nach Festlegung 026)
+0302: 00007645644 # 644 ML0001XFL ; 7 mal Linksverschiebung
 0303: 00000340240 # 240 ML0004OWC ; Zwischenwert
 0304: 00007774211 # 211 ML0013OWC ; AC := R3
 0305: 00001532210 # 210 l0027 ; plus 19 Zellen (023 okt): Zelle 19 = letzte belegte Spur S
 0306: 00000000251 # 251 0 ; AC := S
 0307: 00000340210 # 210 ML0004OWC ; AC := (ID * 4 + T) * 128 + S
 0310: 00001503210 # 210 l0004 ; plus 1: naechste Spur (Uebertrag S = 127 in die Trommel)
-0311: 00007644644 # 644 07644 ; 12 mal Linksverschiebung (Operand nach Festlegung 026)
+0311: 00007644644 # 644 ML0001AJO ; 12 mal Linksverschiebung
 0312: 00001533210 # 210 l0028 ; plus Typ 10 (2 * 2^30)
 0313: 00000340240 # 240 ML0004OWC ; neue Felder von Wort 2
 0314: 00000337211 # 211 ML0003OWC ; AC := Adresse von Wort 1
@@ -216,17 +216,17 @@ Trommeldatei:
 0333: 00001503210 # 210 l0004 ; AC := Z + 1 = neue ID
 0341: 00000364240 # neuanl: 240 ML0001DMR ; Rueckkehrwort sichern
 0342: 00007776211 # 211 ML0011DMR ; AC := R2 (Trommelnummer d)
-0343: 00007675644 # 644 07675 ; 15 mal Linksverschiebung (Operand nach Festlegung 026)
+0343: 00007675644 # 644 ML0001GPU ; 15 mal Linksverschiebung
 0344: 00001517210 # 210 l0016 ; plus Anwahl ZT 0: 5k00 030 (k = d + 1)
 0345: 00000346240 # 240 ML0002DMR ; Anwahlbefehl auf die naechste Zelle
 0347: 00007774211 # 211 ML0012DMR ; AC := R3 (Spurnummer s)
-0350: 00007656644 # 644 07656 ; 26 mal Linksverschiebung (Operand nach Festlegung 026)
+0350: 00007656644 # 644 ML0001JSX ; 26 mal Linksverschiebung
 0351: 00007773210 # 210 ML0010DMR ; plus R1 (Adresse SPUF-PN)
 0352: 00001521210 # 210 l0018 ; plus Operationscode 601 (Ausgabe HT -> ZT)
 0353: 00000354240 # 240 ML0003DMR ; Ausgabebefehl auf die naechste Zelle
 0355: 00007774211 # 211 ML0012DMR ; AC := R3 (Spurnummer s)
 0356: 00001503210 # 210 l0004 ; plus 1: zweite Spur
-0357: 00007656644 # 644 07656 ; 26 mal Linksverschiebung (Operand nach Festlegung 026)
+0357: 00007656644 # 644 ML0001MVA ; 26 mal Linksverschiebung
 0360: 00007773210 # 210 ML0010DMR ; plus R1 (Adresse SPUF-PN)
 0361: 00001537210 # 210 l0032 ; plus 32 Zellen (040 * 01000 = 040000) und Operationscode 601
 0362: 00000363240 # 240 ML0004DMR ; Ausgabebefehl auf die naechste Zelle
@@ -236,7 +236,7 @@ Trommeldatei:
 0370: 00007775211 # 211 ML0053PYD ; AC := KBGB
 0371: 00000471240 # 240 ML0031PYD ; KBGB merken (der Streifen fuehrt KBGB nach, am Ende wird zurueckgestellt)
 0372: 00007776211 # 211 ML0051PYD ; AC := R2 (Trommelnummer d)
-0373: 00007645644 # 644 07645 ; 7 mal Linksverschiebung (Operand nach Festlegung 026)
+0373: 00007645644 # 644 ML0001SBG ; 7 mal Linksverschiebung
 0374: 00007774210 # 210 ML0052PYD ; plus R3 (Spurnummer s)
 0375: 00000464240 # 240 ML0002PYD ; p := 128 * d + s (laufende Zielspur)
 0376: 00000465241 # 241 ML0003PYD ; Sektorzaehler := 0, AC := 0
@@ -268,12 +268,12 @@ Trommeldatei:
 0431: 00000455170 # 170 ML0020PYD ; Puffer leer: keine Spur mehr zu schreiben
 0432: 00000464211 # ML0015PYD: 211 ML0002PYD ; Spur schreiben: AC := p
 0433: 00001516200 # 200 l0015 ; nur die Trommelnummer (Bit 7 und 8 von p)
-0434: 00007670644 # 644 07670 ; 8 mal Linksverschiebung (Operand nach Festlegung 026)
+0434: 00007670644 # 644 ML0001VEJ ; 8 mal Linksverschiebung
 0435: 00001517210 # 210 l0016 ; plus Anwahl ZT 0: 5k00 030 (k = d + 1)
 0436: 00000437240 # 240 ML0016PYD ; Anwahlbefehl auf die naechste Zelle
 0440: 00000464211 # 211 ML0002PYD ; AC := p
 0441: 00001520200 # 200 l0017 ; nur die Spur s (Bit 0 bis 6 von p)
-0442: 00007656644 # 644 07656 ; 26 mal Linksverschiebung (Operand nach Festlegung 026)
+0442: 00007656644 # 644 ML0001YHM ; 26 mal Linksverschiebung
 0443: 00000470210 # 210 ML0030PYD ; plus Adresse des Spurpuffers
 0444: 00001521210 # 210 l0018 ; plus Operationscode 601 (Ausgabe HT -> ZT)
 0445: 00000446240 # 240 ML0017PYD ; Ausgabebefehl auf die naechste Zelle
@@ -307,7 +307,7 @@ Trommeldatei:
 0511: 00001503220 # 220 l0004 ; AC := zaehler - 1
 0512: 00000617240 # 240 ML0017BKP ; zaehler := zaehler - 1
 0513: 00000614211 # 211 ML0014BKP ; AC := Wort 2 bisher
-0514: 00007662644 # 644 07662 ; 6 mal Linksverschiebung (Operand nach Festlegung 026)
+0514: 00007662644 # 644 ML0001ENS ; 6 mal Linksverschiebung
 0515: 00000634210 # 210 ML0016BKP ; plus Code des neuen Kennzeichens
 0516: 00000614240 # 240 ML0014BKP ; Wort 2 := neues Wort 2
 0517: 00000477000 # 000 ML0003BKP ; naechstes Zeichen
@@ -316,7 +316,7 @@ Trommeldatei:
 0522: 00001503220 # 220 l0004 ; AC := AC - 1 (negativ, wenn Oktalziffer)
 0523: 00000477050 # 050 ML0003BKP ; AC >= 0: 8, 9 oder +: ignorieren
 0524: 00000613211 # 211 ML0013BKP ; AC := Wort 1 bisher
-0525: 00007671644 # 644 07671 ; 3 mal Linksverschiebung (Operand nach Festlegung 026)
+0525: 00007671644 # 644 ML0001HQV ; 3 mal Linksverschiebung
 0526: 00000634210 # 210 ML0016BKP ; plus Code der neuen Ziffer
 0527: 00000613240 # 240 ML0013BKP ; Wort 1 := neues Wort 1
 0530: 00000477000 # 000 ML0003BKP ; naechstes Zeichen
@@ -325,7 +325,7 @@ Trommeldatei:
 0533: 00000535170 # 170 ML0007BKP ; 1: nur ein Kennzeichen gelesen, es gehoert nach Kennzeichen 1
 0534: 00000540000 # 000 ML0008BKP ; sonst: Wort 2 ist richtig (0 oder 2 Kennzeichen; bei 2 ist Wort 2 = 0)
 0535: 00000614211 # ML0007BKP: 211 ML0014BKP ; AC := Wort 2 (ein Kennzeichen)
-0536: 00007662644 # 644 07662 ; 6 mal Linksverschiebung (Operand nach Festlegung 026)
+0536: 00007662644 # 644 ML0001KTY ; 6 mal Linksverschiebung
 0537: 00000614240 # 240 ML0014BKP ; Wort 2 := Kennzeichen 1 und 0
 0540: 00007773211 # ML0008BKP: 211 ML0050BKP ; AC := R1 (Adresse des Bereichs)
 0541: 00001523210 # 210 l0020 ; plus Operationscode 240: Befehl 240 <Wort 1>
@@ -508,11 +508,11 @@ Trommeldatei:
 1123: 00001550330 # 330 l0041 ; Vergleich mit kat4 117 (Um. KB)
 1124: 00001154170 # 170 ML0013NWB ; Um. KB: KBGB := 0
 1125: 00001150211 # ML0014NWB: 211 ML0011NWB ; AC := Zeichen (Rueckkehr der Zustandsbehandlung)
-1126: 00007644644 # 644 07644 ; 12 mal Linksverschiebung (Operand nach Festlegung 026)
+1126: 00007644644 # 644 ML0001QZE ; 12 mal Linksverschiebung
 1127: 00001551210 # 210 l0042 ; Operationscode 030 (Ausgabe) dazu
 1130: 00001131240 # 240 ML0004NWB ; Ausgabebefehl auf die naechste Zelle speichern
 1132: 00001146211 # 211 ML0008NWB ; AC := Zeichenrest
-1133: 00007670642 # 642 07670 ; 8 mal Rechtsverschiebung (Operand nach Festlegung 026)
+1133: 00007670642 # 642 ML0001TCH ; 8 mal Rechtsverschiebung
 1134: 00001146240 # 240 ML0008NWB ; wort := Rest
 1135: 00001114000 # 000 ML0003NWB ; naechstes Zeichen
 1136: 00001145211 # ML0005NWB: 211 ML0007NWB ; AC := Textwort mit z0 (negativ beim letzten Wort)

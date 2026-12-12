@@ -1,0 +1,25 @@
+
+
+Symboltabelle
+
+Symbol                             | RelAddr |    Adresse      | original Operation
+-----------------------------------| ------- | --------------- | ----------------
+fk_feld                            |   0000  |  000000000000   | 110
+
+
+Adresstabelle
+
+Symbol                             | RelAddr |    Adresse
+-----------------------------------| ------- | ---------------
+fk_feld                            |   0000  | 000000000000
+
+Pruefung auf unbenutzte Symbole (-WARN=SYM)
+Warnung: Symbol 'fk_feld' (0000, PRG0001a.asm Zeile 5) ist definiert, wird aber nie verwendet.
+1 unbenutztes Symbol.
+
+Pruefung der Sprungziele (-WARN=SPR)
+Alle Sprungziele sind Befehle.
+
+Pruefung auf nicht erreichbaren Code (-WARN=TOT)
+Kein nicht erreichbarer Code gefunden.
+

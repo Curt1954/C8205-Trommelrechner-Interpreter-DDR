@@ -1,0 +1,60 @@
+0000: 01 0100 000         000 ga    ; Zelle 0000: zur Gruppe A
+      20 0000 0100        equ 00100 ; Gruppe A beginnt auf Sektor 0
+0100: 01 0232 211    ga:  211 o26   ; Sektor 00, Operand auf Sektor 26 (Gruppe A)
+0101: 01 0233 211         211 o27   ; Sektor 01, Operand auf Sektor 27 (Gruppe A)
+0102: 01 0234 211         211 o28   ; Sektor 02, Operand auf Sektor 28 (Gruppe A)
+0103: 01 0235 211         211 o29   ; Sektor 03, Operand auf Sektor 29 (Gruppe A)
+0104: 01 0236 211         211 o30   ; Sektor 04, Operand auf Sektor 30 (Gruppe A)
+0105: 01 0237 211         211 o31   ; Sektor 05, Operand auf Sektor 31 (Gruppe A)
+0106: 01 0200 211         211 o00   ; Sektor 06, Operand auf Sektor 00 (Gruppe A)
+0107: 01 0201 211         211 o01   ; Sektor 07, Operand auf Sektor 01 (Gruppe A)
+0110: 01 0217 211         211 o15   ; Sektor 08, Operand auf Sektor 15 (Gruppe B)
+0111: 01 0220 211         211 o16   ; Sektor 09, Operand auf Sektor 16 (Gruppe B)
+0112: 01 0221 211         211 o17   ; Sektor 10, Operand auf Sektor 17 (Gruppe B)
+0113: 01 0222 211         211 o18   ; Sektor 11, Operand auf Sektor 18 (Gruppe B)
+0114: 01 0223 211         211 o19   ; Sektor 12, Operand auf Sektor 19 (Gruppe B)
+0115: 01 0224 211         211 o20   ; Sektor 13, Operand auf Sektor 20 (Gruppe B)
+0116: 01 0225 211         211 o21   ; Sektor 14, Operand auf Sektor 21 (Gruppe B)
+0117: 01 0226 211         211 o22   ; Sektor 15, Operand auf Sektor 22 (Gruppe B)
+0120: 01 0232 211         211 o26   ; Sektor 16, Operand auf Sektor 26 (Gruppe C)
+0121: 01 0233 211         211 o27   ; Sektor 17, Operand auf Sektor 27 (Gruppe C)
+0122: 01 0234 211         211 o28   ; Sektor 18, Operand auf Sektor 28 (Gruppe C)
+0123: 01 0235 211         211 o29   ; Sektor 19, Operand auf Sektor 29 (Gruppe C)
+0124: 01 0236 211         211 o30   ; Sektor 20, Operand auf Sektor 30 (Gruppe C)
+0125: 01 0237 211         211 o31   ; Sektor 21, Operand auf Sektor 31 (Gruppe C)
+0126: 01 0200 211         211 o00   ; Sektor 22, Operand auf Sektor 00 (Gruppe C)
+0127: 01 0201 211         211 o01   ; Sektor 23, Operand auf Sektor 01 (Gruppe C)
+0130: 01 0000 020         020 0     ; Halt
+      20 0000 0200        equ 00200 ; Operandzellen, Sektor = Adresse mod 32
+      20 0000 0200        equ 00200 ; Sektor 00
+0200: 0              o00: dw  0     
+      20 0000 0201        equ 00201 ; Sektor 01
+0201: 0              o01: dw  0     
+      20 0000 0217        equ 00217 ; Sektor 15
+0217: 0              o15: dw  0     
+      20 0000 0220        equ 00220 ; Sektor 16
+0220: 0              o16: dw  0     
+      20 0000 0221        equ 00221 ; Sektor 17
+0221: 0              o17: dw  0     
+      20 0000 0222        equ 00222 ; Sektor 18
+0222: 0              o18: dw  0     
+      20 0000 0223        equ 00223 ; Sektor 19
+0223: 0              o19: dw  0     
+      20 0000 0224        equ 00224 ; Sektor 20
+0224: 0              o20: dw  0     
+      20 0000 0225        equ 00225 ; Sektor 21
+0225: 0              o21: dw  0     
+      20 0000 0226        equ 00226 ; Sektor 22
+0226: 0              o22: dw  0     
+      20 0000 0232        equ 00232 ; Sektor 26
+0232: 0              o26: dw  0     
+      20 0000 0233        equ 00233 ; Sektor 27
+0233: 0              o27: dw  0     
+      20 0000 0234        equ 00234 ; Sektor 28
+0234: 0              o28: dw  0     
+      20 0000 0235        equ 00235 ; Sektor 29
+0235: 0              o29: dw  0     
+      20 0000 0236        equ 00236 ; Sektor 30
+0236: 0              o30: dw  0     
+      20 0000 0237        equ 00237 ; Sektor 31
+0237: 0              o31: dw  0     

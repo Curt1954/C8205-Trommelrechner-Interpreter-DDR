@@ -1,0 +1,30 @@
+sinusfunktion_zeichnen_ausgabe - Test-Hauptprogramm: Sinuskurve und 26 Funktionswerte auf dem Schreibwerk SW1 ausgeben (Karte)
+Stand: 09.12.2026, Quelle sinusfunktion_zeichnen_ausgabe.asm (Assembler/Projekt_Gleitkomma), c82ass 1.04-025, Band sinusfunktion_zeichnen_ausgabe.obj
+Alle Adressen oktal; relativ = Abstand von der Leitadresse LA1. Diese Karte ist die Vorlage für die Karte zu jedem .asm (Regel in CLAUDE.md, Handbuch Abschnitt 8).
+
+Art:          Test-Hauptprogramm (bleibt im Assemblerprojekt, kein Band unter Lochstreifen/); nicht allein startbar: die Unterprogramme aus gk_ausgabe.obj müssen vorher geladen sein
+Zweck:        Zeichnet eine volle Periode y = sin(2*pi*x) für x = 0 bis 1 mit dem Zeichen * auf SW1 und schreibt danach die 26 Funktionswerte mit gk_ausgabe aus.
+              Danach weiß man: die Gleitkommarechnung (gk_sin, gk_add, gk_mul) und die Gleitkommaausgabe gk_ausgabe arbeiten zusammen richtig, auch über die 2. Leitadresse
+Funktionsablauf:
+              Teil 1  rechnet für die 26 Spalten j = 0 bis 25 (x = j/25) sin(x) mit gk_sin; legt die Zeilenzahl n_j = 7 + Rundung(7*sin) in die Tabelle tab und sin(x_j) in tabs; x := x + 2*pi/25
+              Teil 2  zwei Zeilenschaltungen, dann die Zeilen r = 14 bis 0 (15 Zeilen zu 26 Zeichen): ein * in Spalte j, wenn n_j = r, sonst Leerzeichen; Zeichenlage GB nur für das *
+              Teil 3  die 26 Werte sin(x_j) mit gk_ausgabe, je Zeile ein Wert im Format +0,24868989e+00
+              Ende    Halt mit .STOP 0 (US EIN)
+Verhalten:    Liest nichts ein. Das Schreibwerk bleibt in den ersten Minuten stumm (Teil 1 rechnet nur), erst dann beginnt die Ausgabe; der letzte Wert im Papier ist -0,18278231e-06 (Rundungsrest des Gleitkommaformats)
+Dauer:        Die Rechnung vor dem ersten Zeichen ist der längste Abschnitt (Größenordnung Minuten, länger als die Ausgabe selbst); die Ausgabe ist danach vom Schreibwerk bestimmt (82,5 ms je Zeichen, 360 ms je Zeilenschaltung).
+              Die Messwerte stehen nicht hier (Festlegung des Inhabers 09.12.2026: keine veränderlichen Zahlen in Karten), sondern als Warnzeile und im Kommentar „Dauer“ des Ablaufs sinusfunktion_zeichnen_ausgabe.commander
+Optimierung:  Status: nicht untersucht, nicht optimiert (gleiche Rechnung wie sinusfunktion_zeichnen). Die abgeschlossene Optimierung der Division berührt dieses Programm nicht (Befund Lieferung 132, aufgabe_historie/s114). Weiteres: Karte gk_trigonomie_sin.readme, Feld Optimierung
+Benötigte Bänder (Reihenfolge):
+              1. gk_ausgabe.obj (Lochstreifen/im_BIS-Format/Unterprogramme/, Karte gk_ausgabe.readme): UP ab 4000, Leitadresse `214000.`
+              2. sinusfunktion_zeichnen_ausgabe.obj (Assembler/Projekt_Gleitkomma/): Hauptprogramm ab 2000, Leitadressen `212000.` (1. Leitadresse) und `224000.` (2. Leitadresse = Lage der UP)
+Lage:         Hauptprogramm relativ 0000 bis rund 1140 (reicht bei LA1 2000 bis etwa 3140, deshalb liegen die UP ab 4000 und nicht ab 3000); das Band beginnt bei Rel 0000, Zelle 0000 ist der Sprung zum Hauptprogramm
+Start:        `102000000.` an den Pultschaltern (Sprung nach LA1 + 0 = 2000), Stellung T, K0, ohne SW; mit dem Punkt beginnt das Programm zu rechnen
+Arbeitszellen: abs 7640 bis 7677 (Arbeitsspur von gk_add, gk_mul, gk_sin), R1 (7773), R2 (7776); gk_ausgabe zusätzlich abs 7700 bis 7736 (laut gk_ausgabe.readme)
+Bahnsperre:   Betrieb mit `111111` (Lauf am Pult 09.12.2026 ohne Abbruch); die Prüfung mit lochstreifen_basp_pruefen.sh ist offen (das Skript kennt nur ein Band, das Hauptband braucht zuerst das UP-Band)
+Zeichenlage:  setzt sie selbst (dz $ingb vor dem *, dz $inkb am Zeilenende, KB nach jeder Anwahl von K2 in Teil 3); Prüfung k2_zeichenlage_pruefen.py ohne Befund
+Ausgabe:      SW1 (Kanal K2), zwei Zeilenschaltungen, 15 Zeilen Kurve zu 26 Zeichen, dann 26 Zeilen mit je einem Wert; danach K0
+Assemblieren: Art Test-Hauptprogramm; erst gk_ausgabe.asm (erzeugt gk_ausgabe.sym), dann dieses Programm (`;#SYMFILE2=gk_ausgabe.sym`, Vorsatz `2§` vor den UP-Symbolen); Assembler/c82ass.sh -p Projekt_Gleitkomma -s <n>.asm
+Prüfung:      Nicht allein mit asm_und_test.sh prüfbar: ohne das UP-Band gk_ausgabe endet der Einzeltest mit Rückgabecode 8 (Knotenlimit); das ist kein Fehler des Programms. Prüfung über den Standard-Ablauf (nächste Zeile); zwei Bänder von Hand: bash testscripte/bis_zwei_baender_laden_und_starten.sh (Kopf des Skripts)
+Ablauf:       Standard-Ablauf Bedien-Commander/Commanderablaeufe/sinusfunktion_zeichnen_ausgabe.commander, Start mit Bedien-Commander/Benutzerscripte/sinusfunktion_zeichnen_ausgabe.sh (.bat): lädt beide Bänder, startet, wartet auf den Stopp,
+              prüft den letzten Wert im Papier, schaltet das Netz aus und legt das Papier in den PAPIERKORB; ein Lauf allein ab Zelle 0000 ist nicht möglich
+Verwandt:     sinusfunktion_zeichnen.asm (nur die Kurve, ohne Wertetabelle und ohne gk_ausgabe; Karte sinusfunktion_zeichnen.readme, Standard-Ablauf sinusfunktion_zeichnen)

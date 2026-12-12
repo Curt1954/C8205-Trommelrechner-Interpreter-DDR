@@ -55,11 +55,11 @@ Trommeldatei:
 0061: 00000123200 # 200 l0008 ; Bits 8 4 2 1
 0062: 00000113210 # 210 ML0015GNU ; plus (Code UND 060)
 0063: 00000113210 # 210 ML0015GNU ; plus (Code UND 060) noch einmal: AC := Zeichen (8 Bit, p = w = 0)
-0064: 00007644644 # 644 07644 ; 12 mal Linksverschiebung (Operand nach Festlegung 026)
+0064: 00007644644 # 644 ML0001JQX ; 12 mal Linksverschiebung
 0065: 00000124210 # 210 l0009 ; plus Operationscode 030 (Ausgabe)
 0066: 00000067240 # 240 ML0009GNU ; Ausgabebefehl auf die naechste Zelle speichern
 0070: 00000110211 # 211 ML0004GNU ; AC := Zeichenrest
-0071: 00007662642 # 642 07662 ; 6 mal Rechtsverschiebung (Operand nach Festlegung 026)
+0071: 00007662642 # 642 ML0001MTA ; 6 mal Rechtsverschiebung
 0072: 00000110240 # 240 ML0004GNU ; rest := Rest
 0073: 00000045000 # 000 ML0007GNU ; naechstes Zeichen (der AC ist der Rest)
 0074: 00000107211 # ML0010GNU: 211 ML0003GNU ; AC := Textwort mit z0 (negativ beim letzten Wort)
@@ -69,7 +69,7 @@ Trommeldatei:
 0101: 00000105240 # 240 ML0012GNU ; Speicherbefehl auf die uebernaechste Zelle
 0102: 00000112211 # 211 ML0005GNU ; AC := kat6-Code (037 oder 057)
 0103: 00000126200 # 200 l0011 ; Bit u: 037 hat es (Um. GB), 057 nicht (Um. KB)
-0104: 00007654642 # 642 07654 ; 4 mal Rechtsverschiebung (Operand nach Festlegung 026)
+0104: 00007654642 # 642 ML0001PWD ; 4 mal Rechtsverschiebung
 0106: 00000055000 # 000 ML0008GNU ; Zeichen ausgeben
 0114: 00000001000 # l0001 dw 000000001000
 0115: 37777777777 # l0002 dw 037777777777

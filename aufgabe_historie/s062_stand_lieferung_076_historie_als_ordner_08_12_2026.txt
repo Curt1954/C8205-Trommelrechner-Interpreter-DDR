@@ -1,0 +1,23 @@
+Stand Lieferung 076 (Historie als Ordner aufgabe_historie, 08.12.2026; Wortlaut aus aufgabe, ersetzt durch 077)
+LIEFERUNG 076 (Historie als Ordner aufgabe_historie, 08.12.2026; baut auf 074 auf, ersetzt 075; enthaelt aufgabe und den Ordner aufgabe_historie/ mit s001 bis s061).
+AUFTRAG (Inhaber, 08.12.2026): Rueckmeldung zu 075: der Satz "Verschiebe aeltere aufgabe in die aufgabe_historie" steht in ca. 200 Projekten und darf nicht geaendert werden. Also: die Historie bleibt unter dem Namen aufgabe_historie, ist aber ein Ordner mit vielen kleinen Dateien.
+ERLEDIGT 076
+ a. Ordner aufgabe_staende (Lieferung 075) in aufgabe_historie umbenannt; Inhalt unveraendert (s001 bis s060), dazu s061 = Stand 075 (Wortlaut aus der aufgabe von 075). s001 um den Eintrag dieser Rueckmeldung ergaenzt. Lieferung 075 ist damit ersetzt (Zip aus den Ausgaben genommen).
+ b. Kopf der aufgabe (PFLEGE) auf das Verfahren "aufgabe_historie = Ordner" umgestellt; der Vorspann des Inhabers braucht keine Aenderung.
+ c. c8205_zip_packen.sh und lieferung_packen.sh: unveraendert (siehe 075 d); der Ordner aufgabe_historie/ kommt in beide Zip-Fassungen und in jede Lieferung, in der eine Datei darin neu ist.
+GEPRUEFT 076: Zerlegung weiterhin verlustfrei (s001 ausgenommen, dort nur oben Eintraege ergaenzt); Dateinamen ASCII. Kein Programm, keine Tests, keine Doku geaendert.
+OFFEN
+ 1. Umstellung: erledigt durch das Skript historie_umstellen.sh (Inhaber startet es einmal im Projektstamm; es loescht die Altdatei aufgabe_historie und einen etwaigen Ordner aufgabe_staende und entpackt aufgabe und aufgabe_historie/). Das Skript ist einmalig und kein Teil des Projekts.
+ 2. Frage an den Inhaber: soll aufgabe_historie/ in die schlanke Claude-Variante? Jetzt: ja (kein Ausschluss in c8205_zip_packen.sh).
+ 3. Test fuer sw_tippen in testscripte/grafik_pultport_tests.py: wartet auf das komplette Beispiel des Inhabers nach Abschluss; nichts bauen, bis es da ist.
+ 4. bst2_2 baut seine Baender noch mit Shellzeilen; BAND:BAUEN wuerde sie ersetzen. Nur auf Anweisung.
+ 5. mt-0001/ablauf.commander nennt in einem Kommentar (Zeile 41) bst4_4_test als Muster; mt-0001 bleibt unveraendert.
+ 6. Backslash mitten im Text von MSW<x>KLICK: bleibt unbemerkt, keine Meldung (beschrieben in 3.10).
+ 7. Unveraendert offen aus 051 bis 055 (Wortlaut: grep -l 'Stand Lieferung 055' aufgabe_historie/*): Tests mit GRAFIK ohne papierkorb_sauber, PAPIER:KORB in anschlusszellentest-BIS, SW-Fenster zeigt nur den Text des laufenden Starts, Doku-Auffindbarkeit (Stand 002), Luecken (b), (c), (f), (g) am Commander.
+ 8. Aus 069 d: bei NETZ:AUS gleich nach dem Halt war die Papierausgabe abgeschnitten (Ursache nicht untersucht); der Mini-Test wartet vor NETZ:AUS 1,5 s.
+ 9. Bricht ein Ablauf mit Fehler ab (rc 16), bleibt GRAFIK laufen; der naechste Start meldet "GRAFIK laeuft bereits" (Cloud: pkill -f '[c]8205_grafik.py').
+ 10. Im Claude-Zip fehlen pult/ und ton/: sieben Bloecke von grafik_alle_tests.sh --schnell sind dort nicht auswertbar (siehe 072).
+ 11. Wo Doku oder Karten das gestrichene bedien_commander_tests.py noch nennen, wurde nicht durchsucht (aus 074).
+ 12. CLAUDE.md und Projektstruktur nennen aufgabe_historie noch als Datei bzw. "etwa 10 Minuten"; nicht angefasst (nur auf Anweisung).
+VON HAND LOESCHEN (Inhaber): wie bisher alte logfile1.log; ablauf.log in Mini-Tests/mt-0002_sw_klick/ (nicht in der Lieferung).
+ANNAHMEN: 1. Lieferungsnummer 076 (075 verworfen). 2. Der Vorspann des Inhabers bleibt wortgleich; das neue Verfahren steht nur in der aufgabe, die Claude zuerst liest. 3. Keine versionierte Datei geaendert, kein Build-Zaehler. 4. Arbeitsgrundlage: Basis-Zip plus Lieferungen bis 074.

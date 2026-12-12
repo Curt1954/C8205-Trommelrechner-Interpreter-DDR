@@ -28,7 +28,7 @@ hschl:         240            ML0001GNU      ; Rueckkehrwort sichern
                211            ML0053GNU      ; AC := KBGB
                240            ML0031GNU      ; KBGB merken (der Streifen fuehrt KBGB nach, am Ende wird zurueckgestellt)
                211            ML0051GNU      ; AC := R2 (Trommelnummer d)
-               644            07645          ; 7 mal Linksverschiebung (Operand nach Festlegung 026)
+               644            ML0001JQX      ; 7 mal Linksverschiebung
                210            ML0052GNU      ; plus R3 (Spurnummer s)
                240            ML0002GNU      ; p := 128 * d + s (laufende Zielspur)
                241            ML0003GNU      ; Sektorzaehler := 0, AC := 0
@@ -61,13 +61,13 @@ hs_ende:       221            l0001          ; Streifenende (Sprung aus TYP10EIN
                170            ML0020GNU      ; Puffer leer: keine Spur mehr zu schreiben
 ML0015GNU:     211            ML0002GNU      ; Spur schreiben: AC := p
                200            l0009          ; nur die Trommelnummer (Bit 7 und 8 von p)
-               644            07670          ; 8 mal Linksverschiebung (Operand nach Festlegung 026)
+               644            ML0001MTA      ; 8 mal Linksverschiebung
                210            l0010          ; plus Anwahl ZT 0: 5k00 030 (k = d + 1)
                240            ML0016GNU      ; Anwahlbefehl auf die naechste Zelle
 ML0016GNU:     db             1              ; Laufzeit: 5k00 030, ZT d anwaehlen (K1 bleibt angewaehlt)
                211            ML0002GNU      ; AC := p
                200            l0002          ; nur die Spur s (Bit 0 bis 6 von p)
-               644            07656          ; 26 mal Linksverschiebung (Operand nach Festlegung 026)
+               644            ML0001PWD      ; 26 mal Linksverschiebung
                210            ML0030GNU      ; plus Adresse des Spurpuffers
                210            l0011          ; plus Operationscode 601 (Ausgabe HT -> ZT)
                240            ML0017GNU      ; Ausgabebefehl auf die naechste Zelle
@@ -109,7 +109,7 @@ ML0004SZG:     200            l0012          ; AC := Code des Zeichens (6 Bit)
                220            l0001          ; AC := zaehler - 1
                240            ML0017SZG      ; zaehler := zaehler - 1
                211            ML0014SZG      ; AC := Wort 2 bisher
-               644            07662          ; 6 mal Linksverschiebung (Operand nach Festlegung 026)
+               644            ML0001VCJ      ; 6 mal Linksverschiebung
                210            ML0016SZG      ; plus Code des neuen Kennzeichens
                240            ML0014SZG      ; Wort 2 := neues Wort 2
                000            ML0003SZG      ; naechstes Zeichen
@@ -118,7 +118,7 @@ ML0005SZG:     211            ML0016SZG      ; Ziffernteil: AC := Code
                220            l0001          ; AC := AC - 1 (negativ, wenn Oktalziffer)
                050            ML0003SZG      ; AC >= 0: 8, 9 oder +: ignorieren
                211            ML0013SZG      ; AC := Wort 1 bisher
-               644            07671          ; 3 mal Linksverschiebung (Operand nach Festlegung 026)
+               644            ML0001YFM      ; 3 mal Linksverschiebung
                210            ML0016SZG      ; plus Code der neuen Ziffer
                240            ML0013SZG      ; Wort 1 := neues Wort 1
                000            ML0003SZG      ; naechstes Zeichen
@@ -127,7 +127,7 @@ ML0006SZG:     211            ML0017SZG      ; Ende (. oder :): AC := noch zu le
                170            ML0007SZG      ; 1: nur ein Kennzeichen gelesen, es gehoert nach Kennzeichen 1
                000            ML0008SZG      ; sonst: Wort 2 ist richtig (0 oder 2 Kennzeichen; bei 2 ist Wort 2 = 0)
 ML0007SZG:     211            ML0014SZG      ; AC := Wort 2 (ein Kennzeichen)
-               644            07662          ; 6 mal Linksverschiebung (Operand nach Festlegung 026)
+               644            ML0001BIP      ; 6 mal Linksverschiebung
                240            ML0014SZG      ; Wort 2 := Kennzeichen 1 und 0
 ML0008SZG:     211            ML0050SZG      ; AC := R1 (Adresse des Bereichs)
                210            l0014          ; plus Operationscode 240: Befehl 240 <Wort 1>

@@ -1,0 +1,2 @@
+Ich berechne und drucke in 5 Minuten 5 Werte nach dem Heron-Verfahren und bin dann beendet.
+      Zahl      Wurzel       Rest

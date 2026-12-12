@@ -38,12 +38,22 @@
 #   muss in der .test als Zelle stehen (auch ein Platzhalter, den ein geladenes Band später überschreibt) und eine weitere Zelle muss folgen. Kurzschreibweise:
 #   "E*n" steht für n mal E (z. B. M+ E*8 M-). Die Zeile darf mehrfach stehen (verschiedene Adressen). Beispiel: ;#INTERRUPT-NACH 2332 H SW=1 G E M+ E*8 M- R
 #
+# Trommeldatei (Festlegung des Inhabers 06.12.2026): Zeile ";#TROMMELDATEI <Pfad>" im .asm (Pfad vom Projektstamm oder absolut; fuer den Assembler ein Kommentar) laesst den Test auf einer
+#   KOPIE einer vorbereiteten Trommel laufen (z. B. MP-Trommel mit geladenem Baustein), nicht auf der leeren Trommel: das Skript setzt #TROMMEL=KEEP in der .test und startet den
+#   Interpreter mit --trommel <Kopie>; die Datei selbst bleibt unveraendert, fehlt sie, endet das Skript mit 2. Beispiel: Assembler/Claude/bst4_4_test (Trommel baut
+#   Assembler/BIS-Bausteine/Bst4.4/bst4_4_test_trommel.sh). Eine vorhandene #TROMMEL=-Zeile im .asm geht vor. Die Fehlersuche-Hilfe liest den Endstand aus der Kopie.
+#
 # Zusatztrommeln (C 8205Z): Steht im .asm die Testmarke ";#ZTROMMEL=LEER" (oder KEEP) im Vorspann und/oder im ;#PRUEFE-Block der Unterabschnitt
 #   ";ZT-Zellen-Pruefung:" mit Zeilen ";o-aaaa: ttttttttttt" (o = 0 bis 3, alles oktal; Durchfuehrung_eines_Tests.md 2g.1 und 3a.6), startet das
 #   Skript den Interpreter mit --C8205Z (Zusatztrommel-Ordner: Trommel/ZT/, abweichend ASM_ZTVERZ=<Ordner>). Gibt es ZT-Zeilen, aber keine Marke
 #   #ZTROMMEL=, ergänzt das Skript #ZTROMMEL=LEER (wie #TROMMEL=LEER). Ohne beides läuft der Test wie bisher ohne Zusatztrommeln.
 #
 # Generator: Liegt <ordner>/gen/<n>_gen.py vor, wird er zuerst ausgeführt (erzeugt <n>.asm, Assembler/Claude/gen_lib).
+#
+# Merkzettel Baustein/Band (Festlegungen des Inhabers 02.12. und 06.12.2026): Liegt das .asm unter BIS-Bausteine/ oder unter Lochstreifen/, trägt es
+#   ;#VERSCHIEBEGRENZE=07540, ;#PRECOMMAND/;#POSTCOMMAND oder steht --BAUSTEIN/--ABSPR in den Assembleroptionen, druckt das Skript AM ENDE des Laufs
+#   (damit ein "| tail -n 20" ihn nicht abschneidet) die Regeln und die Prüfskripte (CLAUDE.md: Absätze "BIS-Bausteine assemblieren" und
+#   "Lochstreifen im Ordner Lochstreifen/"). Ein Baustein ohne --BAUSTEIN in den Optionen wird dazu mit WARNUNG gemeldet. Jedes Baustein-.asm trägt dafür im Kopf die Zeile ";#ASMOPTIONEN --BAUSTEIN --OHNE-ENDEKZ" (Festlegung des Inhabers 06.12.2026), dann assembliert dieses Skript es selbst richtig. Nur Hinweis, Rückgabecode unverändert.
 #
 # Rückgabe: Rückgabecode des Assemblers, wenn dieser fehlschlägt (16), sonst der des Interpreters
 #           (0 Test wahr, 4 ohne Prüfung, 6 Test falsch, 8 Laufzeitfehler, 16 formale Prüfung negativ, 2 Aufruf falsch);
@@ -124,6 +134,29 @@ if printf '%s %s' "$asm_opt" "$ASM_OPTIONEN" | grep -qi -e '--ABSPR'; then
     asm_opt="$asm_opt -WARN=NOARB"
     echo "Warnung Arbeitsbereich aus (--ABSPR): -WARN=NOARB"
 fi
+# 0c. Merkzettel Baustein/Band: erkennen, nur Hinweis (siehe Kopf); gedruckt wird er beim Beenden des Skripts (trap EXIT), Rückgabecode bleibt
+ordner_abs="$(cd "$ordner" 2>/dev/null && pwd)"
+opt_alle="$asm_opt $ASM_OPTIONEN"
+merk_baustein=0; merk_band=0; merk_ohne_option=0
+case "$ordner_abs" in *BIS-Bausteine*) merk_baustein=1;; esac
+grep -qiE '^;[[:space:]]*#VERSCHIEBEGRENZE[[:space:]]*=[[:space:]]*07540' "$ordner/$name.asm" 2>/dev/null && merk_baustein=1
+printf '%s' "$opt_alle" | grep -qi -e '--BAUSTEIN' && merk_baustein=1
+case "$ordner_abs" in *Lochstreifen*) merk_band=1;; esac
+grep -qiE '^;[[:space:]]*#(PRE|POST)COMMAND' "$ordner/$name.asm" 2>/dev/null && merk_band=1
+printf '%s' "$opt_alle" | grep -qi -e '--ABSPR' && merk_band=1
+if [ $merk_baustein -eq 1 ] && ! printf '%s' "$opt_alle" | grep -qi -e '--BAUSTEIN'; then merk_ohne_option=1; fi
+merkzettel() {
+    [ $((merk_baustein + merk_band)) -eq 0 ] && return 0
+    echo "--- Merkzettel Baustein/Band (Festlegungen des Inhabers 02.12. und 06.12.2026; CLAUDE.md, Absätze \"BIS-Bausteine assemblieren\" und \"Lochstreifen im Ordner Lochstreifen/\"; Handbuch Abschnitt 3) ---"
+    [ $merk_ohne_option -eq 1 ] && echo " WARNUNG: Baustein ohne --BAUSTEIN assembliert: im Kopf des .asm fehlt die Zeile ;#ASMOPTIONEN --BAUSTEIN --OHNE-ENDEKZ (nachtragen) oder mit ASM_OPTIONEN=\"--BAUSTEIN --OHNE-ENDEKZ\" bzw. <baustein>_ladetest.sh wiederholen."
+    echo " Baustein (alle außer B 1.1): Kopf mit ;#VERSCHIEBEGRENZE=07540 und ;#ASMOPTIONEN --BAUSTEIN --OHNE-ENDEKZ, immer mit --BAUSTEIN assemblieren; read-only: BASP 100000 beim Laden, 111111 im Betrieb, nie Schreibzugriff unter 02000."
+    echo " Band (.obj): kein ;#PRECOMMAND (Ausnahme Test-Bänder, B 2.5); ;#POSTCOMMAND nur Bausteine, Bausteinersatz, Test-Bänder; nur nach ausdrücklicher Festlegung des Inhabers nach Lochstreifen/ (Test-Bänder: im Unterordner Testbaender/); je Datei unter Lochstreifen/ eine .readme."
+    echo " Prüfen: python3 testscripte/lochstreifen_regeln_pruefen.py   und   bash testscripte/lochstreifen_basp_pruefen.sh <band.obj> <leitadresse> <startadresse|->"
+    echo " Test eines Bausteins (Festlegung 06.12.2026, Handbuch Abschnitt 3, T1 bis T6): Testprogramm eigenes .asm (ab 02000), Baustein auf MP-Trommel so dicht wie möglich hinter das Minimalprogramm, ausgerichtet (01°, 040°, 0100° = durch die Zahl teilbar); Commander-Script + Start-Script (.sh und .bat) in Bedien-Commander/Commanderablaeufe/Commanderablaeufe_fuer_Tests/."
+}
+[ $((merk_baustein + merk_band)) -gt 0 ] && echo "Hinweis: Baustein/Band erkannt, der Merkzettel (Regeln, Prüfskripte) steht am Ende des Laufs."
+trap merkzettel EXIT
+
 ./c82ass.sh -p "$ordner" -s "$name.asm" --WARN=ALLE --no-color $asm_opt $ASM_OPTIONEN
 rc=$?
 if [ $rc -ne 0 ]; then echo "Assembler: Rückgabecode $rc, kein Test."; exit $rc; fi
@@ -154,6 +187,13 @@ m = re.search(r'^;\s*#TASTENFOLGE[ \t]+(\S.*?)\s*$', q, re.M)
 if m and re.search(r'^Tastenfolge:\n', t, re.M):
     t = re.sub(r'(^Tastenfolge:\n)[^\n]*\n', lambda x: x.group(1) + m.group(1) + '\n', t, count=1, flags=re.M)
     print('Hinweis: Tastenfolge aus dem Quelltext uebernommen: ' + m.group(1))
+# Marke ";#TROMMELDATEI <Pfad>" (Festlegung des Inhabers 06.12.2026): der Test laeuft auf einer Kopie dieser vorbereiteten Trommel
+# (z. B. MP + Baustein); in der .test steht dann #TROMMEL=KEEP (die Trommel kommt per --trommel aus dem Skript, nicht aus LEER).
+if re.search(r'^;\s*#TROMMELDATEI[ \t]+\S', q, re.M) and not re.search(r'^#TROMMEL=', t, re.M):
+    t = re.sub(r'^(#PROT STUFE=\d+[^\n]*\n)', r'\1#TROMMEL=KEEP\n', t, count=1, flags=re.M)
+    if '#TROMMEL=KEEP' not in t:
+        t = t.replace('Trommeldatei:\n', 'Trommeldatei:\n#TROMMEL=KEEP\n', 1)
+    print('Hinweis: ;#TROMMELDATEI im Quelltext: #TROMMEL=KEEP, Lauf auf einer Kopie der Trommeldatei.')
 if not re.search(r'^#TROMMEL=', t, re.M):
     t = re.sub(r'^(#PROT STUFE=\d+[^\n]*\n)', r'\1#TROMMEL=LEER\n', t, count=1, flags=re.M)
     if '#TROMMEL=LEER' not in t:
@@ -228,7 +268,22 @@ if grep -qE '^(#ZTROMMEL=|ZT-Zellen-Pr(ue|ü)fung:)' "$test_datei"; then
     ztarg="--C8205Z=${ASM_ZTVERZ:-$stamm/Trommel/ZT}"
     echo "Hinweis: Zusatztrommeln eingeschaltet ($ztarg)."
 fi
-timeout "${ASM_TIMEOUT:-100}" python3 -I c8205_interp.py --MODUS=TEST $ztarg --max-knoten "${ASM_MAX_KNOTEN:-30000000}" "$test_datei"
+# Marke ;#TROMMELDATEI <Pfad> im .asm (Pfad vom Projektstamm oder absolut): Lauf auf einer Kopie der vorbereiteten Trommel (z. B. MP + Baustein)
+trarg=""
+tdat=$(sed -n 's/^;[[:space:]]*#TROMMELDATEI[[:space:]]\{1,\}\([^[:space:]].*[^[:space:]]\)[[:space:]]*$/\1/p' "${test_datei%.test}.asm" 2>/dev/null | head -1)
+if [ -n "$tdat" ]; then
+    case "$tdat" in /*) ;; *) tdat="$stamm/$tdat" ;; esac
+    if [ ! -f "$tdat" ]; then
+        echo "FEHLER: ;#TROMMELDATEI: Datei fehlt: $tdat (Hinweis zum Erzeugen steht im Kopf des .asm)"; exit 2
+    fi
+    trommel_arbeit="$(mktemp)"
+    cp "$tdat" "$trommel_arbeit" || exit 2
+    trap 'rm -f "$trommel_arbeit"' EXIT
+    export ASM_TROMMELDATEI_ARBEIT="$trommel_arbeit"
+    trarg="--trommel $trommel_arbeit"
+    echo "Hinweis: Trommel = Kopie von $tdat (die Datei selbst bleibt unverändert)."
+fi
+timeout "${ASM_TIMEOUT:-100}" python3 -I c8205_interp.py --MODUS=TEST $ztarg $trarg --max-knoten "${ASM_MAX_KNOTEN:-30000000}" "$test_datei"
 rc=$?
 if [ $rc -eq 124 ]; then
     echo "Zeitgrenze von ${ASM_TIMEOUT:-100} s überschritten (ASM_TIMEOUT): Endlosschleife oder zu langer Lauf; Rückgabecode 8"
@@ -266,7 +321,7 @@ for z in lies(basis + '.sym'):
     m = re.match(r'^(\S+),([0-7]{4})$', z.strip())
     if m: sym[int(m.group(2), 8)] = m.group(1)
 endst = {}
-for z in lies(os.path.join(stamm, 'Trommel', 'trommel.txt')):
+for z in lies(os.environ.get('ASM_TROMMELDATEI_ARBEIT') or os.path.join(stamm, 'Trommel', 'trommel.txt')):
     m = re.match(r'^([0-7]{4}): ([0-7]{11})$', z.strip())
     if m: endst[int(m.group(1), 8)] = int(m.group(2), 8)
 prot = os.path.join(stamm, 'Test-Protokolle', name, 'protokoll.txt')

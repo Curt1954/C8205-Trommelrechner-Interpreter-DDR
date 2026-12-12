@@ -1,0 +1,51 @@
+bst2_5 - BIS-Baustein B 2.5: Externbefehle (K1 = +), Kennzeichen B und D, Druck 7777 D0 bis D2 (Karte)
+Stand: 06.12.2026, Entwicklungsstand 1, Quelle bst2_5.asm, c82ass 1.04-025, Streifen bst2_5.obj
+Alle Adressen oktal; absolut adressiert.
+
+Zweck:        Externbefehl in Maschinenbefehl umsetzen; K1 = b oder d mit K2 ein Serviceprogramm wählen
+Aufruf:       Kennzeichen K1 = +, b, d (Anschlusszellen); keine Ansprungzelle
+Anschlusszellen: eigene, vom Hilfscode init_25 mit dem Sprung `000 <Einsprung>` belegt (das MP ruft sie mit `025` auf):
+              0220  K1 = +   Externbefehl in Maschinenbefehl umsetzen   Einsprung 7174
+              0222  K1 = b   Kennzeichen B: ruft Zelle 0430 + K2 auf  Einsprung 0414
+              0224  K1 = d   Kennzeichen D: ruft Zelle 0400 + K2 auf  Einsprung 0411
+              0400, 0401, 0402 = D0 Triaden, D1 Gk-Zahl, D2 ganze Dezimalzahl (Sprungzellen im B/D-Teil, gezählt)
+Eigene Externbefehle ohne Anschlusszelle (Quellzellen, B 2.5 liefert den Maschinenbefehl):
+              +01 R1 := AC, +02 R2 := AC, +03 R3 := AC, +04 7745 := AC
+              +70 bis +72 Kanal 0, 1, 2 anwählen; +73 WRZL, +74 Zeilenvorschub, +75 Tabulator, +76 Zwischenraum
+Fremde Anschlusszellen: 7540 bis 7577 (32), 0403 bis 0410 D3 bis D8 (6), 0430 bis 0437 B0 bis B7 (8);
+              init_25 füllt sie mit Stopp, sie gehören anderen Bausteinen, sind vorhanden, zählen aber nicht zur Länge
+Eingabe:      `+ O1 O2 p3 p2 p1 .` (O1 O2 oktal, p höchstens 3 Dezimalziffern); b und d klein, K2 direkt dahinter
+Ergebnis:     `+`: Maschinenbefehl im AC (B 1.1 speichert); b/d: ruft Zelle 0430 + K2 (b) bzw. 0400 + K2 (d) mit 025 auf (die Dienstzelle enthält den Sprung `000`, Rückkehrwort im AC)
+Codes:        01-04, 11-16, 21-26, 31-36, 41, 44-47, 51-57, 61-66, 70-76; sonst Leerbefehl 164 0000
+              q-Befehle 15, 16, 25, 26: q als Triade in z0 bis z2; keine Prüfung (Festlegung 11.11.2026)
+D-Druck:      Wert aus 7777 nach R1 (7773), dann Druck-UP (D0 Triaden, D1 Gk-Zahl, D2 ganze Dezimalzahl)
+Leitadresse:  absolut, HLA 0; PRECOMMAND `210000.` steht im Streifen (`;#PRECOMMAND=210000.`), nichts zu tippen
+Übersetzung:  absolut, Leitadresse 0000, Code ab 0400 (`equ 0400`; PRECOMMAND `210000.`, danach `2000000400.`;
+              Externbefehlsteil 7174 bis 7533)
+Einsprung:    keiner (Baustein, nur über Anschlusszellen; der vom POSTCOMMAND `110534025.` gestartete
+              Hilfscode init_25 zählt nicht)
+Länge:        bleibender Code 0262 (178) Zellen ohne Hilfscode: B/D-Teil 38 + Externbefehlsteil 140
+              B/D: 15 Befehle/Konstanten 0400 bis 0425, Rumpf D0 bis D2 12, tabK2 10, Punkt 1
+              Extern: Code 34, Konstanten 3, tabC und tabP 22, Quellzellen 17, Zeigertabelle tsrc 64
+              nicht gezählt: Arbeitszellen (6), fremde Anschlusszellen (7540 bis 7577: 32; 0403 bis 0410 und
+              0430 bis 0437: 14), 2 Lücken zu 17 in tabC und tabP
+Lage:         B/D-Teil 0400 bis 0533 (tabK2 0500); Externbefehlsteil 7174 bis 7533 (RELOC-ALL; tabP 7400, tabC 7500)
+              Hilfscode init_25 0534 bis 0616 (51 Zellen), nach dem Laden frei
+Arbeitszellen: im Arbeitsbereich ausf 7751 (Ausfuehrungszelle des B/D-Teils) und rs_bd 7752 (Rueckkehrwort von B 1.1, Folgezelle von ausf), seit 06.12.2026
+              (vorher ausf 0422 und rs_bd 0440 im Baustein: unter BASP 111111 verworfen); 0440 = dz_B8, Sprung 000 rs_bd (B8 als Dienstzelle)
+              im Baustein (Externbefehlsteil, verschiebbar) rs 7245, tp 7246, w 7247, pv 7250 (vom Streifen nicht beschrieben)
+              BIS-Zellen: R1 7773 beschrieben (D0 bis D2, Übergabe Druck-UP), 7777 nur gelesen; sonst keine auf 7700 ff.
+Arbeitsspuren: Spur 7640: `616 07653` (Zelle 7245, q-Befehle) liest 9 Nullzellen ab Sektor 11 (nz_9 von B 1.1)
+              Spur 7600: nicht benutzt
+Braucht:      B 1.1 (Minimalprogramm); Aufruf 0276, 7562, 7557 (Druck-UP, B 4.2, B 4.4) nur bei D0 bis D2
+Laden:        B 1.1 auf der Trommel (Benutzer-Script trommel-vorbereiten_BIS-Minimalprogramm.sh); Streifen mit `210000.`
+              am Anfang, Sofortbefehl `11 "init_25" 025` am Ende; vor den über + , b, d angesprochenen Bausteinen laden;
+              nicht geladener Baustein hält mit Adresse in BZ - 1 (Stopp 020, Adresse der Zelle)
+Tasten:       H G K1 R (Streifen in Leser 1) oder H G K2 R (Leser 2); nichts tippen; das Laden endet im Stopp sx
+Assemblieren: `;#VERSCHIEBEGRENZE=07540`, `--BAUSTEIN --OHNE-ENDEKZ`
+Prüfung:      Assembler/BIS-Bausteine/Bst2.5/bst2_5_ladetest.sh (Rückgabecode 0) und bst2_5_d2_test.sh (Schritt 4 unter 111111); 06.12.2026 in Ordnung
+Bahnsperre:   laden `100000`, Betrieb `111111`; Betrieb des B/D-Teils (D2 ueber B 2.5 und B 4.4, Band d2) unter `111111` nachgewiesen (06.12.2026, 0 gesperrte Schreibzugriffe);
+              das Laden (init_25) unter `111111`: 10 gesperrte Schreibzugriffe (offen, Entscheidung des Inhabers)
+Testablauf:   offen (entsteht gemeinsam mit dem Inhaber)
+Besonderheiten: Wird B 2.5 geladen, werden alle geladenen Bausteine undefiniert: andere Bausteine danach laden
+              Offen: Umschaltzeichen im Externbefehlsteil (Annahme: keins)

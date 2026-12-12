@@ -1,0 +1,4 @@
+=== Lieferung 018 (08.12.2026, Checkpoint, kumulativ seit 015) ===
+Anweisung des Inhabers (Wortlaut): "mache weiter" (siehe Protokoll oben).
+Stand: zusaetzlich zu 017 gebaut bst2_2_ladetest, bst2_3_ladetest, bst4_4_ladetest, bst2_5_ladetest, bst2_2_nach_b25_satztest als .py plus .bat; bst_testhilfe.py 0.01-002 (basp_hinweis). Fehlend: nichts mehr aus der Liste der fuenf Ladetests; Rueckfrage (14 genannt, 4 Ladetests vorhanden) offen.
+

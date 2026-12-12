@@ -1,6 +1,6 @@
 ** Bedienpult mit Schaltern **
 
-Version: 0.95-004
+Version: 0.95-005
 
 Im physischen Bedienpult des Rechners C8205 sind sowohl Schalter, Eingabetasten und Lampen,
 die die Flag-Zustände anzeigen, lokalisiert.
@@ -70,7 +70,7 @@ Zeichnung erklärt die Begriffe „Rollensperre“ und „Entriegelung“ nicht.
 
 **Entriegelung (Entscheidung des Projektinhabers, 15.10.2026):** Die von R verriegelten Eingabetasten werden durch einen **aufgestellten Eingabe-Halt-Befehl** entriegelt, auch bei Stellung R. Zeichen lassen sich also auch im laufenden Programm eingeben, sobald es auf eine Eingabe wartet. Ohne Eingabe-Halt bleiben die Eingabetasten verriegelt. Die weiteren Bedingungen (Kanal K0, Schalter T) stehen im Abschnitt „Eingabetasten“ unten.
 
-**T-SW und Selektor SW (Entscheidung des Projektinhabers, 16.10.2026, bestätigt 25.10.2026):** Die Verbundtaste T-SW
+**T-SW und Selektor SW (Entscheidung des Projektinhabers, 16.10.2026):** Die Verbundtaste T-SW
 (Tasten T und SW der Tastatur) ist von der Rollensperre betroffen: bei Stellung R gesperrt, nur bei Stellung H
 bedienbar (`C8205-Interpreter-GRAFIK_Beschreibung.md`, Abschnitte 4.1 und 4.2). Der Selektor SW rechts neben LS ist ein
 eigener, einrastender Schalter und von der Rollensperre nicht betroffen. Die abweichende Aussage vom 15.10.2026

@@ -17,7 +17,9 @@ Fokus (GRAFIK_Beschreibung §4.5, §5.7 (alt: Dok. 01 Abschnitt 1.7), Entwurf 69
 (lift + focus_set, nicht erzwungen). Der Titel zeigt dann "Eingabe erwartet"; ein Mausklick in das Fenster holt den Fokus
 (der Klick dient nur dem Fokus). Ist die Eingabe erledigt, geht der Fokus zum Pult zurueck.
 """
+import collections
 import queue
+import threading
 import sys
 import time
 
@@ -26,13 +28,13 @@ from grafik_debuglog import log
 import grafik_fensterlage as lage
 import grafik_tastatur as TAST
 
-VERSION_SW_FENSTER = 'G4-011'
+VERSION_SW_FENSTER = 'G4-013'      # G4-013 (12.12.2026): Anzeigeverzoegerung anzeige_verzoegerung (Ausgleich der Ton-Latenz unter Windows/winmm; Standard 0 = unveraendert). G4-012 (08.12.2026): optionale Papierdatei (papier=, grafik_papier.py GP-001; Aufgabe 025 Teil A), Anzeige unveraendert
 TITEL = 'C 8205 SW-Fenster'
 TAKT_MS = 10        # G4-007: der Takt gibt auch die Eingaben aus dem Puffer an den Rechner weiter (je 011 eine); 10 ms halten die Verzoegerung klein
 
 
 class SwFenster:
-    def __init__(self, pult_fenster, senke, k0, maschine, bei_schliessen=None, tk=None, zwischenablage='auto'):
+    def __init__(self, pult_fenster, senke, k0, maschine, bei_schliessen=None, tk=None, zwischenablage='auto', papier=None):
         """pult_fenster: PultFenster (liefert root und den Fokus-Rueckweg); senke: SwSenke; k0: K0Warteschlange;
         maschine: Machine; bei_schliessen(): X am Fenster (wie Strg+C); tk: Modul tkinter (Pruefungen mit Ersatzmodul)."""
         if tk is None:
@@ -41,9 +43,14 @@ class SwFenster:
         self.pult = pult_fenster
         self.senke = senke
         self.anzeige = SwAnzeige()
+        self.papier = papier        # GP-001 (Aufgabe 025): grafik_papier.SwPapier oder None; bekommt jedes Teil in derselben Reihenfolge wie die Textflaeche
+        self._ein_lock = threading.Lock()
         self.q = queue.Queue()      # Text fuer die Anzeige: Ausgabe des Rechners UND Eingabe (eine Reihenfolge)
-        self.eingabe = SwEingabe(k0, maschine, echo=self._echo_eingabe, klick=self._klick_eingabe, rueck=lambda: self.q.put('\b'))      # G4-006: Rücktaste über dieselbe Warteschlange wie Ausgabe und Eingabe
+        self.anzeige_verzoegerung = 0.0     # G4-013: Sekunden, um die die Anzeige hinter der Ausgabe zurueckbleibt (GRAFIK setzt sie unter Windows mit winmm, damit Zeichen und Klang zusammenfallen); 0 = sofort
+        self._verz = collections.deque()    # (Zeitpunkt der Uebernahme aus q, Teil) bis zur Anzeige
+        self.eingabe = SwEingabe(k0, maschine, echo=self._echo_eingabe, klick=self._klick_eingabe, rueck=lambda: self._ein('\b'))      # G4-006: Rücktaste über dieselbe Warteschlange wie Ausgabe und Eingabe
         self.bei_schliessen = bei_schliessen
+        self.takt_haken = None      # G4-038 (Aufgabe 066): Aufruf ohne Argument im Takt, vom Pult-Port gesetzt (PultSchnittstelle.sw_takt: Text vom Bedien-Commander, SW1KLICK/MSW1KLICK)
         self.zwischenablage = zwischenablage if zwischenablage in ('auto', 'tk', 'system') else 'auto'
         self.beendet = False
         self._titel = None
@@ -69,8 +76,16 @@ class SwFenster:
         self._bindungen()
         # Hoerer: schon vorhandener Text zuerst, dann alles Neue
         for teil in list(self.senke.text):          # je Aufruf ein Zeichen, damit <Name> als benanntes Zeichen erkennbar bleibt
+            self._ein(teil)
+        self.senke.hoere(self._ein)
+
+    def _ein(self, teil):
+        """Ein Teil des Papiers (Ausgabe des Rechners, Echo der Eingabe, Ruecktaste): in die Warteschlange der Anzeige UND in die Papierdatei, unter einer
+        Sperre, damit beide dieselbe Reihenfolge sehen (Rechner-Thread und Fenster-Thread rufen diese Stelle)."""
+        with self._ein_lock:
+            if self.papier is not None:
+                self.papier.schreibe(teil)
             self.q.put(teil)
-        self.senke.hoere(self.q.put)
 
     def _klick_eingabe(self, text):
         """Klang der Eingabe (U-9, S4-08; OP-09 Entscheidung 21.10.2026): kommt beim Tastendruck, sobald das Zeichen im Puffer ist, auch wenn der Rechner es
@@ -88,7 +103,7 @@ class SwFenster:
 
     def _echo_eingabe(self, text):
         """Angezeigte Eingabe (U-9): erst bei Annahme durch den Rechner, nur Anzeige (der Klang kam schon beim Tastendruck, _klick_eingabe)."""
-        self.q.put(text)
+        self._ein(text)
 
     # --- Markieren und Kopieren (wie im bisherigen Fenster) --------------------------------------------------------
     def _meldung(self, s):
@@ -253,13 +268,16 @@ class SwFenster:
 
     # --- Takt -------------------------------------------------------------------------------------------------------
     def _zeichnen(self):
+        jetzt = time.monotonic()
         try:
             while True:
-                teil = self.q.get_nowait()
-                log('SWAUS', repr(teil))
-                self.anzeige.schreibe(teil)
+                self._verz.append((jetzt, self.q.get_nowait()))
         except queue.Empty:
             pass
+        while self._verz and jetzt - self._verz[0][0] >= self.anzeige_verzoegerung:     # G4-013: bei 0 sofort wie bisher
+            teil = self._verz.popleft()[1]
+            log('SWAUS', repr(teil))
+            self.anzeige.schreibe(teil)
         geaendert = self.anzeige.hole_geaenderte()
         if not geaendert:
             return
@@ -325,6 +343,8 @@ class SwFenster:
             erg = self.eingabe.liefern()                  # Puffer: vorderste Eingabe an den naechsten aktiven 011 (nach dem echten Tastenabstand, U-11); bei Kanalwechsel verwerfen
             if erg is not None:
                 log('SW', f'Puffer -> {erg}' + (f' (verworfen insgesamt: {self.eingabe.verworfen_zaehler})' if erg == 'verworfen' else ''))
+            if self.takt_haken is not None:               # G4-038: Text vom Pult-Port zuspielen (im Tk-Thread, wie das Tippen am Fenster)
+                self.takt_haken()
             self._merker.merken()
             aktiv = self._fokus()
             self._titel_setzen(aktiv)

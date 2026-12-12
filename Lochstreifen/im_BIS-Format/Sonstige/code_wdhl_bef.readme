@@ -1,0 +1,13 @@
+code_wdhl_bef - Sortieren eines eindimensionalen Feldes (Auswahlsortierung), Ausgabe am Schreibwerk 1 (Karte)
+Stand: 06.12.2026, Quelle code_wdhl_bef.asm (Assembler/Proj_FeldSortieren), c82ass 1.04-025, Streifen code_wdhl_bef.obj (841 Zeichen)
+Alle Adressen oktal; relativ = Abstand von der Leitadresse LA1.
+
+Zweck:        Feld nach SelectionSort ordnen, danach auf SW1 ausgeben; Schleifen mit Wiederholungsbefehl (Name code_wdhl_bef)
+Leitadresse:  kein PRECOMMAND (erstes Wort des Streifens 010114241.); der Bediener tippt vor dem Streifen `2 1 aaaa .`
+Laden:        Leitadresse tippen, dann Streifen im BIS-Format über das BIS-Minimalprogramm (B 1.1, KEP geladen), Leser 1
+Tasten:       H G K0 SW R, `212000.` tippen, K1 (Streifen in Leser 1); kein POSTCOMMAND (letztes Wort des Streifens 0000000000240.)
+Start:        von Hand `1 0 <LA1> 000 .` (`start` steht am Anfang des Quelltexts, relativ 0000); mehrfach startbar (löscht i)
+Assemblieren: ohne `;#PRECOMMAND`, ohne `;#POSTCOMMAND`, ohne `--BAUSTEIN`; Arbeitsspur 7640 (keine eigene Nullspur)
+Bahnsperre:   Betrieb mit `111111` (Festlegung 06.12.2026); unter `111111` noch nicht nachgewiesen (offen)
+Testablauf:   offen (entsteht gemeinsam mit dem Inhaber)
+Besonderheiten: Die KEP-Fassung code_wdhl_bef.kep liegt nur im Quellordner Assembler/Proj_FeldSortieren, nicht in Lochstreifen/

@@ -1,0 +1,107 @@
+Trommeldatei:
+#DOK-0001
+#SPEI-0001 0000-0000
+#PROT STUFE=2
+0001: 00000016240 # einspr_k5: 240 rs ; +61 und K1 = 5: Rückkehrwort sichern
+0002: 00000020211 # fk10: 211 c_p ; AC := Befehl 211 t (Vorzeichen positiv)
+0003: 00000005000 # 000 sgn_s ; weiter beim Eintragen des Vorzeichens
+0004: 00000021211 # minus: 211 c_n ; Minuszeichen: AC := Befehl 221 t (Vorzeichen negativ)
+0005: 00000015240 # sgn_s: 240 sgn ; sgn := 211 t oder 221 t
+0006: 00000017241 # 241 t ; t := 0 (Punkt als 1. Zeichen liefert 0), AC := 0; auch nach dem Minus (AC bleibt 0 für das nächste Zeichen)
+0007: 00000100010 # f5: 010 tab ; Zeichen lesen: Ziffer (AC + 2 * Ziffer, beim 1. Zeichen ist AC = 0), Punkt nach sgn, Minus nach minus, ZR nach fk10, Komma zurück nach f5
+0010: 00000017240 # 240 t ; t := AC (Wert vor dem Malnehmen)
+0011: 00000012006 # 006 f2 ; AC * 2
+0012: 00000013006 # f2: 006 f3 ; AC * 4
+0013: 00000017210 # f3: 210 t ; AC * 5
+0014: 00000007006 # 006 f5 ; AC * 10, weiter mit dem nächsten Zeichen
+0020: 00000017211 # c_p: 211 t ; Konstante: Befehl 211 t (AC := t)
+0021: 00000017221 # c_n: 221 t ; Konstante: Befehl 221 t (AC := -t, Zweierkomplement über 33 Stellen, wie dwf)
+0100: 00000000000 # tab: dwf 0 ; 0100: Ziffer 0
+0101: 00000000002 # dwf 1 ; 0101: Ziffer 1 (Wort 2)
+0102: 00000000004 # dwf 2 ; 0102: Ziffer 2
+0103: 00000000006 # dwf 3 ; 0103: Ziffer 3
+0104: 00000000010 # dwf 4 ; 0104: Ziffer 4
+0105: 00000000012 # dwf 5 ; 0105: Ziffer 5
+0106: 00000000014 # dwf 6 ; 0106: Ziffer 6
+0107: 00000000016 # dwf 7 ; 0107: Ziffer 7
+0110: 00000000020 # dwf 8 ; 0110: Ziffer 8
+0111: 00000000022 # dwf 9 ; 0111: Ziffer 9
+0112: 00000002000 # 000 fk10 ; 0112: ZR (Leertaste) löscht die Zahl, Eingabe beginnt von vorn
+0115: 00000264000 # 000 smod ; 0115: Doppelpunkt: Satzende (außerhalb des Satzes wirkt er wie der Punkt)
+0132: 00000264000 # 000 smod ; 0132: SM: Satzende
+0133: 00000015000 # fk_pk: 000 sgn ; 0133: Punkt: Zahl fertig (auch als 1. Zeichen: Wert 0; auch als Grundwert von smod gelesen)
+0140: 00000004000 # 000 minus ; 0140: Minuszeichen
+0172: 00000264000 # 000 smod ; 0172: BM: Satzende
+0173: 00000007000 # 000 f5 ; 0173: Komma wird überlesen
+0174: 00000261240 # einspr_k9: 240 rs_s ; K1 = 9: Rückkehrwort des Aufrufers sichern
+0175: 00007740211 # 211 PS ; AC := Leitbefehl 240 auf HLA + RA (nächstes Wort)
+0176: 00000263240 # 240 ic ; ic := Zielzelle des ersten Wortes
+0177: 00000265211 # 211 c_jk9 ; AC := Sprung zum Satzende K1 = 9
+0200: 00000205000 # 000 s_ein
+0201: 00000261240 # einspr65: 240 rs_s ; +65: Rückkehrwort des Aufrufers sichern
+0202: 00007745211 # 211 R4 ; AC := Transportbefehl aaaa 240 aus R4
+0203: 00000263240 # 240 ic ; ic := Zielzelle des ersten Wortes
+0204: 00000266211 # 211 c_j65 ; AC := Sprung zum Satzende +65
+0205: 00000264240 # s_ein: 240 smod ; smod := Sprung zum Satzende (AC aus dem Einsprung)
+0206: 00000262241 # 241 wz ; wz := 0 (ein Satz ganz ohne Zahl liefert 0), AC := 0
+0207: 00000267211 # 211 c_jers ; AC := Sprung für das Ende der ersten Zahl
+0210: 00000016240 # 240 rs ; rs zeigt in den Satz
+0211: 00000002000 # 000 fk10 ; erste Zahl lesen
+0212: 00000262240 # s_ers: 240 wz ; erste Zahl merken (noch nicht gespeichert)
+0213: 00000270211 # 211 c_jsw ; AC := Sprung für das Ende jeder weiteren Zahl
+0214: 00000016240 # 240 rs
+0215: 00000002000 # 000 fk10 ; nächste Zahl: wie die erste (tab kennt alle Zeichen nach dem Punkt: Ziffer, Minus, Punkt, ZR, Komma, Satzende)
+0216: 00000017240 # satz_w: 240 t ; weitere Zahl fertig: neue Zahl merken (t ist hier frei, fk10 setzt es neu)
+0217: 00000263211 # 211 ic
+0220: 00000225240 # 240 ex ; ex := Schreibbefehl 240 auf die Zielzelle (ic ist selbst dieser Befehl)
+0221: 00000271210 # 210 c_adr
+0222: 00000263240 # 240 ic ; ic := nächste Zielzelle
+0223: 00000262211 # 211 wz ; vorherige Zahl
+0224: 00000225000 # 000 ex ; speichern (ex)
+0226: 00000017211 # 211 t ; neue Zahl
+0227: 00000262240 # 240 wz ; wz := neue Zahl
+0230: 00000002000 # 000 fk10 ; nächste Zahl
+0231: 00000257211 # x_k9: 211 sps ; K1 = 9: Schreibbefehl 240 PS (Datenwort)
+0232: 00000235240 # 240 ex2
+0233: 00000263211 # 211 ic
+0234: 00000235000 # 000 ex2 ; PS := ic
+0236: 00000260211 # 211 sra ; Schreibbefehl 240 RA (Datenwort)
+0237: 00000243240 # 240 ex3
+0240: 00000263211 # 211 ic
+0241: 00007762220 # 220 LAC ; ic - LAC = RA (PS = LAC + RA)
+0242: 00000243000 # 000 ex3 ; RA := ic - LAC
+0244: 00000133211 # 211 fk_pk ; x_ende (Folgezelle von ex3): Grundwert 000 sgn holen (fk_pk, Zelle 0133)
+0245: 00000264240 # 240 smod ; smod zurück: außerhalb des Satzes wirkt das Satzende als 1. Zeichen wie der Punkt
+0246: 00000262211 # 211 wz ; letzte Zahl des Satzes im AC
+0247: 00000261000 # 000 rs_s ; Rücksprung (rs wird bei jedem Einsprung neu beschrieben)
+0250: 00000263211 # x_65: 211 ic ; +65: auch die letzte Zahl speichern, Zielzelle ic
+0251: 00000243240 # 240 ex3 ; ex3 := Schreibbefehl 240 auf die Zielzelle
+0252: 00000271210 # 210 c_adr
+0253: 00000263240 # 240 ic ; ic := nächste Zielzelle
+0254: 00007745240 # 240 R4 ; R4 := nächste Zielzelle (schon vor dem Speichern, der AC bleibt stehen)
+0255: 00000262211 # 211 wz
+0256: 00000243000 # 000 ex3 ; letzte Zahl speichern, weiter mit x_ende
+0257: 00007740240 # sps: dw PS*01000+0240 ; Schreibbefehl 240 PS, nur als Datenwort gelesen und in ex2 ausgeführt (kein Befehl im Quelltext: Sperrliste)
+0260: 00007717240 # sra: dw RA*01000+0240 ; Schreibbefehl 240 RA, nur als Datenwort gelesen und in ex3 ausgeführt
+0264: 00000015000 # smod: 000 sgn ; im Satz: Sprung zum Satzende (K1 = 9 oder +65), sonst (geladen, nach jedem Satz) Sprung zum Wert 0
+0265: 00000231000 # c_jk9: 000 x_k9 ; Konstante: Sprung nach x_k9
+0266: 00000250000 # c_j65: 000 x_65 ; Konstante: Sprung nach x_65
+0267: 00000212000 # c_jers: 000 s_ers ; Konstante: Sprung nach s_ers
+0270: 00000216000 # c_jsw: 000 satz_w ; Konstante: Sprung nach satz_w
+0271: 00000001000 # c_adr: dw 01000 ; eine Adresseinheit im Adressfeld
+0272: 00000016240 # init_22: 240 rs ; Hilfscode ab hier, nach dem Laden frei (Start mit 025): Rückkehrwort (AC) sichern
+0273: 00000305211 # 211 upruf_k5 ; Sprung 000 einspr_k5 holen (nur für +61, Ansprungzelle 7573: unbedingter Sprung)
+0274: 00007573240 # 240 anschl61 ; in Zelle 7573 schreiben
+0275: 00000306211 # 211 sprung_k5 ; Sprung 000 einspr_k5 holen (Anschlusszelle K1 = 5: unbedingter Sprung, das Minimalprogramm ruft sie mit 025 auf)
+0276: 00000205240 # 240 k1_5 ; in Anschlusszelle 0205 schreiben
+0277: 00000304211 # 211 upruf_65 ; Sprung 000 einspr65 holen (Ansprungzelle 7565: unbedingter Sprung)
+0300: 00007565240 # 240 anschl65 ; in Zelle 7565 schreiben
+0301: 00000307211 # 211 sprung_k9 ; Sprung 000 einspr_k9 holen (Anschlusszelle K1 = 9: unbedingter Sprung)
+0302: 00000211240 # 240 k1_9 ; in Anschlusszelle 0211 schreiben
+0303: 00000016000 # 000 rs ; Rückkehr: Folgezelle der Ausführungszelle des Sofortbefehls, dort hält der Rechner (Stopp sx)
+0304: 00000201000 # upruf_65: 000 einspr65 ; Inhalt der Ansprungzelle 7565: unbedingter Sprung zum Baustein
+0305: 00000001000 # upruf_k5: 000 einspr_k5 ; Inhalt der Ansprungzelle 7573: unbedingter Sprung zum Baustein (beim Laden plus Hauptleitadresse)
+0306: 00000001000 # sprung_k5: 000 einspr_k5 ; Inhalt der Anschlusszelle 0205: unbedingter Sprung zum Baustein
+0307: 00000174000 # sprung_k9: 000 einspr_k9 ; Inhalt der Anschlusszelle 0211: unbedingter Sprung zum Baustein
+Tastenfolge:
+H G R

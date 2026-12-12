@@ -1,0 +1,17 @@
+fk_mul_zeit - Messprogramm für die Multiplikation fk_mul aus FK_MATH (Karte)
+Stand: 10.12.2026, Quelle fk_mul_zeit.asm (Assembler/Claude/fk_mul_zeit), c82ass 1.04-025
+Alle Adressen oktal.
+
+Art:          Test-Hauptprogramm (bleibt im Assemblerprojekt, kein Band unter Lochstreifen/)
+Zweck:        Man weiß danach, ob fk_mul bei gemischten Bitmustern und Vorzeichen richtig multipliziert und wie viele Takte die Multiplikationen im Ganzen brauchen (Vergleich vor und nach einer Änderung der Lage von FK_MATH, zuletzt der Lückenfüllung des Fensters von fk_div)
+Funktionsablauf: Das Programm springt über die Daten und rechnet acht Multiplikationen (Paare a0/b0 bis a7/b7, Produkte e0 bis e7) mit gemischten Bitmustern, darunter Grenzwerte (größter Faktor 2^31 - 1, negative Faktoren, Faktor 1); je Aufruf R1 und R2 laden und 025 fk_mul; danach Halt
+Verhalten:    Liest nichts ein, gibt nichts aus. Das Ergebnis steht in den Produktzellen; der ;#PRUEFE-Block im .asm enthält die acht Sollprodukte (von Hand hergeleitet) und US=1
+Dauer:        Die Takte des ganzen Laufs liefert testscripte/fk_mul_messen.sh (keine Zahlen in dieser Karte)
+Optimierung:  Status: gemessen, nicht optimiert. Das Programm ist das Messmittel für die Multiplikation von FK_MATH (Karte FK_MATH.makro.readme, Feld Optimierung: Multiplikation selbst nicht untersucht); die Messwerte vor und nach der Lückenfüllung stehen in aufgabe_historie/s147_stand_lieferung_170_fk_div_luecken.txt
+Lage:         Zelle 0000 springt über die Daten (a0 ab 0001, Produkte e0 ab 0003, je Paar drei Zellen) zum Hauptteil; FK_MATH steht hinter dem Programm; die genauen Adressen liefert fk_mul_zeit.sym nach dem Assemblieren
+Start:        im Test ab BZ 0000 (asm_und_test.sh), Messung mit GRAFIK über das Skript
+Arbeitszellen: R1 (7773) und R2 (7776); eigene Zellen fkm_* von FK_MATH; die Arbeitsspur 7640 bis 7677 und R3 bleiben unberührt
+Zeichenlage:  druckt nichts, berührt kein Gerät
+Assemblieren: Assembler/asm_und_test.sh Claude/fk_mul_zeit fk_mul_zeit (Art Test-Hauptprogramm; kein Band)
+Ablauf:       bash testscripte/fk_mul_messen.sh (assembliert und prüft die Produkte zuerst, misst dann den ganzen Lauf mit GRAFIK und Taktprotokoll auf einer eigenen Nulltrommel in /tmp/fk_mul_mess; Trommel/trommel.txt bleibt unberührt)
+Verwandtes:   Assembler/Makrokarten/FK_MATH.makro.readme, Assembler/Claude/fk_div_zeit/fk_div_zeit.readme (Messprogramm der Division), testscripte/fk_div_lage.py

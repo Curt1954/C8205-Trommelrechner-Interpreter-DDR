@@ -1,0 +1,125 @@
+LOG:gk_ausgabe_sw_klick.log
+PRINT:Testzweck: Test der Gleitkommaausgabe gk_ausgabe.
+# gk_ausgabe_sw_klick.commander - Standard-Test (kein Mini-Test), vollautomatisch: Test-Hauptprogramm gk_ausgabe_haupt und Unterprogramme gk_ausgabe.obj ueber das BIS laden
+#   (UP ab 3000 mit 213000., Hauptprogramm ab 2000 mit 212000. und 223000., 2. Leitadresse), starten (102000000.), eine Dezimalzahl mit 4 Kommastellen (1234,5678.) mit SW1KLICK am Schreibwerk
+#   eintippen, die Gleitkommadarstellung auf SW1 mit der Soll-Datei vergleichen (+0,12345678e+04), Netz aus und das SW-Endlospapier in den PAPIERKORB legen.
+# Ablauf des Tests: Eingabe einer Dezimalzahl mit 4 Kommastellen; die eingegebene Zahl wird in Gleitkommadarstellung auf SW1 ausgeschrieben.
+# Ohne Trommelaufbau: GRAFIK arbeitet auf der gemeinsamen Trommel/trommel.txt; nichts wird auf die Trommel gesetzt ausser den Baendern selbst (Beschreibung Abschnitt 7, Regel 12). Eingabe mit SW1KLICK statt mit Kennzeichenband oder K0-Datei.
+# Voraussetzung: KEP und BIS-Minimalprogramm stehen auf trommel.txt (Trommel/Trommelvorlagen/MP.txt und MP.basp ueber trommel.txt und trommel.basp kopieren); der Ablauf prueft das vor dem GRAFIK-Start an den KEP-Zellen, Zelle 0000 und 0263 und bricht sonst gleich ab.
+# Voraussetzung: das Band des Test-Hauptprogramms Assembler/Projekt_Gleitkomma/gk_ausgabe_haupt.obj ist assembliert (ein Commander-Test assembliert nicht): erst die UP, dann das Hauptprogramm (liest gk_ausgabe.sym):
+#   Assembler/asm_und_test.sh Projekt_Gleitkomma gk_ausgabe   und   Assembler/asm_und_test.sh Projekt_Gleitkomma gk_ausgabe_haupt
+# Das Test-Hauptprogramm (Art: Test-Hauptprogramm) bleibt im Assemblerprojekt; das UP-Band liegt in Lochstreifen/im_BIS-Format/Unterprogramme/ (Art: Unterprogramme, Karte gk_ausgabe.readme).
+# Belegung: UP ab 3000 bis 3673 (relativ 0000 bis 0673), Hauptprogramm ab 2000; Arbeitszellen der UP absolut 7700 bis 7736 und Arbeitsspur 7640 bis 7677; Bahnsperre 111111 (Baender liegen ab 2000).
+# Beide Baender enden mit /: danach wartet das BIS wieder auf Eingabe. Die Leitadressen werden am Pult getippt, das Band wird erst danach in den Leser gelegt und K1 zuletzt angewaehlt (Falle 5).
+# Das Programm liest alle Zeichen bei K0 und druckt danach auf K2: deshalb ein SW1KLICK je Zeichen und davor der Eingabe-Halt (kein MSW1KLICK: Abweisung nicht_k0_sw oder kanal_gewechselt).
+# Das Hauptprogramm liest 11 Zahlen; der Test tippt eine und beendet danach mit Netz aus (die zehn uebrigen Eingaben bleiben unbenutzt).
+# Alle Wartestellen haben eine Hoechstzeit (MAX); Abbruch mit Meldung und Rueckkehrcode 16. Bei Abbruch bleiben GRAFIK und Papier liegen (zum Ansehen).
+# Gemeinsame Bedienfolgen (Makros BIS_NEUSTART, UEBERGABE_SW): Datei im Ordner Commanderablaeufe/ darueber
+EINBINDEN:../bedienfolgen.inc
+<BASIS>=/home/shared_folder_1/scan/fertig/neu
+<TROMMEL>=<BASIS>/Trommel
+<LESER1>=<BASIS>/virtuelle_Geraete/Leser1
+<UPBAND>=<BASIS>/Lochstreifen/im_BIS-Format/Unterprogramme/gk_ausgabe.obj
+<HAUPTBAND>=<BASIS>/Assembler/Projekt_Gleitkomma/gk_ausgabe_haupt.obj
+<PAPIER>=<BASIS>/virtuelle_Geraete/SW1
+<SOLL>=<BASIS>/Test-Ergebnisvergleiche/gk_ausgabe_sw_klick-sw-ausgabe.txt
+<BANDPAUSE>=3000
+#
+# ZEICHEN z: ein Zeichen der Zahl mit SW1KLICK tippen, erst E=AUS abwarten (die Quittung von SW1KLICK kann vor der Meldung E=AUS ankommen, dann waere E=EIN sofort erfuellt),
+#   dann auf den naechsten Eingabe-Halt warten (gk_eingabe hat das Zeichen gelesen und wartet auf das naechste; nach dem Punkt hat das Hauptprogramm gedruckt und wartet auf die naechste Zahl)
+MAKRO:ZEICHEN z
+SW1KLICK:\<z>\
+WARTENBIS:FLAGTEST:E=AUS MAX=3000
+WARTENBIS:FLAGTEST:E=EIN WEILE=1000 MAX=30000
+$EFLAG=FLAGTEST:E
+ABBRUCH:$EFLAG=AUS nach dem Zeichen <z> wartet das Programm nicht wieder auf eine Eingabe
+MAKROENDE
+#
+# BANDENDE name: nach K1 das Bandende abwarten (E AUS waehrend das Band laeuft, dann E EIN 1 s lang: das BIS wartet nach dem / auf Eingabe, kein Stopp), danach pruefen, dass das BIS im Eingabe-Halt steht und nicht im Stopp
+MAKRO:BANDENDE name
+WARTENBIS:FLAGTEST:E=AUS MAX=20000
+WARTENBIS:FLAGTEST:E=EIN WEILE=1000 MAX=180000
+$EFLAG=FLAGTEST:E
+ABBRUCH:$EFLAG=AUS Bandende von <name> nicht erreicht, Flag E bleibt AUS
+$HALTART=HALT:ART
+ABBRUCH:$HALTART=US nach <name> steht das BIS im Stopp statt im Eingabe-Halt, das Bandlesen hat sich verirrt
+MAKROENDE
+#
+# 1. Leser und Schreibwerk raeumen (im Papier darf nur dieser Lauf stehen), beide Baender und Soll-Datei vorhanden? Die Baender kommen erst spaeter in den Leser (Falle 5).
+LESER:KORB <LESER1>
+PAPIER:KORB <PAPIER>
+AUSFUEHREN:test -f <UPBAND>
+AUSFUEHREN:test -f <HAUPTBAND>
+AUSFUEHREN:test -f <SOLL>
+# KEP und Minimalprogramm auf trommel.txt? (Sollwerte aus Trommelvorlagen/MP.txt: Zelle 0000 = Sprung ins BIS, KEP-Zellen 0002, 0014 bis 0017, 0021 bis 0025, 0027 bis 0031, 0035 bis 0037, BIS-Zelle 0263)
+$KEPMP=TROMMEL:ZELLE <TROMMEL>/trommel.txt 0000=00000263001 0002=00000022000 0014=00007723211,00000025210,00007723240,00000030001 0021=40000000000,00000037211,00007724240,00000030001,00000001000 0027=40000000000,00000020010,00000030006 0035=00000016000,00000016000,00000014000 0263=00007715240
+ABBRUCH:$KEPMP=FEHLT trommel.txt oder eine Zelle von KEP und Minimalprogramm nicht gefunden
+ABBRUCH:$KEPMP=NEIN auf trommel.txt stehen KEP und BIS-Minimalprogramm nicht (abweichende Zellen in der Anzeige darueber): Trommel/Trommelvorlagen/MP.txt und MP.basp ueber trommel.txt und trommel.basp kopieren, dann den Test neu starten
+# 2. GRAFIK starten, Netz einmal EIN. Bahnsperre 111111: beide Baender liegen ab 2000, die UP schreiben nur in die Arbeitszellen 7640 bis 7736.
+AUSFUEHREN:cd <BASIS> && ./c8205_grafik.sh --trommel <TROMMEL>/trommel.txt --trommelzeit echt --LS-LESER-TYP=FS751 --BASP 111111 --leser1 <LESER1> --PULTPORT
+NETZ:EIN
+WARTENBIS:FLAGTEST:B=EIN MAX=60000
+$BFLAG=FLAGTEST:B
+ABBRUCH:$BFLAG=AUS der Rechner wird nicht bereit (B bleibt AUS)
+# 3. Band 1 = UP gk_ausgabe.obj laden: BIS starten (H G K0 R, Stellung T, ohne SW), Leitadresse 213000. tippen, dann erst das Band einlegen und Leser 1 anwaehlen
+PRINT:Unterprogramme gk_ausgabe.obj laden: Leitadresse 213000.
+RUFE:BIS_NEUSTART
+$EFLAG=FLAGTEST:E
+ABBRUCH:$EFLAG=AUS das BIS wartet nicht auf Eingabe, steht das Minimalprogramm auf trommel.txt?
+MKLICK:"213000."
+WARTEN:<BANDPAUSE>
+AUSFUEHREN:cp <UPBAND> <LESER1>/gk_ausgabe.bin
+AUSFUEHREN:test -f <LESER1>/gk_ausgabe.bin
+KLICK:K1
+RUFE:BANDENDE gk_ausgabe.obj
+# 4. Band 2 = Test-Hauptprogramm laden: 1. Leitadresse 2000 und 2. Leitadresse 3000 (Lage der UP) hintereinander tippen
+PRINT:Test-Hauptprogramm gk_ausgabe_haupt.obj laden: Leitadressen 212000. und 223000.
+RUFE:BIS_NEUSTART
+$EFLAG=FLAGTEST:E
+ABBRUCH:$EFLAG=AUS das BIS wartet nach den Unterprogrammen nicht auf Eingabe
+MKLICK:"212000."
+MKLICK:"223000."
+WARTEN:<BANDPAUSE>
+AUSFUEHREN:cp <HAUPTBAND> <LESER1>/gk_ausgabe_haupt.bin
+AUSFUEHREN:test -f <LESER1>/gk_ausgabe_haupt.bin
+KLICK:K1
+RUFE:BANDENDE gk_ausgabe_haupt.obj
+# 5. Hauptprogramm starten: Startbefehl 1 0 <2000> 000 . (1. Leitadresse 2000 + relative Startadresse 0000); es druckt eine Zeilenschaltung und wartet bei K0 auf die erste Zahl
+PRINT:Hauptprogramm starten: 102000000.
+RUFE:BIS_NEUSTART
+$EFLAG=FLAGTEST:E
+ABBRUCH:$EFLAG=AUS das BIS wartet nach dem Hauptprogramm nicht auf Eingabe
+MKLICK:"102000000."
+WARTENBIS:FLAGTEST:E=EIN WEILE=1000 MAX=20000
+$EFLAG=FLAGTEST:E
+ABBRUCH:$EFLAG=AUS das Hauptprogramm wartet nach dem Start nicht auf die Zahl (E bleibt AUS)
+# 6. Auf Schreibwerkeingabe umschalten (K0 und Wippe SW; SW ist nur bei H bedienbar); der wartende Eingabebefehl liest danach aus dem SW-Fenster
+PRINT:Auf Schreibwerkeingabe umschalten
+RUFE:UEBERGABE_SW
+WARTENBIS:FLAGTEST:E=EIN WEILE=500 MAX=10000
+$EFLAG=FLAGTEST:E
+ABBRUCH:$EFLAG=AUS das Hauptprogramm wartet nicht auf eine Eingabe vom Schreibwerk
+# 7. Eine Dezimalzahl mit 4 Kommastellen, je ein SW1KLICK je Zeichen; der Punkt beendet die Zahl
+PRINT:Dezimalzahl 1234,5678. mit SW1KLICK tippen
+RUFE:ZEICHEN 1
+RUFE:ZEICHEN 2
+RUFE:ZEICHEN 3
+RUFE:ZEICHEN 4
+RUFE:ZEICHEN ,
+RUFE:ZEICHEN 5
+RUFE:ZEICHEN 6
+RUFE:ZEICHEN 7
+RUFE:ZEICHEN 8
+RUFE:ZEICHEN .
+# Ende der Eingabe: der Papierausgabe Zeit geben (Befund 069 d)
+WARTEN:2000
+# 8. Auswertung: das Papier (Echo der Eingabe, Gleitkommadarstellung) muss Zeile fuer Zeile der Soll-Datei gleichen
+$GLEICH=DATEI:GLEICH "<PAPIER>/SW1-ENDLOSPAPIER_*.txt" "<SOLL>"
+ABBRUCH:$GLEICH=FEHLT keine Papierdatei in SW1
+ABBRUCH:$GLEICH=NEIN das Papier weicht von der Soll-Datei ab (erste abweichende Zeile in der Anzeige darueber)
+# 9. Ende der Eingabe: Netz aus (GRAFIK schreibt die Trommel und endet), abwarten, dann erst das SW-Endlospapier in den Korb (GRAFIK haelt die Datei offen, solange es laeuft)
+NETZ:AUS
+AUSFUEHREN:sh -c 'while pgrep -f "[c]8205_grafik.py" > /dev/null; do sleep 1; done'
+PAPIER:KORB <PAPIER>
+PRINT:Test bestanden: gk_ausgabe hat 1234,5678 als +0,12345678e+04 auf SW1 ausgeschrieben, das Papier liegt im PAPIERKORB.
+EXIT:0

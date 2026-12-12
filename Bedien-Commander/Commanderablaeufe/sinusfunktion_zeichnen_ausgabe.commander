@@ -1,0 +1,107 @@
+LOG:sinusfunktion_zeichnen_ausgabe.log
+PRINT:Testzweck: Gibt die Sinusfunktion als Kurve mit 26 Funktionswerten auf dem Schreibwerk SW1 aus und legt das Papier danach in den Papierkorb.
+PRINT:Achtung: Bis die Ausgabe beginnt dauert die Berechnung rund 5 Minuten. Der ganze Ablauf dauert rund 9 Minuten.
+# sinusfunktion_zeichnen_ausgabe.commander - Standard-Ablauf (kein Mini-Test), vollautomatisch: Unterprogramme gk_ausgabe.obj und Hauptprogramm sinusfunktion_zeichnen_ausgabe.obj ueber das BIS laden,
+#   den Startbefehl 102000000. an den Pultschaltern tippen, die Sinuskurve und die 26 Funktionswerte auf SW1 ausschreiben lassen, Netz aus und das SW-Endlospapier in den PAPIERKORB legen.
+# Zweck (Inhaber, 09.12.2026): Ausgabe der Sinusfunktion auf SW1; am Schluss kommt das Papier in den Korb.
+# Ausgabe: eine volle Periode y = sin(2*pi*x), 15 Zeilen zu 26 Zeichen (Zeichen *), danach die 26 Funktionswerte mit gk_ausgabe (je Zeile ein Wert, Format +0,24868989e+00).
+# Ohne Trommelaufbau: GRAFIK arbeitet auf der gemeinsamen Trommel/trommel.txt (Beschreibung Abschnitt 7, Regel 12). Voraussetzung: KEP und BIS-Minimalprogramm stehen auf trommel.txt
+#   (Trommel/Trommelvorlagen/MP.txt und MP.basp ueber trommel.txt und trommel.basp kopieren); der Ablauf prueft das vor dem GRAFIK-Start an den KEP-Zellen, Zelle 0000 und 0263 und bricht sonst gleich ab (Regel 18).
+# Voraussetzung: das Band des Hauptprogramms Assembler/Projekt_Gleitkomma/sinusfunktion_zeichnen_ausgabe.obj ist assembliert (ein Ablauf assembliert nicht):
+#   Assembler/c82ass.sh -p Projekt_Gleitkomma -s sinusfunktion_zeichnen_ausgabe.asm (vorher gk_ausgabe.asm: erzeugt gk_ausgabe.sym)
+# Das Hauptprogramm (Art: Test-Hauptprogramm) bleibt im Assemblerprojekt; das UP-Band liegt in Lochstreifen/im_BIS-Format/Unterprogramme/ (Karte gk_ausgabe.readme).
+# Belegung: UP gk_ausgabe ab 4000, Hauptprogramm ab 2000 (reicht bis etwa 3140; es ruft gk_ausgabe ueber die 2. Leitadresse auf); Arbeitszellen absolut 7640 bis 7677 und die Register R1, R2 (7773, 7776); Bahnsperre 111111.
+# Beide Baender enden mit /: danach wartet das BIS wieder auf Eingabe. Die Leitadressen werden am Pult getippt, das Band wird erst danach in den Leser gelegt und K1 zuletzt angewaehlt (Falle 5).
+# Der Startbefehl wird wie bei namen_raten_bedienbar an den Pultschaltern getippt (Stellung T, K0, ohne SW); das Hauptprogramm liest nichts, mit dem Punkt beginnt es zu rechnen und zu zeichnen und endet mit einem Stopp (US EIN).
+# Das Schreibwerk setzt seine Zeichenlage im Hauptprogramm selbst (Falle 6); der Ablauf prueft am Papier, dass der letzte Funktionswert gedruckt wurde.
+# Der Ablauf endet mit Netz aus und dem Papier im PAPIERKORB (GRAFIK haelt die Papierdatei offen, solange es laeuft: erst Netz aus, GRAFIK-Ende abwarten, dann PAPIER:KORB).
+# Dauer (gemessen 09.12.2026, Lauf am Pult 08:10 bis 08:19, echte Trommelzeit): Laden beider Baender rund 2 Minuten; danach Rechnung der 26 Sinuswerte bis zum ersten Zeichen auf SW1 rund 298 s (virtuelle Trommelzeit,
+#   Wortzeit 104 us, Messung im Cloud-Lauf mit --trommelzeit schnell); Ausgabe von Kurve und Werten rund 115 s (Schreibwerk 82,5 ms je Zeichen, Rechnen und Schreiben ueberlappen); Stopp nach rund 414 s (am Pult 413693 ms, MAX=900000 reicht).
+# Alle Wartestellen warten auf Bedingungen und haben eine Hoechstzeit (MAX); Abbruch mit Meldung und Rueckkehrcode 16. Bei Abbruch bleiben GRAFIK und Papier liegen (zum Ansehen).
+# Gemeinsame Bedienfolge (Makro BIS_NEUSTART): Datei neben diesem Ablauf
+EINBINDEN:bedienfolgen.inc
+<BASIS>=/home/shared_folder_1/scan/fertig/neu
+<TROMMEL>=<BASIS>/Trommel
+<LESER1>=<BASIS>/virtuelle_Geraete/Leser1
+<UPBAND>=<BASIS>/Lochstreifen/im_BIS-Format/Unterprogramme/gk_ausgabe.obj
+<HAUPTBAND>=<BASIS>/Assembler/Projekt_Gleitkomma/sinusfunktion_zeichnen_ausgabe.obj
+<PAPIER>=<BASIS>/virtuelle_Geraete/SW1
+# letzter der 26 Funktionswerte (sin 2*pi*25/25, Rundungsrest des Gleitkommaformats): steht er im Papier, hat die Ausgabe das Ende erreicht
+<LETZTERWERT>=-0,18278231e-06
+<BANDPAUSE>=3000
+#
+# BANDENDE name: nach K1 das Bandende abwarten (E AUS waehrend das Band laeuft, dann E EIN 1 s lang: das BIS wartet nach dem / auf Eingabe, kein Stopp), danach pruefen, dass das BIS im Eingabe-Halt steht und nicht im Stopp
+MAKRO:BANDENDE name
+WARTENBIS:FLAGTEST:E=AUS MAX=20000
+WARTENBIS:FLAGTEST:E=EIN WEILE=1000 MAX=180000
+$EFLAG=FLAGTEST:E
+ABBRUCH:$EFLAG=AUS Bandende von <name> nicht erreicht, Flag E bleibt AUS
+$HALTART=HALT:ART
+ABBRUCH:$HALTART=US nach <name> steht das BIS im Stopp statt im Eingabe-Halt, das Bandlesen hat sich verirrt
+MAKROENDE
+#
+# 1. Leser und Schreibwerk raeumen (im Papier darf nur dieser Lauf stehen), beide Baender vorhanden? Die Baender kommen erst spaeter in den Leser (Falle 5).
+LESER:KORB <LESER1>
+PAPIER:KORB <PAPIER>
+AUSFUEHREN:test -f <UPBAND>
+AUSFUEHREN:test -f <HAUPTBAND>
+# KEP und Minimalprogramm auf trommel.txt? (Sollwerte aus Trommelvorlagen/MP.txt: Zelle 0000 = Sprung ins BIS, KEP-Zellen 0002, 0014 bis 0017, 0021 bis 0025, 0027 bis 0031, 0035 bis 0037, BIS-Zelle 0263)
+$KEPMP=TROMMEL:ZELLE <TROMMEL>/trommel.txt 0000=00000263001 0002=00000022000 0014=00007723211,00000025210,00007723240,00000030001 0021=40000000000,00000037211,00007724240,00000030001,00000001000 0027=40000000000,00000020010,00000030006 0035=00000016000,00000016000,00000014000 0263=00007715240
+ABBRUCH:$KEPMP=FEHLT trommel.txt oder eine Zelle von KEP und Minimalprogramm nicht gefunden
+ABBRUCH:$KEPMP=NEIN auf trommel.txt stehen KEP und BIS-Minimalprogramm nicht (abweichende Zellen in der Anzeige darueber): Trommel/Trommelvorlagen/MP.txt und MP.basp ueber trommel.txt und trommel.basp kopieren, dann den Ablauf neu starten
+# 2. GRAFIK starten, Netz einmal EIN. Bahnsperre 111111: beide Baender liegen ab 2000, das Hauptprogramm schreibt nur in sich selbst (ab 2000), in die Arbeitsspur 7640 bis 7677 und in R1 und R2.
+AUSFUEHREN:cd <BASIS> && ./c8205_grafik.sh --trommel <TROMMEL>/trommel.txt --trommelzeit echt --LS-LESER-TYP=FS751 --BASP 111111 --leser1 <LESER1> --PULTPORT
+NETZ:EIN
+WARTENBIS:FLAGTEST:B=EIN MAX=60000
+$BFLAG=FLAGTEST:B
+ABBRUCH:$BFLAG=AUS der Rechner wird nicht bereit (B bleibt AUS)
+# 3. Band 1 = UP gk_ausgabe.obj laden: BIS starten (H G K0 R, Stellung T, ohne SW), Leitadresse 214000. tippen, dann erst das Band einlegen und Leser 1 anwaehlen
+PRINT:Unterprogramme gk_ausgabe.obj laden: Leitadresse 214000.
+RUFE:BIS_NEUSTART
+$EFLAG=FLAGTEST:E
+ABBRUCH:$EFLAG=AUS das BIS wartet nicht auf Eingabe, steht das Minimalprogramm auf trommel.txt?
+MKLICK:"214000."
+WARTEN:<BANDPAUSE>
+AUSFUEHREN:cp <UPBAND> <LESER1>/gk_ausgabe.bin
+AUSFUEHREN:test -f <LESER1>/gk_ausgabe.bin
+KLICK:K1
+RUFE:BANDENDE gk_ausgabe.obj
+# 4. Band 2 = Hauptprogramm laden: 1. Leitadresse 2000 (Hauptprogramm) und 2. Leitadresse 4000 (Lage der UP) hintereinander tippen
+PRINT:Hauptprogramm sinusfunktion_zeichnen_ausgabe.obj laden: Leitadressen 212000. und 224000.
+RUFE:BIS_NEUSTART
+$EFLAG=FLAGTEST:E
+ABBRUCH:$EFLAG=AUS das BIS wartet nach den Unterprogrammen nicht auf Eingabe
+MKLICK:"212000."
+MKLICK:"224000."
+WARTEN:<BANDPAUSE>
+AUSFUEHREN:cp <HAUPTBAND> <LESER1>/sinusfunktion_zeichnen_ausgabe.bin
+AUSFUEHREN:test -f <LESER1>/sinusfunktion_zeichnen_ausgabe.bin
+KLICK:K1
+RUFE:BANDENDE sinusfunktion_zeichnen_ausgabe.obj
+# 5. Programm von Hand starten: BIS neu starten (K0 waehlt die Tastatur), auf E warten, dann Sprung nach LA1 + 0 = 2000: 1 0 2000 000 .
+PRINT:Hauptprogramm starten mit 102000000.
+RUFE:BIS_NEUSTART
+$EFLAG=FLAGTEST:E
+ABBRUCH:$EFLAG=AUS das BIS wartet vor dem Startbefehl nicht auf Eingabe
+MKLICK:"102000000."
+# Kontrolle 1: hat das BIS den Startbefehl angenommen? Dann laeuft das Hauptprogramm und E geht aus (es liest nichts mehr).
+WARTENBIS:FLAGTEST:E=AUS MAX=5000
+$EFLAG=FLAGTEST:E
+ABBRUCH:$EFLAG=EIN 102000000. nicht angenommen, E bleibt EIN, das Hauptprogramm ist nicht gestartet
+# 6. Das Hauptprogramm rechnet 26 Spalten mit gk_sin und zeichnet 15 Zeilen, danach die 26 Funktionswerte; es endet mit einem Stopp (US EIN)
+PRINT:Hauptprogramm rechnet, zeichnet und schreibt die Funktionswerte auf SW1, Stopp abwarten
+WARTENBIS:FLAGTEST:US=EIN WEILE=1000 MAX=900000
+$USFLAG=FLAGTEST:US
+ABBRUCH:$USFLAG=AUS das Hauptprogramm erreicht seinen Stopp nicht (US bleibt AUS), Rechnen oder Zeichnen laeuft nicht zu Ende
+# Ende der Ausgabe: der Papierausgabe Zeit geben (Befund 069 d)
+WARTEN:2000
+# 7. Kontrolle: der letzte Funktionswert steht im Papier des Schreibwerks (Papierdatei in SW1, Regel 13; zeigt auch die richtige Zeichenlage)
+$PAPIERERG=DATEI:ENTHAELT "<PAPIER>/SW1-ENDLOSPAPIER_*.txt" "<LETZTERWERT>"
+ABBRUCH:$PAPIERERG=FEHLT keine Papierdatei in SW1, das Schreibwerk hat nichts geschrieben
+ABBRUCH:$PAPIERERG=NEIN der letzte Funktionswert steht nicht im Papier (Ausgabe unvollstaendig oder falsche Zeichenlage)
+# 8. Ende: Netz aus (GRAFIK schreibt die Trommel und endet), abwarten, dann erst das SW-Endlospapier in den Korb (GRAFIK haelt die Datei offen, solange es laeuft)
+NETZ:AUS
+AUSFUEHREN:sh -c 'while pgrep -f "[c]8205_grafik.py" > /dev/null; do sleep 1; done'
+PAPIER:KORB <PAPIER>
+PRINT:Fertig: die Sinusfunktion steht auf SW1 ausgeschrieben, das Papier liegt im PAPIERKORB.
+EXIT:0

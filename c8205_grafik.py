@@ -42,9 +42,10 @@ from grafik_trommel import GrafikTrommel, GrafikAbbruch
 from grafik_k0 import K0Warteschlange
 from grafik_geraete import GrafikLeser, GrafikStanzer, pruefe_verschieden
 from grafik_debuglog import log
+from grafik_papier import SwPapier
 from grafik_haltzeit import HaltZeit, FEHLER, EA, SCHRITT, SCHRITT_ENDE
 
-VERSION_GRAFIK = 'G4-030'      # G4-030 (24.11.2026): Schalter --NETZ-EIN klickt im Pult-Fenster automatisch auf den Netzschalter (Schluesselschalter), danach laeuft alles grafisch normal (nur c8205_grafik.py, pult_betrieb). G4-029 (18.11.2026): Netz-Aus schiebt alle Lochstreifen, die noch in den Lesern sind, in den LOCHSTREIFENKORB (leser_in_den_korb). G4-028 (18.11.2026): HW-Check zeigt den AC bei BR=Ladebefehl (211) richtig (Stand NACH dem Befehl): ac_vorschau/hw_stand/hw_befehlsgrenze (HW-009, HW-010) stehen jetzt in DIESER Datei (c8205_grafik.py im Projektstamm; vorher nur in einer Kopie unter grafik-interpreter-module/, die der Start nie lud, Titel 'c8205_grafik.py zu alt'); Knotenablauf unveraendert; G4-027 (Stand davor); G4-026 (08.11.2026): ohne Pult-Fenster (--ohne-fenster, --entwickler-tasten, --entwickler-k0) Netz-Ein automatisch am Anfang, Netz-Aus automatisch nach 15 s ohne Befehlsgrenze (NetzAutoAus; kein neuer Schalter; Rueckgabecode dann 0 statt 8); G4-025 (08.11.2026): abschaltbare Taktmitschrift --taktprotokoll DATEI [--takt-max N] (grafik_takt.py TP-001, grafik_trommel.py G5-002; nur --trommelzeit echt/schnell; ohne Schalter Verhalten unveraendert; Knotenablauf unveraendert, daher kein Nachziehen in c8205_interp.py); G4-024 (07.11.2026): Leserton je Lesertyp (--LS-LESER-TYP=FS751 spielt ton/sw_toene/ls_fs751_*.wav, grafik_geraeteton.py G4-007); G4-023 (30.10.2026): Tasten im Halt (H) ohne aktiven 011: nur Klang, nichts gepuffert, vorgepufferte verfallen (grafik_sw.py G4-011); G4-022 (30.10.2026): Schalter --LS-LESER-TYP=303|FS751 (Lesetempo 130 bzw. 750 Zeichen/s, beide Leser; Ton ab G4-024 je Typ; grafik_geraeteton.py G4-006); G4-021 (29.10.2026): Vorzustand des SW nach dem Einschalten ist KB (grafik_sw.py G4-010, Festlegung des Projektinhabers); G4-020 (28.10.2026): Hilfetext --C8205Z: Anwahl 5d00 030 waehlt ZT d (0..3); G4-019 (27.10.2026): G stellt den Kanal der eingerasteten Kanaltaste ein (nicht immer K0; Rechner.kanaltaste); G4-018 (27.10.2026): Tastengeraeusche des Pults (grafik_pultton.py G4-001, ton/pult_toene/, Gruppe Pult von --TON), kein Loslass-Ton; G4-017 (27.10.2026): Tempo, Knotengraph beim Start in eine Tabelle uebersetzt (Rechner._baue_plan; exec_node fuer Normalknoten ohne Neuaufloesung, Sonderfaelle in exec_node_lang, Ausgabe-Halt in _ausgabe_halt), Verhalten unveraendert; G4-016 (26.10.2026): R nach H im Eingabe-Halt und anschliessenden E-Schritten setzt nicht mehr im alten Eingabeknoten fort, sondern beim aufgestellten BR (lauf(): wiederaufnahme nur ohne aufgestellten BR); G4-015 (26.10.2026): Grenze 18 000 000 ms = 5 Stunden = 18 000 000 000 Knoten (Auftrag: GRAFIK muss 5 Stunden am Stueck laufen); G4-014 (26.10.2026): Knotenlimit zeitbezogen (KNOTEN_JE_MS = 1000 Knoten je ms, Grenze MAX_ZEIT_MS = 1 000 000 ms = 1 000 000 000 Knoten je lauf()); G4-013 (25.10.2026): Schalter --C8205Z (Zusatztrommeln des C 8205Z ueber das C-Modul zt_modul, grafik_zt.py); G4-012 (23.10.2026): nur Hilfetext von --trommelzeit (kein 'Entwurf' mehr; Inhalt wie G4-011); G4-011 (22.10.2026): Selektor SW laesst die Schreibwerkzeit still weiterlaufen (Schreibwerk G4-004); G4-010 (22.10.2026): Schreibwerk laeuft asynchron (G4-003), Warten auf das beschaeftigte Schreibwerk = E/A-Halt; G4-009 (22.10.2026): virtuelle Trommelzeit (--trommelzeit); G4-008 G4-008 (22.10.2026): Leserton nach dem Benutzen des Lesers (LeserTon G4-005: Einzelton, Dauerton, Aus nach LS_AUS_S); G4-007 (21.10.2026): nur Kopfkommentar, Standardannahmen (1) bis (3) als bestaetigt vermerkt (OP-13), kein Verhalten geaendert; G4-006 (21.10.2026): OP-20 (E nach Abbruch des E-Schritts im Eingabe-Halt wieder wirksam); G4-005: OP-10, OP-11 (AR-Lampen bei E+, G bei gehaltenem E); G4-004: Haltzeit im Einzelschritt (HZ-004)
+VERSION_GRAFIK = 'G4-039'      # G4-039 (12.12.2026): unter Windows mit winmm bleibt die Anzeige im SW-Fenster um C8205_SW_ANZEIGE_MS (Standard 80 ms) hinter der Ausgabe, damit Zeichen und Klang zusammenfallen (Befund des Inhabers: Toene nicht synchron zur SW-Ausgabe); Knotenablauf unveraendert. G4-038 (08.12.2026, Aufgabe 066): Text am Schreibwerk SW1 vom Bedien-Commander (Signal sw_tippen, Quittung sw_getippt, grafik_pultport.py PP-005): mit Fenster ueber die SwEingabe des SW-Fensters (sw_fenster.takt_haken), mit --VIRTUELLPULT ueber eine SwEingabe ohne Fenster (Echo und Ruecktaste in die Papierdatei); Knotenablauf unveraendert. G4-037 (08.12.2026, Aufgabe 025): (A) Papierdatei SW1-ENDLOSPAPIER_<JJJJMMTT>-<HHMMSS>.txt im Papierkorb virtuelle_Geraete/SW1/PAPIERKORB in jedem Lauf, auch ohne Fenster (grafik_papier.py GP-001; mit Fenster legt das Oeffnen des SW-Fensters sie an); (B) Schalter --VIRTUELLPULT[=NNNN]: GRAFIK ohne Tk mit Pult-Logik und Pult-Port, Pruefungen mit Rueckgabecode 16, Treiber virtuell_betrieb (grafik_virtuellpult.py VP-001); ohne --VIRTUELLPULT bleibt der Lauf bis auf die Papierdatei wie G4-036, Knotenablauf unveraendert. G4-036 (08.12.2026): nur Kommentar bei --PULTPORT (Verweis auf die Commander-Beschreibung 11.6). G4-035 (07.12.2026): Befehlsprotokoll meldet PULTTASTE auch im Betrieb mit Pult-Fenster und --PULTPORT (pult_taste im thread_modus lief am Haken vorbei); Knotenablauf unveraendert. G4-034 (07.12.2026): Befehlsprotokoll mit Ereigniszeilen (grafik_befehlslog.py BL-002): Pult-Tasten, K0 annehmen/uebernommen, Stanzer als '#'-Zeilen zwischen den Befehlen (Fehlersuche mt-0001); nur mit --befehlsprotokoll, Knotenablauf unveraendert. G4-033 (07.12.2026): Befehlsprotokoll, Schalter --befehlsprotokoll [DATEI] und --befehle-max (grafik_befehlslog.py BL-001): je abgearbeitetem Befehl eine Zeile 'BZ: Maschinenwort' (11 Oktalziffern in 4 + 4 + 3 wie im HW-Check); haengt nur an exec_node (Anweisung 005), Knotenablauf unveraendert. G4-032 (04.12.2026): Pult-Port wird erst nach dem Start des Mischers geoeffnet (Netz-Ein per Port hatte stummen Hochlauf, weil ton.mischer noch None war); Knotenablauf unveraendert. G4-031 (04.12.2026): Signalschnittstelle fuer den Bedien-Commander, Schalter --PULTPORT[=NNNN] (Standard 8205; grafik_pultport.py PP-001; Haken lauf_beginnt, lauf_endet, ea_halt, ea_weiter, schritt_ende im Rechner nur an Uebergaengen; ohne Schalter unveraendert, Knotenablauf unveraendert). G4-030 (24.11.2026): Schalter --NETZ-EIN klickt im Pult-Fenster automatisch auf den Netzschalter (Schluesselschalter), danach laeuft alles grafisch normal (nur c8205_grafik.py, pult_betrieb). G4-029 (18.11.2026): Netz-Aus schiebt alle Lochstreifen, die noch in den Lesern sind, in den LOCHSTREIFENKORB (leser_in_den_korb). G4-028 (18.11.2026): HW-Check zeigt den AC bei BR=Ladebefehl (211) richtig (Stand NACH dem Befehl): ac_vorschau/hw_stand/hw_befehlsgrenze (HW-009, HW-010) stehen jetzt in DIESER Datei (c8205_grafik.py im Projektstamm; vorher nur in einer Kopie unter grafik-interpreter-module/, die der Start nie lud, Titel 'c8205_grafik.py zu alt'); Knotenablauf unveraendert; G4-027 (Stand davor); G4-026 (08.11.2026): ohne Pult-Fenster (--ohne-fenster, --entwickler-tasten, --entwickler-k0) Netz-Ein automatisch am Anfang, Netz-Aus automatisch nach 15 s ohne Befehlsgrenze (NetzAutoAus; kein neuer Schalter; Rueckgabecode dann 0 statt 8); G4-025 (08.11.2026): abschaltbare Taktmitschrift --taktprotokoll DATEI [--takt-max N] (grafik_takt.py TP-001, grafik_trommel.py G5-002; nur --trommelzeit echt/schnell; ohne Schalter Verhalten unveraendert; Knotenablauf unveraendert, daher kein Nachziehen in c8205_interp.py); G4-024 (07.11.2026): Leserton je Lesertyp (--LS-LESER-TYP=FS751 spielt ton/sw_toene/ls_fs751_*.wav, grafik_geraeteton.py G4-007); G4-023 (30.10.2026): Tasten im Halt (H) ohne aktiven 011: nur Klang, nichts gepuffert, vorgepufferte verfallen (grafik_sw.py G4-011); G4-022 (30.10.2026): Schalter --LS-LESER-TYP=303|FS751 (Lesetempo 130 bzw. 750 Zeichen/s, beide Leser; Ton ab G4-024 je Typ; grafik_geraeteton.py G4-006); G4-021 (29.10.2026): Vorzustand des SW nach dem Einschalten ist KB (grafik_sw.py G4-010, Festlegung des Projektinhabers); G4-020 (28.10.2026): Hilfetext --C8205Z: Anwahl 5d00 030 waehlt ZT d (0..3); G4-019 (27.10.2026): G stellt den Kanal der eingerasteten Kanaltaste ein (nicht immer K0; Rechner.kanaltaste); G4-018 (27.10.2026): Tastengeraeusche des Pults (grafik_pultton.py G4-001, ton/pult_toene/, Gruppe Pult von --TON), kein Loslass-Ton; G4-017 (27.10.2026): Tempo, Knotengraph beim Start in eine Tabelle uebersetzt (Rechner._baue_plan; exec_node fuer Normalknoten ohne Neuaufloesung, Sonderfaelle in exec_node_lang, Ausgabe-Halt in _ausgabe_halt), Verhalten unveraendert; G4-016 (26.10.2026): R nach H im Eingabe-Halt und anschliessenden E-Schritten setzt nicht mehr im alten Eingabeknoten fort, sondern beim aufgestellten BR (lauf(): wiederaufnahme nur ohne aufgestellten BR); G4-015 (26.10.2026): Grenze 18 000 000 ms = 5 Stunden = 18 000 000 000 Knoten (Auftrag: GRAFIK muss 5 Stunden am Stueck laufen); G4-014 (26.10.2026): Knotenlimit zeitbezogen (KNOTEN_JE_MS = 1000 Knoten je ms, Grenze MAX_ZEIT_MS = 1 000 000 ms = 1 000 000 000 Knoten je lauf()); G4-013 (25.10.2026): Schalter --C8205Z (Zusatztrommeln des C 8205Z ueber das C-Modul zt_modul, grafik_zt.py); G4-012 (23.10.2026): nur Hilfetext von --trommelzeit (kein 'Entwurf' mehr; Inhalt wie G4-011); G4-011 (22.10.2026): Selektor SW laesst die Schreibwerkzeit still weiterlaufen (Schreibwerk G4-004); G4-010 (22.10.2026): Schreibwerk laeuft asynchron (G4-003), Warten auf das beschaeftigte Schreibwerk = E/A-Halt; G4-009 (22.10.2026): virtuelle Trommelzeit (--trommelzeit); G4-008 G4-008 (22.10.2026): Leserton nach dem Benutzen des Lesers (LeserTon G4-005: Einzelton, Dauerton, Aus nach LS_AUS_S); G4-007 (21.10.2026): nur Kopfkommentar, Standardannahmen (1) bis (3) als bestaetigt vermerkt (OP-13), kein Verhalten geaendert; G4-006 (21.10.2026): OP-20 (E nach Abbruch des E-Schritts im Eingabe-Halt wieder wirksam); G4-005: OP-10, OP-11 (AR-Lampen bei E+, G bei gehaltenem E); G4-004: Haltzeit im Einzelschritt (HZ-004)
 SPUR_STANDARD = 'c8205_pult_klickspur.txt'
 RC_OK, RC_ABBRUCH, RC_START = 0, 8, 16
 
@@ -163,8 +164,9 @@ class Rechner:
         self.m.k0 = k0 if k0 is not None else K0Warteschlange(self.m, aufruf_beim_warten=self._warte_hook)
         if hasattr(self.m.k0, 'aufruf_beim_warten') and self.m.k0.aufruf_beim_warten is None:
             self.m.k0.aufruf_beim_warten = self._warte_hook
-        self.m.k0.bei_halt, self.m.k0.bei_weiter = self._ea_halt, self.haltuhr.weiter      # HZ-001: E/A-Halt im Eingabebefehl
-        self.sw.bei_halt, self.sw.bei_weiter = self._ea_halt, self.haltuhr.weiter          # G4-010: E/A-Halt beim Warten auf das Schreibwerk
+        self.schnittstelle = None             # grafik_pultport.PultSchnittstelle (--PULTPORT) oder None: Haken nur an Uebergaengen, nie in der Knotenschleife
+        self.m.k0.bei_halt, self.m.k0.bei_weiter = self._ea_halt, self._ea_weiter          # HZ-001: E/A-Halt im Eingabebefehl
+        self.sw.bei_halt, self.sw.bei_weiter = self._ea_halt_aus, self._ea_weiter          # G4-010: E/A-Halt beim Warten auf das Schreibwerk
         # dauerhafter Zustand der Pult-Tastenlogik (in TEST: lokale Variablen von tastenfolge)
         self.or_basis = 0
         self.mhalt = False
@@ -341,6 +343,63 @@ class Rechner:
         prot.m = self.m
         self.trommel.takt = prot
         self.exec_node = exec_node_takt
+
+    def befehlslog_einhaengen(self, prot):
+        """G4-033: Befehlsprotokoll einschalten (grafik_befehlslog.BefehlsLog). Umhuellt exec_node NUR an dieser Instanz (wie takt_einhaengen, beides zusammen
+        moeglich); ohne Aufruf bleibt alles unveraendert. Vor jeder Anweisung 005 (Befehl aus dem Speicher holen) meldet das Protokoll den Befehl davor als
+        abgearbeitet und merkt sich den Inhalt der Zelle, aus der geholt wird."""
+        holen = {nr for nr, n in self.graph.items() if n['typ'] == 'Anweisung' and n['anw'] == 5}
+        orig = self.exec_node
+        m = self.m
+
+        def exec_node_befehle(node):
+            if node in holen:
+                prot.holen(m)
+            return orig(node)
+        self.exec_node = exec_node_befehle
+        # BL-002: Ereigniszeilen. Alles nur an Instanzen (Rechner, Warteschlange), nur mit dem Schalter; Wirkung auf Lauf und Zeit: keine.
+        taste_orig = self.taste
+
+        def taste_prot(t):
+            wirkung = taste_orig(t)
+            prot.notiz(f'PULTTASTE {t} -> ' + ('vorgemerkt (Rechner laeuft)' if wirkung is None else (wirkung or 'ohne Wirkungszeile')))
+            return wirkung
+        self.taste = taste_prot
+        pult_taste_orig = self.pult_taste
+
+        def pult_taste_prot(t):                     # G4-035: mit Pult-Fenster (thread_modus) laeuft pult_taste nicht ueber taste()
+            if self.thread_modus:                   # ohne Fenster ruft pult_taste selbst taste() auf (dort gemeldet, nicht doppelt)
+                prot.notiz(f'PULTTASTE {t} -> vorgemerkt (Pult-Fenster)')
+            return pult_taste_orig(t)
+        self.pult_taste = pult_taste_prot
+        k0 = m.k0
+        if k0 is not None and hasattr(k0, 'annehmen'):
+            annehmen_orig = k0.annehmen
+            naechstes_orig = k0.naechstes
+
+            def annehmen_prot(quelle, token, nur_offen=False):
+                ok = annehmen_orig(quelle, token, nur_offen=nur_offen)
+                prot.notiz(f'K0 annehmen {quelle} {token!r} -> ' + ('angenommen' if ok else 'abgelehnt (Rechner erwartet es nicht)'))
+                return ok
+
+            def naechstes_prot():
+                tok = naechstes_orig()
+                prot.notiz(f'K0 uebernommen {tok!r} (Quelle ' + ('SW' if m.fl.get('SW') else 'T') + ')')
+                return tok
+            k0.annehmen = annehmen_prot
+            k0.naechstes = naechstes_prot
+
+    def befehlslog_geraete_einhaengen(self, prot):
+        """BL-002: nach richte_geraete_ein aufrufen: jedes gestanzte Zeichen als Ereigniszeile ('# STANZER <Lochbild oktal>')."""
+        st = self.m.stanzer
+        if st is None or not hasattr(st, 'stanze'):
+            return
+        stanze_orig = st.stanze
+
+        def stanze_prot(lb, *a, **kw):
+            prot.notiz(f'STANZER {lb:03o}')
+            return stanze_orig(lb, *a, **kw)
+        st.stanze = stanze_prot
 
     def exec_node(self, node):
         art, f, out, falsch, sonder, _z, _b = self._plan[node]
@@ -899,6 +958,8 @@ class Rechner:
             with self._sperre:
                 self._schritt = False
                 self._ereignisse = ev + self._ereignisse      # nicht ausgefuehrte Tasten (nur bei GrafikAbbruch) nicht verlieren
+            if self.schnittstelle is not None:
+                self.schnittstelle.schritt_ende(self.m.halt_grund if self.m.halted else '')      # ZS-03: Halt nach Einzelschritt (nur bei Aenderung der Art)
 
     def folge(self, tokens, run_e_erlaubt=True):
         """Wie tastenfolge() in TEST: ganze Folge, danach Pruefung auf Ende mit R bzw. im Halt. Rueckgabe (ok, eff)."""
@@ -954,6 +1015,19 @@ class Rechner:
     def _ea_halt(self):
         """HZ-001: der Rechner wartet an einem Eingabebefehl (Zeichen oder Lochbanddatei): E/A-Halt."""
         self.haltuhr.halt(EA)
+        if self.schnittstelle is not None:
+            self.schnittstelle.ea_halt(eingabe=True)
+
+    def _ea_halt_aus(self):
+        """G4-010: der Rechner wartet auf das beschaeftigte Schreibwerk (Ausgabe-Halt)."""
+        self.haltuhr.halt(EA)
+        if self.schnittstelle is not None:
+            self.schnittstelle.ea_halt(eingabe=False)
+
+    def _ea_weiter(self):
+        self.haltuhr.weiter()
+        if self.schnittstelle is not None:
+            self.schnittstelle.ea_weiter()
 
     def _warte_hook(self):
         """Aus dem Warten auf eine Eingabe (K0-Warteschlange): Pult-Ereignisse verarbeiten."""
@@ -978,6 +1052,8 @@ class Rechner:
         self.start_gewuenscht = False
         with self._sperre:
             self.laeuft = True
+        if self.schnittstelle is not None:
+            self.schnittstelle.lauf_beginnt()           # ZS-02 (Uebergang, nicht in der Knotenschleife)
         zaehl = 0
         fehler = None
         ende_grund = None
@@ -1043,6 +1119,10 @@ class Rechner:
                     break
                 m.came_from = node
                 node = nxt
+        except BaseException:
+            if self.schnittstelle is not None:
+                self.schnittstelle.lauf_endet('Fehler im Ablauf')
+            raise
         finally:
             with self._sperre:
                 self.laeuft = False
@@ -1051,6 +1131,8 @@ class Rechner:
                 self._wirke(t, [])
         grund = fehler or ende_grund or m.halt_grund
         self.letzter_grund = grund
+        if self.schnittstelle is not None:
+            self.schnittstelle.lauf_endet(grund)        # ZS-02, ZS-03: zuerst lauf false, dann halt
         if fehler is not None:
             self.haltuhr.halt(FEHLER)                 # HZ-001: Fehler im Knotenablauf beendet den Lauf, ohne dass halted gesetzt wird
         if self.beobachter_halt is not None:
@@ -1099,7 +1181,7 @@ def richte_geraete_ein(r, leser1=None, leser2=None, stanzer1=None):
     for k, pfad in ((1, leser1), (2, leser2)):
         if pfad:
             r.m.leser[k] = GrafikLeser(pfad, nr=k, aufruf_beim_warten=r._warte_hook)
-            r.m.leser[k].bei_halt, r.m.leser[k].bei_weiter = r._ea_halt, r.haltuhr.weiter
+            r.m.leser[k].bei_halt, r.m.leser[k].bei_weiter = r._ea_halt, r._ea_weiter
     if stanzer1:
         r.m.stanzer = GrafikStanzer(stanzer1)
 
@@ -1157,6 +1239,107 @@ def _wache(r, st, fenster, stop):
             letzter_dump = jetzt
             from grafik_debuglog import threads_ausgeben
             threads_ausgeben(f'Fenster-Takt steht seit {alter:.1f}s' if alter > 1.5 else f'Einzelschritt haengt seit {schritte}s')
+
+
+def papier_anlegen(here, r, nr=1):
+    """Aufgabe 025 Teil A: Papierdatei SW<nr>-ENDLOSPAPIER_... im Papierkorb des Schreibwerks (fester Ordner, kein Schalter) anlegen und an die Senke
+    haengen (Ausgabe des Rechners; Echo und Ruecktaste kommen nur mit dem SW-Fenster, dort haengt SwFenster sie ein). Fehler: Warnung, kein Abbruch."""
+    papier = SwPapier(here, nr)
+    if papier.offen:
+        r.sw.hoere(papier.schreibe)
+    return papier
+
+
+def virtuell_betrieb(r, args, here):
+    """Aufgabe 025 Teil B: --VIRTUELLPULT. Pult-Logik (PultSteuerung), Pult-Port und Rechner wie im Fensterbetrieb, aber ohne Pult-Fenster und ohne
+    SW-Fenster: der 40-ms-Takt des Fensters ist ein fensterloser Takt, tkinter wird nie importiert. --STUMM ist Pflicht (geprueft in hauptprogramm).
+    Das Schreibwerk laeuft in der Schreibwerkzeit wie sonst, ohne Ton; sein Papier geht in die Papierdatei (SW1-ENDLOSPAPIER), ohne Eingabe."""
+    from grafik_pult import PultSteuerung, HOCHLAUF_S, AUSLAUF_S, ENDE
+    from grafik_pultport import PultSchnittstelle, HOST
+    import grafik_virtuellpult as VP
+    from grafik_schreibwerk import Schreibwerk
+    from grafik_geraeteton import LeserTon, StanzerTon, LESETEMPO_JE_TYP
+    import signal
+    stop = threading.Event()
+    abbruch = []
+    ls_tempo = LESETEMPO_JE_TYP[getattr(args, 'ls_leser_typ', '303')]
+    pult_ordner, art, aufraeumen = VP.pult_ordner(here)
+    print(f'Pult-Manifest: {art}', file=sys.stderr, flush=True)
+    r.sw.schreibwerk = Schreibwerk(None, None)              # --STUMM: Schreibwerkzeit ja, Toene nein
+    leser_ton = LeserTon(None, None, tempo=ls_tempo)
+    stanzer_ton = StanzerTon(None, None)
+    for lk, leser in r.m.leser.items():
+        if leser is not None:
+            leser.bei_zeichen = leser_ton.zeichen
+    if r.m.stanzer is not None:
+        r.m.stanzer.bei_zeichen = stanzer_ton.zeichen
+    hoch, aus = (0.3, 0.3) if args.netz_schnell else (HOCHLAUF_S, AUSLAUF_S)
+
+    def rechner_thread():
+        rechner_schleife(r, stop)
+
+    def bei_betrieb():
+        r.taste('H')
+        r.taste('SW=0')                                     # Startstellung: H und T (wie pult_betrieb)
+        r.thread_modus = True
+        threading.Thread(target=rechner_thread, name='rechner', daemon=True).start()
+
+    def bei_ende():
+        stop.set()
+        r.abbrechen()
+
+    papier = None
+    schn = None
+    alt = None
+    try:
+        st = PultSteuerung(pult_ordner, r, hochlauf_s=hoch, auslauf_s=aus, bei_betrieb=bei_betrieb, bei_ende=bei_ende,
+                           bei_ls=stanzer_ton.ls_taste)
+        papier = papier_anlegen(here, r)
+        schn = PultSchnittstelle(st, r, int(args.VIRTUELLPULT))
+        try:
+            schn.oeffnen()
+        except OSError as e:
+            print(f'\nFEHLER: --VIRTUELLPULT: Port {args.VIRTUELLPULT} laesst sich nicht oeffnen: {e}', file=sys.stderr)
+            return RC_START
+        schn.einhaengen()
+        from grafik_sw import SwEingabe
+        # G4-038 (Aufgabe 066): SwEingabe ohne Fenster fuer den Text des Bedien-Commanders; Echo und Ruecktaste gehen in die Papierdatei (ohne Papierdatei: keine Anzeige), kein Klang
+        sw_ein = SwEingabe(r.m.k0, r.m, echo=(papier.schreibe if papier.offen else None), rueck=((lambda: papier.schreibe('\b')) if papier.offen else None))
+        schn.sw_anbinden(sw_ein)
+        print(f'Pult-Port offen: {HOST}:{schn.port.port}', file=sys.stderr, flush=True)
+        print('Hinweis: --VIRTUELLPULT ohne Fenster: Kanaltaste K0 und Text am Schreibwerk 1 (SW1KLICK, MSW1KLICK) ueber den Port, aber keine Tastatur am Schreibwerk (kein Klang, keine Ruecktaste des Benutzers).', file=sys.stderr)
+
+        def bei_strg_c(signum, frame):
+            if abbruch:
+                print('\nStrg+C zweimal: sofortiges Ende', file=sys.stderr, flush=True)
+                os._exit(RC_ABBRUCH)
+            abbruch.append(1)
+
+        alt = signal.signal(signal.SIGINT, bei_strg_c)
+        while not abbruch:                                  # fensterloser Takt (statt root.after(40 ms) des Pult-Fensters)
+            if st.tick(time.monotonic()) == ENDE:
+                break
+            schn.sw_takt()                                  # G4-038: Text des Bedien-Commanders Zeichen fuer Zeichen an die SwEingabe
+            time.sleep(VP.TAKT_S)
+        if abbruch:
+            st.fenster_schliessen(time.monotonic())
+    finally:
+        if alt is not None:
+            signal.signal(signal.SIGINT, alt)
+        stop.set()
+        r.abbrechen()
+        leser_ton.stop()
+        stanzer_ton.stop()
+        if schn is not None:
+            schn.schliessen()
+        if papier is not None:
+            papier.schliessen()
+        aufraeumen()
+    if abbruch:
+        print('\nABBRUCH durch den Benutzer (Strg+C)', file=sys.stderr)
+        return RC_ABBRUCH
+    leser_in_den_korb(r)                                    # regulaeres Netz-Aus: Lochstreifen aus den Lesern in den Korb (G4-029)
+    return RC_OK
 
 
 def pult_betrieb(r, args, here):
@@ -1259,6 +1442,7 @@ def pult_betrieb(r, args, here):
             if args.pult_protokoll:
                 print(z, file=sys.stderr, flush=True)
         st.klick_log = klicklog
+    schn = None                                     # G4-032: der Pult-Port wird erst nach dem Start des Mischers geoeffnet (siehe vor fenster.starten())
     aufz = None
     if args.aufzeichnung_pfad or args.wiedergabe_ereignisse is not None:
         import grafik_debuglog as DL
@@ -1289,13 +1473,26 @@ def pult_betrieb(r, args, here):
     except Exception as e:                          # kein DISPLAY o. ae.
         print(f'\nFEHLER: Pult-Fenster konnte nicht geoeffnet werden: {type(e).__name__}: {e}', file=sys.stderr)
         return RC_START
+    papier = None
     try:
         from grafik_sw_fenster import SwFenster
-        sw_fenster = SwFenster(fenster, r.sw, r.m.k0, r.m, bei_schliessen=fenster._schliessen)
+        papier = SwPapier(here, 1)                  # Aufgabe 025 A3: mit Fenster entsteht die Datei beim Oeffnen des SW-Fensters; SwFenster haengt sie ein
+        sw_fenster = SwFenster(fenster, r.sw, r.m.k0, r.m, bei_schliessen=fenster._schliessen, papier=(papier if papier.offen else None))
+        if winmm:                                   # G4-039: winmm hat eine feste Ton-Latenz; die Anzeige wartet so lange, damit Zeichen und Anschlagklang zusammenfallen
+            try:
+                anzeige_ms = int(os.environ.get('C8205_SW_ANZEIGE_MS', '80'))
+            except ValueError:
+                anzeige_ms = 80
+            anzeige_ms = max(0, min(anzeige_ms, 500))
+            sw_fenster.anzeige_verzoegerung = anzeige_ms / 1000.0
+            if anzeige_ms:
+                print(f'Hinweis: SW-Anzeige um {anzeige_ms} ms verzoegert (gleicht die Ton-Latenz von winmm aus; Umgebungsvariable C8205_SW_ANZEIGE_MS stellt nach, 0 schaltet ab).', file=sys.stderr)
         fenster.sw_weiter = sw_fenster              # G4-008: Tasten, die beim Pult ankommen, gehen bei K0/SW an die SW-Eingabe
         sw_fenster.starten()
     except Exception as e:                          # das SW-Fenster gehoert zu GRAFIK (GRAFIK_Beschreibung §3.1 (alt: Dok. 01 Abschnitt 1.6)): ohne es kein Betrieb
         print(f'\nFEHLER: SW-Fenster konnte nicht geoeffnet werden: {type(e).__name__}: {e}', file=sys.stderr)
+        if papier is not None:
+            papier.schliessen()
         try:
             fenster.beenden()
         except Exception:
@@ -1356,6 +1553,25 @@ def pult_betrieb(r, args, here):
         except TM.SenkeAusfall as e:
             ton_ausfall.append(str(e))
             durch_x.append(1)
+    # G4-032: Pult-Port erst jetzt oeffnen. Vorher kam ein Netz-Ein des Bedien-Commanders (sofort nach 'Pult-Port offen') vor dem Mischer an:
+    # ton.mischer war noch None, fade_in() blieb stumm, nur der Hochlauf (B rot, 11,3 s) lief. Jetzt ist der Ton bereit, wenn der Port Befehle annimmt.
+    schn = None
+    if args.PULTPORT is not None:                   # Signalschnittstelle (grafik_pultport.py): Port belegt oder nicht erlaubt = Start nicht moeglich
+        from grafik_pultport import PultSchnittstelle, HOST
+        schn = PultSchnittstelle(st, r, int(args.PULTPORT))
+        try:
+            schn.oeffnen()
+        except OSError as e:
+            print(f'\nFEHLER: --PULTPORT: Port {args.PULTPORT} laesst sich nicht oeffnen: {e}', file=sys.stderr)
+            if mischer is not None:                 # G4-032: Mischer laeuft schon, vor dem Abbruch beenden
+                mischer.alles_aus()
+                mischer.schliessen()
+            papier.schliessen()
+            return RC_START
+        schn.einhaengen()
+        schn.sw_anbinden(sw_fenster.eingabe)        # G4-038 (Aufgabe 066): Text des Bedien-Commanders ueber die SwEingabe des SW-Fensters (Echo, Klang, Papierdatei wie beim Tippen)
+        sw_fenster.takt_haken = schn.sw_takt
+        print(f'Pult-Port offen: {HOST}:{schn.port.port}', file=sys.stderr)
     if getattr(args, 'netz_ein', False) and args.wiedergabe_ereignisse is None:
         # G4-030: ein echter Klick auf den Netzschalter, im Tk-Thread kurz nach dem Start der Hauptschleife (wie ein Mausklick: Klickton,
         # Aufzeichnung, Hochlauf mit B rot). Bei --WIEDERGABE entfaellt er, die Klickspur enthaelt den Netzklick selbst.
@@ -1381,6 +1597,9 @@ def pult_betrieb(r, args, here):
             mischer.schliessen()
         if aufz is not None:
             aufz.schliessen()
+        if schn is not None:
+            schn.schliessen()
+        papier.schliessen()                         # Aufgabe 025: jedes Zeichen steht schon in der Datei; hier nur noch schliessen
     if ton_ausfall:
         print(f'\nFEHLER: Tonausgabe ausgefallen: {ton_ausfall[0]}', file=sys.stderr)
         return RC_START
@@ -1454,6 +1673,11 @@ def hauptprogramm(argv=None):
                          'Nur mit --trommelzeit echt oder schnell; Standard: aus.')
     ap.add_argument('--takt-max', dest='takt_max', type=int, default=5_000_000, metavar='N',
                     help='Hoechstzahl der Zeilen des Taktprotokolls (Standard 5000000; 0 = unbegrenzt). Danach laeuft die Uhr weiter, nur die Mitschrift endet.')
+    ap.add_argument('--befehlsprotokoll', '--BEFEHLSPROTOKOLL', dest='befehls_pfad', nargs='?', const='c8205_befehle.txt', default=None, metavar='DATEI',
+                    help='Befehlsprotokoll (G4-033, grafik_befehlslog.py): schreibt je abgearbeitetem Befehl eine Zeile "BZ: Maschinenwort" (oktal, Wort 11 Ziffern in Vierergruppen 4 + 4 + 3 wie im HW-Check) '
+                         'in DATEI (Standard c8205_befehle.txt; "-" = Standardausgabe). Funktioniert mit und ohne Fenster, in jeder Zeitart (--trommelzeit); Standard: aus.')
+    ap.add_argument('--befehle-max', dest='befehle_max', type=int, default=5_000_000, metavar='N',
+                    help='Hoechstzahl der Zeilen des Befehlsprotokolls (Standard 5000000; 0 = unbegrenzt). Danach laeuft der Rechner weiter, nur die Mitschrift endet.')
     ap.add_argument('--TON', '--ton', dest='TON', default=TM_ton_standard(), type=_ton_arg, metavar='pppp',
                     help='Lautstaerke je Gruppe, vier Ziffern 0 bis 9 in der Reihenfolge Pult SW LL LS (Rechnertoene, Schreibwerk, Lochstreifenleser, '
                          'Lochbandstanzer); 5 = Voreinstellung, 0 = stumm. Beispiel: --TON=5955. Wirkungslos mit --STUMM.')
@@ -1488,13 +1712,50 @@ def hauptprogramm(argv=None):
     ap.add_argument('--NETZ-EIN', '--netz-ein', dest='netz_ein', action='store_true',
                     help='mit Pult-Fenster: einmal automatisch auf den Netzschalter (Schluesselschalter) klicken; danach Bedienung wie gewohnt (ohne Fenster ist das Netz ohnehin sofort ein)')
     ap.add_argument('--netz-schnell', action='store_true', help='Entwickler: Hochlauf und Auslauf auf 0,3 s verkuerzen (nur fuer Pruefungen)')
+    ap.add_argument('--PULTPORT', '--pultport', dest='PULTPORT', nargs='?', const='8205', default=None, metavar='NNNN',
+                    help='Signalschnittstelle fuer den Bedien-Commander: lokalen TCP-Port 127.0.0.1 oeffnen (Standard 8205); schliesst sich mit '
+                         '--WIEDERGABE, --AUFZEICHNUNG, --DEBUGLOG, --ohne-fenster, --entwickler-tasten und --entwickler-k0 aus (Rueckgabecode 16)')
+    ap.add_argument('--VIRTUELLPULT', '--virtuellpult', dest='VIRTUELLPULT', nargs='?', const='8205', default=None, metavar='NNNN',
+                    help='GRAFIK ohne Fenster (kein Tk) mit Pult-Logik und Pult-Port (Standard 8205): komplette Bedien-Commander-Ablaeufe in der Cloud (Aufgabe 025). Oeffnet den Port selbst '
+                         '(kein --PULTPORT noetig); braucht --STUMM, --netz-schnell bleibt frei waehlbar; schliesst sich mit --PULTPORT, --ohne-fenster, --entwickler-tasten, '
+                         '--entwickler-k0, --WIEDERGABE, --AUFZEICHNUNG und --DEBUGLOG aus (Rueckgabecode 16). Das Papier des Schreibwerks geht in die Papierdatei (SW1-ENDLOSPAPIER).')
     ap.add_argument('tests', nargs='*')            # entfaellt in GRAFIK: ignoriert
     args = ap.parse_args(argv)
+    if args.VIRTUELLPULT is not None:               # Aufgabe 025 B3: Pruefung vor allem anderen, ohne Tk-Import; Meldung, Rueckgabecode 16, kein stilles Weiterlaufen
+        if not (args.VIRTUELLPULT.isascii() and args.VIRTUELLPULT.isdigit() and 1 <= int(args.VIRTUELLPULT) <= 65535):
+            print(f'\nFEHLER: --VIRTUELLPULT: Portnummer 1 bis 65535 erwartet, erhalten: {args.VIRTUELLPULT!r}', file=sys.stderr)
+            return RC_START
+        if not args.STUMM:
+            print('\nFEHLER: --VIRTUELLPULT braucht --STUMM (kein Ton ohne Fenster)', file=sys.stderr)
+            return RC_START
+        for flag, name in ((args.PULTPORT is not None, '--PULTPORT'), (args.ohne_fenster, '--ohne-fenster'), (args.entwickler_tasten, '--entwickler-tasten'),
+                           (args.entwickler_k0, '--entwickler-k0'), (args.WIEDERGABE is not None, '--WIEDERGABE'),
+                           (args.AUFZEICHNUNG is not None, '--AUFZEICHNUNG'), (args.DEBUGLOG is not None, '--DEBUGLOG')):
+            if flag:
+                print(f'\nFEHLER: --VIRTUELLPULT und {name} schliessen sich aus', file=sys.stderr)
+                return RC_START
+    if args.PULTPORT is not None:                   # Commander-Beschreibung Abschnitt 11.6: Meldung beim Start, Rueckgabecode 16, kein stilles Weiterlaufen
+        if not (args.PULTPORT.isascii() and args.PULTPORT.isdigit() and 1 <= int(args.PULTPORT) <= 65535):
+            print(f'\nFEHLER: --PULTPORT: Portnummer 1 bis 65535 erwartet, erhalten: {args.PULTPORT!r}', file=sys.stderr)
+            return RC_START
+        for flag, name in ((args.WIEDERGABE is not None, '--WIEDERGABE'), (args.AUFZEICHNUNG is not None, '--AUFZEICHNUNG'),
+                           (args.DEBUGLOG is not None, '--DEBUGLOG')):
+            if flag:
+                print(f'\nFEHLER: --PULTPORT und {name} schliessen sich aus', file=sys.stderr)
+                return RC_START
+        for flag, name in ((args.ohne_fenster, '--ohne-fenster'), (args.entwickler_tasten, '--entwickler-tasten'),
+                           (args.entwickler_k0, '--entwickler-k0')):
+            if flag:
+                print(f'\nFEHLER: --PULTPORT braucht das Pult-Fenster und laesst sich nicht mit {name} verbinden', file=sys.stderr)
+                return RC_START
     if args.takt_pfad and args.trommelzeit == 'alt':
         print('\nFEHLER: --taktprotokoll braucht die virtuelle Zeit: --trommelzeit echt oder schnell (in "alt" gibt es sie nicht)', file=sys.stderr)
         return RC_START
     if args.takt_max < 0:
         print('\nFEHLER: --takt-max darf nicht negativ sein', file=sys.stderr)
+        return RC_START
+    if args.befehle_max < 0:
+        print('\nFEHLER: --befehle-max darf nicht negativ sein', file=sys.stderr)
         return RC_START
 
     if args.modus.upper() != 'GRAFIK':
@@ -1546,6 +1807,8 @@ def hauptprogramm(argv=None):
     zt = None
     r = None
     takt = None
+    befehle = None
+    papier = None
     rc = RC_OK
     try:
         try:
@@ -1567,15 +1830,28 @@ def hauptprogramm(argv=None):
                 print(f'\nFEHLER: Taktprotokoll nicht schreibbar: {e}', file=sys.stderr)
                 return RC_START
             r.takt_einhaengen(takt)
+        if args.befehls_pfad:                   # G4-033: Befehlsprotokoll (BZ: Maschinenwort je abgearbeitetem Befehl)
+            import grafik_befehlslog as BL
+            try:
+                befehle = BL.BefehlsLog(args.befehls_pfad, maximum=args.befehle_max)
+            except OSError as e:
+                print(f'\nFEHLER: Befehlsprotokoll nicht schreibbar: {e}', file=sys.stderr)
+                return RC_START
+            r.befehlslog_einhaengen(befehle)
         richte_geraete_ein(r, args.leser1, args.leser2, args.stanzer1)
+        if befehle is not None:
+            r.befehlslog_geraete_einhaengen(befehle)
         if args.entwickler_k0:
             for z in open(args.entwickler_k0, encoding='utf-8'):
                 z = z.rstrip('\r\n')
                 if z and not z.startswith('#'):
                     r.m.k0.einspeisen(z if len(z) == 1 else z.strip())
             r.m.k0.ende_wenn_leer = True
+        if args.VIRTUELLPULT is not None:
+            return virtuell_betrieb(r, args, here)
         if not (args.ohne_fenster or args.entwickler_tasten or args.entwickler_k0):
             return pult_betrieb(r, args, here)
+        papier = papier_anlegen(here, r)        # Aufgabe 025 A6: auch ohne Fenster legt jeder Lauf die Papierdatei an (ohne Eingabe: kein Echo, keine Ruecktaste)
         if args.WIEDERGABE or args.AUFZEICHNUNG:
             print('Hinweis: --AUFZEICHNUNG/--WIEDERGABE wirken nur mit dem Pult-Fenster.', file=sys.stderr)
         if args.HWCHECK:
@@ -1609,6 +1885,9 @@ def hauptprogramm(argv=None):
         if takt is not None:
             takt.schliessen()
             print('Taktprotokoll:', takt.zusammenfassung())
+        if befehle is not None:
+            befehle.schliessen()
+            print('Befehlsprotokoll:', befehle.zusammenfassung(), file=sys.stderr if args.befehls_pfad == '-' else sys.stdout)
         if zt is not None:
             print('Zusatztrommeln:', zt.statistik())
     except (KeyboardInterrupt, GrafikAbbruch):
@@ -1617,6 +1896,10 @@ def hauptprogramm(argv=None):
     finally:
         if takt is not None:
             takt.schliessen()                   # idempotent; schreibt die Endzeile auch bei Abbruch oder Pult-Betrieb
+        if befehle is not None:
+            befehle.schliessen()                # idempotent (G4-033)
+        if papier is not None:
+            papier.schliessen()                 # Aufgabe 025: idempotent
         if zt is not None:
             zt.schliessen()                     # vor der Haupttrommel (der Empfaengerthread greift auf sie zu)
         I.ZT = None

@@ -100,23 +100,23 @@ Trommeldatei:
 0200: 00000260170 # 170 h2z ; ja: RA := 0
 0201: 00007754211 # h2t: 211 wort ; AC := Adresse * 01000
 0202: 00007704000 # 000 PB ; LAk := AC, PB1 führt nach rs0 (Leitbefehl neu, nächstes Wort)
-0203: 00000000000 # dbn 1 ; 0203: K1 = 3
-0204: 00000000000 # dbn 1 ; 0204: K1 = 4
-0205: 00000000000 # dbn 1 ; 0205: K1 = 5
-0206: 00000000000 # dbn 1 ; 0206: K1 = 6
-0207: 00000000000 # dbn 1 ; 0207: K1 = 7
-0210: 00000000000 # dbn 1 ; 0210: K1 = 8
-0211: 00000000000 # dbn 1 ; 0211: K1 = 9
+0203: 00000203020 # .STOP 0203 ; 0203: K1 = 3: Stopp 020 0203, solange kein Baustein einen Sprung einträgt (BZ = 0204 zeigt die Zelle)
+0204: 00000204020 # .STOP 0204 ; 0204: K1 = 4: Stopp 020 0204, solange kein Baustein einen Sprung einträgt (BZ = 0205 zeigt die Zelle)
+0205: 00000205020 # .STOP 0205 ; 0205: K1 = 5: Stopp 020 0205, solange kein Baustein einen Sprung einträgt (BZ = 0206 zeigt die Zelle)
+0206: 00000206020 # .STOP 0206 ; 0206: K1 = 6: Stopp 020 0206, solange kein Baustein einen Sprung einträgt (BZ = 0207 zeigt die Zelle)
+0207: 00000207020 # .STOP 0207 ; 0207: K1 = 7: Stopp 020 0207, solange kein Baustein einen Sprung einträgt (BZ = 0210 zeigt die Zelle)
+0210: 00000210020 # .STOP 0210 ; 0210: K1 = 8: Stopp 020 0210, solange kein Baustein einen Sprung einträgt (BZ = 0211 zeigt die Zelle)
+0211: 00000211020 # .STOP 0211 ; 0211: K1 = 9: Stopp 020 0211, solange kein Baustein einen Sprung einträgt (BZ = 0212 zeigt die Zelle)
 0212: 00007754240 # pa_ret: 240 wort ; Rückkehr aus einem Baustein (PA1): Ergebnis im AC merken
 0213: 00007660641 # 641 nz_16 ; Nullzellen := 0 (ein Baustein kann sie verändert haben), löscht auch den AC
 0214: 00000356211 # 211 j_k1 ; AC := 000 k1
 0215: 00007742240 # 240 zr_c ; ZR neu (die Adreßeingabe eines Bausteins hat es verstellt)
 0216: 00007754211 # 211 wort ; AC := Ergebnis des Bausteins
 0217: 00007740000 # 000 PS ; speichern; PS1 führt nach inc
-0220: 00000000000 # dbn 1 ; 0220: K1 = +
+0220: 00000220020 # .STOP 0220 ; 0220: K1 = +: Stopp 020 0220, solange kein Baustein einen Sprung einträgt (BZ = 0221 zeigt die Zelle)
 0221: 00007710000 # 000 ende_c ; 0221: K1 = / (Versatz 021): UP verlassen
-0222: 00000000000 # dbn 1 ; 0222: K1 = B
-0224: 00000000000 # dbn 1 ; 0224: K1 = D
+0222: 00000222020 # .STOP 0222 ; 0222: K1 = B: Stopp 020 0222, solange kein Baustein einen Sprung einträgt (BZ = 0223 zeigt die Zelle)
+0224: 00000224020 # .STOP 0224 ; 0224: K1 = D: Stopp 020 0224, solange kein Baustein einen Sprung einträgt (BZ = 0225 zeigt die Zelle)
 0225: 00007717211 # inc: 211 RA ; nach dem Speichern (PS1): RA plus eine Adresseinheit
 0226: 00000025210 # 210 c_inc ; plus 01000 (nächste Zelle; KEP-Zelle 0025)
 0227: 00007717240 # 240 RA
@@ -153,8 +153,8 @@ Trommeldatei:
 0266: 00000135211 # 211 c_jrk ; AC := 000 rueck_kz
 0267: 00007710240 # lpr_e: 240 ende_c ; / beendet das UP (gemeinsames Paar von lpr und up2, T1; up2 tritt hier mit AC = 000 ew0 ein)
 0270: 00000140000 # 000 init
-0271: 00000325330 # anschl: 330 c_21000 ; K1 >= 021000 (/, B, D)? (Vergleich zuerst: 251 ändert V nicht, so genügt ein 251 für beide Wege)
-0272: 00000200251 # 251 0200 ; AC := Anschlusszelle 0200 + K1
+0271: 00000325330 # anschl: 330 c_21000 ; K1 >= 021000 (/, B, D)? (Vergleich zuerst: 210 ändert V nicht, so genügt ein 210 für beide Wege)
+0272: 00000345210 # 210 c_az ; AC := K1 * 01000 + 025 0200 = Befehl 025 (0200 + K1): Aufruf der Anschlusszelle (210 ändert V nicht)
 0273: 00000136150 # 150 as_b ; V2 oder V3 (K1 >= 021000): /, B, D ohne Speichern
 0274: 00007747240 # 240 PA ; auf die Ausführungszelle
 0275: 00007747000 # 000 PA ; ausführen, PA1 führt nach pa_ret
@@ -194,6 +194,7 @@ Trommeldatei:
 0342: 00007653616 # aend: 616 nz_9 ; Ende der Adreßeingabe: Adresse * 01000 (bis 8 Ziffern)
 0343: 00007650000 # 000 adr_rs ; Rückkehr zum Aufrufer, Adresse im AC
 0344: 00000000240 # c_st: dw 0240 ; Operationscode Speichern
+0345: 00000200025 # c_az: dw 0200025 ; 0345: Befehl 025 mit Adresse 0200 (Basis des Aufrufs der Anschlusszelle 0200 + K1; in der Anschlusszelle steht ein Sprung zum Baustein)
 0346: 00007660641 # rs0: 641 nz_16 ; Nullzellen := 0 (ein Baustein kann sie verändert haben)
 0347: 00000356211 # 211 j_k1 ; AC := 000 k1
 0350: 00007742240 # 240 zr_c ; ZR neu

@@ -1,0 +1,16 @@
+Trommeldatei:
+#DOK-0001
+#SPEI-0001 0000-0000
+#PROT STUFE=2
+0000: 00000000334 # fk_feld: dwf 110 ; Element 0:  Z =  110, Wort = 2 * Z
+0001: 00000000360 # dwf 120 ; Element 1:  Z =  120
+0002: 00000000404 # dwf 130 ; Element 2:  Z =  130
+0003: 00000000430 # dwf 140 ; Element 3:  Z =  140
+0004: 00000000454 # dwf 150 ; Element 4:  Z =  150
+0005: 00000000502 # dwf 161 ; Element 5:  Z =  161
+0006: 00000000526 # dwf 171 ; Element 6:  Z =  171
+0007: 77777777226 # dwf -181 ; Element 7:  Z = -181
+0010: 77777777200 # dwf -192 ; Element 8:  Z = -192
+0011: 77777171302 # dwf -99999 ; Element 9:  Endekennung
+Tastenfolge:
+H G R

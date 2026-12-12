@@ -229,3 +229,5 @@ Claude/BIS-Minimalprogramm_Test/BIS-Minimalprogramm_Test_i.asm
 Claude/BIS-Minimalprogramm_Test/BIS-Minimalprogramm_Test_j.asm
 Claude/BIS-Minimalprogramm_Test/BIS-Minimalprogramm_Test_k.asm
 Claude/BIS-Minimalprogramm_Test/BIS-Minimalprogramm_ink.asm
+Claude/BIS-Anschlusstest/BIS-Anschlusstest_ablauf.asm
+Claude/BIS-Minimalprogramm_Test/BIS-Minimalprogramm_Test_l.asm

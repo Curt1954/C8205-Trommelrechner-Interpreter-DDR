@@ -1,0 +1,37 @@
+gk_trigonomie_sin - Gleitkomma-Sinus gk_sin und -Kosinus gk_cos (Makro GK_SIN) mit Test-Hauptprogramm (Karte)
+Stand: 09.12.2026, Quelle gk_trigonomie_sin.asm (Assembler/Projekt_Gleitkomma), c82ass 1.04-025
+Alle Adressen oktal; relativ = Abstand vom Programmanfang (start, Zelle 0000). Aufbau nach der Vorlage sinusfunktion_zeichnen_ausgabe.readme.
+
+Art:          Test-Hauptprogramm (bleibt im Assemblerprojekt, kein Band unter Lochstreifen/); allein im Interpreter (TEST) lauffähig, braucht kein zweites Band. Die UP stehen nicht im Programm selbst, sondern im Makro GK_SIN (Assembler/Sourcecode/c82ass.makros, Beschreibung C8205_Standardmakros_c82ass.md, Abschnitt 8); die .asm ruft es einmal auf und enthält das Testhauptprogramm.
+              GK_SIN bringt gk_add, gk_sub und gk_mul selbst mit (ruft GK_MATH add, sub, mul auf, jeder Teil nur einmal); gk_div ist nicht dabei
+Zweck:        Prüft gk_sin im Format dwg (Gleitkomma, 26-Bit-Mantisse) an 23 Fällen von x = 0 über Vielfache von pi/2 und sehr kleine x bis zum Rand des Bereichs und darüber.
+              Danach weiß man: die Argumentreduktion (Cody und Waite mit drei Teilkonstanten von pi/2) und die Horner-Reihen liefern bitgenau die Werte des Modells gk_modell/gk_sin_modell.py, und der Bereichsfehler (x >= 4096*pi/2) endet wie angenommen im künstlichen Überlauf.
+              gk_sin ist die Grundlage von sinusfunktion_zeichnen und sinusfunktion_zeichnen_ausgabe
+Aufruf der UP: x (dwg, Bogenmaß) nach gks_x (Zelle gk_sin+1) legen, dann `025 gk_sin`; Ergebnis sin(x) im AC (dwg), gks_x bleibt unverändert. Kosinus: x ebenfalls nach gks_x, dann `025 gk_cos` (zweiter Einsprung im selben Code, steht unmittelbar vor gk_sin).
+              gk_sin ruft UP auf (gk_add, gk_sub, gk_mul) und ist nicht unterste Ebene: es übergibt deshalb über den Parameterblock gks_x, nicht über R1 (Festlegung 031). Rückkehr über die Zelle gks_rueck (Festlegungen 009, 010).
+              Zerstört werden AC, die eigenen Zellen gks_*, R1 (7773), R2 (7776) und die Arbeitsspur 7640 bis 7677 (durch gk_add, gk_sub, gk_mul); R3 bleibt unberührt
+Einsprünge:   die Marken gk_cos, gk_sin und der Parameter gks_x (feste Reihenfolge: gk_sin = gk_cos + 1, gks_x = gk_sin + 1), dazu gk_add, gk_sub, gk_mul. Die Adressen ändern sich mit jeder Lage von GK_MATH und stehen deshalb nicht hier, sondern in der .sym des Assemblerlaufs (Assembler/asm_und_test.sh Projekt_Gleitkomma gk_trigonomie_sin)
+Annahmen:     A1 Bereich |x| < 4096*pi/2 (rund 6433, n = 0 bis 4095 Viertelkreise); außerhalb ein künstlicher Überlauf (AC := 2^32-1, + 1, Halt beim nächsten Befehl, FUE); A2 Fehler höchstens etwa 2 Einheiten der letzten Mantissenstelle (Modell gegen die exakte Reihe);
+              sin(x) gilt für das auf dwg gerundete x (sin(pi) liefert deshalb nicht 0, sondern einen kleinen Rest); A3 sin(0) = 0, bei sehr kleinem x ist sin(x) = x; A4 ein Ergebniswort -0 gibt es nicht
+Funktionsablauf (Testhauptprogramm ab relativ 02000):
+              Schleife    über die Falltabelle fall (ab 02400, 23 Werte x): x nach gks_x, `025 gk_sin`, Ergebnis in die nächste Ergebniszelle ab 03000 (Fall n in Zelle 03000 + n - 1)
+              Verfahren   a = |x|; n = Rundung von a*2/pi (durch Addition von 2^25), Quadrant q = n mod 4; r = ((a - n*P1) - n*P2) - n*P3; y = r*r; bei geradem q sin r = r*S(y) (5 Koeffizienten), bei ungeradem q cos r = K(y) (6 Koeffizienten), Vorzeichen aus q und dem Vorzeichen von x
+              Ende        der letzte Fall (x = 7000, n >= 4096) endet in gks_fue im künstlichen Überlauf: Halt mit FUE (nicht mit .STOP; der .STOP hinter der Schleife wird nicht erreicht)
+Verhalten:    Liest nichts ein, gibt nichts auf ein Gerät aus; die Ergebnisse stehen nur in den Trommelzellen 03000 bis 03025 (Fall 23 hält vorher). Der Lauf endet im künstlichen Überlauf (AC = 40000000000, FUE = 1), das ist der Sollzustand, kein Fehler.
+              Der Kosinus gk_cos ist im Makro vorhanden, wird vom Testhauptprogramm dieser .asm aber nicht aufgerufen
+Dauer:        Nicht gemessen (der TEST-Interpreter liefert keine Trommelzeit). Ein Aufruf von gk_sin ist lang (viele Aufrufe von gk_mul und gk_add, 3 Reduktionsschritte, 5 bis 6 Hornerschritte); gemessen sind 26 Aufrufe im Ablauf sinusfunktion_zeichnen_ausgabe.commander (Warnzeile und Kommentar „Dauer“ dort); daran lässt sich die Größenordnung je Aufruf ablesen.
+              Keine veränderlichen Zahlen in Karten (Festlegung des Inhabers 09.12.2026)
+Optimierung:  Status: Rechenzeit des Sinus nicht untersucht und nicht optimiert (aufgabe_historie, Suche 09.12.2026: kein Eintrag). gk_sin ruft gk_div nicht auf: die Optimierung der Division (abgeschlossen 09.12.2026, Assembler/Makrokarten/GK_MATH.makro.readme) beschleunigt den Sinus nicht (Befund Lieferung 132, aufgabe_historie/s114)
+              Nicht versucht: Sektorlage der Schleifen von gk_sin und der UP gk_add, gk_sub, gk_mul; vorher die Karten GK_SIN.makro.readme und GK_MATH.makro.readme lesen (Mittel und Messwerkzeuge der Division)
+Benötigte Bänder:
+              keine. Kein Band, kein UP-Band, keine Leitadresse; der Test lädt die Trommeldatei, die der Assembler erzeugt (.test)
+Lage:         UP (GK_SIN mit gk_add, gk_sub, gk_mul, gk_cos, gk_sin, Arbeitszellen und Konstantentabellen) ab relativ 0000 (Umfang und Marken: .sym des Assemblerlaufs); Testhauptprogramm ab 02000, Falltabelle 02400, Ergebniszellen 03000 bis 03026 (23 reserviert, 22 beschrieben); Programmende `ende` 03027.
+              Für den Routinebetrieb den Abschnitt bis `ENDE TESTHAUPTPROGRAMM` entfernen; alle Sprünge relativ, Empfehlung Anfang auf eine 040-Grenze
+Start:        Test-Tastenfolge `H M+ E M- R` (E zählt 1 dazu: Start bei 02000), Trommel leer (`;#TROMMEL=LEER`), `;#BZ=1777`; kein Pultstart und kein Band
+Arbeitszellen: eigene Zellen gks_* und gkm_* (relativ, in den Makros); abs 7640 bis 7677 (Arbeitsspur von gk_add, gk_sub, gk_mul), R1 (7773), R2 (7776) nur als abs-Marken gks_r1, gks_r2, gkm_r1, gkm_r2, gkm_sp, sie belegen keine Zelle
+Bahnsperre:   entfällt (kein Band unter Lochstreifen/); das Programm schreibt nur in sich selbst, in die Arbeitsspur 7640 bis 7677, in R1 und R2
+Zeichenlage:  entfällt (keine Ausgabe auf ein Gerät)
+Ausgabe:      keine auf Geräten; Soll der 22 Ergebniszellen (Fall 23 hält vorher) und des Halts im künstlichen Überlauf (BZ, AC, FUE, US) im ;#PRUEFE-Block der .asm; der BZ-Sollwert liegt hinter dem Befehl nach dem .ADD in gks_fue und wandert mit jeder Änderung der Lage von GK_MATH, er wird dort aus der .sym nachgezogen und steht hier nicht; Modell gk_modell/gk_sin_modell.py
+Assemblieren: Art Test-Hauptprogramm; Assembler/c82ass.sh -p Projekt_Gleitkomma -s gk_trigonomie_sin.asm; Test und Prüfung in einem Aufruf: Assembler/asm_und_test.sh Projekt_Gleitkomma gk_trigonomie_sin (Lauf 09.12.2026: Test wahr)
+Ablauf:       kein Commander-Ablauf (nur Interpreter-Test)
+Verwandt:     gk_math_op.asm (die Grundrechenarten, Karte gk_math_op.readme), sinusfunktion_zeichnen.asm (zeichnet eine Sinusperiode, Karte sinusfunktion_zeichnen.readme, Standard-Ablauf sinusfunktion_zeichnen), sinusfunktion_zeichnen_ausgabe.asm (dieselbe Kurve und 26 Werte mit gk_ausgabe)

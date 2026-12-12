@@ -1,0 +1,77 @@
+LOG:fk_wurzel_bis.log
+PRINT:Testzweck: Laedt B 4.4, B 5.4 und B 5.5 sowie das Hauptprogramm fk_wurzel_bis_haupt in GRAFIK und prueft auf dem Papier von SW1, ob Multiplikation und Division der Bausteine zusammen die Quadratwurzeln von 1 bis 5 mit sieben Nachkommastellen richtig rechnen.
+PRINT:Achtung: Der Ablauf laeuft in echter Trommelzeit und dauert mehrere Minuten.
+# fk_wurzel_bis.commander - Standard-Test, vollautomatisch (Quelltext Assembler/Projekt_Festkomma/fk_wurzel_bis_haupt.asm, Karte daneben).
+# Geladene Bausteine: B 4.4 ab 0400, B 5.4 ab 1640, B 5.5 ab 2500 [BASP 100000 beim Laden, danach 111111]; Hauptprogramm ab 3340. Kein B 2.5 noetig.
+# Voraussetzungen: die Baender liegen fertig vor [ein Commander-Test assembliert nicht]; Pruefung ohne GRAFIK: bash testscripte/fk_wurzel_bis_test.sh
+EINBINDEN:../bedienfolgen.inc
+<BASIS>=/home/shared_folder_1/scan/fertig/neu
+<TROMMEL>=<BASIS>/Trommel
+<LESER1>=<BASIS>/virtuelle_Geraete/Leser1
+<PAPIER>=<BASIS>/virtuelle_Geraete/SW1
+<BB>=<BASIS>/Lochstreifen/im_BIS-Format/BIS-Bausteine
+<HAUPTBAND>=<BASIS>/Lochstreifen/im_BIS-Format/Testbaender/fk_wurzel_bis_haupt.obj
+<SOLL>=<BASIS>/Test-Ergebnisvergleiche/fk_wurzel_bis-sw-ausgabe.txt
+<BANDPAUSE>=3000
+LESER:KORB <LESER1>
+PAPIER:KORB <PAPIER>
+AUSFUEHREN:test -f <BB>/bst4_4.obj
+AUSFUEHREN:test -f <BB>/bst5_4.obj
+AUSFUEHREN:test -f <BB>/bst5_5.obj
+AUSFUEHREN:test -f <HAUPTBAND>
+AUSFUEHREN:test -f <SOLL>
+# KEP und Minimalprogramm auf trommel.txt? (Sollwerte aus Trommelvorlagen/MP.txt: Zelle 0000 = Sprung ins BIS, KEP-Zellen 0002, 0014 bis 0017, 0021 bis 0025, 0027 bis 0031, 0035 bis 0037, BIS-Zelle 0263)
+$KEPMP=TROMMEL:ZELLE <TROMMEL>/trommel.txt 0000=00000263001 0002=00000022000 0014=00007723211,00000025210,00007723240,00000030001 0021=40000000000,00000037211,00007724240,00000030001,00000001000 0027=40000000000,00000020010,00000030006 0035=00000016000,00000016000,00000014000 0263=00007715240
+ABBRUCH:$KEPMP=FEHLT trommel.txt oder eine Zelle von KEP und Minimalprogramm nicht gefunden
+ABBRUCH:$KEPMP=NEIN auf trommel.txt stehen KEP und BIS-Minimalprogramm nicht (abweichende Zellen in der Anzeige darueber): Trommel/Trommelvorlagen/MP.txt und MP.basp ueber trommel.txt und trommel.basp kopieren, dann den Test neu starten
+# Band 1 = B 4.4 in den Leser, GRAFIK mit BASP 100000, Netz einmal EIN
+AUSFUEHREN:cp <BB>/bst4_4.obj <LESER1>/fkwb_1_bst4_4.bin
+AUSFUEHREN:test -f <LESER1>/fkwb_1_bst4_4.bin
+AUSFUEHREN:cd <BASIS> && ./c8205_grafik.sh --trommel <TROMMEL>/trommel.txt --trommelzeit echt --LS-LESER-TYP=FS751 --BASP 100000 --leser1 <LESER1> --PULTPORT
+NETZ:EIN
+WARTENBIS:FLAGTEST:B=EIN MAX=60000
+$BFLAG=FLAGTEST:B
+ABBRUCH:$BFLAG=AUS der Rechner wird nicht bereit
+PRINT:Baustein B 4.4 laden: Leitadresse 210400.
+RUFE:BAND_LADEN_STOPP 210400.
+LOG
+# Band 2 = bst5_4 mit Leitadresse 211640. Erst K0 anwaehlen, dann das Band ablegen, K1 zuletzt (Falle 5)
+RUFE:BIS_NEUSTART
+LESER:KORB <LESER1>
+AUSFUEHREN:cp <BB>/bst5_4.obj <LESER1>/fkwb_2.bin
+AUSFUEHREN:test -f <LESER1>/fkwb_2.bin
+PRINT:Baustein bst5_4 laden: Leitadresse 211640.
+RUFE:BAND_LADEN_STOPP 211640.
+LOG
+# Band 3 = bst5_5 mit Leitadresse 212500. Erst K0 anwaehlen, dann das Band ablegen, K1 zuletzt (Falle 5)
+RUFE:BIS_NEUSTART
+LESER:KORB <LESER1>
+AUSFUEHREN:cp <BB>/bst5_5.obj <LESER1>/fkwb_3.bin
+AUSFUEHREN:test -f <LESER1>/fkwb_3.bin
+PRINT:Baustein bst5_5 laden: Leitadresse 212500.
+RUFE:BAND_LADEN_STOPP 212500.
+LOG
+AUSFUEHREN:cd <BASIS> && python3 -I Hilfsprogramme/c8205_basp_setzen.py --BASP=111111 --TROMMEL=<TROMMEL>/trommel.txt
+WARTEN:1000
+# Hauptprogramm: Leitadresse 213340. Das Band startet selbst
+RUFE:BIS_NEUSTART
+LESER:KORB <LESER1>
+$EFLAG=FLAGTEST:E
+ABBRUCH:$EFLAG=AUS das BIS wartet nicht auf Eingabe vor dem Hauptprogramm
+MKLICK:"213340."
+WARTEN:<BANDPAUSE>
+AUSFUEHREN:cp <HAUPTBAND> <LESER1>/fkwb_4_haupt.bin
+AUSFUEHREN:test -f <LESER1>/fkwb_4_haupt.bin
+MESSUNG:SCHARF
+WARTENBIS:FLAGTEST:US=AUS
+KLICK:K1
+WARTENBIS:FLAGTEST:US=EIN WEILE=120
+WARTEN:2000
+$GLEICH=DATEI:GLEICH "<PAPIER>/SW1-ENDLOSPAPIER_*.txt" "<SOLL>"
+ABBRUCH:$GLEICH=FEHLT keine Papierdatei in SW1
+ABBRUCH:$GLEICH=NEIN das Papier weicht von der Soll-Datei ab
+NETZ:AUS
+AUSFUEHREN:sh -c 'while pgrep -f "[c]8205_grafik.py" > /dev/null; do sleep 1; done'
+PAPIER:KORB <PAPIER>
+PRINT:Test bestanden: die Wurzeltabelle mit B 5.4 und B 5.5 steht auf SW1 wie in der Soll-Datei.
+EXIT:0

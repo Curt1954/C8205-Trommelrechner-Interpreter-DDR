@@ -1,0 +1,27 @@
+=== VORHERIGER STAND (unveraendert uebernommen aus Lieferung 004) ===
+Arbeitsstand 08.12.2026 (Zip 0.98.5-041), Lieferung 004 (Programm, Test, Doku): der Bedien-Commander liest BZ und BR wie im HW-Check-Fenster und den Halt-Zustand.
+
+AUFGABE (Inhaber, 08.12.2026): "der Bediencommander soll den HWCHECK-Befehlszaehler, das HWCHECK Befehlsregister und den Haltezustant \"halt\" lesen koennen. programmiere das und stelle den code dann sofort zum download. erst danach mache weiter"
+
+ERLEDIGT (Programmierung)
+ 1. grafik-interpreter-module/grafik_pultport.py PP-003 -> PP-004: neues Signal frage_hwcheck, Antwort hwcheck (bz 4 Oktalziffern, br 7 Oktalziffern = Adressteil + OR, lauf, halt; ausserhalb des Betriebs bz/br leer); neues Signal hwcheck_beobachten (veroeffentlicht den Stand an jeder Befehlsgrenze wie --HWCHECK; ohne diese Ankuendigung kein Mehraufwand in der Befehlsschleife, AL-02). Keine Haltpruefung. c8205_grafik.py unveraendert.
+ 2. Bedien-Commander/bedien_commander.py 0.97-007 -> 0.97-008: $V=HWCHECK:BZ, $V=HWCHECK:BR, $V=HALT:ART, $V=HALT:ADRESSE; IF mit Oktalwerten; WARTENBIS auch mit HALT:ART und HALT:ADRESSE (nicht mit HWCHECK). Der Wert steht in der Zeile der Zuweisung (Fenster und Log). Das Script kuendigt HWCHECK beim Verbinden selbst an.
+
+GEPRUEFT
+ - Syntax; Probe des Commanders (--ohne-fenster) gegen den echten Pultport mit Rechner-Thread: G, E-Schritte, Eingabe-Halt, H, unbedingter Stopp; Werte wie von Hand erwartet.
+ - NICHT geprueft: mit Pult-Fenster und offenem HW-Check-Fenster (kein tkinter in der Sitzung).
+
+BEFUND
+ - Im Eingabe-Halt (Lampe E) zeigt HW-Check, und damit auch HWCHECK:BZ/BR, den zuletzt FERTIGEN Befehl (Beispiel 0001 / 0101 211), nicht den wartenden (0002 / 0200 010). Die Adresse des wartenden Befehls liefert HALT:ADRESSE; nach H zeigen BZ/BR den wartenden Befehl. Die fruehere Aussage "im Halt spielt das keine Rolle" galt fuer den Eingabe-Halt nicht.
+ - Ein Ausgabe-Halt (Warten auf das Schreibwerk) erscheint als HALT:ART=SONSTIG, obwohl das Programm gleich weiterlaeuft (bestehendes Verhalten des Ports).
+ - Zip 041: c8205_grafik.py steht noch auf G4-035 und testscripte/grafik_pultport_tests.py verweist noch auf die Anforderungsdatei, obwohl der Stand vom 07.12. beides als berichtigt nennt (diese zwei Aenderungen der Lieferung 001 zu 040 fehlen im Zip). Nicht angefasst.
+
+ERLEDIGT (nach dem ersten Download)
+ 3. testscripte/grafik_pultport_tests.py: Klasse HwCheck (G, Eingabe-Halt, H); 26 Tests in Ordnung. bedien_commander_tests.py: 78 Tests, 12 Abweichungen wie vorher (Punkt E).
+ 4. Mehraufwand des Beobachters: 0,66 us je Befehl, nur wenn ein Script HWCHECK liest.
+ 5. Commander-Beschreibung 0.97-022 -> 0.97-023: Anweisungen in Abschnitt 3, Abfrage und Grenzen in Abschnitt 5.
+
+OFFEN
+ a) Beim Inhaber: Probe mit Pult-Fenster und --HWCHECK. PDF der Beschreibung noch nicht neu erzeugt.
+ b) Spaeter beim neuen Abschnitt 11 (unten): Signale frage_hwcheck, hwcheck_beobachten, hwcheck in die Protokolltabelle.
+

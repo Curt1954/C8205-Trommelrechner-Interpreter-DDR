@@ -1,8 +1,8 @@
 # Zusatztrommeln des C 8205Z – Zeitmodell und Modulspezifikation
 
-Version: 0.01-009
+Version: 0.01-010
 
-Eigenes Projekt C 8205Z, nicht Teil des C-8205-Simulators (Interpreter, Assembler). Rekonstruktion; was festgelegt und was Annahme ist, steht in Abschnitt 8. Rechnung: `zt/zt_zeitmodell.py`.
+Eigenes Projekt C 8205Z, nicht Teil des C-8205-Simulators (Interpreter, Assembler). Rekonstruktion; was festgelegt und was Annahme ist, steht in Abschnitt 8. Rechnung: `zt/zt_zeitmodell.py`. Wie das Repository auf den vier Zusatztrommeln aufgebaut ist und was der Urlader ZIL tut, steht in `ZT-Repository_Aufgabenstellung.md` (selber Ordner).
 
 ## 1. Eckdaten
 

@@ -1,0 +1,310 @@
+Trommeldatei:
+#DOK-0001
+#SPEI-0001 0000-0000
+#PROT STUFE=2
+#TROMMEL=LEER
+0000: 00000600000 # 000 anf_d ; Zelle 0000: Sprung zum Testrahmen
+0001: 00007736240 # einspr_o: 240 rs ; 7540: Rueckkehrwort 000 <Folgeadresse> sichern
+0002: 00007755241 # 241 mod ; mod := 0 (ohne Rueckspeicherung)
+0003: 00000427000 # 000 beginn ; Sprung
+0004: 00007736240 # einspr_m: 240 rs ; 7541: Rueckkehrwort sichern
+0005: 00000114211 # 211 c_eins_114 ; AC := 1
+0006: 00007755240 # 240 mod ; mod := 1 (mit Rueckspeicherung)
+0007: 00000427000 # 000 beginn ; Sprung
+0011: 00000276040 # f11: 040 x2 ; naechstes Dividendenbit 1
+0012: 00007745215 # 215 cn ; Zaehler schieben
+0013: 00007745240 # 240 cn ; Sprung
+0014: 00000117040 # 040 d0 ; weiter, Bit 0
+0015: 00000561000 # 000 dx ; fertig
+0016: 00000422000 # f16: 000 esp ; Sprung
+0017: 20000000000 # c31_17: dw 020000000000 ; 2^31
+0020: 00007767240 # f20: 240 dsh ; Sprung
+0021: 00000445040 # 040 m1 ; Bit 1 (oder Endmarke)
+0022: 00000307000 # 000 m0 ; Bit 0
+0023: 20000000000 # c31_23: dw 020000000000 ; 2^31
+0024: 00000117040 # f24: 040 d0 ; weiter, Bit 0
+0025: 00000303000 # 000 f303 ; Fuellsprung
+0027: 00000161210 # m1c: 210 c31_161 ; AC := 2 lo + Za - 2^31
+0030: 00000072000 # 000 f72 ; Fuellsprung
+0031: 00000440210 # f31: 210 c_eins_440 ; Sprung
+0032: 00000217000 # 000 f217 ; Fuellsprung
+0034: 00007766240 # f34: 240 hi ; r := 2 r - Zb
+0035: 00000432000 # 000 f432 ; Fuellsprung
+0036: 00007745215 # f36: 215 cn ; Zaehler schieben
+0037: 00000063000 # 000 f63 ; Fuellsprung
+0040: 00000225050 # f40: 050 bp ; b >= 0
+0041: 00000425000 # 000 f425 ; Fuellsprung
+0042: 00000561000 # f42: 000 dx ; fertig
+0043: 00000312220 # f43: 220 c_eins_312 ; Sprung
+0044: 00007753240 # 240 zbm ; zbm := Zb - 1
+0045: 00007767215 # 215 dsh ; naechstes Bit von 10^p1 nach Bit 32
+0046: 00000060000 # 000 f60 ; Fuellsprung
+0047: 00007701240 # f47: 240 lo ; lo := 2 lo - 2^31
+0050: 00000274000 # 000 f274 ; Fuellsprung
+0053: 00000000001 # c_eins_53: dw 1 ; 1
+0060: 00007767240 # f60: 240 dsh ; Sprung
+0061: 00000445040 # 040 m1 ; Bit 1 (oder Endmarke)
+0062: 00000307000 # 000 m0 ; Bit 0
+0063: 00007745240 # f63: 240 cn ; Sprung
+0064: 00000117040 # 040 d0 ; weiter, Bit 0
+0065: 00000443000 # 000 f443 ; Fuellsprung
+0067: 00007701214 # f67: 214 lo ; (lo + lo) * 2
+0070: 00000372000 # 000 f372 ; Fuellsprung
+0072: 00007701240 # f72: 240 lo ; lo
+0073: 00000557000 # 000 f557 ; Fuellsprung
+0074: 00007766240 # f74: 240 hi ; Sprung
+0075: 00007767215 # 215 dsh ; naechstes Bit von 10^p1 nach Bit 32
+0076: 00000360000 # 000 f360 ; Fuellsprung
+0100: 00000001000 # c_e1_100: dw 01000 ; Adresseneinheit
+0101: 00007773240 # f101: 240 r1 ; R1 := Ergebnis
+0102: 00000322000 # 000 eend ; Sprung
+0103: 00007773213 # ap: 213 r1 ; AC := a / 2 = Za
+0104: 00000272000 # 000 aw ; Sprung
+0105: 00007754211 # f105: 211 t ; Sprung
+0106: 00000101000 # 000 f101 ; Fuellsprung
+0107: 00007701240 # f107: 240 lo ; y := neues y
+0110: 00000336040 # 040 x3 ; naechstes Dividendenbit 1
+0111: 00000152000 # 000 f152 ; Fuellsprung
+0112: 00000470040 # f112: 040 m0n ; negativ: kein Uebertrag
+0113: 00000047000 # 000 f47 ; Fuellsprung
+0114: 00000000001 # c_eins_114: dw 1 ; 1
+0115: 00000324210 # f115: 210 c_eins_324 ; Sprung
+0116: 00000074000 # 000 f74 ; Fuellsprung
+0117: 00007766215 # d0: 215 hi ; Dividendenbit 0: AC := 2 r
+0120: 00000144000 # 000 f144 ; Fuellsprung
+0122: 00000114210 # f122: 210 c_eins_114 ; + Quotientenbit 1
+0123: 00000147000 # 000 f147 ; Fuellsprung
+0125: 00000000001 # c_eins_125: dw 1 ; 1
+0127: 00007761210 # m1n: 210 za ; AC := 2 lo + Za - 2^31
+0130: 00000331040 # 040 m1o ; negativ: kein Uebertrag
+0131: 00000247000 # 000 f247 ; Fuellsprung
+0132: 00007701211 # f132: 211 lo ; y := 4 lo: die 31 Bits von lo ab Bit 32
+0133: 00000067000 # 000 f67 ; Fuellsprung
+0137: 20000000000 # c31_137: dw 020000000000 ; 2^31
+0140: 00007745240 # f140: 240 cn ; Sprung
+0141: 00000157040 # 040 d1 ; weiter, Bit 1
+0142: 00000326000 # 000 f326 ; Fuellsprung
+0144: 00007765220 # f144: 220 zb ; 2 r - Zb
+0145: 00000171000 # 000 f171 ; Fuellsprung
+0146: 00000307000 # f146: 000 m0 ; Bit 0
+0147: 00007701240 # f147: 240 lo ; y := neues y
+0150: 00000313040 # 040 x0 ; naechstes Dividendenbit 1
+0151: 00000252000 # 000 f252 ; Fuellsprung
+0152: 00007745215 # f152: 215 cn ; Zaehler schieben
+0153: 00007745240 # 240 cn ; Sprung
+0154: 00000524000 # 000 f524 ; Fuellsprung
+0156: 37777777777 # c_max_156: dw 037777777777 ; 2^32 - 1
+0157: 00007766215 # d1: 215 hi ; Dividendenbit 1: AC := 2 r
+0160: 00000344000 # 000 f344 ; Fuellsprung
+0161: 20000000000 # c31_161: dw 020000000000 ; 2^31
+0162: 20000000000 # c31_162: dw 020000000000 ; 2^31
+0164: 00007736000 # f164: 000 rs ; Rueckkehr
+0171: 00000173040 # f171: 040 n0 ; negativ: Quotientenbit 0
+0172: 00000034000 # 000 f34 ; Fuellsprung
+0173: 00007765210 # n0: 210 zb ; AC := 2 r
+0174: 00007766240 # 240 hi ; r := 2 r
+0175: 00000176000 # 000 f176 ; Fuellsprung
+0176: 00007701215 # f176: 215 lo ; y := 2 y (Quotientenbit 0)
+0177: 00000547000 # 000 f547 ; Fuellsprung
+0200: 00000027040 # f200: 040 m1c ; negativ: ein Uebertrag
+0201: 00007701240 # 240 lo ; zwei Uebertraege: lo := 2 lo + Za - 2^32
+0202: 00000515000 # 000 f515 ; Fuellsprung
+0207: 00007701215 # f207: 215 lo ; y := 2 y (Quotientenbit 0)
+0210: 00000107000 # 000 f107 ; Fuellsprung
+0217: 00007766240 # f217: 240 hi ; Sprung
+0220: 00007767215 # 215 dsh ; naechstes Bit von 10^p1 nach Bit 32
+0221: 00007767240 # 240 dsh ; Sprung
+0222: 00000445040 # 040 m1 ; Bit 1 (oder Endmarke)
+0223: 00000307000 # 000 m0 ; Bit 0
+0225: 00007774213 # bp: 213 r3 ; AC := b / 2 = Zb
+0226: 00000256000 # 000 bw ; Sprung
+0232: 00007766211 # mfert: 211 hi ; Ueberlauf, wenn Hochteil >= Zb (dann P / Zb >= 2^31; auch b = 0)
+0233: 00007765220 # 220 zb ; Sprung
+0234: 00000403050 # 050 ueber ; Sprung
+0235: 00000527211 # 211 c_cn_527 ; Zaehler
+0236: 00007745240 # 240 cn ; Sprung
+0237: 00000132000 # 000 f132 ; Fuellsprung
+0240: 00007745240 # f240: 240 cn ; Sprung
+0241: 00000157040 # 040 d1 ; weiter, Bit 1
+0242: 00000561000 # 000 dx ; fertig
+0245: 00007754211 # pos: 211 t ; AC := Wort
+0246: 00000016000 # 000 f16 ; Fuellsprung
+0247: 00007701240 # f247: 240 lo ; lo := 2 lo + Za - 2^31
+0250: 00000334000 # 000 f334 ; Fuellsprung
+0252: 00007745215 # f252: 215 cn ; Zaehler schieben
+0253: 00007745240 # 240 cn ; Sprung
+0254: 00000024000 # 000 f24 ; Fuellsprung
+0256: 00007765240 # bw: 240 zb ; zb := Zb
+0257: 00000043000 # 000 f43 ; Fuellsprung
+0260: 00007767240 # f260: 240 dsh ; Sprung
+0261: 00000445040 # 040 m1 ; Bit 1 (oder Endmarke)
+0262: 00000307000 # 000 m0 ; Bit 0
+0272: 00007701240 # aw: 240 lo ; P := Za (hoechstes Bit von 10^p1)
+0273: 00000352000 # 000 f352 ; Fuellsprung
+0274: 00007766215 # f274: 215 hi ; hi := 2 hi + 1
+0275: 00000115000 # 000 f115 ; Fuellsprung
+0276: 00007745215 # x2: 215 cn ; Zaehler schieben
+0277: 00000413000 # 000 f413 ; Fuellsprung
+0303: 00000561000 # f303: 000 dx ; fertig
+0305: 00007754221 # neg: 221 t ; AC := -Wort
+0306: 00000327000 # 000 f327 ; Fuellsprung
+0307: 00007701215 # m0: 215 lo ; Bit 0: P := 2 P; AC := 2 lo
+0310: 00000017220 # 220 c31_17 ; 2 lo - 2^31
+0311: 00000112000 # 000 f112 ; Fuellsprung
+0312: 00000000001 # c_eins_312: dw 1 ; 1
+0313: 00007745215 # x0: 215 cn ; Zaehler schieben
+0314: 00000240000 # 000 f240 ; Fuellsprung
+0316: 00007765210 # n1: 210 zb ; AC := 2 r + 1
+0317: 00007766240 # 240 hi ; r := 2 r + 1
+0320: 00000207000 # 000 f207 ; Fuellsprung
+0322: 00007754211 # eend: 211 t ; AC := Ergebnis
+0323: 00000164000 # 000 f164 ; Fuellsprung
+0324: 00000000001 # c_eins_324: dw 1 ; 1
+0325: 00000000002 # c_zwei_325: dw 2 ; 2
+0326: 00000561000 # f326: 000 dx ; fertig
+0327: 00000422000 # f327: 000 esp ; Sprung
+0331: 00000023210 # m1o: 210 c31_23 ; AC := 2 lo + Za
+0332: 00007701240 # 240 lo ; lo := 2 lo + Za
+0333: 00000417000 # 000 f417 ; Fuellsprung
+0334: 00007766215 # f334: 215 hi ; hi := 2 hi + 1
+0335: 00000456000 # 000 f456 ; Fuellsprung
+0336: 00007745215 # x3: 215 cn ; Zaehler schieben
+0337: 00000140000 # 000 f140 ; Fuellsprung
+0342: 00000000001 # c_eins_342: dw 1 ; 1
+0343: 00000007000 # m_p1_343: dw 07000 ; Maske der Bits 9 bis 11 (p1 * 01000)
+0344: 00007753220 # f344: 220 zbm ; 2 r + 1 - Zb
+0345: 00000316040 # 040 n1 ; negativ: Quotientenbit 0
+0346: 00007766240 # 240 hi ; r := 2 r + 1 - Zb
+0347: 00007701215 # 215 lo ; y := 2 y
+0350: 00000342210 # 210 c_eins_342 ; + Quotientenbit 1
+0351: 00000507000 # 000 f507 ; Fuellsprung
+0352: 00007761240 # f352: 240 za ; za := Za
+0353: 00000501000 # 000 f501 ; Fuellsprung
+0360: 00007767240 # f360: 240 dsh ; Sprung
+0361: 00000445040 # 040 m1 ; Bit 1 (oder Endmarke)
+0362: 00000146000 # 000 f146 ; Fuellsprung
+0365: 00007774211 # sp: 211 r3 ; a >= 0: b
+0366: 00000245050 # 050 pos ; b >= 0: positiv
+0367: 00000305000 # 000 neg ; Sprung
+0372: 00007701240 # f372: 240 lo ; Sprung
+0373: 00000157040 # 040 d1 ; erstes Dividendenbit 1
+0374: 00000477000 # 000 f477 ; Fuellsprung
+0375: 00007745215 # x1: 215 cn ; Zaehler schieben
+0376: 00007745240 # 240 cn ; Sprung
+0377: 00000157040 # 040 d1 ; weiter, Bit 1
+0400: 00000561000 # 000 dx ; fertig
+0401: 00000157040 # f401: 040 d1 ; weiter, Bit 1
+0402: 00000042000 # 000 f42 ; Fuellsprung
+0403: 00000156211 # ueber: 211 c_max_156 ; kuenstlicher Ueberlauf: AC := 2^32 - 1
+0404: 00000053210 # 210 c_eins_53 ; + 1: Ueberlauf (FUE, US), Halt vor dem naechsten Befehl
+0405: 00007736000 # 000 rs ; Wiederaufnahme: Rueckkehr ohne Ergebnis
+0406: 00000100220 # f406: 220 c_e1_100 ; AC := Adresse der Aufrufzelle (Folgeadresse - 1) im Adressfeld
+0407: 00000000251 # 251 0 ; R-Lesebefehl: AC := Aufrufwort p1 * 2^30 + 754x * 01000 + 025
+0410: 00007644616 # 616 z12 ; 12 mal links drehen (Nullspur): p1 auf die Bits 9 bis 11
+0411: 00000343200 # 200 m_p1_343 ; p1 * 01000 ausblenden
+0412: 00000536000 # 000 f536 ; Fuellsprung
+0413: 00007745240 # f413: 240 cn ; Sprung
+0414: 00000401000 # 000 f401 ; Fuellsprung
+0417: 00007766215 # f417: 215 hi ; hi := 2 hi
+0420: 00000434000 # 000 f434 ; Fuellsprung
+0422: 00007754240 # esp: 240 t ; t := Ergebnis
+0423: 00007755311 # 311 mod ; mit Rueckspeicherung?
+0424: 00000534000 # 000 f534 ; Fuellsprung
+0425: 00007774223 # f425: 223 r3 ; AC := -b / 2 = Zb
+0426: 00000256000 # 000 bw ; Sprung
+0427: 00007736211 # beginn: 211 rs ; Rueckkehrwort
+0430: 00000406000 # 000 f406 ; Fuellsprung
+0432: 00007701215 # f432: 215 lo ; y := 2 y
+0433: 00000122000 # 000 f122 ; Fuellsprung
+0434: 00007766240 # f434: 240 hi ; Sprung
+0435: 00007767215 # 215 dsh ; naechstes Bit von 10^p1 nach Bit 32
+0436: 00000260000 # 000 f260 ; Fuellsprung
+0437: 40000000000 # c_sent_437: dw 040000000000 ; nur Bit 32: Endmarke im Schieberegister dsh
+0440: 00000000001 # c_eins_440: dw 1 ; 1
+0443: 00000561000 # f443: 000 dx ; fertig
+0445: 00000437330 # m1: 330 c_sent_437 ; Endmarke? (Vergleich AC mit nur Bit 32, keine Operation)
+0446: 00000232170 # 170 mfert ; ja: Produkt fertig
+0447: 00007701215 # 215 lo ; Bit 1: P := 2 P + Za; AC := 2 lo
+0450: 00000017220 # 220 c31_17 ; 2 lo - 2^31
+0451: 00000127040 # 040 m1n ; negativ: kein Uebertrag aus 2 lo
+0452: 00007761210 # 210 za ; 2 lo - 2^31 + Za
+0453: 00000162220 # 220 c31_162 ; 2 lo - 2^32 + Za
+0454: 00000200000 # 000 f200 ; Fuellsprung
+0456: 00000125210 # f456: 210 c_eins_125 ; Sprung
+0457: 00007766240 # 240 hi ; Sprung
+0460: 00007767215 # 215 dsh ; naechstes Bit von 10^p1 nach Bit 32
+0461: 00007767240 # 240 dsh ; Sprung
+0462: 00000445040 # 040 m1 ; Bit 1 (oder Endmarke)
+0463: 00000307000 # 000 m0 ; Bit 0
+0470: 00000137210 # m0n: 210 c31_137 ; AC := 2 lo
+0471: 00000472000 # 000 f472 ; Fuellsprung
+0472: 00007701240 # f472: 240 lo ; lo := 2 lo
+0473: 00007766215 # 215 hi ; hi := 2 hi
+0474: 00007766240 # 240 hi ; Sprung
+0475: 00007767215 # 215 dsh ; naechstes Bit von 10^p1 nach Bit 32
+0476: 00000020000 # 000 f20 ; Fuellsprung
+0477: 00000117000 # f477: 000 d0 ; erstes Dividendenbit 0
+0501: 00007766241 # f501: 241 hi ; hi := 0
+0502: 00007774211 # 211 r3 ; b
+0503: 00000040000 # 000 f40 ; Fuellsprung
+0505: 00000570000 # c_tab_505: 000 tab ; Adresse der Tabelle 10^p1 im Adressfeld (wird verschoben)
+0507: 00007701240 # f507: 240 lo ; y := neues y
+0510: 00000011000 # 000 f11 ; Fuellsprung
+0515: 00007766215 # f515: 215 hi ; hi := 2 hi + 2
+0516: 00000325210 # 210 c_zwei_325 ; Sprung
+0517: 00007766240 # 240 hi ; Sprung
+0520: 00007767215 # 215 dsh ; naechstes Bit von 10^p1 nach Bit 32
+0521: 00007767240 # 240 dsh ; Sprung
+0522: 00000445040 # 040 m1 ; Bit 1 (oder Endmarke)
+0523: 00000307000 # 000 m0 ; Bit 0
+0524: 00000117040 # f524: 040 d0 ; weiter, Bit 0
+0525: 00000561000 # 000 dx ; fertig
+0527: 37777777774 # c_cn_527: dw 037777777774 ; Zaehler: 31 Durchlaeufe der Division
+0534: 00000322170 # f534: 170 eend ; nein
+0535: 00000105000 # 000 f105 ; Fuellsprung
+0536: 00000505210 # f536: 210 c_tab_505 ; + Adresse der Tabelle
+0537: 00000000251 # 251 0 ; R-Lesebefehl: AC := Tabellenwort von 10^p1
+0540: 00007767240 # 240 dsh ; Schieberegister der Bits
+0541: 00007773211 # 211 r1 ; a
+0542: 00000103050 # 050 ap ; a >= 0
+0543: 00007773223 # 223 r1 ; AC := -a / 2 = Za
+0544: 00000272000 # 000 aw ; Sprung
+0547: 00007701240 # f547: 240 lo ; y := neues y
+0550: 00000375040 # 040 x1 ; naechstes Dividendenbit 1
+0551: 00000036000 # 000 f36 ; Fuellsprung
+0557: 00007766215 # f557: 215 hi ; hi := 2 hi + 1
+0560: 00000031000 # 000 f31 ; Fuellsprung
+0561: 00007701215 # dx: 215 lo ; Wort := 2 * Quotient
+0562: 00007754240 # 240 t ; Sprung
+0563: 00007773211 # 211 r1 ; a
+0564: 00000365050 # 050 sp ; a >= 0
+0565: 00007774211 # 211 r3 ; a < 0: b
+0566: 00000305050 # 050 neg ; b >= 0: negativ
+0567: 00000245000 # 000 pos ; Sprung
+0570: 20000000000 # tab: dw 020000000000 ; 10^0 = 1: Bits ohne das hoechste ab Bit 31, dahinter die Endmarke
+0571: 12000000000 # dw 012000000000 ; 10^1 = 10: Bits ohne das hoechste ab Bit 31, dahinter die Endmarke
+0572: 22200000000 # dw 022200000000 ; 10^2 = 100: Bits ohne das hoechste ab Bit 31, dahinter die Endmarke
+0573: 36420000000 # dw 036420000000 ; 10^3 = 1000: Bits ohne das hoechste ab Bit 31, dahinter die Endmarke
+0574: 07041000000 # dw 007041000000 ; 10^4 = 10000: Bits ohne das hoechste ab Bit 31, dahinter die Endmarke
+0575: 20650100000 # dw 020650100000 ; 10^5 = 100000: Bits ohne das hoechste ab Bit 31, dahinter die Endmarke
+0576: 35022010000 # dw 035022010000 ; 10^6 = 1000000: Bits ohne das hoechste ab Bit 31, dahinter die Endmarke
+0577: 06113200400 # dw 006113200400 ; 10^7 = 10000000: Bits ohne das hoechste ab Bit 31, dahinter die Endmarke
+0600: 00000613211 # 211 za0 ; AC := a (Wort = 2 * Z)
+0601: 00007773240 # 240 r1 ; R1 := a
+0602: 00000614211 # 211 zb0 ; AC := b
+0603: 00007774240 # 240 r3 ; R3 := b
+0604: 70000001025 # dw 070000001025 ; Aufrufwort p1=7, 7540 (einspr_o)
+0605: 00003000240 # 240 e0 ; Ergebnis (AC) ablegen
+0606: 00007773211 # 211 r1 ; R1
+0607: 00003001240 # 240 ef0
+0610: 00007774211 # 211 r3 ; R3
+0611: 00003002240 # 240 eg0
+0612: 00000000020 # 020 0 ; Stopp
+0613: 00000000656 # za0: dw 0656 ; a = 215
+0614: 00000000002 # zb0: dw 02 ; b = 1
+Tastenfolge:
+H G R
+Prüfungen:
+BZ=0406 AC=40000000000 FUE=1 US=0   # Halt wegen Ueberlauf (kuenstlicher Ueberlauf: 2^32 - 1 + 1), Addition in Zelle 0404
+7773: 00000000656   # R1 unveraendert
+7774: 00000000002   # R3 unveraendert

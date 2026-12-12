@@ -1,0 +1,13 @@
+               000            haupt          ; Zelle 0000: Sprung zum Hauptprogramm
+haupt:         020            0              ; Zelle 0001: Halt (die Makros dahinter laufen nicht)
+               dw             037572025      ; Aufruf `025 7572` mit Parameterwort (z8 bis z11)
+               211            opa            ; AC := Operand aus der Quellzelle
+               dw             07773240       ; Register := Operand (240 mit absoluter Registeradresse)
+               dw             024627555025   ; Aufruf `025 7555` mit Parameterwort (z0 bis z3, z4 bis z7, z8 bis z11)
+               211            opa            ; AC := Operand aus der Quellzelle
+               dw             07773240       ; Register := Operand (240 mit absoluter Registeradresse)
+               211            opb            ; AC := Operand aus der Quellzelle
+               dw             07774240       ; Register := Operand (240 mit absoluter Registeradresse)
+               dw             020007542025   ; Aufruf `025 7542` mit Parameterwort (z0 bis z2)
+opa:           dw             0              ; Zelle 0013: Operand A
+opb:           dw             0              ; Zelle 0014: Operand B

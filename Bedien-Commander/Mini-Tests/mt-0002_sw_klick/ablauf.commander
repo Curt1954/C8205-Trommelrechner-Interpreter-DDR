@@ -1,0 +1,45 @@
+# ablauf.commander - Mini-Test mt-0002: SW1KLICK und MSW1KLICK tippen am Schreibwerk 1 ein Zeichen und einen Text in ein Eingabeprogramm.
+# Gestartet wird nur ueber start.sh / start.bat des Testordners (mt_lauf.py ersetzt @BASIS@, @TESTORDNER@, @TESTNAME@; die Zeilennummern bleiben gleich).
+# Erwartete Rueckkehrcodes (Kommentarzeilen, von mt_lauf.py ausgewertet; ohne Zeile gilt 0):
+# ERWARTET-RC: 0
+# ERWARTET-VORPRUEFUNG: 0
+<BASIS>=@BASIS@
+<TESTORDNER>=@TESTORDNER@
+<ARBEIT>=<BASIS>/Bedien-Commander/Arbeit/@TESTNAME@
+LOG:<TESTORDNER>/ablauf.log
+PRINT:Testzweck: Zeigt, ob der Commander mit SW1KLICK und MSW1KLICK Zeichen am Schreibwerk 1 so tippt, dass ein Programm sie annimmt und auf K2 wiedergibt.
+#
+# Programm: asm/sw_klick_echo.asm (liest 8 Zeichen ueber K0 = SW1, gibt sie danach auf K2 aus, Halt auf 0046). Die Zellen stehen unten als Zahlen,
+# denn ein Commander-Test assembliert nicht (Festlegung des Inhabers, 08.12.2026); sie stammen aus asm/sw_klick_echo.test (0036 bis 0045 sind die Laufzeitzellen o1 bis o8).
+# Speicherbelegung (Beschreibung Abschnitt 7): das Programm liegt auf 0000 bis 0047 und die Tabelle auf 0121 bis 0130, kein Baustein, kein Band.
+# Bahnsperre: BASP 000000, weil das Programm in Spur 0 liegt und dort schreibt (Befund 069: mit der Standard-BASP sperrt die Bahnsperre die Schreibzugriffe und das Programm bleibt im Eingabe-Halt).
+# Lauf in der Cloud ohne Fenster: --VIRTUELLPULT --STUMM --netz-schnell (Beschreibung Abschnitt 7); am Pult mit Fenster statt dessen --PULTPORT.
+<TROMMEL>=<BASIS>/Trommel
+<PAPIER>=<BASIS>/virtuelle_Geraete/SW1
+# 1. Die Papierdatei raeumen (sonst steht alter Text davor, Regel 13) und das Programm auf die gemeinsame Trommel/trommel.txt laden, vor dem Start von GRAFIK
+PAPIER:KORB <PAPIER>
+TROMMEL:ZELLE <TROMMEL>/trommel.txt 0000=00004500030,00001170030,00002720030,00004700030,00000047241,00000100010,00000036240,00000047241,00000100010,00000037240,00000047241,00000100010,00000040240,00000047241,00000100010,00000041240,00000047241,00000100010,00000042240,00000047241,00000100010,00000043240,00000047241,00000100010,00000044240,00000047241,00000100010,00000045240,00004500030,00001170030,00000610030,00000000000,00000000000,00000640030,00000000000,00000000000,00000000000,00000700030,00000000020,00000000000 0121=00000610030,00000620030,00000430030,00000640030,00000450030,00000460030,00000670030,00000700030
+# 2. GRAFIK starten, Netz einmal EIN, warten bis der Rechner bereit ist
+AUSFUEHREN:cd <BASIS> && ./c8205_grafik.sh --VIRTUELLPULT --STUMM --netz-schnell --trommel <TROMMEL>/trommel.txt --BASP 000000
+NETZ:EIN
+WARTENBIS:FLAGTEST:B=EIN
+# 3. Programm starten: Halt, Kanal K0, Stellung SW, R; das Programm wartet dann auf das erste Zeichen (Eingabe-Halt, E an)
+KLICK:H
+KLICK:K0
+KLICK:SW
+KLICK:R
+WARTENBIS:FLAGTEST:E=EIN WEILE=120 MAX=5000
+# 4. Ein Zeichen mit SW1KLICK, die uebrigen sieben mit MSW1KLICK
+SW1KLICK:\a\
+MSW1KLICK:\bcdefgh\
+# 5. Auf das Programmende warten (Stopp), dann der Papierausgabe Zeit geben, bevor das Netz ausgeschaltet wird (Befund 069 d)
+WARTENBIS:FLAGTEST:US=EIN WEILE=300 MAX=20000
+WARTEN:1500
+# 6. Das Echo steht in der Papierdatei
+$PAPIERERG=DATEI:ENTHAELT "<PAPIER>/SW1-ENDLOSPAPIER_*.txt" "abcdefgh" GENAU
+ABBRUCH:$PAPIERERG=FEHLT keine Papierdatei im Ordner des Schreibwerks
+ABBRUCH:$PAPIERERG=NEIN das Echo abcdefgh steht nicht in der Papierdatei
+# 7. Ende: Netz aus (GRAFIK schreibt die Trommel und endet), dann abwarten, bis der GRAFIK-Prozess weg ist
+NETZ:AUS
+AUSFUEHREN:sh -c 'while pgrep -f "[c]8205_grafik.py" > /dev/null; do sleep 1; done'
+EXIT:0

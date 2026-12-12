@@ -1,0 +1,24 @@
+0000: 01 0024 241            241 i            ; Start: i := 0 (Index in Adresseneinheiten), AC := 0
+0001: 00 4500 030            030 a_k2         ; Schreibwerk anwaehlen (nur fuer das Umschaltzeichen; die Schleife waehlt es je Element neu an)
+      00 1170 030            dz  $inkb        ; Zeichenlage Kleinbuchstaben (am Geraet beim Start zufaellig): sonst erscheinen die Ziffern als Sonderzeichen
+0003: 01 0024 211    schl:   211 i            ; AC := Index i
+0004: 01 0026 210            210 p_feld       ; AC := Index + Anfangsadresse des Feldes (2. Leitadresse)
+0005: 00 0000 251            251 0            ; AC := fk_feld[i] (R-Lesebefehl)
+0006: 00 7773 240            240 r1           ; R1 := Element
+0007: 01 0025 330            330 endew        ; Element = -99999 ?
+0010: 01 0023 170            170 ende         ; ja: fertig
+0011: 00 4500 030            030 a_k2         ; Schreibwerk anwaehlen
+0012: 00 02407557025         dw  02407557025  ; Aufruf `025 7557` mit Parameterwort (z4 bis z7, z8 bis z11)
+      00 2720 030            dz  $wrzl        ; WRZL
+0014: 00 4600 030            030 a_k1         ; Stanzer 1 anwaehlen
+0015: 00 02407557025         dw  02407557025  ; Aufruf `025 7557` mit Parameterwort (z4 bis z7, z8 bis z11)
+      00 2720 030            dz  $wrzl        ; WRZL
+0017: 01 0024 211            211 i            ; AC := i
+0020: 01 0027 210            210 l0001        ; AC := AC + 01000 (naechstes Element)
+0021: 01 0024 240            240 i            ; i := AC
+0022: 01 0003 000            000 schl         ; naechstes Element
+0023: 01 0000 020    ende:   020 0            ; Halt (Stopp)
+0024: 20 0025        i:      db  1            ; Arbeitszelle Index
+0025: 00 77777171302 endew:  dwf -99999       ; Endekennung des Feldes
+0026: 02 0000        p_feld: da  fk_feld      ; Anfangsadresse des Feldes: Symbol aus PRG0001a.sym, beim Laden um die 2. Leitadresse verschoben
+0027: 00 00000001000 l0001   dw  000000001000 

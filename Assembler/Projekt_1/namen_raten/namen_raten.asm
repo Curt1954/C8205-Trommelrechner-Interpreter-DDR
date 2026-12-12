@@ -37,8 +37,9 @@
 
 ;; nur für KEP beginn:  000    anfang            ; Zelle 0000: Sprung nach 02000
 ;; nur für KEP          equ    02000
-;#PRECOMMAND=212000.
-;#POSTCOMMAND=11.
+; Leitadresse: kein PRECOMMAND (Festlegung des Inhabers 05.12.2026: Baender im Ordner Lochstreifen sind frei ladbar). Der Bediener gibt die
+;          Leitadresse vor dem Streifen selbst ein (2 1 aaaa ., z. B. 2 1 2 0 0 0 .); das Programm ist relativ adressiert.
+;          Kein POSTCOMMAND (Festlegung des Inhabers 06.12.2026): der Bediener startet es von Hand mit 1 0 <LA1> 000 . (Sprung nach LA1 + 0, Symbol anfang).
 ; ---------------------------------------------------------------------- Aufforderung (bei jedem Spiel)
 anfang:  ANWAHL 4500              ; K2 = Schreibwerk-Ausgabe
          dtm    \Rate mal, welchen Namen ich mir gemerkt habe.\

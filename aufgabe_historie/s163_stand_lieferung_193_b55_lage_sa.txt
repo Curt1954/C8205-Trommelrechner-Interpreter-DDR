@@ -1,0 +1,8 @@
+Stand Lieferung 193 (10.12.2026; Wortlaut aus aufgabe, ersetzt durch 194)
+LIEFERUNG 193 (10.12.2026, Checkpoint innerhalb der 8 Minuten, Arbeit geht weiter; Stand 192 steht in aufgabe_historie/s162).
+AUFTRAG (Inhaber): "mache weiter"; aufgabe nach jedem Schritt aktualisieren; nur geaenderte Dateien in der Pfadstruktur des Zips; Checkpoint zum Download nach 8 Minuten.
+BASIS: Zip 0.98.5-065 Claude mit Lieferung 193 darueber (kumulativ, ersetzt 192).
+ERLEDIGT: (1) neu testscripte/b55_lage_sa.py: Modellzeit aus Uebergangszaehlung (4000 Faelle), oertliche Suche ueber die ganze Lage (Stuecke, Fuellspruenge, Konstantenkopien, Arbeitszellen); die Suchlaeufe aus 192 entfallen damit. (2) neue Lage in bst5_5.asm: Modellzeit 8686 -> 8180, gemessen (b55_messen.sh) 8837 -> 8418 Takte je Aufruf. (3) Band und Karte bst5_5.readme nachgefuehrt, Hinweis im Kopf von b55_lage.py.
+GEPRUEFT: direkt, ueber1 bis ueber4: Test wahr; bst5_5_ladetest.sh bei HLA 0400, 1040, 2000, 2040; fk_wurzel_bis_test.sh; lochstreifen_regeln_pruefen.py. Nicht geprueft: grafik_alle_tests.sh, .bat.
+OFFEN: (1) laengere Suchlaeufe mit b55_lage_sa.py (mehrere Keime, mehr Zuege). (2) Der Assembler meldet keine doppelte Marke, wenn ein Symbol als Marke und mit abs definiert wird (nicht untersucht). (3) B 5.4 ohne gesuchte Lage (zurueckgestellt). (4) .bat nur beim Inhaber. (5) grafik_alle_tests.sh --schnell mit Claude + Teil 1 + Teil 2. (6) GK_MATH-Fenster erst beim Bau der Gleitkomma-Bausteine.
+ANNAHMEN: Fallverteilung der Suche wie die Streufaelle des Testrahmens (p1 gleich verteilt, Stellenzahl von a und b zufaellig).

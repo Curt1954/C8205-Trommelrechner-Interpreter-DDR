@@ -1,0 +1,495 @@
+0000: 01 0650 000               .JMP  haupt            ; Zelle 0000: Sprung zum Hauptprogramm
+0001: 01 0164 240    gk_add:    240   gkm_rueck        ; Eintritt: Rueckkehrwort sichern
+0002: 00 7773 211               211   gkm_r1           ; R1
+0003: 00 7600 240               240   gkm_xa           ; Operand a
+0004: 00 7776 211               211   gkm_r2           ; R2
+0005: 00 7601 240               240   gkm_xb           ; Operand b
+0006: 00 7601 311    gkm_ad:    311   gkm_xb           ; AC := b, V3 bei b = 0
+0007: 01 0146 170               170   gkm_ad_b0        ; b = 0: Ergebnis a
+0010: 00 7600 311               311   gkm_xa           ; AC := a, V3 bei a = 0
+0011: 01 0150 170               170   gkm_ad_a0        ; a = 0: Ergebnis b
+0012: 00 7600 211               211   gkm_xa           ; |a|
+0013: 01 0776 200               200   l0001            ; z0 loeschen
+0014: 00 7602 240               240   gkm_t            ; |a| merken
+0015: 00 7601 211               211   gkm_xb           ; |b|
+0016: 01 0776 200               200   l0001            ; z0 loeschen
+0017: 00 7602 330               330   gkm_t            ; |b| mit |a| vergleichen
+0020: 01 0027 140               140   gkm_ad_ok        ; |b| <= |a|: kein Tausch
+0021: 00 7600 211               211   gkm_xa           ; Tausch: a ...
+0022: 00 7602 240               240   gkm_t            ; ... merken
+0023: 00 7601 211               211   gkm_xb           ; b ...
+0024: 00 7600 240               240   gkm_xa           ; ... nach a
+0025: 00 7602 211               211   gkm_t            ; altes a ...
+0026: 00 7601 240               240   gkm_xb           ; ... nach b
+0027: 00 7600 211    gkm_ad_ok: 211   gkm_xa           ; |a|
+0030: 01 0776 200               200   l0001            ; z0 loeschen
+0031: 00 7656 642               642   ML0001JQX        ; 26 mal Rechtsverschiebung
+0032: 00 7604 240               240   gkm_ee           ; Ergebnisexponent := ea
+0033: 00 7601 211               211   gkm_xb           ; |b|
+0034: 01 0776 200               200   l0001            ; z0 loeschen
+0035: 00 7656 642               642   ML0001MTA        ; 26 mal Rechtsverschiebung
+0036: 00 7602 240               240   gkm_t            ; eb merken
+0037: 00 7604 211               211   gkm_ee           ; ea
+0040: 00 7602 220               220   gkm_t            ; ea - eb = d (Schiebeweite)
+0041: 00 7610 240               240   gkm_cn           ; Zaehler d
+0042: 00 7600 211               211   gkm_xa           ; a
+0043: 01 0777 200               200   l0002            ; Mantisse Ma (26 Bit)
+0044: 00 7677 644               644   ML0001PWD        ; 5 mal Linksverschiebung
+0045: 00 7631 240               240   gkm_r            ; r := Ma << 5
+0046: 00 7601 211               211   gkm_xb           ; b
+0047: 01 0777 200               200   l0002            ; Mantisse Mb
+0050: 00 7677 644               644   ML0001SZG        ; 5 mal Linksverschiebung
+0051: 00 7611 240               240   gkm_br           ; br := Mb << 5
+0052: 00 7612 241               241   gkm_st           ; Klebebit-Summe := 0
+0053: 00 7610 311    gkm_ad_sl: 311   gkm_cn           ; AC := d, V3 bei d = 0
+0054: 01 0070 170               170   gkm_ad_sx        ; fertig geschoben
+0055: 00 7611 211               211   gkm_br           ; br
+0056: 01 1000 200               200   l0003            ; Bit 0 (geht verloren)
+0057: 00 7612 210               210   gkm_st           ; zur Summe
+0060: 00 7612 240               240   gkm_st           ; merken
+0061: 00 7611 211               211   gkm_br           ; br
+0062: 01 1001 212               212   l0004            ; 1 rechts
+0063: 00 7611 240               240   gkm_br           ; merken
+0064: 00 7610 211               211   gkm_cn           ; d
+0065: 01 1000 220               220   l0003            ; - 1
+0066: 00 7610 240               240   gkm_cn           ; merken
+0067: 01 0053 000               000   gkm_ad_sl        ; weiter
+0070: 00 7612 311    gkm_ad_sx: 311   gkm_st           ; AC := Summe, V3 bei 0
+0071: 01 0076 170               170   gkm_ad_vz        ; nichts verloren: ohne Klebebit
+0072: 00 7611 211               211   gkm_br           ; br
+0073: 01 1002 200               200   l0005            ; Bit 0 loeschen
+0074: 01 1000 210               210   l0003            ; Klebebit setzen
+0075: 00 7611 240               240   gkm_br           ; merken
+0076: 00 7600 211    gkm_ad_vz: 211   gkm_xa           ; Vorzeichen a
+0077: 01 0103 040               040   gkm_ad_xn        ; negativ
+0100: 00 7601 211               211   gkm_xb           ; a >= 0: Vorzeichen b
+0101: 01 0105 040               040   gkm_ad_df        ; negativ: verschieden
+0102: 01 0110 000               000   gkm_ad_gl        ; gleich
+0103: 00 7601 211    gkm_ad_xn: 211   gkm_xb           ; a < 0: Vorzeichen b
+0104: 01 0110 040               040   gkm_ad_gl        ; auch negativ: gleich
+0105: 00 7631 211    gkm_ad_df: 211   gkm_r            ; verschieden: r - br
+0106: 00 7611 220               220   gkm_br           ; ... subtrahieren
+0107: 01 0112 000               000   gkm_ad_nz        ; weiter
+0110: 00 7631 211    gkm_ad_gl: 211   gkm_r            ; gleich: r + br
+0111: 00 7611 210               210   gkm_br           ; ... addieren
+0112: 00 7613 240    gkm_ad_nz: 240   gkm_rr           ; R merken
+0113: 00 7613 311               311   gkm_rr           ; AC := R, V3 bei 0
+0114: 01 0173 170               170   gkm_null         ; R = 0: Ergebnis 0
+0115: 01 1003 330               330   l0006            ; R mit 2^31 vergleichen
+0116: 01 0130 150               150   gkm_ad_rr        ; R >= 2^31: 1 rechts
+0117: 00 7613 211    gkm_ad_nl: 211   gkm_rr           ; R
+0120: 01 1004 330               330   l0007            ; mit 2^30 vergleichen
+0121: 01 0136 150               150   gkm_ad_nm        ; R >= 2^30: normiert
+0122: 00 7613 210               210   gkm_rr           ; R := 2 R
+0123: 00 7613 240               240   gkm_rr           ; merken
+0124: 00 7604 211               211   gkm_ee           ; Exponent
+0125: 01 1000 220               220   l0003            ; - 1
+0126: 00 7604 240               240   gkm_ee           ; merken
+0127: 01 0117 000               000   gkm_ad_nl        ; weiter normieren
+0130: 00 7613 211    gkm_ad_rr: 211   gkm_rr           ; R
+0131: 01 1001 212               212   l0004            ; 1 rechts
+0132: 00 7613 240               240   gkm_rr           ; merken
+0133: 00 7604 211               211   gkm_ee           ; Exponent
+0134: 01 1000 210               210   l0003            ; + 1
+0135: 00 7604 240               240   gkm_ee           ; merken
+0136: 00 7613 211    gkm_ad_nm: 211   gkm_rr           ; R
+0137: 01 1005 210               210   l0008            ; + 16 (Rundung)
+0140: 00 7677 642               642   ML0001VCJ        ; 5 mal Rechtsverschiebung
+0141: 00 7607 240               240   gkm_m            ; m merken
+0142: 00 7600 211               211   gkm_xa           ; a
+0143: 01 1006 200               200   l0009            ; Vorzeichen
+0144: 00 7606 240               240   gkm_sg           ; sg merken
+0145: 01 0152 000               000   gkm_pk           ; Packen
+0146: 00 7600 211    gkm_ad_b0: 211   gkm_xa           ; b = 0: Ergebnis a
+0147: 01 0164 000               000   gkm_rueck        ; zurueck
+0150: 00 7601 211    gkm_ad_a0: 211   gkm_xb           ; a = 0: Ergebnis b
+0151: 01 0164 000               000   gkm_rueck        ; zurueck
+0152: 00 7607 211    gkm_pk:    211   gkm_m            ; Mantisse
+0153: 01 1007 330               330   l0010            ; mit 2^26 vergleichen
+0154: 01 0165 170               170   gkm_pk_ue        ; = 2^26: auf 2^25 und Exponent + 1
+0155: 00 7604 211    gkm_pk_1:  211   gkm_ee           ; Exponent
+0156: 01 0173 040               040   gkm_null         ; < 0: Unterlauf, Ergebnis 0 (Annahme A8)
+0157: 01 1010 330               330   l0011            ; mit 64 vergleichen
+0160: 01 0174 150               150   gkm_fue          ; >= 64: Ueberlauf (Annahme A9)
+0161: 00 7656 644               644   ML0001YFM        ; 26 mal Linksverschiebung
+0162: 00 7607 210               210   gkm_m            ; + Mantisse
+0163: 00 7606 210               210   gkm_sg           ; + Vorzeichen
+0164: 20 0165        gkm_rueck: db    1                ; Laufzeit: Rueckkehrwort vom Aufrufer, wird zuletzt durchlaufen (Festlegung 010)
+0165: 01 1011 211    gkm_pk_ue: 211   l0012            ; 2^25
+0166: 00 7607 240               240   gkm_m            ; Mantisse := 2^25
+0167: 00 7604 211               211   gkm_ee           ; Exponent
+0170: 01 1000 210               210   l0003            ; + 1
+0171: 00 7604 240               240   gkm_ee           ; merken
+0172: 01 0155 000               000   gkm_pk_1         ; weiter
+0173: 01 0164 001    gkm_null:  001   gkm_rueck        ; Ergebnis 0: AC loeschen, zurueck
+0174: 01 0776 211    gkm_fue:   211   l0001            ; kuenstlicher Ueberlauf: 2^32 - 1
+0175: 01 1000 210               210   l0003            ; + 1: Ueberlauf (FUE), Halt beim naechsten Befehl
+0176: 01 0164 000               000   gkm_rueck        ; (nie erreicht)
+0177: 01 0164 240    gk_sub:    240   gkm_rueck        ; Eintritt: Rueckkehrwort sichern
+0200: 00 7773 211               211   gkm_r1           ; R1
+0201: 00 7600 240               240   gkm_xa           ; Operand a
+0202: 00 7776 211               211   gkm_r2           ; R2
+0203: 00 7601 240               240   gkm_xb           ; Operand b
+0204: 00 7601 311               311   gkm_xb           ; AC := b, Vergleicher: V3 genau bei b = 0
+0205: 01 0006 170               170   gkm_ad           ; b = 0: unveraendert
+0206: 01 0212 040               040   gkm_su_n         ; z0 gesetzt: b negativ
+0207: 01 1006 210               210   l0009            ; b positiv: z0 setzen
+0210: 00 7601 240               240   gkm_xb           ; b merken
+0211: 01 0006 000               000   gkm_ad           ; weiter zum Kern
+0212: 01 0776 200    gkm_su_n:  200   l0001            ; b negativ: z0 loeschen
+0213: 00 7601 240               240   gkm_xb           ; b merken
+0214: 01 0006 000               000   gkm_ad           ; weiter zum Kern (steht schon an anderer Stelle)
+0215: 01 0164 240    gk_mul:    240   gkm_rueck        ; Eintritt: Rueckkehrwort sichern
+0216: 00 7773 211               211   gkm_r1           ; R1 (Multiplikation: Rumpf)
+0217: 00 7600 240               240   gkm_xa           ; Operand a
+0220: 00 7776 211               211   gkm_r2           ; R2
+0221: 00 7601 240               240   gkm_xb           ; Operand b
+0222: 00 7601 311               311   gkm_xb           ; AC := b, V3 bei b = 0
+0223: 01 0173 170               170   gkm_null         ; b = 0: Ergebnis 0
+0224: 00 7600 311               311   gkm_xa           ; AC := a, V3 bei a = 0
+0225: 01 0173 170               170   gkm_null         ; a = 0: Ergebnis 0
+0226: 00 7600 211               211   gkm_xa           ; Vorzeichen a
+0227: 01 0233 040               040   gkm_md_an        ; negativ
+0230: 00 7601 211               211   gkm_xb           ; a >= 0: Vorzeichen b
+0231: 01 0235 040               040   gkm_md_ng        ; negativ: Ergebnis negativ
+0232: 01 0240 000               000   gkm_md_ps        ; positiv
+0233: 00 7601 211    gkm_md_an: 211   gkm_xb           ; a < 0: Vorzeichen b
+0234: 01 0240 040               040   gkm_md_ps        ; auch negativ: Ergebnis positiv
+0235: 01 1006 211    gkm_md_ng: 211   l0009            ; Vorzeichen des Ergebnisses: -
+0236: 00 7606 240               240   gkm_sg           ; merken
+0237: 01 0241 000               000   gkm_md_e         ; weiter
+0240: 00 7606 241    gkm_md_ps: 241   gkm_sg           ; Vorzeichen des Ergebnisses: +
+0241: 00 7600 211    gkm_md_e:  211   gkm_xa           ; |a|
+0242: 01 0776 200               200   l0001            ; z0 loeschen
+0243: 00 7656 642               642   ML0001HOV        ; 26 mal Rechtsverschiebung
+0244: 00 7616 240               240   gkm_ea           ; merken
+0245: 00 7601 211               211   gkm_xb           ; |b|
+0246: 01 0776 200               200   l0001            ; z0 loeschen
+0247: 00 7656 642               642   ML0001KRY        ; 26 mal Rechtsverschiebung
+0250: 00 7617 240               240   gkm_eb           ; merken
+0251: 00 7600 211               211   gkm_xa           ; a
+0252: 01 0777 200               200   l0002            ; Mantisse Ma
+0253: 00 7620 240               240   gkm_ma           ; merken
+0254: 00 7601 211               211   gkm_xb           ; b
+0255: 01 0777 200               200   l0002            ; Mantisse Mb
+0256: 00 7635 240               240   gkm_mb           ; merken
+0257: 00 7616 211               211   gkm_ea           ; ea
+0260: 00 7617 210               210   gkm_eb           ; + eb
+0261: 01 1012 220               220   l0013            ; - 33
+0262: 00 7604 240               240   gkm_ee           ; Ergebnisexponent
+0263: 00 7635 211               211   gkm_mb           ; Mb
+0264: 00 7646 644               644   ML0001NUB        ; 2 mal Linksverschiebung
+0265: 00 7602 240               240   gkm_t            ; t := Mb << 2
+0266: 00 7620 211               211   gkm_ma           ; Ma
+0267: 00 7662 644               644   ML0001QXE        ; 6 mal Linksverschiebung
+0270: 00 7640 440               440   gkm_sp           ; Ma << 6 in alle Zellen der Arbeitsspur
+0271: 00 7602 211               211   gkm_t            ; Multiplikator
+0272: 00 7640 472               472   gkm_sp           ; Teilprodukte
+0273: 01 1001 211               211   l0004            ; Anfangswert 0 (keine Rundung)
+0274: 00 7640 412               412   gkm_sp           ; AC := Z
+0275: 00 7614 240               240   gkm_z            ; Z merken
+0276: 01 1013 330               330   l0014            ; mit 2^27 vergleichen
+0277: 01 0304 150               150   gkm_mq_hi        ; Z >= 2^27
+0300: 00 7614 211               211   gkm_z            ; Z
+0301: 01 1000 212               212   l0003            ; (Z + 1) / 2
+0302: 00 7607 240               240   gkm_m            ; Mantisse
+0303: 01 0152 000               000   gkm_pk           ; packen
+0304: 00 7614 211    gkm_mq_hi: 211   gkm_z            ; Z
+0305: 01 1014 212               212   l0015            ; (Z + 2) / 2
+0306: 01 1001 212               212   l0004            ; / 2 : (Z + 2) / 4
+0307: 00 7607 240               240   gkm_m            ; Mantisse
+0310: 00 7604 211               211   gkm_ee           ; Exponent
+0311: 01 1000 210               210   l0003            ; + 1
+0312: 00 7604 240               240   gkm_ee           ; merken
+0313: 01 0152 000               000   gkm_pk           ; der gemeinsame Teil steht schon an anderer Stelle
+0314: 01 0507 000    gk_cos:    000   gks_ce           ; Einsprung Kosinus (gk_sin steht unmittelbar dahinter): weiter bei gks_ce
+0315: 01 0317 000    gk_sin:    000   *+2              ; Sprung ueber den Parameter auf die erste Codezelle
+0316: 20 0317        gks_x:     db    1                ; Parameter x (dwg), vom Aufrufer vor 025 gk_sin gefuellt
+0317: 01 0503 240               240   gks_rueck        ; Rueckkehrwort sichern (wird am Ende sequentiell durchlaufen)
+0320: 01 0521 241               241   gks_c            ; Kosinusmerker c := 0 (Sinus)
+0321: 01 0316 211               211   gks_x            ; AC := x
+0322: 01 0517 240               240   gks_rr           ; rr := x (vorlaeufig, danach |x|)
+0323: 01 0326 040               040   gks_ng           ; x negativ
+0324: 01 0520 241               241   gks_f            ; Vorzeichenmerker f := 0 (x >= 0)
+0325: 01 0332 000               000   gks_re           ; weiter
+0326: 01 0776 200    gks_ng:    200   l0001            ; z0 loeschen: |x|
+0327: 01 0517 240               240   gks_rr           ; rr := |x|
+0330: 01 1000 211               211   l0003            ; Vorzeichenmerker f := 1 (x < 0)
+0331: 01 0520 240               240   gks_f            ; merken
+0332: 01 0517 211    gks_re:    211   gks_rr           ; AC := a = |x|
+0333: 00 7773 240               240   gks_r1           ; R1 := a
+0334: 01 1015 211               211   l0016            ; 2/pi
+0335: 00 7776 240               240   gks_r2           ; R2 := 2/pi
+0336: 01 0215 025               025   gk_mul           ; t = a * 2/pi
+0337: 00 7773 240               240   gks_r1           ; R1 := t
+0340: 01 1016 211               211   l0017            ; 2^25 (dwg)
+0341: 00 7776 240               240   gks_r2           ; R2 := 2^25
+0342: 01 0001 025               025   gk_add           ; w = t + 2^25: rundet t auf eine ganze Zahl n (Mantisse von w = 2^25 + n)
+0343: 01 0522 240               240   gks_w            ; w merken
+0344: 01 1016 220               220   l0017            ; w - Wort(2^25) = n (bei Exponent 58, sonst gross)
+0345: 01 1017 220               220   l0018            ; n - 4096
+0346: 01 0504 050               050   gks_fue          ; n >= 4096: ausserhalb des Bereichs, kuenstlicher Ueberlauf (A1)
+0347: 01 0522 211               211   gks_w            ; AC := w
+0350: 00 7773 240               240   gks_r1           ; R1 := w (R2 = 2^25 bleibt, gk_add laesst R1 und R2 unveraendert)
+0351: 01 0177 025               025   gk_sub           ; nf = w - 2^25 = n als dwg-Zahl (exakt)
+0352: 01 0523 240               240   gks_nf           ; nf merken
+0353: 01 0522 211               211   gks_w            ; AC := w
+0354: 01 0521 210               210   gks_c            ; + Kosinusmerker: Kosinus verschiebt den Quadranten um 1 (cos a = sin(a + pi/2))
+0355: 01 1020 200               200   l0019            ; q = n mod 4 bzw. (n + 1) mod 4 (die unteren 2 Bit)
+0356: 01 0524 240               240   gks_q            ; q merken
+0357: 01 1021 211               211   l0020            ; Zeiger auf die Tabelle P1, P2, P3
+0360: 01 0525 240               240   gks_zp           ; Zeiger merken
+0361: 01 0523 211    gks_rl:    211   gks_nf           ; Reduktionsschleife (3 Durchlaeufe): AC := nf
+0362: 00 7773 240               240   gks_r1           ; R1 := nf
+0363: 01 0525 211               211   gks_zp           ; Zeiger
+0364: 00 0000 251               251   0                ; AC := Pk
+0365: 00 7776 240               240   gks_r2           ; R2 := Pk
+0366: 01 0215 025               025   gk_mul           ; nf * Pk
+0367: 00 7776 240               240   gks_r2           ; R2 := nf * Pk
+0370: 01 0517 211               211   gks_rr           ; r
+0371: 00 7773 240               240   gks_r1           ; R1 := r
+0372: 01 0177 025               025   gk_sub           ; r - nf * Pk
+0373: 01 0517 240               240   gks_rr           ; r merken
+0374: 01 0525 211               211   gks_zp           ; Lade den Zeiger `gks_zp`
+0375: 01 1022 210               210   l0021            ; Addiere eine Adresseneinheit (nächstes Wort)
+0376: 01 0525 240               240   gks_zp           ; Speichere den Zeiger zurück nach `gks_zp`
+0377: 01 1023 220               220   l0022            ; Zeiger - Ende der Tabelle
+0400: 01 0361 040               040   gks_rl           ; kleiner (negativ): naechstes Pk
+0401: 01 0517 211               211   gks_rr           ; AC := r
+0402: 00 7773 240               240   gks_r1           ; R1 := r
+0403: 00 7776 240               240   gks_r2           ; R2 := r
+0404: 01 0215 025               025   gk_mul           ; y = r * r
+0405: 01 0527 240               240   gks_y            ; y merken
+0406: 01 0524 211               211   gks_q            ; AC := q
+0407: 01 1000 200               200   l0003            ; q ungerade?
+0410: 01 1000 220               220   l0003            ; -1 bei q gerade (sin), 0 bei q ungerade (cos)
+0411: 01 0417 040               040   gks_si           ; q gerade: Koeffizienten des Sinus
+0412: 01 1024 211               211   l0023            ; q ungerade: Koeffizienten des Kosinus
+0413: 01 0525 240               240   gks_zp           ; Anfangszeiger
+0414: 01 1025 211               211   l0024            ; Ende der Kosinustabelle
+0415: 01 0526 240               240   gks_ze           ; Endezeiger
+0416: 01 0423 000               000   gks_hs           ; weiter
+0417: 01 1026 211    gks_si:    211   l0025            ; Anfang der Sinustabelle
+0420: 01 0525 240               240   gks_zp           ; Anfangszeiger
+0421: 01 1024 211               211   l0023            ; Ende der Sinustabelle = Anfang der Kosinustabelle
+0422: 01 0526 240               240   gks_ze           ; Endezeiger
+0423: 01 0525 211    gks_hs:    211   gks_zp           ; Horner: p := erster Koeffizient
+0424: 00 0000 251               251   0                ; AC := Koeffizient 1
+0425: 01 0530 240               240   gks_p            ; p merken
+0426: 01 0525 211               211   gks_zp           ; Lade den Zeiger `gks_zp`
+0427: 01 1022 210               210   l0021            ; Addiere eine Adresseneinheit (nächstes Wort)
+0430: 01 0525 240               240   gks_zp           ; Speichere den Zeiger zurück nach `gks_zp`
+0431: 01 0530 211    gks_hl:    211   gks_p            ; Hornerschleife: AC := p
+0432: 00 7773 240               240   gks_r1           ; R1 := p
+0433: 01 0527 211               211   gks_y            ; y
+0434: 00 7776 240               240   gks_r2           ; R2 := y
+0435: 01 0215 025               025   gk_mul           ; p * y
+0436: 00 7773 240               240   gks_r1           ; R1 := p * y
+0437: 01 0525 211               211   gks_zp           ; Zeiger
+0440: 00 0000 251               251   0                ; AC := Koeffizient
+0441: 00 7776 240               240   gks_r2           ; R2 := Koeffizient
+0442: 01 0001 025               025   gk_add           ; p * y + Koeffizient
+0443: 01 0530 240               240   gks_p            ; p merken
+0444: 01 0525 211               211   gks_zp           ; Lade den Zeiger `gks_zp`
+0445: 01 1022 210               210   l0021            ; Addiere eine Adresseneinheit (nächstes Wort)
+0446: 01 0525 240               240   gks_zp           ; Speichere den Zeiger zurück nach `gks_zp`
+0447: 01 0526 220               220   gks_ze           ; Zeiger - Ende der Tabelle
+0450: 01 0431 040               040   gks_hl           ; kleiner (negativ): naechster Koeffizient
+0451: 01 0524 211               211   gks_q            ; AC := q
+0452: 01 1000 200               200   l0003            ; q ungerade?
+0453: 01 1000 220               220   l0003            ; -1 bei q gerade (sin), 0 bei q ungerade (cos)
+0454: 01 0463 050               050   gks_cs           ; q ungerade: Ergebnis ist p (Kosinus)
+0455: 01 0530 211               211   gks_p            ; q gerade: sin r = p * r
+0456: 00 7773 240               240   gks_r1           ; R1 := p
+0457: 01 0517 211               211   gks_rr           ; r
+0460: 00 7776 240               240   gks_r2           ; R2 := r
+0461: 01 0215 025               025   gk_mul           ; sin r = p * r
+0462: 01 0464 000               000   gks_fl           ; weiter
+0463: 01 0530 211    gks_cs:    211   gks_p            ; Ergebnis cos r = p
+0464: 01 0531 240    gks_fl:    240   gks_res          ; Ergebnis merken
+0465: 01 0524 213               213   gks_q            ; AC := q >> 1 (loeschen und rechts schieben)
+0466: 01 0520 210               210   gks_f            ; + Vorzeichenmerker von x
+0467: 01 1000 200               200   l0003            ; Summe mod 2: 1 = Vorzeichen umkehren
+0470: 01 1000 220               220   l0003            ; -1: nichts umkehren, 0: umkehren
+0471: 01 0502 040               040   gks_ok           ; nichts umkehren
+0472: 01 0531 311               311   gks_res          ; AC := Ergebnis, V3 bei Ergebnis 0
+0473: 01 0502 170               170   gks_ok           ; Ergebnis 0: bleibt 0 (A4)
+0474: 01 0500 040               040   gks_zn           ; z0 gesetzt: loeschen
+0475: 01 1006 210               210   l0009            ; z0 setzen
+0476: 01 0531 240               240   gks_res          ; Ergebnis merken
+0477: 01 0502 000               000   gks_ok           ; weiter
+0500: 01 0776 200    gks_zn:    200   l0001            ; z0 loeschen
+0501: 01 0531 240               240   gks_res          ; Ergebnis merken
+0502: 01 0531 211    gks_ok:    211   gks_res          ; AC := Ergebnis
+0503: 20 0504        gks_rueck: db    1                ; Laufzeit: Rueckkehrwort vom Aufrufer, wird zuletzt durchlaufen (Festlegung 010)
+0504: 01 0776 211    gks_fue:   211   l0001            ; kuenstlicher Ueberlauf: 2^32 - 1
+0505: 01 1000 210               210   l0003            ; + 1: Ueberlauf (FUE), Halt beim naechsten Befehl
+0506: 01 0503 000               000   gks_rueck        ; (nie erreicht)
+0507: 01 0503 240    gks_ce:    240   gks_rueck        ; Einsprung Kosinus: Rueckkehrwort sichern
+0510: 01 1000 211               211   l0003            ; Kosinusmerker
+0511: 01 0521 240               240   gks_c            ; c := 1
+0512: 01 0316 211               211   gks_x            ; AC := x
+0513: 01 0776 200               200   l0001            ; z0 loeschen: |x| (cos(-x) = cos(x))
+0514: 01 0517 240               240   gks_rr           ; rr := |x|
+0515: 01 0520 241               241   gks_f            ; Vorzeichenmerker f := 0 (der Kosinus ist gerade)
+0516: 01 0332 000               000   gks_re           ; weiter wie bei x >= 0
+0517: 20 0520        gks_rr:    db    1                ; |x|, dann r
+0520: 20 0521        gks_f:     db    1                ; Vorzeichenmerker: 0 x >= 0, 1 x < 0
+0521: 20 0522        gks_c:     db    1                ; Kosinusmerker: 0 Sinus, 1 Kosinus
+0522: 20 0523        gks_w:     db    1                ; w = t + 2^25
+0523: 20 0524        gks_nf:    db    1                ; n als dwg-Zahl
+0524: 20 0525        gks_q:     db    1                ; Quadrant n mod 4
+0525: 20 0526        gks_zp:    db    1                ; Zeiger in die Tabelle
+0526: 20 0527        gks_ze:    db    1                ; Endezeiger der Koeffiziententabelle
+0527: 20 0530        gks_y:     db    1                ; y = r*r
+0530: 20 0531        gks_p:     db    1                ; Hornerwert
+0531: 20 0532        gks_res:   db    1                ; Ergebnis
+0532: 00 20711020000 gks_pw:    dw    020711020000     ; P1 = pi/2 auf 13 Bit gekuerzt (1,570556640625)
+0533: 00 12373240000            dw    012373240000     ; P2 = (pi/2 - P1) auf 13 Bit gekuerzt
+0534: 00 03610413214            dw    003610413214     ; P3 = pi/2 - P1 - P2 (26 Bit)
+      20 0000 0535   gks_pwe:   equ   00535            ; Ende der Tabelle P1..P3
+0535: 00 07270736165 gks_st:    dw    007270736165     ; sin: 1/9!
+0536: 00 52320032003            dw    052320032003     ; sin: -1/7!
+0537: 00 15210421042            dw    015210421042     ; sin: 1/5!
+0540: 00 57252525253            dw    057252525253     ; sin: -1/3!
+0541: 00 20600000000            dw    020600000000     ; sin: 1
+0542: 00 45623744767 gks_kt:    dw    045623744767     ; cos: -1/10!
+0543: 00 10720032003            dw    010720032003     ; cos: 1/8!
+0544: 00 53666026603            dw    053666026603     ; cos: -1/6!
+0545: 00 16252525253            dw    016252525253     ; cos: 1/4!
+0546: 00 60200000000            dw    060200000000     ; cos: -1/2!
+0547: 00 20600000000            dw    020600000000     ; cos: 1
+      20 0000 0550   gks_kte:   equ   00550            ; Ende der Kosinustabelle
+0550: 00 21740000000 d15:       dwg   7                ; Konstante 7 (dwg): 7 Zeilen je Einheit von y
+0551: 00 35200000007 d25:       dwg   33554439         ; Konstante 2^25 + 7 (dwg): rundet die Summe auf eine ganze Zahl, Offset 7 haelt sie nichtnegativ
+0552: 00 17600533762 dh:        dwg   0.25132741228718 ; Spaltenabstand 2*pi/25 (dwg, Bogenmass)
+0553: 20 0554        xz:        db    1                ; aktuelles x (dwg)
+0554: 20 0555        tz:        db    1                ; Zeiger auf die aktuelle Tabellenzelle (Adresswort)
+0555: 20 0556        nt:        db    1                ; Zwischenspeicher n_j
+0556: 20 0557        zr:        db    1                ; aktuelle Zeile r (ganze Zahl, 14 bis 0)
+0557: 20 0611        tab:       db    26               ; n_j fuer j = 0 bis 25 (Zeilenzahl der Spalte j)
+0611: 20 0612        tabend:    db    1                ; Ende der Tabelle (nur als Vergleichsadresse, Zelle ohne Inhalt)
+0612: 20 0644        tabs:      db    26               ; sin(x_j) (dwg) fuer j = 0 bis 25, liegt 27 Zellen hinter tab (Adressabstand von tab[j] zu tabs[j])
+0644: 20 0645        tabsend:   db    1                ; Ende der Tabelle tabs (nur als Vergleichsadresse)
+0645: 20 0646        sv:        db    1                ; Zwischenspeicher sin(x)
+0646: 20 0647        zw:        db    1                ; Zahl fuer gk_ausgabe
+0647: 01 766000      rwa:       da    000000000766     ; Rueckkehrwort der Ausgabe: gk_ausgabe springt hierher zurueck (nach nacha, 1. Leitadresse)
+0650: 01 0553 241    haupt:     .STOC xz               ; x := 0 (dwg 0 ist das Wort 0), AC := 0
+0651: 01 1027 211               .LD   l0026            ; Zeiger auf tab[0]
+0652: 01 0554 240               .STO  tz               ; merken
+0653: 01 0553 211    t1:        .LD   xz               ; AC := x
+0654: 01 0316 240               .STO  gks_x            ; Parameter von gk_sin
+0655: 01 0315 025               025   gk_sin           ; AC := sin(x)
+0656: 01 0645 240               .STO  sv               ; sin(x) fuer die Ausgabe merken (der AC bleibt erhalten)
+0657: 00 7773 240               .STO  r1               ; erster Operand (AC) nach R1
+0660: 01 0550 211               .LD   d15              ; zweiter Operand
+0661: 00 7776 240               .STO  r2               ; nach R2
+0662: 01 0215 025               025   gk_mul           ; gk_mul oder gk_add: AC := Ergebnis
+0663: 00 7773 240               .STO  r1               ; erster Operand (AC) nach R1
+0664: 01 0551 211               .LD   d25              ; zweiter Operand
+0665: 00 7776 240               .STO  r2               ; nach R2
+0666: 01 0001 025               025   gk_add           ; gk_mul oder gk_add: AC := Ergebnis
+0667: 01 1030 200               .AND  l0027            ; untere vier Bit: n_j = 7 + n (0 bis 14)
+0670: 01 0555 240               .STO  nt               ; n_j merken
+0671: 01 0554 211               .LD   tz               ; Zeiger auf tab[j]
+0672: 01 1031 210               .ADD  l0028            ; + Speicherbefehl
+0673: 01 0675 240               .STO  sp               ; Befehl 240 tab[j] auf die naechste Zelle legen
+0674: 01 0555 211               .LD   nt               ; n_j
+0675: 20 0676        sp:        db    1                ; Laufzeit: 240 tab[j]
+0676: 01 0554 211               .LD   tz               ; Zeiger auf tab[j]
+0677: 01 1032 210               .ADD  l0029            ; + 27 Zellen (033 Adresseinheiten) = tabs[j], + Speicherbefehl 240
+0700: 01 0702 240               .STO  sp2              ; Befehl 240 tabs[j] auf die naechste Zelle legen
+0701: 01 0645 211               .LD   sv               ; sin(x_j)
+0702: 20 0703        sp2:       db    1                ; Laufzeit: 240 tabs[j]
+0703: 01 0553 211               .LD   xz               ; AC := x
+0704: 00 7773 240               .STO  r1               ; erster Operand (AC) nach R1
+0705: 01 0552 211               .LD   dh               ; zweiter Operand
+0706: 00 7776 240               .STO  r2               ; nach R2
+0707: 01 0001 025               025   gk_add           ; gk_mul oder gk_add: AC := Ergebnis
+0710: 01 0553 240               .STO  xz               ; neues x
+0711: 01 0554 211               211   tz               ; Lade den Zeiger `tz`
+0712: 01 1022 210               210   l0021            ; Addiere eine Adresseneinheit (nächstes Wort)
+0713: 01 0554 240               240   tz               ; Speichere den Zeiger zurück nach `tz`
+0714: 01 1033 220               .SUB  l0030            ; Zeiger - Ende der Tabelle
+0715: 01 0653 040               .JNEG t1               ; kleiner (negativ): naechste Spalte
+0716: 00 4500 030               030   04500            ; 4500 oder K2 oder LSL2 oder SW1 Output
+      00 2720 030               dz    $wrzl            ; erste Zeilenschaltung (Abstand zur BIS-Ausgabe)
+      00 2720 030               dz    $wrzl            ; Zeilenschaltung
+0721: 00 4700 030               030   04700            ; 4700 oder K0 oder SW1 Input oder KON Input
+0722: 01 1034 211               .LD   l0031            ; erste Zeile: y = +1
+0723: 01 0556 240               .STO  zr               ; Zeilenzaehler
+0724: 00 4500 030    t2:        030   04500            ; 4500 oder K2 oder LSL2 oder SW1 Output
+      00 0570 030               dz    $ingb            ; Um. GB: das * ist ein Zeichen im Zustand GB
+0726: 01 1027 211               .LD   l0026            ; Zeiger auf tab[0]
+0727: 01 0554 240               .STO  tz               ; merken
+0730: 01 0554 211    t3:        .LD   tz               ; Zeiger auf n_j
+0731: 00 0000 251               .LDR  0                ; AC := n_j
+0732: 01 0556 330               .CMP  zr               ; n_j mit der Zeile vergleichen
+0733: 01 0736 170               .JVG3 stern            ; gleich: Stern
+      00 0320 030               dto   \ \              ; sonst Leerzeichen
+0735: 01 0737 000               .JMP  weit             ; weiter zur naechsten Spalte
+      00 1740 030    stern:     dto   *                ; Stern
+0737: 01 0554 211    weit:      211   tz               ; Lade den Zeiger `tz`
+0740: 01 1022 210               210   l0021            ; Addiere eine Adresseneinheit (nächstes Wort)
+0741: 01 0554 240               240   tz               ; Speichere den Zeiger zurück nach `tz`
+0742: 01 1033 220               .SUB  l0030            ; Zeiger - Ende der Tabelle
+0743: 01 0730 040               .JNEG t3               ; kleiner (negativ): naechste Spalte
+      00 1170 030               dz    $inkb            ; Um. KB: Zeilenende wieder im Zustand KB
+      00 2720 030               dz    $wrzl            ; Zeilenschaltung
+0746: 00 4700 030               030   04700            ; 4700 oder K0 oder SW1 Input oder KON Input
+0747: 01 0556 211               .LD   zr               ; AC := Zeile
+0750: 01 1000 220               .SUB  l0003            ; naechste Zeile (darunter)
+0751: 01 0556 240               .STO  zr               ; merken
+0752: 01 0724 050               .JPOS t2               ; Zeile >= 0: weiter
+0753: 01 1035 211               .LD   l0032            ; Zeiger auf tabs[0]
+0754: 01 0554 240               .STO  tz               ; merken
+0755: 00 4500 030    t4:        030   04500            ; 4500 oder K2 oder LSL2 oder SW1 Output
+      00 1170 030               dz    $inkb            ; Umschaltung in Kleinbuchstabe
+0757: 01 0554 211               .LD   tz               ; Zeiger auf tabs[j]
+0760: 00 0000 251               .LDR  0                ; AC := sin(x_j) (dwg)
+0761: 01 0646 240               .STO  zw               ; merken
+0762: 01 0647 211               .LD   rwa              ; Rueckkehrwort der Ausgabe
+0763: 02 0164 240               240   gk_rueck         ; in die Rueckkehrzelle von gk_ausgabe (2. Leitadresse)
+0764: 01 0646 211               .LD   zw               ; gk-Zahl in den AC
+0765: 02 0000 000               000   gk_ausgabe       ; Zahl ausgeben (UP ueber 2. Leitadresse)
+      00 2720 030    nacha:     dz    $wrzl            ; Zeilenschaltung
+0767: 00 4700 030               030   04700            ; 4700 oder K0 oder SW1 Input oder KON Input
+0770: 01 0554 211               211   tz               ; Lade den Zeiger `tz`
+0771: 01 1022 210               210   l0021            ; Addiere eine Adresseneinheit (nächstes Wort)
+0772: 01 0554 240               240   tz               ; Speichere den Zeiger zurück nach `tz`
+0773: 01 1036 220               .SUB  l0033            ; Zeiger - Ende der Tabelle tabs
+0774: 01 0755 040               .JNEG t4               ; kleiner (negativ): naechster Wert
+0775: 01 0000 020               .STOP 0                ; Halt: Zeichnung und Wertetabelle fertig
+0776: 00 37777777777 l0001      dw    037777777777     
+0777: 00 00377777777 l0002      dw    000377777777     
+1000: 00 00000000001 l0003      dw    1                
+1001: 0              l0004      dw    000000000000     
+1002: 00 37777777776 l0005      dw    037777777776     
+1003: 00 20000000000 l0006      dw    020000000000     
+1004: 00 10000000000 l0007      dw    010000000000     
+1005: 00 00000000020 l0008      dw    000000000020     
+1006: 00 40000000000 l0009      dw    040000000000     
+1007: 00 00400000000 l0010      dw    000400000000     
+1010: 00 00000000100 l0011      dw    64               
+1011: 00 00200000000 l0012      dw    000200000000     
+1012: 00 00000000041 l0013      dw    33               
+1013: 00 01000000000 l0014      dw    001000000000     
+1014: 00 00000000002 l0015      dw    2                
+1015: 00 20242763016 l0016      dw    020242763016     
+1016: 00 35200000000 l0017      dw    035200000000     
+1017: 00 00000010000 l0018      dw    000000010000     
+1020: 00 00000000003 l0019      dw    3                
+1021: 01 532000      l0020      da    gks_pw           
+1022: 00 00000001000 l0021      dw    000000001000     
+1023: 01 535000      l0022      da    gks_pwe          
+1024: 01 542000      l0023      da    gks_kt           
+1025: 01 550000      l0024      da    gks_kte          
+1026: 01 535000      l0025      da    gks_st           
+1027: 01 557000      l0026      da    tab              
+1030: 00 00000000017 l0027      dw    000000000017     
+1031: 00 00000000240 l0028      dw    000000000240     
+1032: 00 00000033240 l0029      dw    000000033240     
+1033: 01 611000      l0030      da    tabend           
+1034: 00 00000000016 l0031      dw    14               
+1035: 01 612000      l0032      da    tabs             
+1036: 01 644000      l0033      da    tabsend          

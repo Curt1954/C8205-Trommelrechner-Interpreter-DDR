@@ -1,0 +1,161 @@
+Trommeldatei:
+#DOK-0001
+#SPEI-0001 0000-0000
+#PROT STUFE=2
+#TROMMEL=LEER
+0000: 00000007000 # 000 haupt ; Zelle 0000: Sprung ueber die Daten zum Hauptprogramm
+0001: 21300000000 # wa: dw 021300000000 ; Zelle 0001: a = 3
+0002: 21200000000 # wb: dw 021200000000 ; Zelle 0002: b = 2
+0003: 00000000000 # res_add: dw 0 ; Ergebnis add
+0004: 00000000000 # res_sub: dw 0 ; Ergebnis sub
+0005: 00000000000 # res_mul: dw 0 ; Ergebnis mul
+0006: 00000000000 # res_div: dw 0 ; Ergebnis div
+0007: 00000001211 # haupt: 211 wa ; AC := a
+0010: 00007773240 # 240 r1 ; R1 := a
+0011: 00000002211 # 211 wb ; AC := b
+0012: 00007776240 # 240 r2 ; R2 := b
+0013: 00000016025 # 025 gk_add ; Aufruf gk_add, Ergebnis im AC
+0014: 00000003240 # 240 res_add ; Ergebnis ablegen
+0015: 00000000020 # 020 0 ; Halt
+0016: 00000201240 # gk_add: 240 gkm_rueck ; Eintritt: Rueckkehrwort sichern
+0017: 00007773211 # 211 gkm_r1 ; R1
+0020: 00007600240 # 240 gkm_xa ; Operand a
+0021: 00007776211 # 211 gkm_r2 ; R2
+0022: 00007601240 # 240 gkm_xb ; Operand b
+0023: 00007601311 # gkm_ad: 311 gkm_xb ; AC := b, V3 bei b = 0
+0024: 00000163170 # 170 gkm_ad_b0 ; b = 0: Ergebnis a
+0025: 00007600311 # 311 gkm_xa ; AC := a, V3 bei a = 0
+0026: 00000165170 # 170 gkm_ad_a0 ; a = 0: Ergebnis b
+0027: 00007600211 # 211 gkm_xa ; |a|
+0030: 00000214200 # 200 l0001 ; z0 loeschen
+0031: 00007602240 # 240 gkm_t ; |a| merken
+0032: 00007601211 # 211 gkm_xb ; |b|
+0033: 00000214200 # 200 l0001 ; z0 loeschen
+0034: 00007602330 # 330 gkm_t ; |b| mit |a| vergleichen
+0035: 00000044140 # 140 gkm_ad_ok ; |b| <= |a|: kein Tausch
+0036: 00007600211 # 211 gkm_xa ; Tausch: a ...
+0037: 00007602240 # 240 gkm_t ; ... merken
+0040: 00007601211 # 211 gkm_xb ; b ...
+0041: 00007600240 # 240 gkm_xa ; ... nach a
+0042: 00007602211 # 211 gkm_t ; altes a ...
+0043: 00007601240 # 240 gkm_xb ; ... nach b
+0044: 00007600211 # gkm_ad_ok: 211 gkm_xa ; |a|
+0045: 00000214200 # 200 l0001 ; z0 loeschen
+0046: 00007656642 # 642 ML0001GNU ; 26 mal Rechtsverschiebung
+0047: 00007604240 # 240 gkm_ee ; Ergebnisexponent := ea
+0050: 00007601211 # 211 gkm_xb ; |b|
+0051: 00000214200 # 200 l0001 ; z0 loeschen
+0052: 00007656642 # 642 ML0001JQX ; 26 mal Rechtsverschiebung
+0053: 00007602240 # 240 gkm_t ; eb merken
+0054: 00007604211 # 211 gkm_ee ; ea
+0055: 00007602220 # 220 gkm_t ; ea - eb = d (Schiebeweite)
+0056: 00007610240 # 240 gkm_cn ; Zaehler d
+0057: 00007600211 # 211 gkm_xa ; a
+0060: 00000215200 # 200 l0002 ; Mantisse Ma (26 Bit)
+0061: 00007677644 # 644 ML0001MTA ; 5 mal Linksverschiebung
+0062: 00007631240 # 240 gkm_r ; r := Ma << 5
+0063: 00007601211 # 211 gkm_xb ; b
+0064: 00000215200 # 200 l0002 ; Mantisse Mb
+0065: 00007677644 # 644 ML0001PWD ; 5 mal Linksverschiebung
+0066: 00007611240 # 240 gkm_br ; br := Mb << 5
+0067: 00007612241 # 241 gkm_st ; Klebebit-Summe := 0
+0070: 00007610311 # gkm_ad_sl: 311 gkm_cn ; AC := d, V3 bei d = 0
+0071: 00000105170 # 170 gkm_ad_sx ; fertig geschoben
+0072: 00007611211 # 211 gkm_br ; br
+0073: 00000216200 # 200 l0003 ; Bit 0 (geht verloren)
+0074: 00007612210 # 210 gkm_st ; zur Summe
+0075: 00007612240 # 240 gkm_st ; merken
+0076: 00007611211 # 211 gkm_br ; br
+0077: 00000217212 # 212 l0004 ; 1 rechts
+0100: 00007611240 # 240 gkm_br ; merken
+0101: 00007610211 # 211 gkm_cn ; d
+0102: 00000216220 # 220 l0003 ; - 1
+0103: 00007610240 # 240 gkm_cn ; merken
+0104: 00000070000 # 000 gkm_ad_sl ; weiter
+0105: 00007612311 # gkm_ad_sx: 311 gkm_st ; AC := Summe, V3 bei 0
+0106: 00000113170 # 170 gkm_ad_vz ; nichts verloren: ohne Klebebit
+0107: 00007611211 # 211 gkm_br ; br
+0110: 00000220200 # 200 l0005 ; Bit 0 loeschen
+0111: 00000216210 # 210 l0003 ; Klebebit setzen
+0112: 00007611240 # 240 gkm_br ; merken
+0113: 00007600211 # gkm_ad_vz: 211 gkm_xa ; Vorzeichen a
+0114: 00000120040 # 040 gkm_ad_xn ; negativ
+0115: 00007601211 # 211 gkm_xb ; a >= 0: Vorzeichen b
+0116: 00000122040 # 040 gkm_ad_df ; negativ: verschieden
+0117: 00000125000 # 000 gkm_ad_gl ; gleich
+0120: 00007601211 # gkm_ad_xn: 211 gkm_xb ; a < 0: Vorzeichen b
+0121: 00000125040 # 040 gkm_ad_gl ; auch negativ: gleich
+0122: 00007631211 # gkm_ad_df: 211 gkm_r ; verschieden: r - br
+0123: 00007611220 # 220 gkm_br ; ... subtrahieren
+0124: 00000127000 # 000 gkm_ad_nz ; weiter
+0125: 00007631211 # gkm_ad_gl: 211 gkm_r ; gleich: r + br
+0126: 00007611210 # 210 gkm_br ; ... addieren
+0127: 00007613240 # gkm_ad_nz: 240 gkm_rr ; R merken
+0130: 00007613311 # 311 gkm_rr ; AC := R, V3 bei 0
+0131: 00000210170 # 170 gkm_null ; R = 0: Ergebnis 0
+0132: 00000221330 # 330 l0006 ; R mit 2^31 vergleichen
+0133: 00000145150 # 150 gkm_ad_rr ; R >= 2^31: 1 rechts
+0134: 00007613211 # gkm_ad_nl: 211 gkm_rr ; R
+0135: 00000222330 # 330 l0007 ; mit 2^30 vergleichen
+0136: 00000153150 # 150 gkm_ad_nm ; R >= 2^30: normiert
+0137: 00007613210 # 210 gkm_rr ; R := 2 R
+0140: 00007613240 # 240 gkm_rr ; merken
+0141: 00007604211 # 211 gkm_ee ; Exponent
+0142: 00000216220 # 220 l0003 ; - 1
+0143: 00007604240 # 240 gkm_ee ; merken
+0144: 00000134000 # 000 gkm_ad_nl ; weiter normieren
+0145: 00007613211 # gkm_ad_rr: 211 gkm_rr ; R
+0146: 00000217212 # 212 l0004 ; 1 rechts
+0147: 00007613240 # 240 gkm_rr ; merken
+0150: 00007604211 # 211 gkm_ee ; Exponent
+0151: 00000216210 # 210 l0003 ; + 1
+0152: 00007604240 # 240 gkm_ee ; merken
+0153: 00007613211 # gkm_ad_nm: 211 gkm_rr ; R
+0154: 00000223210 # 210 l0008 ; + 16 (Rundung)
+0155: 00007677642 # 642 ML0001SZG ; 5 mal Rechtsverschiebung
+0156: 00007607240 # 240 gkm_m ; m merken
+0157: 00007600211 # 211 gkm_xa ; a
+0160: 00000224200 # 200 l0009 ; Vorzeichen
+0161: 00007606240 # 240 gkm_sg ; sg merken
+0162: 00000167000 # 000 gkm_pk ; Packen
+0163: 00007600211 # gkm_ad_b0: 211 gkm_xa ; b = 0: Ergebnis a
+0164: 00000201000 # 000 gkm_rueck ; zurueck
+0165: 00007601211 # gkm_ad_a0: 211 gkm_xb ; a = 0: Ergebnis b
+0166: 00000201000 # 000 gkm_rueck ; zurueck
+0167: 00007607211 # gkm_pk: 211 gkm_m ; Mantisse
+0170: 00000225330 # 330 l0010 ; mit 2^26 vergleichen
+0171: 00000202170 # 170 gkm_pk_ue ; = 2^26: auf 2^25 und Exponent + 1
+0172: 00007604211 # gkm_pk_1: 211 gkm_ee ; Exponent
+0173: 00000210040 # 040 gkm_null ; < 0: Unterlauf, Ergebnis 0 (Annahme A8)
+0174: 00000226330 # 330 l0011 ; mit 64 vergleichen
+0175: 00000211150 # 150 gkm_fue ; >= 64: Ueberlauf (Annahme A9)
+0176: 00007656644 # 644 ML0001VCJ ; 26 mal Linksverschiebung
+0177: 00007607210 # 210 gkm_m ; + Mantisse
+0200: 00007606210 # 210 gkm_sg ; + Vorzeichen
+0202: 00000227211 # gkm_pk_ue: 211 l0012 ; 2^25
+0203: 00007607240 # 240 gkm_m ; Mantisse := 2^25
+0204: 00007604211 # 211 gkm_ee ; Exponent
+0205: 00000216210 # 210 l0003 ; + 1
+0206: 00007604240 # 240 gkm_ee ; merken
+0207: 00000172000 # 000 gkm_pk_1 ; weiter
+0210: 00000201001 # gkm_null: 001 gkm_rueck ; Ergebnis 0: AC loeschen, zurueck
+0211: 00000214211 # gkm_fue: 211 l0001 ; kuenstlicher Ueberlauf: 2^32 - 1
+0212: 00000216210 # 210 l0003 ; + 1: Ueberlauf (FUE), Halt beim naechsten Befehl
+0213: 00000201000 # 000 gkm_rueck ; (nie erreicht)
+0214: 37777777777 # l0001 dw 037777777777
+0215: 00377777777 # l0002 dw 000377777777
+0216: 00000000001 # l0003 dw 1
+0217: 00000000000 # l0004 dw 000000000000
+0220: 37777777776 # l0005 dw 037777777776
+0221: 20000000000 # l0006 dw 020000000000
+0222: 10000000000 # l0007 dw 010000000000
+0223: 00000000020 # l0008 dw 000000000020
+0224: 40000000000 # l0009 dw 040000000000
+0225: 00400000000 # l0010 dw 000400000000
+0226: 00000000100 # l0011 dw 64
+0227: 00200000000 # l0012 dw 000200000000
+Tastenfolge:
+H G R
+Prüfungen:
+BZ=0016 US=1
+0003: 21640000000   # add

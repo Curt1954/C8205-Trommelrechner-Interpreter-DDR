@@ -1,0 +1,4 @@
+=== Lieferung 016 (08.12.2026, Checkpoint, nur Programmierung) ===
+Anweisung des Inhabers (Wortlaut): "Es fehlen noch 14 .bat: die fuenf Ladetests, bst2_2_nach_b25_satztest, bst2_5_d2_test, bst4_4_test_trommel, probe520_test, bis_band_laden_und_starten, gen_alle_tests, lochstreifen_basp_pruefen, pj2-bis_minimalprogramm_test und qliste_pruefen. mache zuerst das . und stelle es sofort zum downlaod" sowie "stelle nach 7 minuten einen checkpoint zum download".
+Stand: gebaut probe520_test.bat, bst4_4_test_trommel.bat, gen_alle_tests.bat, bis_band_laden_und_starten.bat; bat_hilfe.py 0.01-002. Fehlend: neun .bat (siehe aufgabe, OFFEN 1).
+

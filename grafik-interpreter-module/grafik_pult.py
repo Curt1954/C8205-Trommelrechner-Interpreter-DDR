@@ -20,7 +20,7 @@ import threading
 
 from grafik_debuglog import log
 
-VERSION_PULT = 'G2-016'
+VERSION_PULT = 'G2-017'      # G2-017 (04.12.2026): Haken fuer die Signalschnittstelle des Bedien-Commanders (grafik_pultport.py): netz als Property, klick meldet ueber self.schnittstelle; ohne Schnittstelle (None) unveraendert
 
 HOCHLAUF_S = 11.3       # Laenge von fade_in (GRAFIK_Beschreibung §3.6 (alt: Dok. 01 Abschnitt 1.8 Nr. 4)); Ton folgt in Stufe 4
 AUSLAUF_S = 2.0         # Laenge von fade_out (rund 2 s)
@@ -118,7 +118,8 @@ class PultSteuerung:
         self.bei_ls = bei_ls            # Stufe 4 (S4-10): Funktion(bool) beim Einrasten/Loesen des Selektors LS (Stanzerton); sonst None
         self.hochlauf_s, self.auslauf_s, self.tastenzeit_s = hochlauf_s, auslauf_s, tastenzeit_s
         self.bei_betrieb, self.bei_ende = bei_betrieb, bei_ende
-        self.netz = AUS
+        self.schnittstelle = None       # grafik_pultport.PultSchnittstelle oder None (Standard: kein Port, Verhalten unveraendert)
+        self._netz = AUS
         self._frist = None
         self._lock = threading.RLock()
         # Tastenzustand
@@ -140,6 +141,18 @@ class PultSteuerung:
 
     def bedienbar(self):
         return self.netz == BETRIEB
+
+    @property
+    def netz(self):
+        return self._netz
+
+    @netz.setter
+    def netz(self, neu):
+        alt = self.__dict__.get('_netz')
+        self._netz = neu
+        s = self.__dict__.get('schnittstelle')
+        if s is not None and neu != alt:                # Signal netz (ZS-01) nur bei Aenderung und nur mit Schnittstelle
+            s.netz_geaendert(neu)
 
     # ------------------------------------------------------------------ Netz
     def netz_klick(self, jetzt):
@@ -218,6 +231,19 @@ class PultSteuerung:
         self.blink[taste] = jetzt + self.tastenzeit_s
 
     def klick(self, taste, jetzt, umschalt=False):
+        s = self.schnittstelle
+        if s is None:
+            return self._klick_mit_spur(taste, jetzt, umschalt)
+        with self._lock:                                # Signalschnittstelle: Aktionssignal (AS-01 bis AS-03) und Zustandssignale in der Reihenfolge des Ereignisses
+            ctx = s.vor_klick(taste)
+            ok = None
+            try:
+                ok = self._klick_mit_spur(taste, jetzt, umschalt)
+            finally:
+                s.nach_klick(taste, ok, ctx)
+            return ok
+
+    def _klick_mit_spur(self, taste, jetzt, umschalt=False):
         ok = None
         try:
             ok = self._klick(taste, jetzt, umschalt)

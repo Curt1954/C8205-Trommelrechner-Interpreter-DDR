@@ -1,6 +1,6 @@
 # C8205-Interpreter: Projektüberblick
 
-Version: 0.95-017
+Version: 0.95-019
 
 Dieses Dokument richtet sich an Menschen, die das Projekt nicht im Detail verfolgt haben, und
 beschreibt zusammenhängend, was hier entsteht und wie die Einzeldokumente zueinander stehen. Es
@@ -253,6 +253,7 @@ zusätzlich zu den inhaltlichen Einzeltests.
 | `C8205-Interpreter-Lochstreifen-Hilfsprogramme.md` | Bedienung und Technik der drei Lochstreifen-Hilfsprogramme (Anzeige, Eingabe, Umwandlung): Format des virtuellen Lochstreifens, Zeichenlage, Irrung, Kopieren in die Zwischenablage, Installation unter Linux, Windows, macOS |
 | `C8205-Interpreter-GRAFIK_Beschreibung.md` | Der Interpreter in der Betriebsart GRAFIK (Abschnitt 4a): Fenster (Bedienpult, Schreibwerk, HW-Check), Geräte, Töne, Takt, Aufruf und Grenzen |
 | `C8205-Interpreter-GRAFIK_Pruefverfahren.md` | Prüfverfahren für GRAFIK: Läufe, Tests und Abnahme gegen das Soll der Beschreibung |
+| `Bedien-Commander/Dokumentation/C8205_Bedien-Commander_Beschreibung.md` | Der Bedien-Commander (bedient das Pult des GRAFIK-Interpreters über den Pult-Port wie ein Bediener und arbeitet Commander-Scripte ab): Beschreibung des Programms, in Abschnitt 11 die Signalschnittstelle des Pults (Protokolltabelle, Festlegungen des Inhabers) |
 | `C8205-Interpreter-Python_Interpreter.md` | Bedienung von `c8205_interp.py`: Installation, Aufruf, Schalter, Fehlermeldungen, Beispiele; Vorgaben für die Bedienungsanleitung (PDF) |
 | `baz-wirkungstabelle.md` | Cache bereits hergeleiteter Knotenpfade/Formeln je getestetem BAZ-Wert, um wiederholte Herleitung zu vermeiden |
 | `C8205-Projektstruktur.md` | Wurzeldokument der Verzeichnisstruktur: welches Verzeichnis/welche Endung welchen Zweck hat, für Interpreter und Assembler |
@@ -294,6 +295,7 @@ Hauptversion und Unterversion werden nur auf ausdrückliche Aufforderung des Pro
 | `Assembler/asm_und_test.sh` | Standardweg für ein Assemblerprogramm: assemblieren, `.test` ergänzen, Interpreter starten (Abschnitt 3) |
 | `Assembler/Claude/gen_lib/c82gen.py` | Python-Bibliothek für Assembler-Generatoren (Abschnitt 3, Programmprojekte und Generatoren) |
 | `c8205_grafik.py`, `grafik-interpreter-module/`, `c-module/` | Modus GRAFIK: Treiber, Python-Module (Pult, Schreibwerk, Geräte, Töne, Takt) und C-Module (Trommel, Bahnsperre, Unterbrechung, Tonmischer) (Abschnitt 4a) |
+| `Bedien-Commander/bedien_commander.py`, `bedien_commander.sh`/`.bat` | Der Bedien-Commander: arbeitet ein Commander-Script (`.commander`) ab und bedient damit das Pult von GRAFIK über den Pult-Port (Beschreibung unter `Bedien-Commander/Dokumentation/`) |
 | `c8205_zt.py`, `C8205Z/zt_modul/` | Anbindung der Zusatztrommeln (Prototyp C8205Z) an den Interpreter und ihr C-Modul (Abschnitt 3b) |
 | `lieferung_packen.sh`, `c8205_zip_packen.sh` | Packen einer Lieferung für KI-Sitzungen bzw. der Zips des Projektinhabers (`C8205-Projektstruktur.md`, Abschnitt 1) |
 
@@ -334,7 +336,7 @@ Gesamt-Zip.
 ## 8. Stand und offene Punkte
 
 Dieser Überblick nennt keine Versionsnummern von Assembler, Interpreter oder Zip; maßgeblich sind der Dateiname des Zips,
-`c82ass --version`, die Zeile `Version:` der jeweiligen Datei und `C8205-Versionierung.md`. Den laufenden Arbeitsstand hält
+`c82ass --version`, `python3 Bedien-Commander/bedien_commander.py --version` (Bedien-Commander), die Zeile `Version:` der jeweiligen Datei und `C8205-Versionierung.md`. Den laufenden Arbeitsstand hält
 die Datei `aufgabe` im Zip-Stamm fest (eine leere Datei ist gewollt: dann steht der Arbeitsstand nur in der Nachricht des Inhabers). Die Gesamtversion
 eines Releases (Form `V.M.P`) steht im Namen des Zips und in `C8205-Versionierung.md`, Abschnitt 8. Es gibt zwei Zip-Fassungen: das Gesamt-Zip und die schlanke Claude-Fassung
 (ohne PDFs, `pult/`, `ton/` und einiges mehr; Programmierhandbuch, Abschnitt 11).

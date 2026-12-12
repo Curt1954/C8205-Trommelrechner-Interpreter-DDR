@@ -1,0 +1,23 @@
+=== Stand davor (Checkpoint 1 des Befehlsprotokolls, unveraendert uebernommen) ===
+Arbeitsstand 07.12.2026 (Zip 0.98.5-034), Checkpoint 1 des Befehlsprotokolls: Programmierung fertig (c8205_grafik.py G4-032 -> G4-033, neues Modul grafik-interpreter-module/grafik_befehlslog.py BL-001), Rauchtest in Ordnung; Doku und Tests folgen erst nach dem Download dieses Checkpoints
+
+AUFTRAG des Inhabers (07.12.2026): "könnte der grafik-interpreter die abgearbeiteten befehle als zeilenfolge BZ: 11 Triaden Maschinenwort ausgeben, so wie das schon in HECHECK angezeigt wird ?"
+ANTWORT: ja, geht. Umgesetzt als Schalter --befehlsprotokoll [DATEI] (Standard c8205_befehle.txt, "-" = Standardausgabe) und --befehle-max N (Standard 5000000, 0 = unbegrenzt).
+
+ERLEDIGT (dieser Checkpoint, nur Programmierung)
+1. Neu: grafik-interpreter-module/grafik_befehlslog.py (BL-001, nur Standardbibliothek, kein Tkinter). Je abgearbeitetem Befehl eine Zeile 'BBBB: gggg gggg ggg': Befehlsadresse (4 Oktalziffern) und Maschinenwort (11 Oktalziffern = 11 Triaden) in Vierergruppen 4 + 4 + 3, genau wie AC und <<AR>> im HW-Check (benutzt gruppen4 und einblick_lesen aus grafik_hwcheck.py). Beispiel: '0003: 0000 0001 211' (Befehl 211 mit Adressteil 0001 in Zelle 0003). Kopfzeile und Endzeile mit '#'.
+2. c8205_grafik.py G4-032 -> G4-033: Methode Rechner.befehlslog_einhaengen (wie takt_einhaengen: umhuellt exec_node nur an der Instanz, vor jeder Anweisung 005 = Befehl aus dem Speicher holen), Optionen --befehlsprotokoll und --befehle-max, Pruefung auf negativen Wert, Schliessen im normalen Ende und im finally. Knotenablauf unveraendert, ohne den Schalter ist das Modul nicht geladen.
+3. RAUCHTEST (Programmierstand, kein Pruefprogramm): Minimalbeispiel mini mit --ohne-fenster --entwickler-tasten "H G R": 5 Befehle (0000, 0003, 0004, 0005, 0006), Woerter stimmen mit mini.test ueberein; '-' schreibt auf die Standardausgabe; --befehle-max 2 bricht die Mitschrift mit '# ABGEBROCHEN' ab; negativer Wert gibt FEHLER mit Rueckgabecode 16 (RC_START); Lauf ohne Schalter unveraendert (keine Ausgabe des Protokolls).
+
+ANNAHMEN (in einer Zeile je Punkt)
+ a) HECHECK = HW-Check (--HWCHECK, grafik_hwcheck.py); 'BZ: 11 Triaden Maschinenwort' = Zeile 'Befehlsadresse: Wort in 4 + 4 + 3'.
+ b) Das Wort ist der Inhalt der Zelle, aus der der Befehl geholt wurde (ohne Koinzidenz gelesen, keine Wirkung auf Lauf und Zeit). Bei Sektorvariation (x_fetch) steht die tatsaechlich gelesene Zelle als Adresse, sonst BZ-1 wie im HW-Check.
+ c) Eine Zeile entsteht, wenn der naechste Befehl geholt wird (dann ist der vorige sicher abgearbeitet) bzw. beim Ende fuer den zuletzt geholten. Nicht protokolliert: der von G aufgestellte Befehl 0000 000 und die vom Pult (Tasten) aufgestellten Befehle (sie werden nicht aus dem Speicher geholt). Bei Einzelschritt mit E kann der letzte Befehl am Ende noch nicht ausgefuehrt sein.
+ d) Ausgabe in eine Datei (nicht ins Fenster); wenn der Inhaber die Zeilenfolge in einem Fenster oder im HW-Check-Fenster sehen will, ist das eine Erweiterung (nicht gebaut, nicht geraten).
+
+OFFEN (neu, Befehlsprotokoll)
+ A. Doku nach dem Download dieses Checkpoints: markdown-dateien/C8205-Interpreter-GRAFIK_Beschreibung.md (Schalterliste, Beschreibung der Option; dafuer laut CLAUDE.md das Gesamt-Zip anfordern, falls die Datei im Claude-Zip fehlt), Version +1; ggf. Programmierhandbuch Abschnitt 10 (Suchkarte), Anhang A (Messen mit GRAFIK).
+ B. Tests nach dem Download: neues testscripte/grafik_befehlslog_tests.py (Format, --befehle-max, '-', Lauf ohne Schalter, Zusammenspiel mit --taktprotokoll), in testscripte/grafik_alle_tests.sh einhaengen; danach 'bash testscripte/grafik_alle_tests.sh --schnell'.
+ C. Nicht in der Cloud messbar: Lauf mit echtem GRAFIK-Fenster (tkinter) und --befehlsprotokoll; das Pult-Fenster haengt sich ueber exec_node, nicht ueber beobachter_befehl ein, kollidiert also nicht mit HW-Check und Netz-Aus-Automatik. Beim Inhaber zu pruefen.
+ D. Frage an den Inhaber (nicht geraten): Soll die Zeile zusaetzlich mit Befehlsname/Quelltextsymbol oder mit dem Takt (vt) erscheinen? Bisher nicht gebaut.
+

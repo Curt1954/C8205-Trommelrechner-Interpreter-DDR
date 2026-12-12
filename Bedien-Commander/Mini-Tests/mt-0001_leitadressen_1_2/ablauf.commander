@@ -1,0 +1,152 @@
+# ablauf.commander - Mini-Test mt-0001 (ENTWURF, noch nicht freigegeben, Startzeilen nicht nachgemessen): Zusammenspiel von 1. und 2. Leitadresse.
+# Gestartet wird nur ueber start.sh / start.bat des Testordners (mt_lauf.py ersetzt @BASIS@, @TESTORDNER@, @TESTNAME@; die Zeilennummern bleiben gleich).
+# Erwartete Rueckkehrcodes (Kommentarzeilen, von mt_lauf.py ausgewertet; ohne Zeile gilt 0):
+# ERWARTET-RC: 0
+# ERWARTET-VORPRUEFUNG: 0
+<BASIS>=@BASIS@
+<TESTORDNER>=@TESTORDNER@
+<ARBEIT>=<BASIS>/Bedien-Commander/Arbeit/@TESTNAME@
+# Logfile: jede Zeile des Fensters wird zusaetzlich in <TESTORDNER>/ablauf.log geschrieben (neu bei jedem Lauf, auch bei einem Haenger lesbar)
+LOG:<TESTORDNER>/ablauf.log
+PRINT:Testzweck: Prueft, ob ein Programm unter der 1. Leitadresse ein unter der 2. Leitadresse geladenes Feld richtig anspricht, sodass die Stanzer-Ausgabe der Vergleichsdatei entspricht.
+#
+# Speicherbelegung von unten nach oben (Festlegung des Inhabers 07.12.2026, Beschreibung Abschnitt 7):
+#   1. KEP und 2. Minimalprogramm: stehen auf der gemeinsamen Trommel/trommel.txt  |  3. B 2.5: wird hier nicht gebraucht  |  4. B 4.4 auf 0400 (Baustein, Anschlusszelle 7557)
+#   5. Programm PRG0001b auf 2000 (1. Leitadresse)  |  6. Datenbereich: Feld aus PRG0001a auf 3000 (2. Leitadresse)  |  7. Anschlusszellen ab 07540 (setzt B 4.4 beim Laden) und Arbeitszellen
+# Ladereihenfolge: B 4.4 zuerst (PRG0001b ruft die Anschlusszelle 7557 auf, der Baustein wird vom Test selbst geladen), dann A, dann B.
+# Bahnsperre: der Baustein wird mit BASP 100000 geladen, danach 111111 (Programme und Betrieb), ohne GRAFIK neu zu starten.
+#
+<TROMMEL>=<BASIS>/Trommel
+<LESER1>=<BASIS>/virtuelle_Geraete/Leser1
+<STANZER>=<BASIS>/virtuelle_Geraete/Stanzer1
+<ASM>=<TESTORDNER>/asm
+<BAUSTEINE>=<BASIS>/Lochstreifen/im_BIS-Format/BIS-Bausteine
+# Bandpause (Inhaber 06.12.2026: 3000 ms): nach dem Eintippen der Leitadresse, vor dem Klick auf den Leser
+<BANDPAUSE>=3000
+# 0. Beide Programme assemblieren (A zuerst: B liest PRG0001a.sym ueber ;#SYMFILE2=), Arbeitsordner, alte Stanzer-Datei weg (Trommel siehe die Zeilen darunter)
+AUSFUEHREN:cd <BASIS>/Assembler && ./_Linux/c82ass -p <ASM> -s PRG0001a.asm -WARN=ALLE --no-color
+AUSFUEHREN:cd <BASIS>/Assembler && ./_Linux/c82ass -p <ASM> -s PRG0001b.asm -WARN=ALLE --no-color
+AUSFUEHREN:mkdir -p <ARBEIT>
+# Trommel (Festlegung des Inhabers, 08.12.2026): GRAFIK arbeitet immer auf der gemeinsamen Trommel/trommel.txt, keine eigene Trommel des Commanders und keine Kopie von MP.txt darueber. Die Altlasten bleiben erhalten, das Band ueberschreibt nur die Adressen, die es laedt. Voraussetzung: KEP und BIS-Minimalprogramm stehen auf trommel.txt. Ausnahme: ein Benutzerscript kann trommel.txt vor dem Start durch KEP.txt oder MP.txt ERSETZEN (Kopie darueber); der Ablauf nimmt auch dann trommel.txt und baut dafuer nichts ein. Zellen, die der Ablauf nicht selbst laedt, haben undefinierten Inhalt (Magnettrommel): was er pruefen will, stellt er vorher selbst her.
+# 1. Band 1 = B 4.4 in den Leser legen (das Band traegt keine Leitadresse; sie wird am Pult getippt)
+LESER:KORB <LESER1>
+AUSFUEHREN:cp <BAUSTEINE>/bst4_4.obj <LESER1>/mt0001_1_bst4_4.bin
+AUSFUEHREN:test -f <LESER1>/mt0001_1_bst4_4.bin
+# 2. GRAFIK starten (BASP 100000 zum Laden des Bausteins), Netz einmal EIN, warten bis der Rechner bereit ist
+AUSFUEHREN:cd <BASIS> && ./c8205_grafik.sh --HWCHECK --trommel <TROMMEL>/trommel.txt --trommelzeit echt --LS-LESER-TYP=FS751 --BASP 100000 --leser1 <LESER1> --stanzer1 <STANZER> --PULTPORT
+NETZ:EIN
+WARTENBIS:FLAGTEST:B=EIN
+# 3. B 4.4 laden: BIS starten (H G K0 R) in Stellung T, ohne SW. Die Leitadresse wird mit den Pult-Tasten getippt, und die wirken nur in Stellung T: mit SW vor R kam keine Eingabe an (E leuchtete nie, Befund des Inhabers 04.12. und 05.12., siehe bis-laden_namen_raten).
+# SW bleibt eingerastet, wenn es einmal gesetzt ist; deshalb hier nirgends SW klicken. Gewartet wird auf E (hoechstens 5 s, wie die bewaehrte feste Pause im Ablauf bis-laden_namen_raten), dann die 1. Leitadresse 0400 tippen. Dann Leser 1 anwaehlen; am Bandende startet der Sofortbefehl des Bausteins und das BIS haelt im Stopp (US).
+# Alle Wartestellen haben eine Hoechstzeit (MAX) und brechen mit Meldung und Rueckkehrcode 16 ab, statt ewig zu haengen (Muster der gemessenen Ablauefe bst4_4_test und bis-laden_namen_raten).
+PRINT:B 4.4 laden: Leitadresse 0400
+
+KLICK:H
+KLICK:G
+KLICK:K0
+KLICK:R
+WARTENBIS:FLAGTEST:E=EIN WEILE=120 MAX=5000
+MKLICK:"210400."
+WARTEN:<BANDPAUSE>
+WARTENBIS:FLAGTEST:US=AUS MAX=10000
+KLICK:K1
+WARTENBIS:FLAGTEST:US=EIN WEILE=120 MAX=180000
+$USFLAG=FLAGTEST:US
+IF:$USFLAG=AUS PRINT:ABBRUCH: B 4.4 nicht geladen, Flag US bleibt AUS
+IF:$USFLAG=AUS EXIT:16
+# 4. Baustein ist geladen: Bahnsperre auf 111111 (GRAFIK laeuft weiter, kein Netz-Aus)
+AUSFUEHREN:cd <BASIS> && python3 -I Hilfsprogramme/c8205_basp_setzen.py --BASP=111111 --TROMMEL=<TROMMEL>/trommel.txt
+WARTEN:1000
+# 5. Band 2 = PRG0001a (nur das Feld, ohne Befehle) laden: Leitadresse 3000 (2. Leitadresse des Tests); BIS neu starten (H G K0 R)
+
+PRINT:PRG0001a laden: Leitadresse 3000
+
+KLICK:H
+KLICK:G
+KLICK:K0
+KLICK:R
+WARTENBIS:FLAGTEST:E=EIN WEILE=120 MAX=5000
+MKLICK:"213000."
+WARTEN:<BANDPAUSE>
+WARTENBIS:FLAGTEST:US=AUS MAX=10000
+# Band erst einlegen, wenn das BIS an der Tastatur steht und die Leitadressen getippt sind (Fehlerbehebung 07.12.2026, Checkpoint J): nach dem Bandende wartet das BIS auf K1 auf Eingabe (E an); ein vorher in den Leserordner gelegtes Band hat der Leser sofort gelesen, noch vor dem Neustart und vor den Leitadressen (Band im Korb, E nach K1 nie AUS). Ein rm des alten Bandes entfaellt: der Leser rollt ein gelesenes Band am Bandende selbst aus, es faellt in den LOCHSTREIFENKORB (Inhaber 07.12.2026); die Wartezeit davor (E EIN 1 s, BANDPAUSE) reicht.
+AUSFUEHREN:cp <ASM>/PRG0001a.obj <LESER1>/mt0001_2_prg0001a.bin
+AUSFUEHREN:test -f <LESER1>/mt0001_2_prg0001a.bin
+KLICK:K1
+# Band ohne Sofortbefehl (Aenderung 07.12.2026, Checkpoint F): das / am Bandende kehrt ins BIS zurueck (Zelle 0000 = 001 lpr, Sprung mit Loeschen), das BIS wartet wieder auf Eingabe: E EIN, US bleibt AUS, KEIN Stopp. Vorher wartete dieser Ablauf auf US EIN; das war eine Wirkung des Fehlers (AC-Rest startete fremden Code, der zufaellig im Stopp endete).
+# Ende des Bandes erkennen wie in der Commander-Beschreibung Abschnitt 7 (Ende eines Bandes ohne Sofortbefehl): erst E AUS (der Streifen laeuft), dann E EIN, 1 s ununterbrochen (WEILE=1000; vorher 5 s: gemessen 08.12.2026 im Echtzeit-Takt mit FS751 hat E waehrend des Bandes keinen Wechsel, es geht nach 0,04 s AUS und nach rund 1,1 s wieder EIN). Das Band ist rund 1,3 s lang (1269 Byte), die Hoechstzeit ist grosszuegig.
+WARTENBIS:FLAGTEST:E=AUS MAX=20000
+WARTENBIS:FLAGTEST:E=EIN WEILE=1000 MAX=60000
+$EFLAG=FLAGTEST:E
+IF:$EFLAG=AUS PRINT:ABBRUCH: Bandende von PRG0001a nicht erreicht, Flag E bleibt AUS
+IF:$EFLAG=AUS EXIT:16
+# Gegenprobe ueber den Halt-Zustand des Pults (HALT:ART, HALT:ADRESSE; Beschreibung Abschnitt 3 und 5): das BIS muss im Eingabe-Halt stehen (wartet auf Eingabe, Adresse des wartenden Befehls 4 Ziffern), nicht im Stopp (US: das Band hat sich verirrt und fremder Code laeuft). Das Bandende selbst zeigt nur E; die Halt-Art ist schon vor und waehrend des Bandes EINGABE_HALT (Messung 08.12.2026).
+$HALTART=HALT:ART
+IF:$HALTART=US PRINT:ABBRUCH: nach PRG0001a steht das BIS im Stopp (Halt-Art US) statt im Eingabe-Halt, das Bandlesen hat sich verirrt
+IF:$HALTART=US EXIT:16
+$HALTADR=HALT:ADRESSE
+IF:$HALTADR=KEINE PRINT:ABBRUCH: nach PRG0001a steht das BIS in keinem Eingabe-Halt (Halt-Art siehe Zeile davor), es wartet nicht auf Eingabe
+IF:$HALTADR=KEINE EXIT:16
+
+# 6. Band 3 = PRG0001b laden: 1. Leitadresse 2000 und 2. Leitadresse 3000 hintereinander eintippen, Leser 1 anwaehlen
+
+PRINT:PRG0001b laden: 1. Leitadresse 2000, 2. Leitadresse 3000
+
+# Das BIS wartet nach Band 2 auf Eingabe (E an, kein Stopp): trotzdem wie nach B 4.4 neu starten (H G K0 R, K0 waehlt die Tastatur an), auf E warten, dann tippen
+KLICK:H
+KLICK:G
+KLICK:K0
+KLICK:R
+WARTENBIS:FLAGTEST:E=EIN WEILE=120 MAX=5000
+MKLICK:"212000."
+MKLICK:"223000."
+WARTEN:<BANDPAUSE>
+WARTENBIS:FLAGTEST:US=AUS MAX=10000
+# Band erst einlegen, wenn das BIS an der Tastatur steht und die Leitadressen getippt sind (Fehlerbehebung 07.12.2026, Checkpoint J): nach dem Bandende wartet das BIS auf K1 auf Eingabe (E an); ein vorher in den Leserordner gelegtes Band hat der Leser sofort gelesen, noch vor dem Neustart und vor den Leitadressen (Band im Korb, E nach K1 nie AUS). Ein rm des alten Bandes entfaellt: der Leser rollt ein gelesenes Band am Bandende selbst aus, es faellt in den LOCHSTREIFENKORB (Inhaber 07.12.2026); die Wartezeit davor (E EIN 1 s, BANDPAUSE) reicht.
+AUSFUEHREN:cp <ASM>/PRG0001b.obj <LESER1>/mt0001_3_prg0001b.bin
+AUSFUEHREN:test -f <LESER1>/mt0001_3_prg0001b.bin
+KLICK:K1
+# Bandende wie nach PRG0001a: E AUS (Streifen laeuft), dann E EIN 1 s lang (das BIS wartet auf Eingabe, kein Stopp), dann Halt-Zustand: Eingabe-Halt, nicht US; PRG0001b ist rund 2,3 s lang (2259 Byte, seit dz $inkb am Programmanfang)
+WARTENBIS:FLAGTEST:E=AUS MAX=20000
+WARTENBIS:FLAGTEST:E=EIN WEILE=1000 MAX=60000
+$EFLAG=FLAGTEST:E
+IF:$EFLAG=AUS PRINT:ABBRUCH: Bandende von PRG0001b nicht erreicht, Flag E bleibt AUS
+IF:$EFLAG=AUS EXIT:16
+$HALTART=HALT:ART
+IF:$HALTART=US PRINT:ABBRUCH: nach PRG0001b steht das BIS im Stopp (Halt-Art US) statt im Eingabe-Halt, das Bandlesen hat sich verirrt
+IF:$HALTART=US EXIT:16
+$HALTADR=HALT:ADRESSE
+IF:$HALTADR=KEINE PRINT:ABBRUCH: nach PRG0001b steht das BIS in keinem Eingabe-Halt (Halt-Art siehe Zeile davor), es wartet nicht auf Eingabe
+IF:$HALTADR=KEINE EXIT:16
+# 7. PRG0001b von Hand starten mit dem Sofortbefehl 11. (Festlegung des Inhabers 07.12.2026): er stellt den Bezug zur letzten 1. Leitadresse her, 212000. war die letzte Eingabe einer 1. Leitadresse (223000. ist eine 2. Leitadresse), er springt also auf 2000, den ersten Befehl 241 i von PRG0001b (Rel 0000).
+# Neutral waere 102000000. (Sprung nach 2000, Adresse absolut); der Inhaber bevorzugt 11., weil es mehr aussagt. PRG0001a liegt auf 3000, ist nur Datenfeld und wird nicht gestartet.
+# Grenze der Kurzform (Inhaber 07.12.2026): 11. geht nur, wenn das Programm bei relativ 0000 startet (hier der Fall: erster Befehl 241 i auf Rel 0000). Ist der Startpunkt verschoben, steht hinter 11 die relative Startadresse, z. B. 1136. startet bei 1. Leitadresse + 036.
+# PRG0001b gibt das Feld auf Schreibwerk und Stanzer aus und haelt im Stopp (US)
+PRINT:PRG0001b starten: Sofortbefehl 11. springt auf die letzte 1. Leitadresse 2000, an den Anfang von PRG0001b
+
+# Das BIS wartet nach Band 3 auf Eingabe (E an, kein Stopp): neu starten, auf E warten, dann 11. tippen (ob das BIS nach dem Neustart die letzte 1. Leitadresse noch kennt, ist nicht nachgemessen; sonst 102000000.)
+KLICK:H
+KLICK:G
+KLICK:K0
+KLICK:R
+WARTENBIS:FLAGTEST:E=EIN WEILE=120 MAX=5000
+MKLICK:"11."
+# Kontrolle 1 (Checkpoint H, 07.12.2026): hat das BIS den Sofortbefehl angenommen? Dann verlaesst es das Eingabewarten und E geht aus (das Programm laeuft).
+# Bleibt E an, ist der Schlusspunkt von 11. nicht angekommen oder das BIS kennt die letzte 1. Leitadresse nicht: Abbruch mit Meldung statt Rueckkehrcode 0 ohne Ausgabe.
+WARTENBIS:FLAGTEST:E=AUS MAX=5000
+$EFLAG=FLAGTEST:E
+IF:$EFLAG=EIN PRINT:ABBRUCH: 11. nicht angenommen, E bleibt EIN (BIS wartet weiter auf Eingabe), PRG0001b nicht gestartet
+IF:$EFLAG=EIN EXIT:16
+# Kontrolle 2: PRG0001b gibt Schreibwerk und Stanzer aus (rund 20 s im echten Trommeltakt) und haelt im Stopp (US EIN). Der Ablauf wartet darauf, statt gleich zu enden (vorher: Ende nach dem Tippen, Rueckkehrcode 0, nichts geprueft).
+WARTENBIS:FLAGTEST:US=EIN WEILE=300 MAX=180000
+$USFLAG=FLAGTEST:US
+IF:$USFLAG=AUS PRINT:ABBRUCH: PRG0001b hat nicht gehalten, Flag US bleibt AUS
+IF:$USFLAG=AUS EXIT:16
+WARTEN:3000
+# 8. Netz aus (einziges Ausschalten): GRAFIK schreibt Trommel und Stanzer-Datei und endet; abwarten, bis der Prozess weg ist
+NETZ:AUS
+AUSFUEHREN:sh -c 'while pgrep -f "[c]8205_grafik.py" > /dev/null; do sleep 1; done'
+# 9. Stanzer-Datei gegen die Vergleichsdatei pruefen (rc ungleich 0 beendet das Script mit 16)
+AUSFUEHREN:cmp -s <STANZER>/stanzer.ls <TESTORDNER>/soll/PRG0001b_stanzer_soll.txt
+PRINT:Stanzer-Ausgabe gleich der Vergleichsdatei soll/PRG0001b_stanzer_soll.txt.
+EXIT:0

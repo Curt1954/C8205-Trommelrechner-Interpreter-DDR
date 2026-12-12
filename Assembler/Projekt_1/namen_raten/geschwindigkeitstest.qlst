@@ -1,6 +1,5 @@
-; Quellliste (--QLISTE) von geschwindigkeitstest.asm, c82ass 1.04-021: nach Adressen sortiert, Textzeilen als dt/dto/dtm/dz (Rueckfall dw)
+; Quellliste (--QLISTE) von geschwindigkeitstest.asm, c82ass 1.04-025: nach Adressen sortiert, Textzeilen als dt/dto/dtm/dz (Rueckfall dw)
 ; Wieder assemblierbar mit --no-opt (Speicherbild gleich dem des Originals; die .obj hat die Wortfolge nach Adressen)
-;#PRECOMMAND=212000.
 ;#POSTCOMMAND=11.
                  start  
 ;+++ anfang:              ANWAHL               4500                 ; K2 = Schreibwerk-Ausgabe

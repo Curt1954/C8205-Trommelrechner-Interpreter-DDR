@@ -1,0 +1,32 @@
+13:13:11 LOG:<TESTORDNER>/ablauf.log -> ein
+13:13:11 Testzweck: Zeigt, ob der Commander mit SW1KLICK und MSW1KLICK Zeichen
+         am Schreibwerk 1 so tippt, dass ein Programm sie annimmt und auf K2
+         wiedergibt.
+13:13:11 PAPIER:KORB <PAPIER> -> 2 Dateien in PAPIERKORB
+13:13:11 TROMMEL:ZELLE <TROMMEL>/trommel.txt… -> 48 Zellen gesetzt (trommel.txt)
+13:13:11 AUSFUEHREN:cd <BASIS> && ./c8205_grafik.sh --VIRTUELLPULT… -> gestartet
+13:13:11 NETZ:EIN
+13:13:11 verbinde mit dem Pult, Port 8205 ...
+         verbunden mit dem Pult, Port 8205
+13:13:12 wartet auf FLAGTEST:B=EIN
+         FLAGTEST:B=EIN -> erfüllt nach 317 ms
+13:13:12 KLICK:H
+13:13:12 KLICK:K0
+13:13:12 KLICK:SW
+13:13:12 KLICK:R
+13:13:12 wartet auf FLAGTEST:E=EIN WEILE=120 MAX=5000
+         FLAGTEST:E=EIN WEILE=120 MAX=5000 -> erfüllt nach 133 ms
+13:13:13 SW1KLICK:\a\
+         SW1KLICK:\a\ -> getippt nach 3 ms
+13:13:13 MSW1KLICK:\bcdefgh\
+         MSW1KLICK:\bcdefgh\ -> getippt nach 245 ms
+13:13:13 wartet auf FLAGTEST:US=EIN WEILE=300 MAX=20000
+         FLAGTEST:US=EIN WEILE=300 MAX=20000 -> erfüllt nach 889 ms
+13:13:14 WARTEN:1500
+13:13:15 $PAPIERERG=DATEI:ENTHAELT… -> JA (SW1-ENDLOSPAPIER_20261208-131311.txt)
+13:13:15 ABBRUCH:$PAPIERERG=FEHLT keine Papierdatei im Ordner d… -> kein Abbruch
+13:13:15 ABBRUCH:$PAPIERERG=NEIN das Echo abcdefgh steht nicht … -> kein Abbruch
+13:13:15 NETZ:AUS
+13:13:15 AUSFUEHREN:sh -c 'while pgrep -f "[c]8205_grafik.py" > /dev/null; do s…
+13:13:17 EXIT:0
+13:13:17 Ende, Rückkehrcode 0

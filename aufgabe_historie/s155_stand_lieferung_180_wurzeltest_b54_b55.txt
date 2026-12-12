@@ -1,0 +1,8 @@
+Stand Lieferung 180 (10.12.2026; Wortlaut aus aufgabe, ersetzt durch 181)
+LIEFERUNG 180 (10.12.2026; Stand 179 steht in aufgabe_historie/s154; ersetzt 179, enthaelt 174 bis 179).
+AUFTRAG (Inhaber): B 5.4 und B 5.5 mit einer geaenderten Fassung der Quadratwurzelberechnung testen. Checkpoint zum Download nach 7 Minuten.
+BASIS: Zip 0.98.5-065 Claude (enthaelt 173) mit dieser Lieferung darueber.
+ERLEDIGT: B 5.4 und B 5.5 (Karten in Lochstreifen/im_BIS-Format/BIS-Bausteine/). Wurzeltest: Assembler/Projekt_Festkomma/fk_wurzel_bis_haupt.asm und .readme, Test-Band, Soll-Datei Test-Ergebnisvergleiche/fk_wurzel_bis-sw-ausgabe.txt, testscripte/fk_wurzel_bis_test.sh, Commanderablauf fk_wurzel_bis mit .sh und .bat.
+GEPRUEFT: fk_wurzel_bis_test.sh: alles in Ordnung (Laden von B 4.4, B 5.4, B 5.5 und Programm ueber das BIS, Ausgabe wie Soll, keine gesperrten Schreibzugriffe); Ablauf fk_wurzel_bis nur mit --nur-pruefen (0 Fehler); lochstreifen_regeln_pruefen.py: 0 Verletzungen; k2_zeichenlage_pruefen.py Projekt_Festkomma: 0 Befunde.
+OFFEN: (1) Ablauf fk_wurzel_bis in GRAFIK in Echtzeit laufen lassen (beim Inhaber), Dauer ist noch nicht gemessen. (2) B 5.4 und B 5.5 sind nicht auf Laufzeit optimiert. (3) Die .bat laufen nur beim Inhaber (Windows). (4) Gesamtlauf grafik_alle_tests.sh --schnell mit Claude + Teil 1 + Teil 2. (5) GK_MATH-Fenster erst beim Bau der Gleitkomma-Bausteine.
+ANNAHMEN: Wurzeltest im Massstab 10^7, n = 1 bis 5, 8 Heron-Schritte; Bausteine ab 1600 (B 5.4) und 2040 (B 5.5), Programm ab 3000. B 5.5 nutzt nicht fk_div.

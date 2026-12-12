@@ -1,0 +1,8 @@
+0000: 01 0001 000           000 haupt ; Zelle 0000: Pultstart springt zum Hauptprogramm
+0001: 00 4500 030    haupt: 030 04500 ; 4500 oder K2 oder LSL2 oder SW1 Output
+      00 1170 030           dz  $inkb ; Zeichenlage KB setzen (Falle 6): nach jeder Anwahl von K2 zuerst die Zeichenlage
+      00 0010 030           dto 1     ; Ziffer 1 ausgeben, ohne Umschaltzeichen (Zeichen haengt von der Zeichenlage ab)
+      00 0020 030           dto 2     ; Ziffer 2 ausgeben, ohne Umschaltzeichen
+      00 2720 030           dz  $wrzl ; Zeilenschaltung
+0006: 00 4700 030           030 04700 ; 4700 oder K0 oder SW1 Input oder KON Input
+0007: 01 0000 020           020 0     ; Halt

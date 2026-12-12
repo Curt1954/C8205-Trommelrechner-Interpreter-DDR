@@ -259,7 +259,8 @@ SCHIEBE_LI: MACRO 1
 # Wirkung: ⟨AC⟩ um `$1` Stellen verschieben (Wiederholungsbefehl 644 auf der Arbeitsspur 7640, Operandentabelle der Festlegung 026, n = 1 bis 32).
 # AC: n-fach links verschoben (nicht zyklisch, herausgeschobene Bits gehen verloren). Zerstörte Zellen: die Zellen der Spur 7640 vom Operandsektor bis Spurende (nur Arbeitsspur, Festlegung 025).
 $PR1 $TYPZAHL 1 32
-         644 $CALCO(07640+19*$1%32)  ; $CALC($1) mal Linksverschiebung (Operand nach Festlegung 026)
+ML0001%:  abs $CALCO(07640+19*$1%32)  ; Schiebeoperand der Spur 7640 (Festlegung 026) als abs-Symbol, belegt keine Zelle, wird nicht verschoben
+         644 ML0001%                 ; $CALC($1) mal Linksverschiebung
          MEND
 
 
@@ -268,7 +269,8 @@ SCHIEBE_RE: MACRO 1
 # Wirkung: ⟨AC⟩ um `$1` Stellen verschieben (Wiederholungsbefehl 642 auf der Arbeitsspur 7640, Operandentabelle der Festlegung 026, n = 1 bis 32).
 # AC: n-fach rechts verschoben (logisch, von links wird mit 0 aufgefüllt). Zerstörte Zellen: die Zellen der Spur 7640 vom Operandsektor bis Spurende (nur Arbeitsspur, Festlegung 025).
 $PR1 $TYPZAHL 1 32
-         642 $CALCO(07640+19*$1%32)  ; $CALC($1) mal Rechtsverschiebung (Operand nach Festlegung 026)
+ML0001%:  abs $CALCO(07640+19*$1%32)  ; Schiebeoperand der Spur 7640 (Festlegung 026) als abs-Symbol, belegt keine Zelle, wird nicht verschoben
+         642 ML0001%                 ; $CALC($1) mal Rechtsverschiebung
          MEND
 
 
@@ -1201,27 +1203,274 @@ ML0031%:     abs 07774
          MEND
 
 
+GK_MATH_DIV: MACRO
+         $SPEC   TYP=E CLASS=GK ACTION=None
+# GK_MATH_DIV: innere Hilfe von GK_MATH div (nicht einzeln aufrufen): Vorlauf, Divisionsschleife und Nachlauf in zeitoptimaler Sektorlage (Einsprung gk_div).
+#             TYP=E (Eingebettet, Assemblerdokumentation 4.32): Hilfskonstrukt ohne eigene Einmalerzeugung; GK_MATH ruft es nur im Zweig auf, der durch den Merker gkm_div schon einmalig ist. Mit TYP=M kam bei
+#             jedem Lauf die Warnung "TYP=Macro ohne $GLOBAL/$BLOCK"; der Rumpf bleibt im Block von GK_MATH und wandert mit ihm, der erzeugte Code ist bitgleich.
+#             Eigenes Makro, weil die Lage frueher adr(gkm_dva) in $CALCO brauchte (der Assembler wertet $CALCO auch in unwirksamen $IF-Zweigen aus); jetzt genuegen equ100 und spa, das Makro blieb eigenstaendig.
+# Lage:       Fenster ab gkm_dvw auf einer 0100-Grenze (equ100 *, Sektor 0); jede Zelle steht mit spa <Versatz mod 0100> auf ihrem Versatz, aufsteigend. spa ersetzt nur die rechten zwei Oktalziffern des Zaehlers,
+#             darum steht vor dem ersten Versatz jedes weiteren 0100-Blocks (0100, 0200) ein equ100 *. Die Lage stimmt nur bei Ladeadresse 0 oder einem Vielfachen von 040 (Assemblerdokumentation 3.3.14).
+#             Zeit vor Speicher (Festlegung 011, Gleitkomma ist Sonderfall): das Fenster belegt Zellen bis zum letzten Versatz, die Luecken bleiben im Makro ungenutzt;
+#             ein Programm darf sie belegen (naechste Zeilen: Freie Zellen).
+# Freie Zellen: Versaetze (oktal, relativ zu gkm_dvw; Sektor = Versatz mod 040, Anfang auf 0100-Grenze), die das Makro nicht belegt; der Optimierer fuellt sie mit Literalen des Programms (die Luecken zwischen den spa-Zellen sind frei), und ein Programm darf sie auch selbst mit equ $CALCO(adr(gkm_dvw)+<Versatz>) und eigener Zelle belegen, ohne die Division zu verlangsamen (Beispiel Assembler/Claude/gk_freie_zellen/frei_belegen.asm). Die Liste ist erzeugt und gilt fuer eine Assemblierung ohne Optimierer (--no-opt); Pruefung testscripte/makro_freie_zellen_test.sh, Anzeige testscripte/makro_freie_zellen.py --makro GK_MATH_DIV.
+#             011..014 024..027 041 051 053 055 057 064..065 070..072 0120..0121 0124..0126 0135..0136 0153 0155..0156 0174..0177 0203..0205
+#             0211 0213..0214 0222 0225..0226 0230..0253
+#             Fensterende: die Marke hinter dem Fenster (letzte Zeile des Makros) ist gemessen, nicht aus den Zellen abgeleitet (Konstante ENDE des Skripts): sie bestimmt die Sektorlage des Codes dahinter (gkm_rueck, gkm_null, gkm_fue, Addition, Multiplikation); Scan mit testscripte/grafik_messen_gk_div.sh.
+#             Erzeugt mit testscripte/gk_div_lage_vor.py (Lagesuche fuer Vorlauf und Nachlauf; die Schleife 010 bis 067 ist fest). Eine Aenderung der Lage laeuft ueber dieses Skript, nicht von Hand.
+# Zellen:     gk_div (Vorlauf), gkm_dv_l (Vergleich), gkm_dv_ge (Zweig mit Abziehen), Zweig ohne Abziehen (ohne Marke: nie Sprungziel, nur ueber den Fuellsprung gkm_dv_n2 erreicht), gkm_dv_c28 (2^28), gkm_dv_one (1), gkm_dv_fin (Nachlauf), je Literal eine Zelle gkm_dl_<Knoten>, Fuellspruenge.
+# Arbeitszellen: gkm_dte (T), gkm_dsg (Vorzeichen), gkm_dm (Mantisse), alle abs im Arbeitsbereich 7600 bis 7623; gkm_y, gkm_r, gkm_mb (abs 7626, 7631, 7635) wie in der Schleife.
+                equ100  *                                 ; Fenster auf eine 0100-Grenze (Sektor 0)
+gkm_dvw:                                        ; Fensteranfang
+                spa     000                             ; Zelle 00 (Sektor 0)
+gkm_dl_lo5:     dw      020000000000            ; Konstante 20000000000 (mit 32 * 2^26 vergleichen (ee >= 64))
+                spa     001                             ; Zelle 01 (Sektor 1)
+gkm_dv_n1a:     210     gkm_dl_n1a              ; T + 33 * 2^26
+                spa     002                             ; Zelle 02 (Sektor 2)
+                040     gkm_null                ; < 0: Unterlauf
+                spa     003                             ; Zelle 03 (Sektor 3)
+                210     gkm_dm                  ; + Mantisse
+                spa     004                             ; Zelle 04 (Sektor 4)
+                210     gkm_dsg                 ; + Vorzeichen
+                spa     005                             ; Zelle 05 (Sektor 5)
+                000     gkm_rueck               ; zurueck
+                spa     006                             ; Zelle 06 (Sektor 6)
+gkm_dl_t9:      dw      0377777777              ; Konstante 377777777 (Mantisse Mb (Null = Wort 0 hat Mantisse 0))
+                spa     007                             ; Zelle 07 (Sektor 7)
+gkm_dl_t10:     dw      0200000000              ; Konstante 200000000 (mit 2^25 vergleichen)
+                spa     010                             ; Zelle 010 (Sektor 8)
+gkm_dv_one:     dw      1                       ; Konstante 1
+                spa     015                             ; Zelle 015 (Sektor 13)
+gkm_dv_g4:      215     gkm_y                   ;
+                spa     016                             ; Zelle 016 (Sektor 14)
+                210     gkm_dv_one              ;
+                spa     017                             ; Zelle 017 (Sektor 15)
+                240     gkm_y                   ;
+                spa     020                             ; Zelle 020 (Sektor 16)
+                330     gkm_dv_c28              ;
+                spa     021                             ; Zelle 021 (Sektor 17)
+                150     gkm_dv_fin              ; y >= 2^28: 28 Stellen fertig
+                spa     022                             ; Zelle 022 (Sektor 18)
+                215     gkm_r                   ;
+                spa     023                             ; Zelle 023 (Sektor 19)
+                000     gkm_dv_l                ; naechster Durchlauf
+                spa     030                             ; Zelle 030 (Sektor 24)
+gkm_dv_g2:      240     gkm_r                   ;
+                spa     031                             ; Zelle 031 (Sektor 25)
+                000     gkm_dv_g4               ; Fuellsprung (Lage)
+                spa     032                             ; Zelle 032 (Sektor 26)
+gkm_dl_f2:      dw      01000000000             ; Konstante 1000000000 (mit 2^27 vergleichen)
+                spa     033                             ; Zelle 033 (Sektor 27)
+gkm_dv_n2:      215     gkm_y                   ;
+                spa     034                             ; Zelle 034 (Sektor 28)
+                240     gkm_y                   ;
+                spa     035                             ; Zelle 035 (Sektor 29)
+                330     gkm_dv_c28              ;
+                spa     036                             ; Zelle 036 (Sektor 30)
+                150     gkm_dv_fin              ; y >= 2^28: 28 Stellen fertig
+                spa     037                             ; Zelle 037 (Sektor 31)
+                215     gkm_r                   ;
+                spa     040                             ; Zelle 040 (Sektor 0)
+                000     gkm_dv_l                ; naechster Durchlauf
+                spa     042                             ; Zelle 042 (Sektor 2)
+gkm_dl_lo7:     dw      020000000000            ; Konstante 20000000000 (+ 32 * 2^26: Exponentenfeld ee)
+                spa     043                             ; Zelle 043 (Sektor 3)
+gkm_dv_o1:      240     gkm_mb                  ; Mb merken
+                spa     044                             ; Zelle 044 (Sektor 4)
+                211     gkm_r1                  ; a
+                spa     045                             ; Zelle 045 (Sektor 5)
+                200     gkm_dl_o3               ; Mantisse Ma
+                spa     046                             ; Zelle 046 (Sektor 6)
+                330     gkm_dl_o4               ; mit 2^25 vergleichen
+                spa     047                             ; Zelle 047 (Sektor 7)
+                150     gkm_dv_l                ; Ma >= 2^25: a <> 0, Rest := Ma im AC, zur Schleife
+                spa     050                             ; Zelle 050 (Sektor 8)
+                000     gkm_null                ; a = 0: Ergebnis 0
+                spa     052                             ; Zelle 052 (Sektor 10)
+gkm_dv_c28:     dw      02000000000             ; 2^28 (Endekennung)
+                spa     054                             ; Zelle 054 (Sektor 12)
+gkm_dl_o3:      dw      0377777777              ; Konstante 377777777 (Mantisse Ma)
+                spa     056                             ; Zelle 056 (Sektor 14)
+gkm_dl_hi6:     dw      017400000000            ; Konstante 17400000000 (mit 31 * 2^26 vergleichen (ee >= 64))
+                spa     060                             ; Zelle 060 (Sektor 16)
+gkm_dv_l:       330     gkm_mb                  ; Rest mit Mb vergleichen
+                spa     061                             ; Zelle 061 (Sektor 17)
+                150     gkm_dv_ge               ; Rest >= Mb: abziehen
+                spa     062                             ; Zelle 062 (Sektor 18)
+                240     gkm_r                   ; Zweig ohne Abziehen
+                spa     063                             ; Zelle 063 (Sektor 19)
+                000     gkm_dv_n2               ; Fuellsprung (Lage)
+                spa     066                             ; Zelle 066 (Sektor 22)
+gkm_dv_ge:      220     gkm_mb                  ;
+                spa     067                             ; Zelle 067 (Sektor 23)
+                000     gkm_dv_g2               ; Fuellsprung (Lage)
+                spa     073                             ; Zelle 073 (Sektor 27)
+gkm_dl_n1a:     dw      020400000000            ; Konstante 20400000000 (T + 33 * 2^26)
+                spa     074                             ; Zelle 074 (Sektor 28)
+gk_div:         240     gkm_rueck               ; Eintritt: Rueckkehrwort sichern
+                spa     075                             ; Zelle 075 (Sektor 29)
+                211     gkm_dl_v2               ; Endekennung 1
+                spa     076                             ; Zelle 076 (Sektor 30)
+                240     gkm_y                   ; y := 1 (nach 28 Schritten steht 2^28 + Y in y)
+                spa     077                             ; Zelle 077 (Sektor 31)
+                211     gkm_r1                  ; R1 = a (Vorzeichen z0)
+                equ100  *                                 ; Block ab Versatz 0100
+                spa     000                             ; Zelle 0100 (Sektor 0)
+                040     gkm_dv_an1              ; a < 0
+                spa     001                             ; Zelle 0101 (Sektor 1)
+                211     gkm_r2                  ; a >= 0: R2 = b
+                spa     002                             ; Zelle 0102 (Sektor 2)
+                040     gkm_dv_ng1              ; b < 0: Ergebnis negativ
+                spa     003                             ; Zelle 0103 (Sektor 3)
+                241     gkm_dsg                 ; Vorzeichen des Ergebnisses +, AC := 0
+                spa     004                             ; Zelle 0104 (Sektor 4)
+gkm_dv_t1:      211     gkm_r2                  ; b
+                spa     005                             ; Zelle 0105 (Sektor 5)
+                200     gkm_dl_t2               ; Exponentenfeld eb (ohne Schieben)
+                spa     006                             ; Zelle 0106 (Sektor 6)
+                240     gkm_dte                 ; merken
+                spa     007                             ; Zelle 0107 (Sektor 7)
+                211     gkm_r1                  ; a
+                spa     010                             ; Zelle 0110 (Sektor 8)
+                200     gkm_dl_t5               ; Exponentenfeld ea
+                spa     011                             ; Zelle 0111 (Sektor 9)
+                220     gkm_dte                 ; ea - eb im Feld (Einheit 2^26)
+                spa     012                             ; Zelle 0112 (Sektor 10)
+                240     gkm_dte                 ; T merken
+                spa     013                             ; Zelle 0113 (Sektor 11)
+                211     gkm_r2                  ; b
+                spa     014                             ; Zelle 0114 (Sektor 12)
+                200     gkm_dl_t9               ; Mantisse Mb (Null = Wort 0 hat Mantisse 0)
+                spa     015                             ; Zelle 0115 (Sektor 13)
+                330     gkm_dl_t10              ; mit 2^25 vergleichen
+                spa     016                             ; Zelle 0116 (Sektor 14)
+                150     gkm_dv_o1               ; Mb >= 2^25: b <> 0
+                spa     017                             ; Zelle 0117 (Sektor 15)
+                000     gkm_fue                 ; b = 0: Division durch 0: kuenstlicher Ueberlauf
+                spa     022                             ; Zelle 0122 (Sektor 18)
+gkm_dl_hi8:     dw      020400000000            ; Konstante 20400000000 (+ 33 * 2^26)
+                spa     023                             ; Zelle 0123 (Sektor 19)
+gkm_dl_ng1:     dw      040000000000            ; Konstante 40000000000 (Vorzeichen des Ergebnisses: -)
+                spa     027                             ; Zelle 0127 (Sektor 23)
+gkm_dv_an1:     211     gkm_r2                  ; a < 0: b
+                spa     030                             ; Zelle 0130 (Sektor 24)
+                040     gkm_dv_ps1              ; auch negativ: Ergebnis positiv
+                spa     031                             ; Zelle 0131 (Sektor 25)
+gkm_dv_ng1:     211     gkm_dl_ng1              ; Vorzeichen des Ergebnisses: -
+                spa     032                             ; Zelle 0132 (Sektor 26)
+                240     gkm_dsg                 ; merken
+                spa     033                             ; Zelle 0133 (Sektor 27)
+                000     gkm_dv_t1               ; weiter
+                spa     034                             ; Zelle 0134 (Sektor 28)
+gkm_dl_lo1:     dw      1                       ; Konstante 1 (m := (Y + 1) / 2 (Mantisse stets < 2^26: Y <= 2^27 - 3))
+                spa     037                             ; Zelle 0137 (Sektor 31)
+gkm_dv_fin:     220     gkm_dl_f1               ; AC := y - 2^28 = Y
+                spa     040                             ; Zelle 0140 (Sektor 0)
+                330     gkm_dl_f2               ; mit 2^27 vergleichen
+                spa     041                             ; Zelle 0141 (Sektor 1)
+                150     gkm_dv_hi1              ; Y >= 2^27
+                spa     042                             ; Zelle 0142 (Sektor 2)
+                212     gkm_dl_lo1              ; m := (Y + 1) / 2 (Mantisse stets < 2^26: Y <= 2^27 - 3)
+                spa     043                             ; Zelle 0143 (Sektor 3)
+                240     gkm_dm                  ; Mantisse
+                spa     044                             ; Zelle 0144 (Sektor 4)
+                211     gkm_dte                 ; T = ea - eb im Feld, Zuwachs 0
+                spa     045                             ; Zelle 0145 (Sektor 5)
+                040     gkm_dv_n0a              ; T < 0
+                spa     046                             ; Zelle 0146 (Sektor 6)
+                330     gkm_dl_lo5              ; mit 32 * 2^26 vergleichen (ee >= 64)
+                spa     047                             ; Zelle 0147 (Sektor 7)
+                150     gkm_fue                 ; Ueberlauf (Annahme A9)
+                spa     050                             ; Zelle 0150 (Sektor 8)
+                210     gkm_dl_lo7              ; + 32 * 2^26: Exponentenfeld ee
+                spa     051                             ; Zelle 0151 (Sektor 9)
+                210     gkm_dm                  ; + Mantisse
+                spa     052                             ; Zelle 0152 (Sektor 10)
+                000     gkm_dv_lo9              ; Fuellsprung (Lage)
+                spa     054                             ; Zelle 0154 (Sektor 12)
+gkm_dl_t2:      dw      037400000000            ; Konstante 37400000000 (Exponentenfeld eb (ohne Schieben))
+                spa     057                             ; Zelle 0157 (Sektor 15)
+gkm_dv_hi1:     212     gkm_dl_hi1              ; (Y + 2) / 2
+                spa     060                             ; Zelle 0160 (Sektor 16)
+                212     gkm_dl_hi2              ; / 2 : m := (Y + 2) / 4 (stets 2^25 <= m < 2^26: Y <= 2^28 - 4)
+                spa     061                             ; Zelle 0161 (Sektor 17)
+                240     gkm_dm                  ; Mantisse
+                spa     062                             ; Zelle 0162 (Sektor 18)
+                211     gkm_dte                 ; T, Zuwachs 1
+                spa     063                             ; Zelle 0163 (Sektor 19)
+                040     gkm_dv_n1a              ; T < 0
+                spa     064                             ; Zelle 0164 (Sektor 20)
+                330     gkm_dl_hi6              ; mit 31 * 2^26 vergleichen (ee >= 64)
+                spa     065                             ; Zelle 0165 (Sektor 21)
+                000     gkm_dv_hi7              ; Fuellsprung (Lage)
+                spa     066                             ; Zelle 0166 (Sektor 22)
+gkm_dl_hi1:     dw      2                       ; Konstante 2 ((Y + 2) / 2)
+                spa     067                             ; Zelle 0167 (Sektor 23)
+gkm_dv_hi7:     150     gkm_fue                 ; Ueberlauf
+                spa     070                             ; Zelle 0170 (Sektor 24)
+                210     gkm_dl_hi8              ; + 33 * 2^26
+                spa     071                             ; Zelle 0171 (Sektor 25)
+                210     gkm_dm                  ; + Mantisse
+                spa     072                             ; Zelle 0172 (Sektor 26)
+                210     gkm_dsg                 ; + Vorzeichen
+                spa     073                             ; Zelle 0173 (Sektor 27)
+                000     gkm_rueck               ; zurueck
+                equ100  *                                 ; Block ab Versatz 0200
+                spa     000                             ; Zelle 0200 (Sektor 0)
+gkm_dv_ps1:     241     gkm_dsg                 ; Vorzeichen des Ergebnisses: +
+                spa     001                             ; Zelle 0201 (Sektor 1)
+                000     gkm_dv_t1               ; weiter
+                spa     002                             ; Zelle 0202 (Sektor 2)
+gkm_dl_t5:      dw      037400000000            ; Konstante 37400000000 (Exponentenfeld ea)
+                spa     006                             ; Zelle 0206 (Sektor 6)
+gkm_dl_f1:      dw      02000000000             ; Konstante 2000000000 (AC := y - 2^28 = Y)
+                spa     007                             ; Zelle 0207 (Sektor 7)
+gkm_dv_lo9:     210     gkm_dsg                 ; + Vorzeichen
+                spa     010                             ; Zelle 0210 (Sektor 8)
+                000     gkm_rueck               ; zurueck
+                spa     012                             ; Zelle 0212 (Sektor 10)
+gkm_dl_hi2:     dw      0                       ; Konstante 0 (/ 2 : m := (Y + 2) / 4 (stets 2^25 <= m < 2^26: Y <= 2^28 - 4))
+                spa     015                             ; Zelle 0215 (Sektor 13)
+gkm_dv_n0a:     210     gkm_dl_n0a              ; T + 32 * 2^26
+                spa     016                             ; Zelle 0216 (Sektor 14)
+                040     gkm_null                ; < 0: Unterlauf, Ergebnis 0 (Annahme A8)
+                spa     017                             ; Zelle 0217 (Sektor 15)
+                210     gkm_dm                  ; + Mantisse
+                spa     020                             ; Zelle 0220 (Sektor 16)
+                210     gkm_dsg                 ; + Vorzeichen
+                spa     021                             ; Zelle 0221 (Sektor 17)
+                000     gkm_rueck               ; zurueck
+                spa     023                             ; Zelle 0223 (Sektor 19)
+gkm_dl_o4:      dw      0200000000              ; Konstante 200000000 (mit 2^25 vergleichen)
+                spa     024                             ; Zelle 0224 (Sektor 20)
+gkm_dl_n0a:     dw      020000000000            ; Konstante 20000000000 (T + 32 * 2^26)
+                spa     027                             ; Zelle 0227 (Sektor 23)
+gkm_dl_v2:      dw      1                       ; Konstante 1 (Endekennung 1)
+                spa     054                             ; hinter das Fenster (Versatz 0254)
+         MEND
+
 GK_MATH: MACRO 1
          $SPEC   TYP=M CLASS=GK ACTION=None
 # GK_MATH: Unterprogramme der Gleitkomma-Grundrechenarten im Format dwg (z0 Vorzeichen, z1..z6 Exponent e+32, z7..z32 Mantisse 2^25 <= M < 2^26, Wert = +-M/2^26*2^e, Null = Wort 0).
 # Aufruf:     GK_MATH add | sub | mul | div | alle   (ohne Marke; der Parameter nennt das Unterprogramm, das der Aufrufer braucht; alle = alle vier)
-#             Das Makro darf beliebig oft und mit jedem Parameter aufgerufen werden: JEDER TEIL DES CODES WIRD NUR EINMAL ERZEUGT (Merker gkm_add, gkm_sub, gkm_mul, gkm_div, gkm_ad, gkm_md, gkm_pk).
-#             Ein Aufruf erzeugt nur, was noch fehlt: den Einsprung des genannten UP (Marke gk_add, gk_sub, gk_mul bzw. gk_div), beim ersten Bedarf den Kern der Addition (add, sub) bzw. von Multiplikation und
-#             Division (mul, div) mit seinen Arbeitszellen und beim allerersten Aufruf den gemeinsamen Teil (Packen, Rueckkehrzelle, Sonderfaelle, gemeinsame Arbeitszellen). Wer nur gk_add braucht, bekommt weder Multiplikation noch Division.
-#             Reihenfolge im Speicher je Aufruf: Einsprung/Einsprunge und Kern der Addition, Einsprung/Einsprunge und Kern von Multiplikation und Division, gemeinsamer Teil. Mit zwei Aufrufen belegt das Makro
+#             Das Makro darf beliebig oft und mit jedem Parameter aufgerufen werden: JEDER TEIL DES CODES WIRD NUR EINMAL ERZEUGT (Merker gkm_add, gkm_sub, gkm_mul, gkm_div, gkm_ad, gkm_pk).
+#             Ein Aufruf erzeugt nur, was noch fehlt: den Einsprung des genannten UP (Marke gk_add, gk_sub, gk_mul bzw. gk_div), beim ersten Bedarf den Kern der Addition (add, sub), den eigenen Pfad der Division (div: Hilfsmakro
+#             GK_MATH_DIV mit Vorlauf, Schleife und Nachlauf in Sektorlage) bzw. den eigenen Pfad der Multiplikation (mul) und beim allerersten Aufruf den gemeinsamen Teil (Packen, Rueckkehrzelle, Sonderfaelle, gemeinsame
+#             Arbeitszellen). Wer nur gk_add braucht, bekommt weder Multiplikation noch Division; Division und Multiplikation teilen keinen Code.
+#             Reihenfolge im Speicher je Aufruf: Einsprung/Einsprunge und Kern der Addition, Division (Einsprung gk_div im Fenster), Multiplikation (Einsprung und Kern), gemeinsamer Teil. Mit zwei Aufrufen belegt das Makro
 #             an zwei Stellen Speicher; das Makro steht wie jedes UP-Makro dort, wo der Ablauf nicht hineinlaeuft (Festlegung 035: UP mit mehr als 5 Befehlen als eigenes Makro, jeder Aufruf nutzt dieselben Zellen).
 # Benutzung:  R1 (Zelle 7773) und R2 (Zelle 7776) laden, dann  025 gk_add | gk_sub | gk_mul | gk_div ;  Ergebnis im AC (dwg). R1 und R2 bleiben unveraendert. gk_add: R1+R2, gk_sub: R1-R2, gk_mul: R1*R2, gk_div: R1/R2.
 #             Das UP ruft kein weiteres UP auf (unterste Ebene). Die Rueckkehr laeuft ueber die gemeinsame Zelle gkm_rueck am Ende des gemeinsamen Teils (Festlegung 010); jeder Einsprung beginnt mit 240 gkm_rueck.
 # Annahmen:   Division durch 0 (auch 0/0) und Exponentenueberlauf (Ergebnis >= 2^31) erzeugen einen kuenstlichen Ueberlauf (AC := 2^32-1, + 1, Halt beim naechsten Befehl, FUE); Exponentenunterlauf (Ergebnis < 2^-33) ergibt 0;
 #             Rundung: Mitte weg von 0 (Betrag); bitgenau gleich der exakten Bruchrechnung.
-# AC:         bei der Rueckkehr das Ergebnis. Zerstoerte Zellen: die eigenen Arbeitszellen (gkm_xa, gkm_xb, gkm_t, gkm_ee, gkm_sg, gkm_m, gkm_cn, gkm_r; bei add/sub gkm_br, gkm_st, gkm_rr; bei mul/div gkm_y, gkm_z, gkm_fl,
-#             gkm_ea, gkm_eb, gkm_ma, gkm_mb) und die Arbeitsspur 7640 bis 7677 (SCHIEBE_*, 440, 472, 412). R3 bleibt unberuehrt. gkm_r1 (7773) und gkm_r2 (7776) sind nur abs-Marken und belegen keine Zelle.
+# AC:         bei der Rueckkehr das Ergebnis. Zerstoerte Zellen: die eigenen Arbeitszellen (gkm_xa, gkm_xb, gkm_t, gkm_ee, gkm_sg, gkm_m, gkm_cn, gkm_r; bei add/sub gkm_br, gkm_st, gkm_rr; bei mul gkm_z, gkm_ea, gkm_eb, gkm_ma, gkm_mb; bei div gkm_y, gkm_mb, gkm_dte,
+#             gkm_dsg, gkm_dm, die drei letzten decken Zellen anderer Teile ab (Lage siehe GK_MATH_DIV); alle abs-Zellen im Arbeitsbereich 7600 bis 7637, Lage siehe gkm_xa ff.) und die Arbeitsspur 7640 bis 7677 (SCHIEBE_*, 440, 472, 412). R3 bleibt unberuehrt. gkm_r1 (7773) und gkm_r2 (7776) sind nur abs-Marken und belegen keine Zelle.
 # Namen:      Alle inneren Marken beginnen mit gkm_ (vermeidet Zusammenstoesse mit gk_ausgabe/gk_eingabe, die gk_rueck, gk_pk, gk_null selbst definieren); feste Marken statt ML0001%, weil spaetere Aufrufe
 #             die Zellen eines frueheren Aufrufs ansprechen. Die Marken gk_add, gk_sub, gk_mul, gk_div entstehen nur im Aufruf mit dem jeweiligen Parameter (oder alle).
-# Befehlszahl je Aufruf: add 12 bis 853, sub 13 bis 858, mul 14 bis 72, div 14 bis 554 (Mittel 214, 225, 64, 461).
+# Befehlszahlen und Laufzeit je Aufruf stehen hier nicht (sie aendern sich mit jedem Stand): Messung mit testscripte/grafik_messen_gk_div.sh bzw. gk_zeit_mess (Assembler/Projekt_Gleitkomma).
 $PR1 add sub mul div alle
-$GLOBAL gkm_add gkm_sub gkm_mul gkm_div gkm_ad gkm_md gkm_pk   ; Merker: 1 = Teil ist schon erzeugt (legt fehlende globale Variablen mit 0 an)
-$LOCAL wa ws wm wd ea es em ed ead emd                          ; wa..wd: Parameter verlangt; ea..ed: Einsprung in diesem Aufruf erzeugen; ead, emd: Kern in diesem Aufruf erzeugen
+$GLOBAL gkm_add gkm_sub gkm_mul gkm_div gkm_ad gkm_pk   ; Merker: 1 = Teil ist schon erzeugt (legt fehlende globale Variablen mit 0 an)
+$LOCAL wa ws wm wd ea es em ed ead                          ; wa..wd: Parameter verlangt; ea..ed: Einsprung in diesem Aufruf erzeugen; ead, emd: Kern in diesem Aufruf erzeugen
 $IF $1 = add | $1 = alle
 $SET wa 1
 $ENDIF
@@ -1254,15 +1503,8 @@ $IF $CALC($V(wa)+$V(ws)) > 0 & $V(gkm_ad) = 0
 $SET ead 1
 $SET gkm_ad 1
 $ENDIF
-$IF $CALC($V(wm)+$V(wd)) > 0 & $V(gkm_md) = 0
-$SET emd 1
-$SET gkm_md 1
-$ENDIF
 ; ---- Teil 1: Addition/Subtraktion (nur wenn in diesem Aufruf etwas davon fehlt)
 $IF $V(ead) = 1
-gkm_br:         db      1                       ; Mantisse b << 5
-gkm_st:         db      1                       ; Klebebit-Summe
-gkm_rr:         db      1                       ; Ergebnis der Mantissenaddition
 $ENDIF
 $IF $V(ea) = 1
 gk_add:         240     gkm_rueck               ; Eintritt: Rueckkehrwort sichern
@@ -1314,11 +1556,11 @@ gkm_ad:         311     gkm_xb                  ; AC := b, V3 bei b = 0
                 240     gkm_xb                  ; ... nach b
 gkm_ad_ok:      211     gkm_xa                  ; |a|
                 200     #037777777777           ; z0 loeschen
-                642     07656                   ; 26 rechts: Exponent ea (e + 32)
+                SCHIEBE_RE 26             ; 26 rechts: Exponent ea (e + 32)
                 240     gkm_ee                  ; Ergebnisexponent := ea
                 211     gkm_xb                  ; |b|
                 200     #037777777777           ; z0 loeschen
-                642     07656                   ; 26 rechts: Exponent eb
+                SCHIEBE_RE 26             ; 26 rechts: Exponent eb
                 240     gkm_t                   ; eb merken
                 211     gkm_ee                  ; ea
                 220     gkm_t                   ; ea - eb = d (Schiebeweite)
@@ -1396,40 +1638,21 @@ gkm_ad_b0:      211     gkm_xa                  ; b = 0: Ergebnis a
 gkm_ad_a0:      211     gkm_xb                  ; a = 0: Ergebnis b
                 000     gkm_rueck               ; zurueck
 $ENDIF
-; ---- Teil 2: Multiplikation/Division (nur wenn in diesem Aufruf etwas davon fehlt)
-$IF $V(emd) = 1
-gkm_y:          db      1                       ; Quotient
-gkm_z:          db      1                       ; Produkt bzw. Quotient vor der Rundung
-gkm_fl:         db      1                       ; 0 Multiplikation, 1 Division
-gkm_ea:         db      1                       ; Exponent a
-gkm_eb:         db      1                       ; Exponent b
-gkm_ma:         db      1                       ; Mantisse a
-gkm_mb:         db      1                       ; Mantisse b
+; ---- Teil 2: Division und Multiplikation, je mit eigenem Pfad (nur wenn in diesem Aufruf etwas davon fehlt)
+; Division zuerst: sie endet immer mit einem Sprung; die Multiplikation faellt, wenn der gemeinsame Teil noch fehlt, unmittelbar in ihn hinein.
+$IF $V(ed) = 1
+; ---- Division: eigener Pfad ohne Schiebebefehle (Vorlauf, Schleife in Sektorlage, Nachlauf), bitgleich zur frueheren Division ueber den gemeinsamen Kern
+; Vorlauf, Schleife und Nachlauf der Division stehen gemeinsam im Fenster des Hilfsmakros GK_MATH_DIV (Einsprung gk_div, Lagesuche testscripte/gk_div_lage_vor.py)
+                GK_MATH_DIV                     ; Schleife in Sektorlage und Nachlauf (Hilfsmakro)
 $ENDIF
 $IF $V(em) = 1
 gk_mul:         240     gkm_rueck               ; Eintritt: Rueckkehrwort sichern
-                241     gkm_fl                  ; fl := 0
-$IF $V(ed) = 0 & $V(emd) = 1
-; (der Kern folgt unmittelbar: kein Sprung noetig)
-$ELSE
-                000     gkm_md                  ; weiter zum gemeinsamen Anfang
-$ENDIF
-$ENDIF
-$IF $V(ed) = 1
-gk_div:         240     gkm_rueck               ; Eintritt: Rueckkehrwort sichern
-                211     #1                      ; AC := 1
-                240     gkm_fl                  ; fl := 1
-$IF $V(emd) = 0
-                000     gkm_md                  ; weiter zum gemeinsamen Anfang (steht schon an anderer Stelle)
-$ENDIF
-$ENDIF
-$IF $V(emd) = 1
-gkm_md:         211     gkm_r1                  ; R1
+                211     gkm_r1                  ; R1 (Multiplikation: Rumpf)
                 240     gkm_xa                  ; Operand a
                 211     gkm_r2                  ; R2
                 240     gkm_xb                  ; Operand b
                 311     gkm_xb                  ; AC := b, V3 bei b = 0
-                170     gkm_md_b0               ; b = 0
+                170     gkm_null                ; b = 0: Ergebnis 0
                 311     gkm_xa                  ; AC := a, V3 bei a = 0
                 170     gkm_null                ; a = 0: Ergebnis 0
                 211     gkm_xa                  ; Vorzeichen a
@@ -1445,11 +1668,11 @@ gkm_md_ng:      211     #040000000000           ; Vorzeichen des Ergebnisses: -
 gkm_md_ps:      241     gkm_sg                  ; Vorzeichen des Ergebnisses: +
 gkm_md_e:       211     gkm_xa                  ; |a|
                 200     #037777777777           ; z0 loeschen
-                642     07656                   ; 26 rechts: Exponent ea
+                SCHIEBE_RE 26             ; 26 rechts: Exponent ea
                 240     gkm_ea                  ; merken
                 211     gkm_xb                  ; |b|
                 200     #037777777777           ; z0 loeschen
-                642     07656                   ; 26 rechts: Exponent eb
+                SCHIEBE_RE 26             ; 26 rechts: Exponent eb
                 240     gkm_eb                  ; merken
                 211     gkm_xa                  ; a
                 200     #0377777777             ; Mantisse Ma
@@ -1457,45 +1680,8 @@ gkm_md_e:       211     gkm_xa                  ; |a|
                 211     gkm_xb                  ; b
                 200     #0377777777             ; Mantisse Mb
                 240     gkm_mb                  ; merken
-                311     gkm_fl                  ; AC := fl, V3 bei Multiplikation
-                170     gkm_mu                  ; fl = 0: Multiplikation
-; ---- Division: Y = floor(Ma * 2^27 / Mb), 28 Schritte
-                211     gkm_ea                  ; ea
-                220     gkm_eb                  ; - eb
-                210     #32                     ; + 32
-                240     gkm_ee                  ; Ergebnisexponent
-                211     gkm_ma                  ; Ma
-                240     gkm_r                   ; Rest := Ma
-                241     gkm_y                   ; Quotient := 0
-                211     #27                     ; 28 Durchlaeufe (27 bis 0)
-                240     gkm_cn                  ; Zaehler
-gkm_dv_l:       211     gkm_y                   ; Quotient
-                210     gkm_y                   ; 2 y
-                240     gkm_y                   ; merken
-                211     gkm_r                   ; Rest
-                330     gkm_mb                  ; mit Mb vergleichen
-                150     gkm_dv_ge               ; Rest >= Mb: abziehen
-gkm_dv_c:       211     gkm_r                   ; Rest
-                210     gkm_r                   ; 2 Rest
-                240     gkm_r                   ; merken
-                211     gkm_cn                  ; Zaehler
-                220     #1                      ; - 1
-                240     gkm_cn                  ; merken
-                050     gkm_dv_l                ; noch nicht negativ: weiter
-                211     gkm_y                   ; AC := Y
-                000     gkm_mq                  ; weiter zur Rundung
-gkm_dv_ge:      211     gkm_r                   ; Rest
-                220     gkm_mb                  ; - Mb
-                240     gkm_r                   ; merken
-                211     gkm_y                   ; Quotient
-                210     #1                      ; + 1
-                240     gkm_y                   ; merken
-                000     gkm_dv_c                ; weiter
-gkm_md_b0:      311     gkm_fl                  ; AC := fl, V3 bei Multiplikation
-                170     gkm_null                ; Multiplikation mit 0: Ergebnis 0
-                000     gkm_fue                 ; Division durch 0: kuenstlicher Ueberlauf
 ; ---- Multiplikation: Z = floor(Ma * Mb / 2^24) mit Gruppenbefehlen 440, 472, 412 auf der Arbeitsspur 7640
-gkm_mu:         211     gkm_ea                  ; ea
+                211     gkm_ea                  ; ea
                 210     gkm_eb                  ; + eb
                 220     #33                     ; - 33
                 240     gkm_ee                  ; Ergebnisexponent
@@ -1504,13 +1690,13 @@ gkm_mu:         211     gkm_ea                  ; ea
                 240     gkm_t                   ; t := Mb << 2
                 211     gkm_ma                  ; Ma
                 SCHIEBE_LI 6                       ; 6 links
-                440     07640                   ; Ma << 6 in alle Zellen der Arbeitsspur
+                440     gkm_sp                   ; Ma << 6 in alle Zellen der Arbeitsspur
                 211     gkm_t                   ; Multiplikator
-                472     07640                   ; Teilprodukte
+                472     gkm_sp                   ; Teilprodukte
                 211     #0                      ; Anfangswert 0 (keine Rundung)
-                412     07640                   ; AC := Z
+                412     gkm_sp                   ; AC := Z
 ; ---- gemeinsam: Z im AC zu 26-Bit-Mantisse runden
-gkm_mq:         240     gkm_z                   ; Z merken
+                240     gkm_z                   ; Z merken
                 330     #01000000000            ; mit 2^27 vergleichen
                 150     gkm_mq_hi               ; Z >= 2^27
                 211     gkm_z                   ; Z
@@ -1553,14 +1739,28 @@ gkm_fue:        211     #037777777777           ; kuenstlicher Ueberlauf: 2^32 -
                 000     gkm_rueck               ; (nie erreicht)
 gkm_r1:         abs     07773                   ; Register R1 (nur Bezug)
 gkm_r2:         abs     07776                   ; Register R2 (nur Bezug)
-gkm_xa:         db      1                       ; Operand a
-gkm_xb:         db      1                       ; Operand b
-gkm_t:          db      1                       ; Hilfszelle
-gkm_ee:         db      1                       ; Ergebnisexponent (e + 32, ganze Zahl)
-gkm_sg:         db      1                       ; Vorzeichenwort des Ergebnisses (0 oder 2^32)
-gkm_m:          db      1                       ; Ergebnismantisse
-gkm_cn:         db      1                       ; Zaehler
-gkm_r:          db      1                       ; Rest bzw. Mantisse a << 5
+gkm_sp:         abs     07640                   ; Arbeitsspur (Operand der Spurbefehle 440, 472, 412), nur Bezug, nie als Oktalzahl (die waere relativ)
+; Arbeitszellen (Festlegung 037: immer abs, nur ueber das Symbol angesprochen; belegen keine Zelle im Programm, Arbeitsbereich 7600 bis 7637 ohne 7603, 7605, 7636)
+gkm_xa:         abs     07600                   ; Operand a
+gkm_xb:         abs     07601                   ; Operand b
+gkm_t:          abs     07602                   ; Hilfszelle
+gkm_ee:         abs     07604                   ; Ergebnisexponent (e + 32, ganze Zahl)
+gkm_sg:         abs     07606                   ; Vorzeichenwort des Ergebnisses (0 oder 2^32)
+gkm_m:          abs     07607                   ; Ergebnismantisse
+gkm_cn:         abs     07610                   ; Zaehler (Schiebeschritte der Addition)
+gkm_br:         abs     07611                   ; Mantisse b << 5 (Addition)
+gkm_st:         abs     07612                   ; Klebebit-Summe (Addition)
+gkm_rr:         abs     07613                   ; Ergebnis der Mantissenaddition
+gkm_z:          abs     07614                   ; Produkt bzw. Quotient vor der Rundung
+gkm_ea:         abs     07616                   ; Exponent a
+gkm_eb:         abs     07617                   ; Exponent b
+gkm_ma:         abs     07620                   ; Mantisse a
+gkm_mb:         abs     07635                   ; Mantisse b (Divisor)
+gkm_r:          abs     07631                   ; Rest der Division bzw. Mantisse a << 5 (Addition)
+gkm_y:          abs     07626                   ; Quotient mit fuehrender 1 (Division)
+gkm_dte:         abs     07615                   ; Division: T = ea - eb im Feld (Lage: Sektor 13)
+gkm_dsg:         abs     07601                   ; Division: Vorzeichenwort des Ergebnisses (Sektor 1)
+gkm_dm:          abs     07612                   ; Division: Ergebnismantisse (Sektor 10)
 $SET gkm_pk 1
 $ENDIF
          MEND
@@ -1775,8 +1975,11 @@ FK_MATH: MACRO 1
 #             die Zellen eines frueheren Aufrufs ansprechen. Die Marken fk_add, fk_sub, fk_mul, fk_div entstehen nur im Aufruf mit dem jeweiligen Parameter (oder alle).
 # Verfahren:  Addition und Subtraktion: ein Befehl (210, 220). Multiplikation und Division: Betraege und Vorzeichenmerker; die Faelle 0 vorab.
 #             Multiplikation: Wort = a * (b / 2) + (unterstes Bit von b) * (a / 2) (a, b Betraege, / ganzzahlig): Schieben und Addieren ueber die Bits von b / 2 (Befehl 213 = Rechtsverschiebung), a wird nur verdoppelt, solange noch Bits folgen
-#             (so entsteht kein falscher Ueberlauf); Division: 33 Schritte bitweise ueber die 32 Bits von a und ein angehaengtes Bit 0 (Betrag von 2 a / Betrag b; Rest r, Bit d des Dividenden: t = b - r - d; r >= t: Quotientenbit 1, r := r - t;
-#             sonst Bit 0, r := 2 r + d; alle Werte bleiben unter 2^32). Die Maschine meldet jeden Ueberlauf selbst.
+#             (so entsteht kein falscher Ueberlauf); Division: 33 Schritte bitweise ueber die 32 Bits von a und ein angehaengtes Bit 0 (Betrag von 2 a / Betrag b; Rest r, Bit d des Dividenden: u = 2 r + d - b; u >= 0: Quotientenbit 1, r := u;
+#             sonst Bit 0, r := u + b; kein Zwischenueberlauf). Ein Quotient ab 2^32 wird nach der Schleife erkannt (kuenstlicher Ueberlauf); sonst meldet die Maschine den Ueberlauf selbst.
+# Freie Zellen: Versaetze (oktal, relativ zu fkm_dvw) im Fenster der Bitschleife von fk_div, die das Makro nicht belegt (erzeugt von testscripte/fk_div_lage.py):
+#             025..026 032 036..040 066 077 101 103 110 112 114..115 135 137..141
+#             170
 $PR1 add sub mul div alle
 $GLOBAL fkm_add fkm_sub fkm_mul fkm_div fkm_md fkm_pk           ; Merker: 1 = Teil ist schon erzeugt (legt fehlende globale Variablen mit 0 an)
 $LOCAL wa ws wm wd ea es em ed emd                              ; wa..wd: Parameter verlangt; ea..ed: Einsprung in diesem Aufruf erzeugen; emd: Kern in diesem Aufruf erzeugen
@@ -1836,15 +2039,8 @@ $ENDIF
 ; ---- Teil 2: Multiplikation und Division
 $IF $V(emd) = 1
 fkm_fl:         db      1                       ; Operation: 0 Multiplikation, 1 Division
-fkm_xa:         db      1                       ; Operand a (dann Betrag)
-fkm_xb:         db      1                       ; Operand b (dann Betrag)
 fkm_sg:         db      1                       ; Vorzeichenmerker (1: Ergebnis negativ)
-fkm_r:          db      1                       ; Rest
-fkm_y:          db      1                       ; Quotient
-fkm_t:          db      1                       ; Hilfszelle
-fkm_cn:         db      1                       ; Zaehler
 fkm_z:          db      1                       ; Betrag des Ergebnisses
-fkm_d:          db      1                       ; Bit des Dividenden bzw. unterstes Bit des Multiplikators
 fkm_h:          db      1                       ; Betrag a / 2 (Multiplikation)
 $ENDIF
 $IF $V(em) = 1
@@ -1889,58 +2085,233 @@ fkm_a1:         211     fkm_xb                  ; b
                 240     fkm_sg                  ; merken
 fkm_b1:         311     fkm_fl                  ; AC := fl, V3 bei Multiplikation
                 170     fkm_mu                  ; fl = 0: Multiplikation
-; ---- Division: Betrag 2 a / Betrag b, a und b 1 bis 2^32-1; 33 Schritte (die 32 Bits von a von links, dann ein Bit 0)
+; ---- Division: Betrag 2 a / Betrag b, a und b 1 bis 2^32-1; 33 Schritte. fkm_y ist Schieberegister: links gehen die Bits von 2 a hinaus (Vorzeichenstelle), rechts kommen die Quotientenbits herein
+                215     fkm_xa                  ; AC := 2 a (Linksverschiebung)
+                240     fkm_y                   ; y := 2 a: Dividend, wird zum Quotienten
                 241     fkm_r                   ; Rest := 0, AC := 0
-                241     fkm_y                   ; Quotient := 0
-                211     #32                     ; 33 Durchlaeufe (32 bis 0)
+                211     #037777777777           ; 32 Einsen: Zaehler fuer 33 Durchlaeufe
                 240     fkm_cn                  ; Zaehler
-fkm_dl:         211     fkm_xa                  ; Rest des Dividenden (links ausgerichtet)
-                330     #020000000000           ; mit 2^31 vergleichen
-                150     fkm_d1                  ; >= 2^31: naechstes Bit des Dividenden ist 1
-                241     fkm_d                   ; d := 0, AC := 0
-                000     fkm_d2                  ; weiter
-fkm_d1:         211     fkm_xa                  ; Dividend
-                220     #020000000000           ; - 2^31
-                240     fkm_xa                  ; merken
-                211     #1                      ; AC := 1
-                240     fkm_d                   ; d := 1
-fkm_d2:         211     fkm_xa                  ; Dividend (kleiner als 2^31)
-                210     fkm_xa                  ; 2 mal: das naechste Bit steht links
-                240     fkm_xa                  ; merken
-                211     fkm_xb                  ; Betrag b
-                220     fkm_r                   ; - r
-                220     fkm_d                   ; - d
-                240     fkm_t                   ; t := Betrag b - r - d (nicht negativ, da r < b)
-                211     fkm_r                   ; r
-                330     fkm_t                   ; mit t vergleichen (r >= t heisst 2 r + d >= Betrag b)
-                150     fkm_dg                  ; r >= t: Bit 1
-                211     fkm_r                   ; r
-                210     fkm_r                   ; 2 r
-                210     fkm_d                   ; 2 r + d
-                240     fkm_r                   ; merken
-                211     fkm_y                   ; y
-                210     fkm_y                   ; 2 y (Ueberlauf: Maschine)
-                000     fkm_dn                  ; weiter
-fkm_dg:         211     fkm_r                   ; r
-                220     fkm_t                   ; r - t = 2 r + d - Betrag b
-                240     fkm_r                   ; merken
-                211     fkm_y                   ; y
-                210     fkm_y                   ; 2 y (Ueberlauf: Maschine)
-                210     #1                      ; + 1
-fkm_dn:         240     fkm_y                   ; merken
-                211     fkm_cn                  ; Zaehler
-                220     #1                      ; - 1
-                240     fkm_cn                  ; merken
-                050     fkm_dl                  ; noch nicht negativ: weiter
-                211     fkm_y                   ; Betrag des Quotienten (Wort)
-                000     fkm_fin                 ; weiter zum Vorzeichen
-fkm_b0:         311     fkm_fl                  ; AC := fl, V3 bei Multiplikation
-                170     fkm_null                ; Multiplikation mit 0: Ergebnis 0
-                000     fkm_fue                 ; Division durch 0: Ueberlauf
-fkm_fue:        211     #037777777777           ; kuenstlicher Ueberlauf: 2^32 - 1
-                210     #1                      ; + 1: Ueberlauf (FUE), Halt beim naechsten Befehl
-                000     fkm_rueck               ; (nie erreicht)
-fkm_null:       001     fkm_rueck               ; Ergebnis 0: AC loeschen, zurueck
+                000     fkm_dl                  ; in das Fenster
+; ---- Fenster der Bitschleife (erzeugt von testscripte/fk_div_lage.py, nicht von Hand aendern). Zeit vor Speicher; Zellen mit spa auf ihrem Versatz zu fkm_dvw
+                equ100  *                       ; Fenster auf eine 0100-Grenze (Sektor 0)
+fkm_dvw:                                        ; Fensteranfang
+                spa     000                     ; Versatz 0000
+fkm_dl:         211     fkm_y                   ; laden
+                spa     001                     ; Versatz 0001
+                040     fkm_d1                  ; Sprung, wenn negativ
+                spa     002                     ; Versatz 0002
+fkm_d0:         211     fkm_r                   ; laden
+                spa     003                     ; Versatz 0003
+                000     fkm_f027                ; Sprung
+                spa     004                     ; Versatz 0004
+fkm_f004:       215     fkm_y                   ; laden und links schieben
+                spa     005                     ; Versatz 0005
+                000     fkm_f171                ; Sprung
+                spa     006                     ; Versatz 0006
+fkm_ng:         221     fkm_z                   ; [Fueller] AC := -Betrag
+                spa     007                     ; Versatz 0007
+                000     fkm_rueck               ; [Fueller] zurueck
+                spa     010                     ; Versatz 0010
+fkm_f010:       240     fkm_cn                  ; speichern
+                spa     011                     ; Versatz 0011
+                040     fkm_dl                  ; Sprung, wenn negativ
+                spa     012                     ; Versatz 0012
+                000     fkm_dx                  ; Sprung
+                spa     013                     ; Versatz 0013
+fkm_mz:         211     fkm_y                   ; [Fueller] Betrag des Produkts (Wort)
+                spa     014                     ; Versatz 0014
+                000     fkm_fin                 ; [Fueller] Vorzeichen anbringen
+                spa     015                     ; Versatz 0015
+fkm_f015:       040     fkm_n0                  ; Sprung, wenn negativ
+                spa     016                     ; Versatz 0016
+                000     fkm_f042                ; Sprung
+                spa     017                     ; Versatz 0017
+fkm_f017:       240     fkm_r                   ; speichern
+                spa     020                     ; Versatz 0020
+                000     fkm_f004                ; Sprung
+                spa     021                     ; Versatz 0021
+fkm_dx:         311     fkm_y                   ; AC := Quotient
+                spa     022                     ; Versatz 0022
+                040     fkm_fue                 ; Sprung, wenn negativ
+                spa     023                     ; Versatz 0023
+                000     fkm_fin                 ; Sprung
+                spa     024                     ; Versatz 0024
+fkm_null:       001     fkm_rueck               ; [Fueller] Ergebnis 0: AC loeschen, zurueck
+                spa     027                     ; Versatz 0027
+fkm_f027:       220     fkm_xb                  ; abziehen
+                spa     030                     ; Versatz 0030
+                210     fkm_r                   ; addieren
+                spa     031                     ; Versatz 0031
+                000     fkm_f015                ; Sprung
+                spa     033                     ; Versatz 0033
+fkm_f033:       240     fkm_cn                  ; speichern
+                spa     034                     ; Versatz 0034
+                040     fkm_dl                  ; Sprung, wenn negativ
+                spa     035                     ; Versatz 0035
+                000     fkm_dx                  ; Sprung
+                spa     041                     ; Versatz 0041
+fkm_d:          db      1                       ; [Fueller] unterstes Bit des Multiplikators
+                spa     042                     ; Versatz 0042
+fkm_f042:       240     fkm_r                   ; speichern
+                spa     043                     ; Versatz 0043
+                000     fkm_f067                ; Sprung
+                spa     044                     ; Versatz 0044
+fkm_f044:       215     fkm_y                   ; laden und links schieben
+                spa     045                     ; Versatz 0045
+                240     fkm_y                   ; speichern
+                spa     046                     ; Versatz 0046
+                215     fkm_cn                  ; laden und links schieben
+                spa     047                     ; Versatz 0047
+                000     fkm_f033                ; Sprung
+                spa     050                     ; Versatz 0050
+fkm_fin:        240     fkm_z                   ; [Fueller] Vorzeichen anbringen: Betrag merken
+                spa     051                     ; Versatz 0051
+                211     fkm_sg                  ; [Fueller] sg
+                spa     052                     ; Versatz 0052
+                330     #1                      ; [Fueller] mit 1 vergleichen
+                spa     053                     ; Versatz 0053
+                170     fkm_ng                  ; [Fueller] 1: Ergebnis negativ
+                spa     054                     ; Versatz 0054
+                211     fkm_z                   ; [Fueller] Betrag
+                spa     055                     ; Versatz 0055
+                000     fkm_rueck               ; [Fueller] zurueck
+                spa     056                     ; Versatz 0056
+fkm_n0:         210     fkm_xb                  ; addieren
+                spa     057                     ; Versatz 0057
+                240     fkm_r                   ; speichern
+                spa     060                     ; Versatz 0060
+                000     fkm_f044                ; Sprung
+                spa     061                     ; Versatz 0061
+fkm_b0:         311     fkm_fl                  ; [Fueller] b = 0: AC := fl, V3 bei Multiplikation
+                spa     062                     ; Versatz 0062
+                170     fkm_null                ; [Fueller] Multiplikation mit 0: Ergebnis 0
+                spa     063                     ; Versatz 0063
+fkm_fue:        211     #037777777777           ; [Fueller] Division durch 0, Quotient zu gross: 2^32 - 1
+                spa     064                     ; Versatz 0064
+                210     #1                      ; [Fueller] + 1: Ueberlauf (FUE), Halt beim naechsten Befehl
+                spa     065                     ; Versatz 0065
+                000     fkm_rueck               ; [Fueller] (nie erreicht)
+                spa     067                     ; Versatz 0067
+fkm_f067:       215     fkm_y                   ; laden und links schieben
+                spa     070                     ; Versatz 0070
+                000     fkm_f071                ; Sprung
+                spa     071                     ; Versatz 0071
+fkm_f071:       210     fkm_c1                  ; addieren
+                spa     072                     ; Versatz 0072
+                240     fkm_y                   ; speichern
+                spa     073                     ; Versatz 0073
+                215     fkm_cn                  ; laden und links schieben
+                spa     074                     ; Versatz 0074
+                240     fkm_cn                  ; speichern
+                spa     075                     ; Versatz 0075
+                040     fkm_dl                  ; Sprung, wenn negativ
+                spa     076                     ; Versatz 0076
+                000     fkm_dx                  ; Sprung
+                equ100  *                       ; Block ab Versatz 0100
+                spa     000                     ; Versatz 0100
+fkm_c1:         dw      1                       ; Konstante 1
+                spa     002                     ; Versatz 0102
+fkm_cn:         db      1                       ; Arbeitszelle
+                spa     004                     ; Versatz 0104
+fkm_f104:       215     fkm_y                   ; laden und links schieben
+                spa     005                     ; Versatz 0105
+                240     fkm_y                   ; speichern
+                spa     006                     ; Versatz 0106
+                215     fkm_cn                  ; laden und links schieben
+                spa     007                     ; Versatz 0107
+                000     fkm_f010                ; Sprung
+                spa     011                     ; Versatz 0111
+fkm_r:          db      1                       ; Arbeitszelle
+                spa     013                     ; Versatz 0113
+fkm_t:          db      1                       ; [Fueller] Hilfszelle (Multiplikator)
+                spa     016                     ; Versatz 0116
+fkm_n1:         210     fkm_xb                  ; addieren
+                spa     017                     ; Versatz 0117
+                240     fkm_r                   ; speichern
+                spa     020                     ; Versatz 0120
+                000     fkm_f104                ; Sprung
+                spa     021                     ; Versatz 0121
+fkm_xb:         db      1                       ; Arbeitszelle
+                spa     022                     ; Versatz 0122
+fkm_me:         311     fkm_r                   ; [Fueller] AC := unterstes Bit von b, V3 bei 0
+                spa     023                     ; Versatz 0123
+                170     fkm_mz                  ; [Fueller] 0: fertig
+                spa     024                     ; Versatz 0124
+                211     fkm_y                   ; [Fueller] Summe
+                spa     025                     ; Versatz 0125
+                210     fkm_h                   ; [Fueller] + a / 2 (Ueberlauf: Maschine)
+                spa     026                     ; Versatz 0126
+                000     fkm_fin                 ; [Fueller] Betrag des Produkts im AC
+                spa     027                     ; Versatz 0127
+fkm_f127:       220     fkm_xb                  ; abziehen
+                spa     030                     ; Versatz 0130
+                210     fkm_r                   ; addieren
+                spa     031                     ; Versatz 0131
+                210     fkm_c1                  ; addieren
+                spa     032                     ; Versatz 0132
+                040     fkm_n1                  ; Sprung, wenn negativ
+                spa     033                     ; Versatz 0133
+                000     fkm_f017                ; Sprung
+                spa     034                     ; Versatz 0134
+fkm_xa:         db      1                       ; [Fueller] Operand a (dann Betrag)
+                spa     036                     ; Versatz 0136
+fkm_y:          db      1                       ; Arbeitszelle
+                spa     042                     ; Versatz 0142
+fkm_d1:         211     fkm_r                   ; laden
+                spa     043                     ; Versatz 0143
+                000     fkm_f127                ; Sprung
+                spa     044                     ; Versatz 0144
+fkm_ml:         213     fkm_t                   ; [Fueller] AC := t / 2
+                spa     045                     ; Versatz 0145
+                240     fkm_cn                  ; [Fueller] cn := t / 2
+                spa     046                     ; Versatz 0146
+                210     fkm_cn                  ; [Fueller] AC := 2 * (t / 2)
+                spa     047                     ; Versatz 0147
+                240     fkm_d                   ; [Fueller] d := 2 * (t / 2)
+                spa     050                     ; Versatz 0150
+                211     fkm_t                   ; [Fueller] t
+                spa     051                     ; Versatz 0151
+                220     fkm_d                   ; [Fueller] t - 2 * (t / 2) = unterstes Bit von t
+                spa     052                     ; Versatz 0152
+                240     fkm_d                   ; [Fueller] d := unterstes Bit von t
+                spa     053                     ; Versatz 0153
+                311     fkm_d                   ; [Fueller] AC := d, V3 bei d = 0
+                spa     054                     ; Versatz 0154
+                170     fkm_m0                  ; [Fueller] Bit 0: nichts addieren
+                spa     055                     ; Versatz 0155
+                211     fkm_y                   ; [Fueller] Summe
+                spa     056                     ; Versatz 0156
+                210     fkm_xa                  ; [Fueller] + a * 2^i (Ueberlauf: Maschine)
+                spa     057                     ; Versatz 0157
+                240     fkm_y                   ; [Fueller] merken
+                spa     060                     ; Versatz 0160
+fkm_m0:         211     fkm_cn                  ; [Fueller] t / 2
+                spa     061                     ; Versatz 0161
+                240     fkm_t                   ; [Fueller] t := t / 2
+                spa     062                     ; Versatz 0162
+                311     fkm_t                   ; [Fueller] AC := t, V3 bei t = 0
+                spa     063                     ; Versatz 0163
+                170     fkm_me                  ; [Fueller] t = 0: alle Bits behandelt
+                spa     064                     ; Versatz 0164
+                211     fkm_xa                  ; [Fueller] a * 2^i
+                spa     065                     ; Versatz 0165
+                210     fkm_xa                  ; [Fueller] 2 mal
+                spa     066                     ; Versatz 0166
+                240     fkm_xa                  ; [Fueller] a * 2^(i+1) (nur, wenn noch Bits folgen; Ueberlauf: Maschine)
+                spa     067                     ; Versatz 0167
+                000     fkm_ml                  ; [Fueller] naechstes Bit
+                spa     071                     ; Versatz 0171
+fkm_f171:       210     fkm_c1                  ; addieren
+                spa     072                     ; Versatz 0172
+                240     fkm_y                   ; speichern
+                spa     073                     ; Versatz 0173
+                215     fkm_cn                  ; laden und links schieben
+                spa     074                     ; Versatz 0174
+                240     fkm_cn                  ; speichern
+                spa     075                     ; Versatz 0175
+                040     fkm_dl                  ; Sprung, wenn negativ
+                spa     076                     ; Versatz 0176
+                000     fkm_dx                  ; Sprung
 ; ---- Multiplikation: Betrag a * Betrag b / 2 = a * (b / 2) + (unterstes Bit von b) * (a / 2), ganzzahlig
 fkm_mu:         241     fkm_y                   ; Summe := 0, AC := 0
                 213     fkm_xb                  ; AC := Betrag b / 2 (Rechtsverschiebung)
@@ -1954,43 +2325,7 @@ fkm_mu:         241     fkm_y                   ; Summe := 0, AC := 0
                 240     fkm_h                   ; h := a / 2
                 311     fkm_t                   ; AC := t, V3 bei t = 0
                 170     fkm_me                  ; t = 0 (b = 1): kein Teilprodukt
-fkm_ml:         213     fkm_t                   ; AC := t / 2
-                240     fkm_cn                  ; cn := t / 2
-                210     fkm_cn                  ; AC := 2 * (t / 2)
-                240     fkm_d                   ; d := 2 * (t / 2)
-                211     fkm_t                   ; t
-                220     fkm_d                   ; t - 2 * (t / 2) = unterstes Bit von t
-                240     fkm_d                   ; d := unterstes Bit von t
-                311     fkm_d                   ; AC := d, V3 bei d = 0
-                170     fkm_m0                  ; Bit 0: nichts addieren
-                211     fkm_y                   ; Summe
-                210     fkm_xa                  ; + a * 2^i (Ueberlauf: Maschine)
-                240     fkm_y                   ; merken
-fkm_m0:         211     fkm_cn                  ; t / 2
-                240     fkm_t                   ; t := t / 2
-                311     fkm_t                   ; AC := t, V3 bei t = 0
-                170     fkm_me                  ; t = 0: alle Bits behandelt
-                211     fkm_xa                  ; a * 2^i
-                210     fkm_xa                  ; 2 mal
-                240     fkm_xa                  ; a * 2^(i+1) (nur, wenn noch Bits folgen; Ueberlauf: Maschine)
-                000     fkm_ml                  ; naechstes Bit
-fkm_me:         311     fkm_r                   ; AC := unterstes Bit von b, V3 bei 0
-                170     fkm_mz                  ; 0: fertig
-                211     fkm_y                   ; Summe
-                210     fkm_h                   ; + a / 2 (Ueberlauf: Maschine)
-                240     fkm_y                   ; merken
-fkm_mz:         211     fkm_y                   ; Betrag des Produkts (Wort)
-; ---- gemeinsam: Betrag im AC, Vorzeichen anbringen
-fkm_fin:        240     fkm_z                   ; Betrag merken
-                211     fkm_sg                  ; sg
-                330     #1                      ; mit 1 vergleichen
-                170     fkm_ng                  ; 1: Ergebnis negativ
-                211     fkm_z                   ; Betrag
-                000     fkm_rueck               ; zurueck
-fkm_ng:         221     fkm_z                   ; AC := -Betrag
-$IF $V(fkm_pk) = 1
-                000     fkm_rueck               ; der gemeinsame Teil steht schon an anderer Stelle
-$ENDIF
+                000     fkm_ml                  ; in die Schleife (die Zweige der Multiplikation und das Ende liegen in den Luecken des Fensters)
 $ENDIF
 ; ---- Teil 3: gemeinsamer Teil (Rueckkehrzelle), nur beim allerersten Aufruf
 $IF $V(fkm_pk) = 0

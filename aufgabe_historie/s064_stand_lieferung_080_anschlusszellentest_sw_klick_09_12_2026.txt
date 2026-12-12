@@ -1,0 +1,22 @@
+Stand Lieferung 080 (Standard-Test anschlusszellentest-BIS_sw_klick, Checkpoint 3, 09.12.2026; Wortlaut aus aufgabe, ersetzt durch 081)
+LIEFERUNG 078 (Standard-Test anschlusszellentest-BIS_sw_klick, 09.12.2026; baut auf dem Zip 0.98.5-049 Claude auf).
+AUFTRAG (Inhaber, 09.12.2026): "Mache analog zu Benutzer-Scripte/anschlusszellentest-BIS_vom_LS.sh einen Standard-Test. Zweck: Test der Verbindung eines Bausteins mittels Anschlusszellen sowie formaler Test des Kommandos SWxKLICK. Den Trommelaufbau mache nicht, statt der Eingabe vom Lochband eine Eingabe mittels SWxKLICK. Am Ende der Eingabe lege das SW-Endlospapier in den Korb."
+STAND: CHECKPOINT 3 (Lieferung 080, enthaelt 078 und 079; Abbruch, weil das Limit zu Ende war): Probelauf in der Cloud wahr (rc 0, --VIRTUELLPULT, MP.txt als trommel.txt nur im Probeordner).
+ neu: Bedien-Commander/Commanderablaeufe/Commanderablaeufe_fuer_Tests/anschlusszellentest-BIS_sw_klick.commander, Startscripte .sh und .bat in Benutzerscripte/Benutzerscripte_fuer_Tests.sh bzw. .bat, Soll-Datei Test-Ergebnisvergleiche/anschlusszellentest-BIS_sw_klick-sw-ausgabe.txt (von Hand aus dem Quelltext hergeleitet, vom Lauf bestaetigt).
+ Befund: erster Lauf brach beim Kennzeichen 9 ab (Quittung sw_getippt kam vor der Meldung E=AUS, WARTENBIS E=EIN WEILE war sofort erfuellt); behoben durch E=AUS MAX=3000 davor.
+GEPRUEFT: Vorabpruefung Linux und Windows (vor Einfuegen der Zeile E=AUS), danach ein voller Lauf rc 0. Nicht geprueft: Wiederholungslauf, Pult mit Fenster, Windows.
+NAECHSTE SCHRITTE: a. Wiederholungslauf; Zustand nach dem / messen (HALT:ART), ggf. WARTEN:2000 durch eine Bedingung ersetzen. b. Doku: Commander-Beschreibung und Projektstruktur um den neuen Test ergaenzen.
+ Probelauf Cloud: Projektkopie, Trommelvorlagen/MP.txt und MP.basp ueber trommel.txt und trommel.basp, im Ablauf BASIS ersetzen und --PULTPORT durch --VIRTUELLPULT --STUMM --netz-schnell.
+ANNAHMEN: 1. anschlusszellentest-BIS_vom_LS.sh fehlt im Claude-Zip; nachgebaut nach BIS-Anschlusstest.readme und anschlusszellentest-BIS.commander. 2. Name ..._sw_klick. 3. PAPIER:KORB auch am Anfang (Vergleich nur mit diesem Lauf). 4. Anschlusszellen vorher auf den MP-Stopp gesetzt. 5. Ende mit NETZ:AUS, danach PAPIER:KORB.
+OFFEN (unveraendert uebernommen aus 077)
+ 1. Frage an den Inhaber: soll aufgabe_historie/ in die schlanke Claude-Variante? Jetzt: ja (kein Ausschluss in c8205_zip_packen.sh).
+ 2. Test fuer sw_tippen in testscripte/grafik_pultport_tests.py: wartet auf das komplette Beispiel des Inhabers nach Abschluss; nichts bauen, bis es da ist.
+ 3. bst2_2 baut seine Baender noch mit Shellzeilen; BAND:BAUEN wuerde sie ersetzen. Nur auf Anweisung.
+ 4. mt-0001/ablauf.commander nennt in einem Kommentar (Zeile 41) bst4_4_test als Muster; mt-0001 bleibt unveraendert.
+ 5. Backslash mitten im Text von MSW<x>KLICK: bleibt unbemerkt, keine Meldung (beschrieben in 3.10).
+ 6. Unveraendert offen aus 051 bis 055 (Wortlaut: grep -l 'Stand Lieferung 055' aufgabe_historie/*): Tests mit GRAFIK ohne papierkorb_sauber, PAPIER:KORB in anschlusszellentest-BIS, SW-Fenster zeigt nur den Text des laufenden Starts, Doku-Auffindbarkeit (Stand 002), Luecken (b), (c), (f), (g) am Commander.
+ 7. Aus 069 d: bei NETZ:AUS gleich nach dem Halt war die Papierausgabe abgeschnitten (Ursache nicht untersucht); der Mini-Test wartet vor NETZ:AUS 1,5 s.
+ 8. Bricht ein Ablauf mit Fehler ab (rc 16), bleibt GRAFIK laufen; der naechste Start meldet "GRAFIK laeuft bereits" (Cloud: pkill -f '[c]8205_grafik.py').
+ 9. Im Claude-Zip fehlen pult/ und ton/: sieben Bloecke von grafik_alle_tests.sh --schnell sind dort nicht auswertbar (siehe 072).
+ 10. Wo Doku oder Karten das gestrichene bedien_commander_tests.py noch nennen, wurde nicht durchsucht (aus 074).
+VON HAND LOESCHEN (Inhaber): wie bisher alte logfile1.log; ablauf.log in Mini-Tests/mt-0002_sw_klick/ (nicht in der Lieferung).

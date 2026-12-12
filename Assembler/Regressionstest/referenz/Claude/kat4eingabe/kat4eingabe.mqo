@@ -44,7 +44,7 @@ ML0008YFM      211            ML0005YFM      ; Eingabeende: m + 1 Zeichen fehlen
                220            l0002          ; AC := AC - 1
                240            ML0005YFM      ; m := AC
                211            ML0003YFM      ; AC := Wort
-               642            07670          ; 8 mal Rechtsverschiebung (Operand nach Festlegung 026)
+               642            ML0001BIP      ; 8 mal Rechtsverschiebung
                240            ML0003YFM      ; wort := ausgerichtetes Wort
                000            ML0008YFM      ; naechstes fehlendes Zeichen
 ML0009YFM      211            ML0003YFM      ; AC := ausgerichtetes Wort
@@ -52,7 +52,7 @@ ML0009YFM      211            ML0003YFM      ; AC := ausgerichtetes Wort
                240            ML0003YFM      ; wort := Endwort mit z0
                000            ML0010YFM      ; Wort speichern
 ML0007YFM      211            ML0003YFM      ; AC := bisheriges Wort
-               642            07670          ; 8 mal Rechtsverschiebung (Operand nach Festlegung 026)
+               642            ML0001ELS      ; 8 mal Rechtsverschiebung
                010            ML0026YFM      ; Zeichen lesen: AC := AC + (ztab ODER Eingabeadresse), Sprungzeichen springen auf hNN
 ML0012YFM      240            ML0003YFM      ; wort := Wort mit neuem Zeichen (Sprungzeichen kommen hierher)
                211            ML0004YFM      ; AC := zaehl
@@ -212,12 +212,12 @@ ML0003HOV      211            ML0008HOV      ; AC := Zeichenrest
                330            l0022          ; Vergleich mit kat4 117 (Um. KB)
                170            ML0013HOV      ; Um. KB: Zustand := KB
 ML0014HOV      211            ML0011HOV      ; AC := Zeichen (Rueckkehr der Zustandsbehandlung)
-               644            07644          ; 12 mal Linksverschiebung (Operand nach Festlegung 026)
+               644            ML0001KRY      ; 12 mal Linksverschiebung
                210            l0023          ; Operationscode 030 (Ausgabe) dazu
                240            ML0004HOV      ; Ausgabebefehl auf die naechste Zelle speichern
 ML0004HOV:     db             1              ; Laufzeit: Ausgabebefehl, wird sofort ausgefuehrt
                211            ML0008HOV      ; AC := Zeichenrest
-               642            07670          ; 8 mal Rechtsverschiebung (Operand nach Festlegung 026)
+               642            ML0001NUB      ; 8 mal Rechtsverschiebung
                240            ML0008HOV      ; wort := Rest
                000            ML0003HOV      ; naechstes Zeichen
 ML0005HOV      211            ML0007HOV      ; AC := Textwort mit z0 (negativ beim letzten Wort)

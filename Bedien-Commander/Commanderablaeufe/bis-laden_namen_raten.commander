@@ -1,0 +1,43 @@
+PRINT:Testzweck: Legt den Streifen namen_raten.obj in Leser 1, startet GRAFIK mit der gemeinsamen Trommel Trommel/trommel.txt (BIS-Minimalprogramm vorausgesetzt), laedt den Streifen nach dem Eintippen der Leitadresse 212000 ueber das BIS und startet so das Spiel Namen raten, das danach im SW-Fenster gespielt wird.
+# bis-laden_namen_raten.commander - BIS-Streifen namen_raten in Leser 1 legen, GRAFIK starten, laden und das Spiel starten (Eingabe im SW-Fenster)
+# Reihenfolge: ZUERST der Lochstreifen in den Leser (und geprueft), dann GRAFIK; die Wartebedingungen haben keine Zeitgrenze.
+<BASIS>=/home/shared_folder_1/scan/fertig/neu
+<TROMMEL>=<BASIS>/Trommel
+<LESER1>=<BASIS>/virtuelle_Geraete/Leser1
+<LESER2>=<BASIS>/virtuelle_Geraete/Leser2
+<STANZER>=<BASIS>/virtuelle_Geraete/Stanzer
+<LOCHSTREIFEN>=<BASIS>/Lochstreifen
+# 1. Lochstreifen in den Leser (rc ungleich 0 bricht das Script ab)
+LESER:KORB <LESER1>
+AUSFUEHREN:cp <LOCHSTREIFEN>/im_BIS-Format/Spiele/namen_raten.obj <LESER1>/namen_raten.obj
+AUSFUEHREN:test -f <LESER1>/namen_raten.obj
+# 1b. Trommel (Festlegung des Inhabers, 08.12.2026): GRAFIK arbeitet immer auf der gemeinsamen Trommel/trommel.txt, keine eigene Trommel des Commanders und keine Kopie von MP.txt darueber. Die Altlasten bleiben erhalten, das Band ueberschreibt nur die Adressen, die es laedt. Voraussetzung: KEP und BIS-Minimalprogramm stehen auf trommel.txt. Ausnahme: ein Benutzerscript kann trommel.txt vor dem Start durch KEP.txt oder MP.txt ERSETZEN (Kopie darueber); der Ablauf nimmt auch dann trommel.txt und baut dafuer nichts ein. Zellen, die der Ablauf nicht selbst laedt, haben undefinierten Inhalt (Magnettrommel): was er pruefen will, stellt er vorher selbst her.
+# 2. GRAFIK mit genau diesem Leserordner starten, Netz ein, warten bis der Rechner bereit ist (B gruen)
+AUSFUEHREN:cd <BASIS> && ./c8205_grafik.sh --trommel <TROMMEL>/trommel.txt --trommelzeit echt --LS-LESER-TYP=FS751 --BASP 111100 --leser1 <LESER1> --PULTPORT
+NETZ:EIN
+WARTENBIS:FLAGTEST:B=EIN
+# 3. BIS starten (K0) in Stellung T (ohne SW): Die Pult-Tasten (Eingabetasten) wirken nur in Stellung T, der Commander kann nicht ins SW-Fenster tippen.
+#    Mit SW vor R kam keine Eingabe an (E leuchtete nie, Befund 04.12. 12:22 und 05.12.); SW wird erst nach dem Laden gesetzt (Schritt 5).
+KLICK:H
+KLICK:G
+KLICK:K0
+KLICK:R
+# feste Pause statt Bedingung (bewaehrt am 05.12.2026: danach nimmt das BIS die Leitadresse an)
+WARTEN:5000
+# 3b. Leitadresse eintippen (Festlegung des Inhabers 05.12.2026: der Streifen namen_raten.obj ist frei ladbar und enthaelt keine Leitadresse): 2 1 2 0 0 0 .
+PRINT:Leitadresse eintippen
+MKLICK:"212000."
+# 4. Leser 1 anwaehlen: der Streifen beginnt (E erlischt) und ist am Ende gelesen, wenn E wieder eine Weile leuchtet
+KLICK:K1
+WARTENBIS:FLAGTEST:E=AUS
+WARTENBIS:FLAGTEST:E=EIN WEILE=120
+# 5. Spiel auf das SW-Fenster umstellen: Das Spiel startet am Streifenende selbst (POSTCOMMAND 11.), druckt die Ausschrift und wartet
+#    im Eingabe-Halt (E leuchtet) auf eine Pult-Taste. Dort H, dann SW (nur bei H bedienbar, bei R gesperrt), dann R: der abgebrochene
+#    Eingabebefehl wird mit R fortgesetzt und liest jetzt aus dem SW-Fenster (GRAFIK_Beschreibung 3, Punkt 8, G4-016).
+#    NICHT mehr die Startadresse 102000000. tippen: die Ziffern und der Punkt kamen als Eingabe beim Spiel an, der Punkt beendete es.
+KLICK:H
+WARTEN:300
+KLICK:K0
+KLICK:SW
+KLICK:R
+# Ab hier tippt der Spieler die Buchstaben im SW-Fenster (Fokus ins SW-Fenster setzen).

@@ -46,10 +46,10 @@ PLAN_423 = ('### 4.23 ', [
     ('#### 4.23.5 zellen(von,bis): Zellenzahl eines Blocks', 'Zellenzahl eines Blocks:'),
     ('#### 4.23.6 Namenslänge, Parameter, Fehler und Grenzen', 'Namenslänge:'),
     ('#### 4.23.7 Beispiele 1 bis 4 (Prüfcode, Art und Größe, Schleife, Block)', 'Beispiel 1: Prüfcode nur auf Wunsch.'),
-    ('#### 4.23.8 Festlegungen und Stand der Prüfung zu def, art und zellen', 'Festlegungen: Funktionen im Rechenausdruck'),
+    ('#### 4.23.8 Festlegungen zu def, art und zellen', 'Festlegungen: Funktionen im Rechenausdruck'),
     ('#### 4.23.9 adr(name) und abstand(von,bis)', 'Adressen und Abstände (adr, abstand):'),
     ('#### 4.23.10 Probelauf erkennen ($PROBE)', 'Probelauf erkennen ($PROBE):'),
-    ('#### 4.23.11 Festlegungen und Stand der Prüfung zu adr, abstand und $PROBE', 'Festlegungen zu adr und abstand:'),
+    ('#### 4.23.11 Festlegungen zu adr, abstand und $PROBE', 'Festlegungen zu adr und abstand:'),
 ])
 
 # Wortfolgen, die nie getrennt werden (die Handliste der Versionstexte liest sie zeilenweise)

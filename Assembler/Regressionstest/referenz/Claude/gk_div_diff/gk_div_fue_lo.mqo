@@ -1,0 +1,298 @@
+               equ100         00000              ; Fenster auf eine 0100-Grenze (Sektor 0)
+               spa            00000          ; Zelle 00 (Sektor 0)
+gkm_dl_lo5:    dw             020000000000   ; Konstante 20000000000 (mit 32 * 2^26 vergleichen (ee >= 64))
+               spa            00001          ; Zelle 01 (Sektor 1)
+gkm_dv_n1a     210            gkm_dl_n1a     ; T + 33 * 2^26
+               spa            00002          ; Zelle 02 (Sektor 2)
+               040            gkm_null       ; < 0: Unterlauf
+               spa            00003          ; Zelle 03 (Sektor 3)
+               210            gkm_dm         ; + Mantisse
+               spa            00004          ; Zelle 04 (Sektor 4)
+               210            gkm_dsg        ; + Vorzeichen
+               spa            00005          ; Zelle 05 (Sektor 5)
+               000            gkm_rueck      ; zurueck
+               spa            00006          ; Zelle 06 (Sektor 6)
+gkm_dl_t9:     dw             0377777777     ; Konstante 377777777 (Mantisse Mb (Null = Wort 0 hat Mantisse 0))
+               spa            00007          ; Zelle 07 (Sektor 7)
+gkm_dl_t10:    dw             0200000000     ; Konstante 200000000 (mit 2^25 vergleichen)
+               spa            00010          ; Zelle 010 (Sektor 8)
+gkm_dv_one:    dw             1              ; Konstante 1
+l0001          dw             000400000000   
+l0002          dw             64             
+l0003          dw             000200000000   
+l0004          dw             1              
+               spa            00015          ; Zelle 015 (Sektor 13)
+gkm_dv_g4      215            gkm_y          ;
+               spa            00016          ; Zelle 016 (Sektor 14)
+               210            gkm_dv_one     ;
+               spa            00017          ; Zelle 017 (Sektor 15)
+               240            gkm_y          ;
+               spa            00020          ; Zelle 020 (Sektor 16)
+               330            gkm_dv_c28     ;
+               spa            00021          ; Zelle 021 (Sektor 17)
+               150            gkm_dv_fin     ; y >= 2^28: 28 Stellen fertig
+               spa            00022          ; Zelle 022 (Sektor 18)
+               215            gkm_r          ;
+               spa            00023          ; Zelle 023 (Sektor 19)
+               000            gkm_dv_l       ; naechster Durchlauf
+l0005          dw             037777777777   
+l0006          da             000000002420   
+l0007          da             000000002400   
+l0008          dw             000000001000   
+               spa            00030          ; Zelle 030 (Sektor 24)
+gkm_dv_g2      240            gkm_r          ;
+               spa            00031          ; Zelle 031 (Sektor 25)
+               000            gkm_dv_g4      ; Fuellsprung (Lage)
+               spa            00032          ; Zelle 032 (Sektor 26)
+gkm_dl_f2:     dw             01000000000    ; Konstante 1000000000 (mit 2^27 vergleichen)
+               spa            00033          ; Zelle 033 (Sektor 27)
+gkm_dv_n2      215            gkm_y          ;
+               spa            00034          ; Zelle 034 (Sektor 28)
+               240            gkm_y          ;
+               spa            00035          ; Zelle 035 (Sektor 29)
+               330            gkm_dv_c28     ;
+               spa            00036          ; Zelle 036 (Sektor 30)
+               150            gkm_dv_fin     ; y >= 2^28: 28 Stellen fertig
+               spa            00037          ; Zelle 037 (Sektor 31)
+               215            gkm_r          ;
+               spa            00040          ; Zelle 040 (Sektor 0)
+               000            gkm_dv_l       ; naechster Durchlauf
+l0009          dw             000000000240   
+               spa            00042          ; Zelle 042 (Sektor 2)
+gkm_dl_lo7:    dw             020000000000   ; Konstante 20000000000 (+ 32 * 2^26: Exponentenfeld ee)
+               spa            00043          ; Zelle 043 (Sektor 3)
+gkm_dv_o1      240            gkm_mb         ; Mb merken
+               spa            00044          ; Zelle 044 (Sektor 4)
+               211            gkm_r1         ; a
+               spa            00045          ; Zelle 045 (Sektor 5)
+               200            gkm_dl_o3      ; Mantisse Ma
+               spa            00046          ; Zelle 046 (Sektor 6)
+               330            gkm_dl_o4      ; mit 2^25 vergleichen
+               spa            00047          ; Zelle 047 (Sektor 7)
+               150            gkm_dv_l       ; Ma >= 2^25: a <> 0, Rest := Ma im AC, zur Schleife
+               spa            00050          ; Zelle 050 (Sektor 8)
+               000            gkm_null       ; a = 0: Ergebnis 0
+l0010          da             000000002402   
+               spa            00052          ; Zelle 052 (Sektor 10)
+gkm_dv_c28:    dw             02000000000    ; 2^28 (Endekennung)
+               spa            00054          ; Zelle 054 (Sektor 12)
+gkm_dl_o3:     dw             0377777777     ; Konstante 377777777 (Mantisse Ma)
+               spa            00056          ; Zelle 056 (Sektor 14)
+gkm_dl_hi6:    dw             017400000000   ; Konstante 17400000000 (mit 31 * 2^26 vergleichen (ee >= 64))
+               spa            00060          ; Zelle 060 (Sektor 16)
+gkm_dv_l       330            gkm_mb         ; Rest mit Mb vergleichen
+               spa            00061          ; Zelle 061 (Sektor 17)
+               150            gkm_dv_ge      ; Rest >= Mb: abziehen
+               spa            00062          ; Zelle 062 (Sektor 18)
+               240            gkm_r          ; Zweig ohne Abziehen
+               spa            00063          ; Zelle 063 (Sektor 19)
+               000            gkm_dv_n2      ; Fuellsprung (Lage)
+               spa            00066          ; Zelle 066 (Sektor 22)
+gkm_dv_ge      220            gkm_mb         ;
+               spa            00067          ; Zelle 067 (Sektor 23)
+               000            gkm_dv_g2      ; Fuellsprung (Lage)
+               spa            00073          ; Zelle 073 (Sektor 27)
+gkm_dl_n1a:    dw             020400000000   ; Konstante 20400000000 (T + 33 * 2^26)
+               spa            00074          ; Zelle 074 (Sektor 28)
+gk_div         240            gkm_rueck      ; Eintritt: Rueckkehrwort sichern
+               spa            00075          ; Zelle 075 (Sektor 29)
+               211            gkm_dl_v2      ; Endekennung 1
+               spa            00076          ; Zelle 076 (Sektor 30)
+               240            gkm_y          ; y := 1 (nach 28 Schritten steht 2^28 + Y in y)
+               spa            00077          ; Zelle 077 (Sektor 31)
+               211            gkm_r1         ; R1 = a (Vorzeichen z0)
+               equ100         00100              ; Block ab Versatz 0100
+               spa            00100          ; Zelle 0100 (Sektor 0)
+               040            gkm_dv_an1     ; a < 0
+               spa            00101          ; Zelle 0101 (Sektor 1)
+               211            gkm_r2         ; a >= 0: R2 = b
+               spa            00102          ; Zelle 0102 (Sektor 2)
+               040            gkm_dv_ng1     ; b < 0: Ergebnis negativ
+               spa            00103          ; Zelle 0103 (Sektor 3)
+               241            gkm_dsg        ; Vorzeichen des Ergebnisses +, AC := 0
+               spa            00104          ; Zelle 0104 (Sektor 4)
+gkm_dv_t1      211            gkm_r2         ; b
+               spa            00105          ; Zelle 0105 (Sektor 5)
+               200            gkm_dl_t2      ; Exponentenfeld eb (ohne Schieben)
+               spa            00106          ; Zelle 0106 (Sektor 6)
+               240            gkm_dte        ; merken
+               spa            00107          ; Zelle 0107 (Sektor 7)
+               211            gkm_r1         ; a
+               spa            00110          ; Zelle 0110 (Sektor 8)
+               200            gkm_dl_t5      ; Exponentenfeld ea
+               spa            00111          ; Zelle 0111 (Sektor 9)
+               220            gkm_dte        ; ea - eb im Feld (Einheit 2^26)
+               spa            00112          ; Zelle 0112 (Sektor 10)
+               240            gkm_dte        ; T merken
+               spa            00113          ; Zelle 0113 (Sektor 11)
+               211            gkm_r2         ; b
+               spa            00114          ; Zelle 0114 (Sektor 12)
+               200            gkm_dl_t9      ; Mantisse Mb (Null = Wort 0 hat Mantisse 0)
+               spa            00115          ; Zelle 0115 (Sektor 13)
+               330            gkm_dl_t10     ; mit 2^25 vergleichen
+               spa            00116          ; Zelle 0116 (Sektor 14)
+               150            gkm_dv_o1      ; Mb >= 2^25: b <> 0
+               spa            00117          ; Zelle 0117 (Sektor 15)
+               000            gkm_fue        ; b = 0: Division durch 0: kuenstlicher Ueberlauf
+               spa            00122          ; Zelle 0122 (Sektor 18)
+gkm_dl_hi8:    dw             020400000000   ; Konstante 20400000000 (+ 33 * 2^26)
+               spa            00123          ; Zelle 0123 (Sektor 19)
+gkm_dl_ng1:    dw             040000000000   ; Konstante 40000000000 (Vorzeichen des Ergebnisses: -)
+               spa            00127          ; Zelle 0127 (Sektor 23)
+gkm_dv_an1     211            gkm_r2         ; a < 0: b
+               spa            00130          ; Zelle 0130 (Sektor 24)
+               040            gkm_dv_ps1     ; auch negativ: Ergebnis positiv
+               spa            00131          ; Zelle 0131 (Sektor 25)
+gkm_dv_ng1     211            gkm_dl_ng1     ; Vorzeichen des Ergebnisses: -
+               spa            00132          ; Zelle 0132 (Sektor 26)
+               240            gkm_dsg        ; merken
+               spa            00133          ; Zelle 0133 (Sektor 27)
+               000            gkm_dv_t1      ; weiter
+               spa            00134          ; Zelle 0134 (Sektor 28)
+gkm_dl_lo1:    dw             1              ; Konstante 1 (m := (Y + 1) / 2 (Mantisse stets < 2^26: Y <= 2^27 - 3))
+               spa            00137          ; Zelle 0137 (Sektor 31)
+gkm_dv_fin     220            gkm_dl_f1      ; AC := y - 2^28 = Y
+               spa            00140          ; Zelle 0140 (Sektor 0)
+               330            gkm_dl_f2      ; mit 2^27 vergleichen
+               spa            00141          ; Zelle 0141 (Sektor 1)
+               150            gkm_dv_hi1     ; Y >= 2^27
+               spa            00142          ; Zelle 0142 (Sektor 2)
+               212            gkm_dl_lo1     ; m := (Y + 1) / 2 (Mantisse stets < 2^26: Y <= 2^27 - 3)
+               spa            00143          ; Zelle 0143 (Sektor 3)
+               240            gkm_dm         ; Mantisse
+               spa            00144          ; Zelle 0144 (Sektor 4)
+               211            gkm_dte        ; T = ea - eb im Feld, Zuwachs 0
+               spa            00145          ; Zelle 0145 (Sektor 5)
+               040            gkm_dv_n0a     ; T < 0
+               spa            00146          ; Zelle 0146 (Sektor 6)
+               330            gkm_dl_lo5     ; mit 32 * 2^26 vergleichen (ee >= 64)
+               spa            00147          ; Zelle 0147 (Sektor 7)
+               150            gkm_fue        ; Ueberlauf (Annahme A9)
+               spa            00150          ; Zelle 0150 (Sektor 8)
+               210            gkm_dl_lo7     ; + 32 * 2^26: Exponentenfeld ee
+               spa            00151          ; Zelle 0151 (Sektor 9)
+               210            gkm_dm         ; + Mantisse
+               spa            00152          ; Zelle 0152 (Sektor 10)
+               000            gkm_dv_lo9     ; Fuellsprung (Lage)
+               spa            00154          ; Zelle 0154 (Sektor 12)
+gkm_dl_t2:     dw             037400000000   ; Konstante 37400000000 (Exponentenfeld eb (ohne Schieben))
+               spa            00157          ; Zelle 0157 (Sektor 15)
+gkm_dv_hi1     212            gkm_dl_hi1     ; (Y + 2) / 2
+               spa            00160          ; Zelle 0160 (Sektor 16)
+               212            gkm_dl_hi2     ; / 2 : m := (Y + 2) / 4 (stets 2^25 <= m < 2^26: Y <= 2^28 - 4)
+               spa            00161          ; Zelle 0161 (Sektor 17)
+               240            gkm_dm         ; Mantisse
+               spa            00162          ; Zelle 0162 (Sektor 18)
+               211            gkm_dte        ; T, Zuwachs 1
+               spa            00163          ; Zelle 0163 (Sektor 19)
+               040            gkm_dv_n1a     ; T < 0
+               spa            00164          ; Zelle 0164 (Sektor 20)
+               330            gkm_dl_hi6     ; mit 31 * 2^26 vergleichen (ee >= 64)
+               spa            00165          ; Zelle 0165 (Sektor 21)
+               000            gkm_dv_hi7     ; Fuellsprung (Lage)
+               spa            00166          ; Zelle 0166 (Sektor 22)
+gkm_dl_hi1:    dw             2              ; Konstante 2 ((Y + 2) / 2)
+               spa            00167          ; Zelle 0167 (Sektor 23)
+gkm_dv_hi7     150            gkm_fue        ; Ueberlauf
+               spa            00170          ; Zelle 0170 (Sektor 24)
+               210            gkm_dl_hi8     ; + 33 * 2^26
+               spa            00171          ; Zelle 0171 (Sektor 25)
+               210            gkm_dm         ; + Mantisse
+               spa            00172          ; Zelle 0172 (Sektor 26)
+               210            gkm_dsg        ; + Vorzeichen
+               spa            00173          ; Zelle 0173 (Sektor 27)
+               000            gkm_rueck      ; zurueck
+               equ100         00200              ; Block ab Versatz 0200
+               spa            00200          ; Zelle 0200 (Sektor 0)
+gkm_dv_ps1     241            gkm_dsg        ; Vorzeichen des Ergebnisses: +
+               spa            00201          ; Zelle 0201 (Sektor 1)
+               000            gkm_dv_t1      ; weiter
+               spa            00202          ; Zelle 0202 (Sektor 2)
+gkm_dl_t5:     dw             037400000000   ; Konstante 37400000000 (Exponentenfeld ea)
+               spa            00206          ; Zelle 0206 (Sektor 6)
+gkm_dl_f1:     dw             02000000000    ; Konstante 2000000000 (AC := y - 2^28 = Y)
+               spa            00207          ; Zelle 0207 (Sektor 7)
+gkm_dv_lo9     210            gkm_dsg        ; + Vorzeichen
+               spa            00210          ; Zelle 0210 (Sektor 8)
+               000            gkm_rueck      ; zurueck
+               spa            00212          ; Zelle 0212 (Sektor 10)
+gkm_dl_hi2:    dw             0              ; Konstante 0 (/ 2 : m := (Y + 2) / 4 (stets 2^25 <= m < 2^26: Y <= 2^28 - 4))
+               spa            00215          ; Zelle 0215 (Sektor 13)
+gkm_dv_n0a     210            gkm_dl_n0a     ; T + 32 * 2^26
+               spa            00216          ; Zelle 0216 (Sektor 14)
+               040            gkm_null       ; < 0: Unterlauf, Ergebnis 0 (Annahme A8)
+               spa            00217          ; Zelle 0217 (Sektor 15)
+               210            gkm_dm         ; + Mantisse
+               spa            00220          ; Zelle 0220 (Sektor 16)
+               210            gkm_dsg        ; + Vorzeichen
+               spa            00221          ; Zelle 0221 (Sektor 17)
+               000            gkm_rueck      ; zurueck
+               spa            00223          ; Zelle 0223 (Sektor 19)
+gkm_dl_o4:     dw             0200000000     ; Konstante 200000000 (mit 2^25 vergleichen)
+               spa            00224          ; Zelle 0224 (Sektor 20)
+gkm_dl_n0a:    dw             020000000000   ; Konstante 20000000000 (T + 32 * 2^26)
+               spa            00227          ; Zelle 0227 (Sektor 23)
+gkm_dl_v2:     dw             1              ; Konstante 1 (Endekennung 1)
+               spa            00254          ; hinter das Fenster (Versatz 0254)
+gkm_pk         211            gkm_m          ; Mantisse
+               330            l0001          ; mit 2^26 vergleichen
+               170            gkm_pk_ue      ; = 2^26: auf 2^25 und Exponent + 1
+gkm_pk_1       211            gkm_ee         ; Exponent
+               040            gkm_null       ; < 0: Unterlauf, Ergebnis 0 (Annahme A8)
+               330            l0002          ; mit 64 vergleichen
+               150            gkm_fue        ; >= 64: Ueberlauf (Annahme A9)
+               644            ML0001JQX      ; 26 mal Linksverschiebung
+               210            gkm_m          ; + Mantisse
+               210            gkm_sg         ; + Vorzeichen
+gkm_rueck:     db             1              ; Laufzeit: Rueckkehrwort vom Aufrufer, wird zuletzt durchlaufen (Festlegung 010)
+gkm_pk_ue      211            l0003          ; 2^25
+               240            gkm_m          ; Mantisse := 2^25
+               211            gkm_ee         ; Exponent
+               210            l0004          ; + 1
+               240            gkm_ee         ; merken
+               000            gkm_pk_1       ; weiter
+gkm_null       001            gkm_rueck      ; Ergebnis 0: AC loeschen, zurueck
+gkm_fue        211            l0005          ; kuenstlicher Ueberlauf: 2^32 - 1
+               210            l0004          ; + 1: Ueberlauf (FUE), Halt beim naechsten Befehl
+               000            gkm_rueck      ; (nie erreicht)
+               equ            02000          ; relative Adresse 02000 (Testhauptprogramm)
+haupt          211            l0006          ; Zeiger auf die Ergebniszellen
+               240            rz             ; merken
+               211            l0007          ; Zeiger auf die Falltabelle
+               240            fz             ; merken
+fa_l           211            fz             ; Zeiger auf a
+               251            0              ; AC := a
+               240            r1             ; nach R1
+               211            fz             ; Zeiger
+               210            l0008          ; auf b
+               251            0              ; AC := b
+               240            r2             ; nach R2
+               025            gk_div         ; AC := a / b
+               240            tm             ; Ergebnis merken
+               211            rz             ; Zeiger auf die Ergebniszelle
+               210            l0009          ; + Speicherbefehl
+               240            sp             ; auf die naechste Zelle legen
+               211            tm             ; Ergebnis
+sp:            db             1              ; Laufzeit: 240 res_i
+               211            rz             ; Lade den Zeiger `rz`
+               210            l0008          ; Addiere eine Adresseneinheit (nächstes Wort)
+               240            rz             ; Speichere den Zeiger zurück nach `rz`
+               211            fz             ; Lade den Zeiger `fz`
+               210            l0008          ; Addiere eine Adresseneinheit (nächstes Wort)
+               240            fz             ; Speichere den Zeiger zurück nach `fz`
+               211            fz             ; Lade den Zeiger `fz`
+               210            l0008          ; Addiere eine Adresseneinheit (nächstes Wort)
+               240            fz             ; Speichere den Zeiger zurück nach `fz`
+               211            fz             ; Zeiger
+               220            l0010          ; Zeiger - Ende der Falltabelle
+               040            fa_l           ; kleiner (negativ): naechster Fall
+               020            0              ; Halt: alle Faelle gerechnet
+rz:            db             1              ; Zeiger Ergebniszelle
+fz:            db             1              ; Zeiger Falltabelle
+tm:            db             1              ; Ergebnis (Zwischenspeicher)
+               equ            02400          ; Falltabelle: Paare a, b (dwg)
+               dw             037700000000   ; Fall 1 a
+               dw             017777777777   ; Fall 1 b
+fallend:       dw             0              ; Ende
+               equ            02420          ; Ergebniszellen, je Fall eine
+res:           db             1              

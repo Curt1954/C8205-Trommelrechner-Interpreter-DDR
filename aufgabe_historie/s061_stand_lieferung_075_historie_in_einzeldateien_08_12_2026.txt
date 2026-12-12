@@ -1,0 +1,24 @@
+Stand Lieferung 075 (Historie in Einzeldateien, Ordner noch aufgabe_staende; 08.12.2026; Wortlaut aus aufgabe, ersetzt durch 076)
+LIEFERUNG 075 (Historie in Einzeldateien, 08.12.2026; baut auf 074 auf; enthaelt aufgabe und den neuen Ordner aufgabe_staende/ mit s001 bis s060).
+AUFTRAG (Inhaber, 08.12.2026): Vorspann umformuliert (Lesen: aufgabe zuerst, CLAUDE.md in Auszuegen), dann c8205_zip_packen.sh hochgeladen und "es geht um viele kleine aufgabe -dateien": die Historie soll aus vielen kleinen Dateien bestehen, nicht aus einer grossen.
+ERLEDIGT 075
+ a. aufgabe_historie (676 KB, 3462 Zeilen) an den 59 Blockanfaengen ("=== ...", "Stand Lieferung NNN (", "aufgabe vom Stand Lieferung ...") in 59 Dateien s001 bis s059 zerlegt; verlustfrei (die Dateien in Reihenfolge aneinandergehaengt ergeben die Altdatei Byte fuer Byte; im Lauf geprueft). Dazu s060 = Stand 074. Weitere Blockanfaenge in einer Datei (z. B. "LIEFERUNG 057" unter "Stand Lieferung 057") bleiben Teil ihrer Datei.
+ b. s001 (Protokoll der Anweisungen) um die zwei neuen Eintraege dieses Tages ergaenzt.
+ c. Kopf dieser aufgabe (LESEREGEL, PFLEGE) auf das neue Verfahren umgestellt; der lange Verweis "im Block ... am Ende der Datei" je Stand entfaellt (die Dateinamen tragen die Lieferungsnummer).
+ d. c8205_zip_packen.sh gelesen: keine Aenderung noetig. Das Gesamt-Zip packt mit "zip -r" alles ausser den genannten Ausschluessen, der Ordner aufgabe_staende/ kommt also in beide Fassungen; die schlanke Variante schliesst ihn nicht aus (dort ist grep ueber die Staende erwuenscht). Die Dublettenpruefung betrifft nur .md. lieferung_packen.sh nimmt neue Dateien mit --seit von selbst mit.
+GEPRUEFT 075: Zerlegung verlustfrei (Vergleich Byte fuer Byte); Dateinamen ASCII, hoechstens 69 Zeichen. Kein Programm, keine Tests, keine Doku geaendert.
+OFFEN
+ 1. VON HAND LOESCHEN (Inhaber): die Datei aufgabe_historie im Projektstamm (ersetzt durch aufgabe_staende/; ein Zip kann Loeschungen nicht ausdruecken). Bis dahin liegt sie als Altlast neben dem Ordner; sie wird nicht mehr gepflegt.
+ 2. Frage an den Inhaber: soll aufgabe_staende/ in die schlanke Claude-Variante? Jetzt: ja (kein Ausschluss im Skript). Auf Wunsch eine Zeile in c8205_zip_packen.sh.
+ 3. Test fuer sw_tippen in testscripte/grafik_pultport_tests.py: wartet auf das komplette Beispiel des Inhabers nach Abschluss; nichts bauen, bis es da ist.
+ 4. bst2_2 baut seine Baender noch mit Shellzeilen; BAND:BAUEN wuerde sie ersetzen. Nur auf Anweisung.
+ 5. mt-0001/ablauf.commander nennt in einem Kommentar (Zeile 41) bst4_4_test als Muster; mt-0001 bleibt unveraendert.
+ 6. Backslash mitten im Text von MSW<x>KLICK: bleibt unbemerkt, keine Meldung (beschrieben in 3.10).
+ 7. Unveraendert offen aus 051 bis 055 (Wortlaut in aufgabe_staende, grep -l 'Stand Lieferung 055'): Tests mit GRAFIK ohne papierkorb_sauber, PAPIER:KORB in anschlusszellentest-BIS, SW-Fenster zeigt nur den Text des laufenden Starts, Doku-Auffindbarkeit (Stand 002), Luecken (b), (c), (f), (g) am Commander.
+ 8. Aus 069 d: bei NETZ:AUS gleich nach dem Halt war die Papierausgabe abgeschnitten (Ursache nicht untersucht); der Mini-Test wartet vor NETZ:AUS 1,5 s.
+ 9. Bricht ein Ablauf mit Fehler ab (rc 16), bleibt GRAFIK laufen; der naechste Start meldet "GRAFIK laeuft bereits" (Cloud: pkill -f '[c]8205_grafik.py').
+ 10. Im Claude-Zip fehlen pult/ und ton/: sieben Bloecke von grafik_alle_tests.sh --schnell sind dort nicht auswertbar (siehe 072).
+ 11. Wo Doku oder Karten das gestrichene bedien_commander_tests.py noch nennen, wurde nicht durchsucht (aus 074).
+ 12. CLAUDE.md und Projektstruktur nennen noch aufgabe_historie bzw. "etwa 10 Minuten"; nicht angefasst (nur auf Anweisung; Vorschlag: CLAUDE.md-Abschnitte auf Dateien in Auszuegen, Zeitangabe nur im Vorspann).
+VON HAND LOESCHEN (Inhaber): aufgabe_historie (siehe OFFEN 1); wie bisher alte logfile1.log; ablauf.log in Mini-Tests/mt-0002_sw_klick/ (nicht in der Lieferung).
+ANNAHMEN: 1. Lieferungsnummer 075. 2. Ordnername aufgabe_staende (der Name aufgabe_historie ist durch die Altdatei belegt). 3. "viele kleine aufgabe-dateien" gelesen als: eine Datei je frueherem Stand, an den vorhandenen Blockanfaengen geschnitten, nichts umformuliert. 4. Keine versionierte Datei geaendert, daher kein Build-Zaehler. 5. Arbeitsgrundlage: Basis-Zip plus Lieferungen bis 074.

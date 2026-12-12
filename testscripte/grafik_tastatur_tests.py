@@ -37,7 +37,10 @@ class Tastatur(unittest.TestCase):
 
     def test_schalter(self):
         def rc(*a):
-            return subprocess.run([sys.executable, os.path.join(PROJ, 'c8205_grafik.py'), '--ohne-fenster', *a], capture_output=True, text=True, cwd=PROJ)
+            sys.path.insert(0, os.path.join(PROJ, 'testscripte'))
+            from papierkorb_sauber import papierkorb_sauber       # Aufgabe 025 A6: die Papierdatei des Laufs wieder entfernen
+            with papierkorb_sauber(PROJ):
+                return subprocess.run([sys.executable, os.path.join(PROJ, 'c8205_grafik.py'), '--ohne-fenster', *a], capture_output=True, text=True, cwd=PROJ)
         self.assertEqual(rc('--TASTATUR=fr').returncode, 16)
         self.assertIn('--TASTATUR', rc('--TASTATUR=fr').stderr)
         self.assertNotIn('--TASTATUR', rc('--TASTATUR=en', '--version').stderr)

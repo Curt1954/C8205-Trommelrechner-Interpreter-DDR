@@ -1,0 +1,3 @@
+SW1-Endlospapier: /home/shared_folder_1/scan/fertig/neu/virtuelle_Geraete/SW1/SW1-ENDLOSPAPIER_20261212-033536.txt (weitergeschrieben, 0 Zeilen vorhanden)
+Pult-Port offen: 127.0.0.1:8205
+Bahnsperrenschalter im Betrieb auf 111111 gesetzt (Schalterdatei /home/shared_folder_1/scan/fertig/neu/Trommel/trommel.basp)

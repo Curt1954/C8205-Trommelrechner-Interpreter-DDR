@@ -1,0 +1,300 @@
+      20 0000 0400                equ    00400        ; absolut adressiert
+0400: 00 0441 000                 000    einspr_D0    ; 0400 D0: Druck 7777 als Triaden
+0401: 00 0445 000                 000    einspr_D1    ; 0401 D1: Druck 7777 als Gk-Zahl
+0402: 00 0451 000                 000    einspr_D2    ; 0402 D2: Druck 7777 als ganze Dezimalzahl
+0403: 00 0                        dbn    6            ; 0403 bis 0410: D3 bis D8 (init_25 fuellt mit Stopp; B 6.2, B 6.1, B 4.1 tragen beim Laden ein)
+0404: 00 0           ;    
+0405: 00 0           ;    
+0406: 00 0           ;    
+0407: 00 0           ;    
+0410: 00 0           ;    
+0411: 00 7752 240    einspr_D:    240    rs_bd        ; 0411 K1 = D: Rueckkehrwort von B 1.1 sichern (nach 7752)
+0412: 00 0424 211                 211    c_D          ; Basis 0400 (Adresse * 01000)
+0413: 00 0416 000                 000    wahl         
+0414: 00 7752 240    einspr_B:    240    rs_bd        ; K1 = B: Rueckkehrwort von B 1.1 sichern (nach 7752)
+0415: 00 0425 211                 211    c_B          ; Basis 0430
+0416: 00 0500 010    wahl:        010    tabK2        ; K2 lesen: AC := Basis + K2 * 01000 (Adresse der Dienstzelle); Punkt (kein K2) springt nach rs_bd
+0417: 00 0426 210                 210    c_025        ; AC := Aufruf 025 <Dienstzelle> (Festlegung des Inhabers 05.12.2026: die Dienstzelle enthaelt einen Sprung 000, der Aufruf ist immer 025)
+0420: 00 7751 240                 240    ausf         ; in die Ausfuehrungszelle 7751 (Arbeitsbereich)
+0421: 00 7751 000                 000    ausf         ; ausfuehren: 025 legt das Rueckkehrwort 000 7752 in den AC und springt auf die Dienstzelle; deren Rueckkehr fuehrt ueber rs_bd (7752) nach B 1.1 (B und D speichern nichts)
+      20 0000 0424                equ    00424        ; 0422 und 0423 frei (frueher ausf und Folgezelle), Lage der folgenden Zellen unveraendert
+0424: 00 00000400000 c_D:         dw     0400000      ; 0400 * 01000
+0425: 00 00000430000 c_B:         dw     0430000      ; 0430 * 01000
+0426: 00 00000000025 c_025:       dw     025          ; Operationscode 025 (Aufruf), wird zur Adresse der Dienstzelle addiert
+      20 0000 0430                equ    00430        
+0430: 00 0                        dbn    8            ; 0430 bis 0437: B0 bis B7 (init_25 fuellt mit Stopp)
+0431: 00 0           ;    
+0432: 00 0           ;    
+0433: 00 0           ;    
+0434: 00 0           ;    
+0435: 00 0           ;    
+0436: 00 0           ;    
+0437: 00 0           ;    
+0440: 00 7752 000    dz_B8:       000    rs_bd        ; 0440 B8: als Dienstzelle aufgerufen (025 0440, K2 = 8 bei B) Sprung auf rs_bd (7752) = Rueckkehr nach B 1.1
+0441: 00 7777 211    einspr_D0:   211    07777        ; D0: 7777 nach R1 (das Minimalprogramm aendert 7777 nicht)
+0442: 00 7773 240                 240    07773        
+0443: 00 0276 025                 025    0276         ; Triadendruck
+0444: 00 7752 000                 000    rs_bd        
+0445: 00 7777 211    einspr_D1:   211    07777        ; D1: 7777 nach R1, Gk-Ausgabe (B 4.2)
+0446: 00 7773 240                 240    07773        
+0447: 00 7562 025                 025    07562        
+0450: 00 7752 000                 000    rs_bd        
+0451: 00 7777 211    einspr_D2:   211    07777        ; D2: 7777 nach R1, Fk-Ausgabe Variante I (B 4.4) mit V = 10, N = 0 (Festlegung des Inhabers 06.12.2026: ganze Zahl ohne Komma, 2^31 hat 10 Stellen)
+0452: 00 7773 240                 240    07773        
+0453: 00 02407557025              dw     02407557025  ; Aufruf 025 07557 mit Parameterwort: V = 10 (z4 bis z7) = 10 * 2^25 = 02400000000, N = 0 (z8 bis z11); wie BST_FK_AUS_I (kein Befehl, nie verschoben, 7557 liegt ueber 07540)
+0454: 00 7752 000                 000    rs_bd        
+      20 0000 0500                equ    00500        
+0500: 0              tabK2:       dw     0            
+0501: 00 00000001000              dw     01000        
+0502: 00 00000002000              dw     02000        
+0503: 00 00000003000              dw     03000        
+0504: 00 00000004000              dw     04000        
+0505: 00 00000005000              dw     05000        
+0506: 00 00000006000              dw     06000        
+0507: 00 00000007000              dw     07000        
+0510: 00 00000010000              dw     010000       
+0511: 00 00000011000              dw     011000       
+      20 0000 0533                equ    00533        
+0533: 00 7752 000                 000    rs_bd        ; 0533: Punkt als K2: zurueck, nichts ausfuehren
+      20 0000 0534                equ    00534        
+0534: 00 0563 240    init_25:     240    rs_init      ; Rueckkehrwort sichern
+0535: 00 0614 211                 211    befp         
+0536: 00 0220 240                 240    anschlp      ; 0220 := 000 einspr_plus (unbedingter Sprung)
+0537: 00 0615 211                 211    befB         
+0540: 00 0222 240                 240    anschlB      ; 0222 := 000 einspr_B (unbedingter Sprung)
+0541: 00 0616 211                 211    befD         
+0542: 00 0224 240                 240    anschlD      ; 0224 := 000 einspr_D (unbedingter Sprung)
+0543: 00 0606 211                 211    st1          ; Stopp 020 07540 (Wort mit Adresse in Zelle 07540)
+0544: 00 0602 240                 240    cnt          
+0545: 00 0607 211                 211    lm1          ; letzter Wert 020 07577
+0546: 00 0603 240                 240    lim          
+0547: 00 0564 025                 025    fuell        ; 07540 bis 07577
+0550: 00 0610 211                 211    st2          
+0551: 00 0602 240                 240    cnt          
+0552: 00 0611 211                 211    lm2          
+0553: 00 0603 240                 240    lim          
+0554: 00 0564 025                 025    fuell        ; 0403 bis 0410
+0555: 00 0612 211                 211    st3          
+0556: 00 0602 240                 240    cnt          
+0557: 00 0613 211                 211    lm3          
+0560: 00 0603 240                 240    lim          
+0561: 00 0564 025                 025    fuell        ; 0430 bis 0437
+0562: 00 0563 000                 000    rs_init      ; Rueckkehr (Folgezelle der Ausfuehrungszelle des Sofortbefehls)
+0563: 20 0564        rs_init:     db     1            
+0564: 00 0601 240    fuell:       240    rs_f         ; Unterprogramm: Zellen von cnt bis lim mit Stopp fuellen
+0565: 00 0602 211    f1:          211    cnt          ; AC := Stoppwort (Adresse der Zelle * 01000 + 020)
+0566: 00 0604 210                 210    c_220        ; AC := Befehl 240 <Adresse>
+0567: 00 0572 240                 240    ex           
+0570: 00 0602 211                 211    cnt          
+0571: 00 0572 000                 000    ex           ; <Adresse> := Stoppwort
+0572: 20 0573        ex:          db     1            
+0573: 00 0602 211                 211    cnt          ; Folgezelle von ex
+0574: 00 0605 210                 210    c_inc        ; naechste Zelle
+0575: 00 0602 240                 240    cnt          
+0576: 00 0603 330                 330    lim          ; AC <= lim ?
+0577: 00 0565 140                 140    f1           ; ja: weiter
+0600: 00 0601 000                 000    rs_f         
+0601: 20 0602        rs_f:        db     1            
+0602: 20 0603        cnt:         db     1            
+0603: 20 0604        lim:         db     1            
+0604: 00 00000000220 c_220:       dw     0220         ; 0240 - 020
+0605: 00 00000001000 c_inc:       dw     01000        ; naechste Adresse
+0606: 00 00007540020 st1:         dw     00007540020  ; 020 07540
+0607: 00 00007577020 lm1:         dw     00007577020  ; 020 07577
+0610: 00 00000403020 st2:         dw     00000403020  ; 020 0403
+0611: 00 00000410020 lm2:         dw     00000410020  ; 020 0410
+0612: 00 00000430020 st3:         dw     00000430020  ; 020 0430
+0613: 00 00000437020 lm3:         dw     00000437020  ; 020 0437
+0614: 00 0617 000    befp:        000    einspr_plus  ; Inhalt der Anschlusszelle 0220: unbedingter Sprung (das Minimalprogramm ruft sie mit 025 auf)
+0615: 00 0414 000    befB:        000    einspr_B     ; Inhalt der Anschlusszelle 0222
+0616: 00 0411 000    befD:        000    einspr_D     ; Inhalt der Anschlusszelle 0224
+0617: 00 0670 240    einspr_plus: 240    rs           ; Rueckkehrwort sichern
+0620: 00 1000 011                 011    tabC         ; O1 lesen: AC := O1 * 01000
+0621: 00 0622 006                 006    r2           ; dreimal links: O1 * 8
+0622: 00 0623 006    r2:          006    r3           
+0623: 00 0624 006    r3:          006    r4           
+0624: 00 1000 010    r4:          010    tabC         ; O2 addieren: AC := (O1 * 8 + O2) * 01000
+0625: 00 0675 330                 330    c_77         ; Ziffern 8 und 9 ergeben mehr als 077 * 01000
+0626: 00 0633 140                 140    g_ok         ; gueltiger Index
+0627: 00 1000 011    bad:         011    tabC         ; ungueltig: Zeichen bis zum Punkt ueberlesen
+0630: 00 0627 000                 000    bad          
+0631: 00 0674 211    b_end:       211    c_leer       ; Leerbefehl 164 0000 (ohne Loeschen des AC)
+0632: 00 0670 000                 000    rs           
+0633: 00 1155 251    g_ok:        251    tsrc         ; AC := Zeiger auf die Quellzelle (negativ bei q-Befehlen)
+0634: 00 0701 330                 330    p_leer       ; ungueltiger Code (Zeiger auf c_leer)?
+0635: 00 0627 170                 170    bad          ; ja: Rest bis zum Punkt ueberlesen, keine Parameter addieren
+0636: 00 0671 240                 240    tp           
+0637: 00 0676 200                 200    c_op         ; Operationscode des Zeigers (Ansprungzellen 7540 bis 7577: 025, Konstanten in B 2.5: 0)
+0640: 00 0677 330                 330    c_nul        
+0641: 00 0645 170                 170    g_ind        ; 0: Zeiger zeigt auf eine Konstante in B 2.5
+0642: 00 0671 211                 211    tp           ; Ansprungzelle: der Zeiger mit 025 ist schon der Befehl 025 <Ansprungzelle> (Aufruf, nicht Inhalt der Zelle)
+0643: 00 0700 200                 200    c_nvz        ; q-Kennzeichen (Vorzeichen) entfernen
+0644: 00 0647 000                 000    g_w          
+0645: 00 0671 211    g_ind:       211    tp           
+0646: 00 0000 251                 251    0            ; AC := Quellzelle (Maschinenbefehl)
+0647: 00 0672 240    g_w:         240    w            
+0650: 00 0651 001                 001    pl           ; AC loeschen, Parameterschleife
+0651: 00 1100 010    pl:          010    tabP         ; Parameterziffer * 2^17 addieren; Punkt springt nach pk
+0652: 00 0653 006                 006    pl2          ; viermal links (eine Tetrade)
+0653: 00 0654 006    pl2:         006    pl3          
+0654: 00 0655 006    pl3:         006    pl4          
+0655: 00 0651 006    pl4:         006    pl           
+0656: 00 0673 240    pk:          240    pv           ; Punkt: Parameter p3 p2 p1 in z0 bis z11
+0657: 00 0671 211                 211    tp           
+0660: 00 0664 040                 040    pk_q         ; q-Befehl
+0661: 00 0673 211                 211    pv           
+0662: 00 0672 210                 210    w            
+0663: 00 0670 000                 000    rs           
+0664: 00 0673 211    pk_q:        211    pv           
+0665: 00 7653 616                 616    07653        ; 9 mal zyklisch links: q * 2^30
+0666: 00 0672 210                 210    w            
+0667: 00 0670 000                 000    rs           
+0670: 20 0671        rs:          db     1            ; Rueckkehrwort von B 1.1 (000 7750)
+0671: 20 0672        tp:          db     1            
+0672: 20 0673        w:           db     1            
+0673: 20 0674        pv:          db     1            
+0674: 00 00000000164 c_leer:      dw     0164         ; Leerbefehl 164 0000
+0675: 00 00000077000 c_77:        dw     077000       ; 077 * 01000
+0676: 00 00000000777 c_op:        dw     0777         ; Operationscode-Feld (3 Oktalziffern)
+0677: 0              c_nul:       dw     0            ; Null (Vergleich)
+0700: 00 03777777777 c_nvz:       dw     03777777777  ; alle Bits ausser dem Vorzeichen (q-Kennzeichen des Zeigers)
+0701: 00 674000      p_leer:      da     c_leer       ; Zeiger auf c_leer (so stehen die ungueltigen Codes in tsrc)
+      20 0000 1000                equ100 01000        ; auf 0100 ausrichten
+1000: 0              tabC:        dw     00           ; Ziffer 0: Code O1 O2 (d * 01000; 8 und 9 ergeben Index ueber 077)
+1001: 00 00000001000              dw     01000        ; Ziffer 1
+1002: 00 00000002000              dw     02000        ; Ziffer 2
+1003: 00 00000003000              dw     03000        ; Ziffer 3
+1004: 00 00000004000              dw     04000        ; Ziffer 4
+1005: 00 00000005000              dw     05000        ; Ziffer 5
+1006: 00 00000006000              dw     06000        ; Ziffer 6
+1007: 00 00000007000              dw     07000        ; Ziffer 7
+1010: 00 00000100000              dw     0100000      ; Ziffer 8
+1011: 00 00000100000              dw     0100000      ; Ziffer 9
+1012: 00 0                        dbn    021          ; Luecke (Codes 012 bis 032)
+1013: 00 0           ;    
+1014: 00 0           ;    
+1015: 00 0           ;    
+1016: 00 0           ;    
+1017: 00 0           ;    
+1020: 00 0           ;    
+1021: 00 0           ;    
+1022: 00 0           ;    
+1023: 00 0           ;    
+1024: 00 0           ;    
+1025: 00 0           ;    
+1026: 00 0           ;    
+1027: 00 0           ;    
+1030: 00 0           ;    
+1031: 00 0           ;    
+1032: 00 0           ;    
+1033: 00 0631 000                 000    b_end        ; Punkt (Code 033)
+      20 0000 1100                equ100 01100        ; auf 0100 ausrichten
+1100: 0              tabP:        dw     0            ; Ziffer 0: Parameter (d * 2^17; nach 4 Linksverschiebungen in z0 bis z11)
+1101: 00 00000400000              dw     0400000      ; Ziffer 1
+1102: 00 00001000000              dw     01000000     ; Ziffer 2
+1103: 00 00001400000              dw     01400000     ; Ziffer 3
+1104: 00 00002000000              dw     02000000     ; Ziffer 4
+1105: 00 00002400000              dw     02400000     ; Ziffer 5
+1106: 00 00003000000              dw     03000000     ; Ziffer 6
+1107: 00 00003400000              dw     03400000     ; Ziffer 7
+1110: 00 00004000000              dw     04000000     ; Ziffer 8
+1111: 00 00004400000              dw     04400000     ; Ziffer 9
+1112: 00 0                        dbn    021          ; Luecke (Codes 012 bis 032)
+1113: 00 0           ;    
+1114: 00 0           ;    
+1115: 00 0           ;    
+1116: 00 0           ;    
+1117: 00 0           ;    
+1120: 00 0           ;    
+1121: 00 0           ;    
+1122: 00 0           ;    
+1123: 00 0           ;    
+1124: 00 0           ;    
+1125: 00 0           ;    
+1126: 00 0           ;    
+1127: 00 0           ;    
+1130: 00 0           ;    
+1131: 00 0           ;    
+1132: 00 0           ;    
+1133: 00 0656 000                 000    pk           ; Punkt (Code 033)
+1134: 00 00007773240 cst01:       dw     00007773240  ; +01 R1 := AC
+1135: 00 00007776240 cst02:       dw     00007776240  ; +02 R2 := AC
+1136: 00 00007774240 cst03:       dw     00007774240  ; +03 R3 := AC
+1137: 00 00007745240 cst04:       dw     00007745240  ; +04 7745 := AC
+1140: 00 00000276025 cst31:       dw     00000276025  ; +31 Triadendruck
+1141: 00 00000100025 cst32:       dw     00000100025  ; +32 Adressendruck
+1142: 00 00000053025 cst33:       dw     00000053025  ; +33 Befehlsdruck
+1143: 00 00000262025 cst51:       dw     00000262025  ; +51 Wort mit Kz
+1144: 00 00000316025 cst52:       dw     00000316025  ; +52 Adresse
+1145: 00 00000263025 cst53:       dw     00000263025  ; +53 Programmstueck
+1146: 00 00004700030 cst70:       dw     00004700030  ; +70 Anwahl Kanal 0
+1147: 00 00004600030 cst71:       dw     00004600030  ; +71 Anwahl Kanal 1
+1150: 00 00004500030 cst72:       dw     00004500030  ; +72 Anwahl Kanal 2
+1151: 00 00002720030 cst73:       dw     00002720030  ; +73 WRZL
+1152: 00 00001720030 cst74:       dw     00001720030  ; +74 Zeilenvorschub
+1153: 00 00001550030 cst75:       dw     00001550030  ; +75 Tabulator
+1154: 00 00000320030 cst76:       dw     00000320030  ; +76 Zwischenraum
+1155: 00 674000                   da     c_leer       ; 00 ungueltig
+1156: 00 1134000                  da     cst01        ; 01
+1157: 00 1135000                  da     cst02        ; 02
+1160: 00 1136000                  da     cst03        ; 03
+1161: 00 1137000                  da     cst04        ; 04
+1162: 00 674000                   da     c_leer       ; 05 ungueltig
+1163: 00 674000                   da     c_leer       ; 06 ungueltig
+1164: 00 674000                   da     c_leer       ; 07 ungueltig
+1165: 00 674000                   da     c_leer       ; 10 ungueltig
+1166: 00 00007552025              dw     00007552025  ; 11 Ansprungzelle 7552
+1167: 00 00007550025              dw     00007550025  ; 12 Ansprungzelle 7550
+1170: 00 00007546025              dw     00007546025  ; 13 Ansprungzelle 7546
+1171: 00 00007544025              dw     00007544025  ; 14 Ansprungzelle 7544
+1172: 00 40007542025              dw     040007542025 ; 15 Ansprungzelle 7542 (q)
+1173: 00 40007540025              dw     040007540025 ; 16 Ansprungzelle 7540 (q)
+1174: 00 674000                   da     c_leer       ; 17 ungueltig
+1175: 00 674000                   da     c_leer       ; 20 ungueltig
+1176: 00 00007553025              dw     00007553025  ; 21 Ansprungzelle 7553
+1177: 00 00007551025              dw     00007551025  ; 22 Ansprungzelle 7551
+1200: 00 00007547025              dw     00007547025  ; 23 Ansprungzelle 7547
+1201: 00 00007545025              dw     00007545025  ; 24 Ansprungzelle 7545
+1202: 00 40007543025              dw     040007543025 ; 25 Ansprungzelle 7543 (q)
+1203: 00 40007541025              dw     040007541025 ; 26 Ansprungzelle 7541 (q)
+1204: 00 674000                   da     c_leer       ; 27 ungueltig
+1205: 00 674000                   da     c_leer       ; 30 ungueltig
+1206: 00 1140000                  da     cst31        ; 31
+1207: 00 1141000                  da     cst32        ; 32
+1210: 00 1142000                  da     cst33        ; 33
+1211: 00 00007562025              dw     00007562025  ; 34 Ansprungzelle 7562
+1212: 00 00007560025              dw     00007560025  ; 35 Ansprungzelle 7560
+1213: 00 00007561025              dw     00007561025  ; 36 Ansprungzelle 7561
+1214: 00 674000                   da     c_leer       ; 37 ungueltig
+1215: 00 674000                   da     c_leer       ; 40 ungueltig
+1216: 00 00007563025              dw     00007563025  ; 41 Ansprungzelle 7563
+1217: 00 674000                   da     c_leer       ; 42 ungueltig
+1220: 00 674000                   da     c_leer       ; 43 ungueltig
+1221: 00 00007557025              dw     00007557025  ; 44 Ansprungzelle 7557
+1222: 00 00007555025              dw     00007555025  ; 45 Ansprungzelle 7555
+1223: 00 00007556025              dw     00007556025  ; 46 Ansprungzelle 7556
+1224: 00 00007554025              dw     00007554025  ; 47 Ansprungzelle 7554
+1225: 00 674000                   da     c_leer       ; 50 ungueltig
+1226: 00 1143000                  da     cst51        ; 51
+1227: 00 1144000                  da     cst52        ; 52
+1230: 00 1145000                  da     cst53        ; 53
+1231: 00 00007575025              dw     00007575025  ; 54 Ansprungzelle 7575
+1232: 00 00007574025              dw     00007574025  ; 55 Ansprungzelle 7574
+1233: 00 00007567025              dw     00007567025  ; 56 Ansprungzelle 7567
+1234: 00 00007566025              dw     00007566025  ; 57 Ansprungzelle 7566
+1235: 00 674000                   da     c_leer       ; 60 ungueltig
+1236: 00 00007573025              dw     00007573025  ; 61 Ansprungzelle 7573
+1237: 00 00007570025              dw     00007570025  ; 62 Ansprungzelle 7570
+1240: 00 00007571025              dw     00007571025  ; 63 Ansprungzelle 7571
+1241: 00 00007572025              dw     00007572025  ; 64 Ansprungzelle 7572
+1242: 00 00007565025              dw     00007565025  ; 65 Ansprungzelle 7565
+1243: 00 00007564025              dw     00007564025  ; 66 Ansprungzelle 7564
+1244: 00 674000                   da     c_leer       ; 67 ungueltig
+1245: 00 1146000                  da     cst70        ; 70
+1246: 00 1147000                  da     cst71        ; 71
+1247: 00 1150000                  da     cst72        ; 72
+1250: 00 1151000                  da     cst73        ; 73
+1251: 00 1152000                  da     cst74        ; 74
+1252: 00 1153000                  da     cst75        ; 75
+1253: 00 1154000                  da     cst76        ; 76
+1254: 00 674000                   da     c_leer       ; 77 ungueltig

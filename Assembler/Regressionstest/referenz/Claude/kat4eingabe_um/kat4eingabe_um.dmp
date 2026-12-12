@@ -44,7 +44,7 @@
 0054: 01 0171 220               220    l0002        ; AC := AC - 1
 0055: 01 0121 240               240    ML0005YFM    ; m := AC
 0056: 01 0117 211               211    ML0003YFM    ; AC := Wort
-0057: 01 7670 642               642    07670        ; 8 mal Rechtsverschiebung (Operand nach Festlegung 026)
+0057: 00 7670 642               642    ML0001BIP    ; 8 mal Rechtsverschiebung
 0060: 01 0117 240               240    ML0003YFM    ; wort := ausgerichtetes Wort
 0061: 01 0051 000               000    ML0008YFM    ; naechstes fehlendes Zeichen
 0062: 01 0117 211    ML0009YFM  211    ML0003YFM    ; AC := ausgerichtetes Wort
@@ -52,7 +52,7 @@
 0064: 01 0117 240               240    ML0003YFM    ; wort := Endwort mit z0
 0065: 01 0106 000               000    ML0010YFM    ; Wort speichern
 0066: 01 0117 211    ML0007YFM  211    ML0003YFM    ; AC := bisheriges Wort
-0067: 01 7670 642               642    07670        ; 8 mal Rechtsverschiebung (Operand nach Festlegung 026)
+0067: 00 7670 642               642    ML0001ELS    ; 8 mal Rechtsverschiebung
 0070: 01 0200 010               010    ML0026YFM    ; Zeichen lesen: AC := AC + (ztab ODER Eingabeadresse), Sprungzeichen springen auf hNN
 0071: 01 0117 240    ML0012YFM  240    ML0003YFM    ; wort := Wort mit neuem Zeichen (Sprungzeichen kommen hierher)
 0072: 01 0120 211               211    ML0004YFM    ; AC := zaehl
@@ -212,12 +212,12 @@
 0316: 01 0361 330               330    l0022        ; Vergleich mit kat4 117 (Um. KB)
 0317: 01 0346 170               170    ML0013HOV    ; Um. KB: Zustand := KB
 0320: 01 0343 211    ML0014HOV  211    ML0011HOV    ; AC := Zeichen (Rueckkehr der Zustandsbehandlung)
-0321: 01 7644 644               644    07644        ; 12 mal Linksverschiebung (Operand nach Festlegung 026)
+0321: 00 7644 644               644    ML0001KRY    ; 12 mal Linksverschiebung
 0322: 01 0362 210               210    l0023        ; Operationscode 030 (Ausgabe) dazu
 0323: 01 0324 240               240    ML0004HOV    ; Ausgabebefehl auf die naechste Zelle speichern
 0324: 20 0325        ML0004HOV: db     1            ; Laufzeit: Ausgabebefehl, wird sofort ausgefuehrt
 0325: 01 0341 211               211    ML0008HOV    ; AC := Zeichenrest
-0326: 01 7670 642               642    07670        ; 8 mal Rechtsverschiebung (Operand nach Festlegung 026)
+0326: 00 7670 642               642    ML0001NUB    ; 8 mal Rechtsverschiebung
 0327: 01 0341 240               240    ML0008HOV    ; wort := Rest
 0330: 01 0307 000               000    ML0003HOV    ; naechstes Zeichen
 0331: 01 0340 211    ML0005HOV  211    ML0007HOV    ; AC := Textwort mit z0 (negativ beim letzten Wort)

@@ -1,0 +1,10 @@
+               000            haupt          ; Zelle 0000: Sprung zum Hauptprogramm
+k_adr:         dw             arb            ; Zelle 0001: absolute Adresskonstante 07700 (keine Leitadresse addiert)
+k_adr2:        dw             arb+1          ; Zelle 0002: absolute Adresskonstante 07701
+k_dif:         dw             k_adr2-k_adr   ; Zelle 0003: Differenz zweier Adressen = 1
+haupt:         211            k_adr          ; AC := 07700
+               240            arb            ; Arbeitszelle 7700 := AC (K1K2=00, absolut)
+               211            k_adr2         ; AC := 07701
+               240            arb2           ; Arbeitszelle 7701 := AC (absolut)
+               211            arb            ; AC := Zelle 7700 (zurueckgelesen)
+               020            0              ; Halt

@@ -1,6 +1,6 @@
 # Kodetabellen
 
-Version: 0.95-005
+Version: 0.95-006
 
 Die Zeichenkode-Tabellen des C 8205: R 300-Lochstreifenkode (Tabelle 1) und externer R 300-Code (Tabelle 2).
 
@@ -173,7 +173,7 @@ Abkürzungen: ZV Zeilenvorschub (in der Vorlage von Tabelle 2 "ZL", Zeilenschalt
 **Zeilen mit Sprung-Umstellung = ja (12):** Tabulator, ":", Um. KB, Um. GB,
 Zeichenpaar zu Eingabe Adresse 60 (Zeile 36), SatzMarke, ",", ".", "-", Irrung Satz, Leertaste/ZWR, BM. (ZV hat dieselbe Eingabeadresse wie BM, aber keine Sprung-Umstellung.)
 
-**Korrekturen 12.10.2026 (Projektinhaber):** Eingabe Adresse 60 (Zeile 36) hat Sprung-Umstellung, Eingabe Adresse 61 (Zeile 37) hat keine; vorher stand es umgekehrt. Eingabe Adresse 20 ("+" / "=", Zeile 24) hat keine Sprung-Umstellung; vorher stand "ja". Bestätigt: Eingabe Adresse 12 und 15 haben Sprung-Umstellung.
+**Korrekturen 12.10.2026 (Projektinhaber):** Eingabe Adresse 60 (Zeile 36) hat Sprung-Umstellung, Eingabe Adresse 61 (Zeile 37) hat keine; vorher stand es umgekehrt. Eingabe Adresse 20 ("+" / "=", Zeile 24) hat keine Sprung-Umstellung; vorher stand "ja".
 
 **Herkunft:** Die Spalte ist der Originaltabelle „Tabelle 1" entnommen.
 

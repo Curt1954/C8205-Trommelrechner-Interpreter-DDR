@@ -1,0 +1,10 @@
+fk_feld: dwf      110      ; Element 0:  Z =  110, Wort = 2 * Z
+         dwf      120      ; Element 1:  Z =  120
+         dwf      130      ; Element 2:  Z =  130
+         dwf      140      ; Element 3:  Z =  140
+         dwf      150      ; Element 4:  Z =  150
+         dwf      161      ; Element 5:  Z =  161
+         dwf      171      ; Element 6:  Z =  171
+         dwf      -181     ; Element 7:  Z = -181
+         dwf      -192     ; Element 8:  Z = -192
+         dwf      -99999   ; Element 9:  Endekennung

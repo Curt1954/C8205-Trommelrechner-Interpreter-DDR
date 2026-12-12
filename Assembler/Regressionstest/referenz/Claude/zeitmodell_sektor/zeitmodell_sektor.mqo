@@ -1,0 +1,60 @@
+       000    ga     ; Zelle 0000: zur Gruppe A
+       equ    00100   ; Gruppe A beginnt auf Sektor 0
+ga:    211    o26    ; Sektor 00, Operand auf Sektor 26 (Gruppe A)
+       211    o27    ; Sektor 01, Operand auf Sektor 27 (Gruppe A)
+       211    o28    ; Sektor 02, Operand auf Sektor 28 (Gruppe A)
+       211    o29    ; Sektor 03, Operand auf Sektor 29 (Gruppe A)
+       211    o30    ; Sektor 04, Operand auf Sektor 30 (Gruppe A)
+       211    o31    ; Sektor 05, Operand auf Sektor 31 (Gruppe A)
+       211    o00    ; Sektor 06, Operand auf Sektor 00 (Gruppe A)
+       211    o01    ; Sektor 07, Operand auf Sektor 01 (Gruppe A)
+       211    o15    ; Sektor 08, Operand auf Sektor 15 (Gruppe B)
+       211    o16    ; Sektor 09, Operand auf Sektor 16 (Gruppe B)
+       211    o17    ; Sektor 10, Operand auf Sektor 17 (Gruppe B)
+       211    o18    ; Sektor 11, Operand auf Sektor 18 (Gruppe B)
+       211    o19    ; Sektor 12, Operand auf Sektor 19 (Gruppe B)
+       211    o20    ; Sektor 13, Operand auf Sektor 20 (Gruppe B)
+       211    o21    ; Sektor 14, Operand auf Sektor 21 (Gruppe B)
+       211    o22    ; Sektor 15, Operand auf Sektor 22 (Gruppe B)
+       211    o26    ; Sektor 16, Operand auf Sektor 26 (Gruppe C)
+       211    o27    ; Sektor 17, Operand auf Sektor 27 (Gruppe C)
+       211    o28    ; Sektor 18, Operand auf Sektor 28 (Gruppe C)
+       211    o29    ; Sektor 19, Operand auf Sektor 29 (Gruppe C)
+       211    o30    ; Sektor 20, Operand auf Sektor 30 (Gruppe C)
+       211    o31    ; Sektor 21, Operand auf Sektor 31 (Gruppe C)
+       211    o00    ; Sektor 22, Operand auf Sektor 00 (Gruppe C)
+       211    o01    ; Sektor 23, Operand auf Sektor 01 (Gruppe C)
+       020    0      ; Halt
+       equ    00200   ; Operandzellen, Sektor = Adresse mod 32
+       equ    00200   ; Sektor 00
+o00:   dw     0      
+       equ    00201   ; Sektor 01
+o01:   dw     0      
+       equ    00217   ; Sektor 15
+o15:   dw     0      
+       equ    00220   ; Sektor 16
+o16:   dw     0      
+       equ    00221   ; Sektor 17
+o17:   dw     0      
+       equ    00222   ; Sektor 18
+o18:   dw     0      
+       equ    00223   ; Sektor 19
+o19:   dw     0      
+       equ    00224   ; Sektor 20
+o20:   dw     0      
+       equ    00225   ; Sektor 21
+o21:   dw     0      
+       equ    00226   ; Sektor 22
+o22:   dw     0      
+       equ    00232   ; Sektor 26
+o26:   dw     0      
+       equ    00233   ; Sektor 27
+o27:   dw     0      
+       equ    00234   ; Sektor 28
+o28:   dw     0      
+       equ    00235   ; Sektor 29
+o29:   dw     0      
+       equ    00236   ; Sektor 30
+o30:   dw     0      
+       equ    00237   ; Sektor 31
+o31:   dw     0      

@@ -1,0 +1,26 @@
+GK_SIN - Makro: Gleitkomma-Sinus gk_sin und Kosinus gk_cos im Format dwg (Karte)
+Stand: 09.12.2026, Quelle Makro GK_SIN in Assembler/Sourcecode/c82ass.makros (Standardmakros), c82ass 1.04-025
+Alle Adressen oktal; relativ = Abstand vom Anfang des ersten Aufrufs. Aufbau nach GK_MATH.makro.readme.
+
+Art:          Makro mit Unterprogrammen (UP-Makro, Spezifikationszeile TYP=M CLASS=GK); kein Band und kein Programm für sich, es steht in einem Programm, das es aufruft. Nicht unterste Ebene: ruft gk_add, gk_sub, gk_mul auf
+Zweck:        Stellt sin(x) und cos(x) für x im Bogenmaß (dwg) als UP bereit.
+              Danach weiß man: gk_sin und gk_cos liegen im Programm und rechnen mit höchstens etwa 2 Einheiten der letzten Mantissenstelle Fehler; die Sinus-Programme (sinusfunktion_zeichnen, sinusfunktion_zeichnen_ausgabe) bauen darauf auf
+Aufruf:       `GK_SIN` (ohne Marke, ohne Parameter). Beliebig oft: der Code wird nur einmal erzeugt (globale Variable gk_sin_da). Der erste Aufruf ruft selbst GK_MATH add, sub, mul auf (was schon da ist, entsteht nicht noch einmal) und legt dahinter gk_cos/gk_sin mit Arbeitszellen und Konstantentabellen ab
+Benutzung:    Sinus: x (dwg) nach gks_x legen (Zelle gk_sin + 1), dann `025 gk_sin`; Ergebnis sin(x) im AC (dwg), gks_x bleibt unverändert.
+              Kosinus: x ebenfalls nach gks_x, dann `025 gk_cos`; Ergebnis cos(x) im AC. gk_cos steht unmittelbar vor gk_sin (gk_sin = gk_cos + 1), der Parameter gks_x ist derselbe.
+              Der Parameter geht über den Parameterblock gks_x, nicht über R1 (Festlegung 031); Rückkehr über gks_rueck (Festlegungen 009, 010)
+Funktionsablauf:
+              Argumentreduktion nach Cody und Waite (pi/2 = P1 + P2 + P3) auf den Quadranten n mod 4, dann Horner-Reihe für sin (5 Koeffizienten) oder cos (6 Koeffizienten) je nach Quadrant.
+              gk_cos nutzt die Reduktion von gk_sin: cos(x) = sin(|x| + pi/2), statt pi/2 zu addieren wird der Quadrant um 1 weitergeschoben (genauer, keine zweite Rundung); das Vorzeichen von x wird ignoriert (cos(-x) = cos(x) bitgenau). Einzelheiten: Assemblerdokumentation 4.32
+Verhalten:    Liest nichts ein, gibt nichts aus. Annahmen: A1 Bereich |x| < 4096 * pi/2, außerhalb künstlicher Überlauf (AC := 2^32-1, + 1, Halt beim nächsten Befehl, FUE); A3 sin(0) = 0, bei sehr kleinem x gilt sin(x) = x; A4 kein Ergebniswort -0; A5 gk_cos mit demselben Bereich, nahe den Nullstellen ist der relative Fehler groß; sin und cos gelten für das auf dwg gerundete x
+Dauer:        Länger als ein einzelnes gk_mul, weil Reduktion und Reihe viele add, sub und mul aufrufen. gk_sin benutzt gk_div nicht: eine Änderung der Divisionslage (GK_MATH_DIV) ändert Zellen und Laufzeit des Sinus nicht (Lieferung 132: Objekte der Sinus-Programme byte-gleich). Keine Zahlen in dieser Karte; Messung mit den Skripten unter testscripte/ (grafik_messen_*.sh)
+Optimierung:  Status: nicht untersucht, nicht optimiert (aufgabe_historie, Suche 09.12.2026: kein Eintrag). GK_SIN ruft nur gk_add, gk_sub, gk_mul auf, nicht gk_div: die Optimierung der Division (abgeschlossen, GK_MATH.makro.readme) beschleunigt den Sinus nicht (Befund Lieferung 132, aufgabe_historie/s114)
+              Nicht versucht: Sektorlage der Schleifen von gk_sin und der UP gk_add, gk_sub, gk_mul; vorher GK_MATH.makro.readme lesen (Mittel und Messwerkzeuge der Division). Messung: Dauer der Sinusläufe, Commander-Ablauf sinusfunktion_zeichnen_ausgabe, Zeitmodell Anhang A
+Lage:         GK_MATH add, sub, mul (soweit noch nicht da), dahinter gk_cos, gk_sin, Parameter gks_x, Code, Arbeitszellen, Konstantentabellen. Umfang: rund anderthalb hundert Zellen für gk_sin und gk_cos allein (genau: .sym des Assemblerlaufs, Marken gk_cos bis zur letzten Zelle). Alle Sprünge relativ, also verschiebbar
+Arbeitszellen: eigene Zellen gks_* (gks_rr, gks_f, gks_w, gks_nf, gks_q, gks_zp, gks_ze, gks_y, gks_p, gks_res); zerstört werden außerdem AC, R1 (7773), R2 (7776), die Arbeitsspur 7640 bis 7677 und die Zellen von GK_MATH; R3 bleibt unberührt
+Namen:        Alle inneren Marken beginnen mit gks_ (außer den Einsprüngen gk_sin und gk_cos); im Programm keine eigene Marke gks_*, gk_sin oder gk_cos
+Bahnsperre:   entfällt (kein Band); schreibt nur in eigene Zellen, R1, R2 und die Arbeitsspur 7640 bis 7677 (über GK_MATH)
+Zeichenlage:  entfällt (keine Ausgabe auf ein Gerät)
+Prüfung:      Assembler/asm_und_test.sh für Projekt_Gleitkomma/gk_trigonomie_sin und Claude/gk_sin_makro, gk_cos_makro; Anwendung: Projekt_Gleitkomma/sinusfunktion_zeichnen und sinusfunktion_zeichnen_ausgabe; Soll aus Projekt_Gleitkomma/gk_modell/gk_modell.py
+Doku:         Assembler/Dokumentation/C8205_Standardmakros_c82ass.md, Abschnitt 8; Kopfkommentar in c82ass.makros (Marke GK_SIN)
+Verwandt:     GK_MATH.makro.readme (add, sub, mul, div), Projekt_Gleitkomma/gk_trigonomie_sin.readme (Karte des Test-Hauptprogramms)

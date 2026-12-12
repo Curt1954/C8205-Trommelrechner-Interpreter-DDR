@@ -1,0 +1,46 @@
+bst2_2 - BIS-Baustein B 2.2: Eingabe von Dezimalzahlen als Festkommazahlen (Fk10), einzeln und als Satz (Karte)
+Stand: 05.12.2026, Quelle bst2_2.asm, c82ass 1.04-025, Streifen bst2_2.obj (1213 Zeichen)
+Alle Adressen oktal; relativ = Abstand von der Hauptleitadresse HLA.
+
+Zweck:        Zeichen bis zum Punkt lesen, Zahl im AC; Festkomma Wort = 2 * Z (dwf), höchstens 10 Ziffern;
+              auch als Satz mehrerer Zahlen
+Aufruf:       Externbefehl +61 oder +65 (Ansprungzelle) oder Kennzeichen K1 = 5 oder 9 (Anschlusszelle)
+Anschluss- und Ansprungzellen (der Hilfscode init_22 trägt in 7573, 7565, 0205 und 0211 den Sprung `000 <HLA + Einsprung>` ein, Festlegung des Inhabers 05.12.2026; aufgerufen werden sie immer mit `025`):
+              7573  Externbefehl +61  eine Zahl             Einsprung relativ 0001
+              7565  Externbefehl +65  Satz, Ablage über R4  Einsprung relativ 0201
+              0205  K1 = 5            eine Zahl             Einsprung relativ 0001 (gleich +61)
+              0211  K1 = 9            Satz, Ablage HLA + RA Einsprung relativ 0174
+Eingabe:      Ziffern, Punkt, Komma (überlesen), Minus vor der 1. Ziffer, ZR löscht die Zahl;
+              keine Prüfung (Festlegung 11.11.2026)
+              Satz: Zahlen mit Punkt hintereinander, ZR und Komma dazwischen überlesen, Ende `:`, SM oder BM
+              (auch als 1. Zeichen einer Zahl; ein Satz ohne Zahl liefert 0)
+Ergebnis:     eine Zahl: AC, negativ im Zweierkomplement über 33 Bit;
+              Satz: letzte Zahl im AC (K1 = 9: B 1.1 speichert sie)
+Leitadresse:  HLA = Vielfaches von 0100 (Tabelle auf 0100); Eingabe `2 1 aaaa .`; kein PRECOMMAND
+              (der Streifen beginnt mit `2000000001.`, RA setzen)
+Übersetzung:  relativ ab Rel 0 (`equ 0001` übergeht nur Zelle 0000; das Band beginnt mit `2000000001.`)
+Einsprung:    keiner (Baustein, nur über Anschlusszellen; der vom POSTCOMMAND `110272025.` gestartete
+              Hilfscode init_22 zählt nicht)
+Länge:        bleibender Code 0126 (86) Zellen ohne Hilfscode und Arbeitszellen: 60 Befehle, 9 Konstanten,
+              10 Tabellenwerte, 7 Tabellensprünge
+Lage:         relativ 0001 bis 0021, Tabelle 0100 bis 0173, Satz 0174 bis 0271
+              Hilfscode init_22 0272 bis 0305 (12 Zellen), nach dem Laden frei
+Arbeitszellen: im Baustein sgn 0015, rs 0016, t 0017, ex 0225, ex2 0235, ex3 0243, rs_s 0261, wz 0262,
+              ic 0263, smod 0264 (relativ; smod = `000 sgn`, die übrigen reserviert, nicht beschrieben)
+              BIS-Zellen 7700 bis 7777: PS 7740 und RA 7717 beschrieben (nur K1 = 9, über berechnete Befehle),
+              LAC 7762 nur gelesen, R4 7745 gelesen und beschrieben (nur +65)
+Arbeitsspuren: keine (Spur 7600 und Spur 7640 unberührt, keine Spurbefehle)
+Braucht:      B 1.1 (PS, RA, LAC, R4); bei Neuplatzierung des Minimalprogramms die `abs`-Zellen nachziehen
+Laden:        B 1.1 auf der Trommel; `2 1 aaaa .` tippen, dann Streifen; der Sofortbefehl `110272025.` am
+              Streifenende (POSTCOMMAND) startet init_22; Halt in sx (Zelle 0040, BZ 0041, US 1); weiter mit HGR;
+              R allein wiederholt den Sofortbefehl
+Tasten:       H G K0 SW R, `2 1 aaaa .` tippen, K1 (Streifen in Leser 1) oder K2 (Leser 2)
+Assemblieren: `;#VERSCHIEBEGRENZE=07540`, `--BAUSTEIN --OHNE-ENDEKZ` (kein `/` am Streifenende)
+Prüfung:      Assembler/BIS-Bausteine/Bst2.2/bst2_2_ladetest.sh (Rückgabecode 0); 04.12.2026 in Ordnung
+              Reihenfolge nach B 2.5 und Satz mit 10 Zahlen auf 04000 (dwf):
+              Assembler/BIS-Bausteine/Bst2.2/bst2_2_nach_b25_satztest.sh (Rückgabecode 0); 04.12.2026 in Ordnung
+Bahnsperre:   laden `100000`, Betrieb `111111`; unter `111111` noch nicht nachgewiesen (offen)
+Testablauf:   `Bedien-Commander/Commanderablaeufe/Commanderablaeufe_fuer_Tests/bst2_2_nach_b25_satztest.commander` (schaltet noch auf `111100`, auf `111111` zu ändern)
+Besonderheiten: `2 1 aaaa .` setzt LA1 und löscht RA (B 1.1: K2 = 1 setzt RA := 0; der Streifen setzt RA danach selbst auf 0001); K1 = 9 beschreibt PS und RA
+              (bewusste Ausnahme von der Sperrliste von --BAUSTEIN); +65 beruht auf einer Annahme des Inhabers
+              (ungeprüft); ein Satz ohne Zahl liefert 0 (Annahme, wie WE in B 1.1)

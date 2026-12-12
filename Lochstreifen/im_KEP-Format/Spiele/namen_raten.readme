@@ -1,0 +1,11 @@
+namen_raten.kep - Ratespiel „Rate mal, welchen Namen ich mir gemerkt habe“ über das KEP, absolut (Karte)
+Stand: 06.12.2026, Quelle namen_raten.asm--kep (Assembler/Projekt_1/namen_raten), Streifen namen_raten.kep (12139 Zeichen)
+Alle Adressen oktal; absolut adressiert (`;#; LEITADRESSE 00`, `equ 02000`).
+
+Zweck:        wie namen_raten.obj (Spiel über das Schreibwerk, Beschreibung: Lochstreifen/im_BIS-Format/Spiele/namen_raten.readme)
+Leitadresse:  keine; die Wörter stehen absolut auf ihren Zellen, es werden keine Adressen umgerechnet
+Laden:        über das KEP (Zellen 0002 bis 0037), nicht über das BIS; Assemblieren mit `--ABSPR`
+Start:        Zelle 0000 trägt `000 anfang` (Sprung nach 02000), Pultstart bei 0000
+Bahnsperre:   Betrieb mit `111111`; das Band schreibt in Zellen ab 02000 (nicht nachgeprüft: offen)
+Testablauf:   offen (nur .obj-Bänder verlangen einen; Vorschlag des Inhabers abwarten)
+Besonderheiten: Die Regeln „kein PRECOMMAND, kein POSTCOMMAND“ treffen auf .kep-Programme nicht zu (kein BIS-Format)

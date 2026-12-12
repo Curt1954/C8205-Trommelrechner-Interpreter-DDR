@@ -1,6 +1,7 @@
 arr=(
   build_testhandbuch.py
   erzeuge_assemblerdokumentation_pdf.py
+  erzeuge_bedien_commander_beschreibung_pdf.py
   erzeuge_bedienpult_peripherie_pdf.py
   erzeuge_bedienungsanleitung_pdf.py
   erzeuge_bis_bausteine_pdf.py

@@ -1,0 +1,120 @@
+04:08:54 LOG:<TESTORDNER>/ablauf.log -> ein
+04:08:54 Testzweck: Prueft, ob ein Programm unter der 1. Leitadresse ein unter
+         der 2. Leitadresse geladenes Feld richtig anspricht, sodass die
+         Stanzer-Ausgabe der Vergleichsdatei entspricht.
+04:08:54 AUSFUEHREN:cd <BASIS>/Assembler && ./_Linux/c82ass -p <ASM> -s PRG0001…
+04:08:54 AUSFUEHREN:cd <BASIS>/Assembler && ./_Linux/c82ass -p <ASM> -s PRG0001…
+04:08:55 AUSFUEHREN:mkdir -p <ARBEIT>
+04:08:55 LESER:KORB <LESER1> -> kein Lochstreifen
+04:08:55 AUSFUEHREN:cp <BAUSTEINE>/bst4_4.obj <LESER1>/mt0001_1_bst4_4.bin
+04:08:55 AUSFUEHREN:test -f <LESER1>/mt0001_1_bst4_4.bin
+04:08:55 AUSFUEHREN:cd <BASIS> && ./c8205_grafik.sh --HWCHECK --tr… -> gestartet
+04:08:55 NETZ:EIN
+04:08:55 verbinde mit dem Pult, Port 8205 ...
+         verbunden mit dem Pult, Port 8205
+04:08:55 wartet auf FLAGTEST:B=EIN
+         FLAGTEST:B=EIN -> erfüllt nach 11307 ms
+04:09:06 B 4.4 laden: Leitadresse 0400
+04:09:06 KLICK:H
+04:09:06 KLICK:G
+04:09:07 KLICK:K0
+04:09:07 KLICK:R
+04:09:08 wartet auf FLAGTEST:E=EIN WEILE=120 MAX=5000
+         FLAGTEST:E=EIN WEILE=120 MAX=5000 -> erfüllt nach 197 ms
+04:09:08 MKLICK:"210400."
+04:09:11 WARTEN:<BANDPAUSE>
+04:09:14 wartet auf FLAGTEST:US=AUS MAX=10000
+         FLAGTEST:US=AUS MAX=10000 -> erfüllt nach 0 ms
+04:09:14 KLICK:K1
+04:09:14 wartet auf FLAGTEST:US=EIN WEILE=120 MAX=180000
+         FLAGTEST:US=EIN WEILE=120 MAX=180000 -> erfüllt nach 54821 ms
+04:10:09 $USFLAG=FLAGTEST:US -> EIN
+04:10:09 IF:$USFLAG=AUS PRINT:ABBRUCH: B 4.4 nicht geladen, Fla… -> übersprungen
+04:10:09 IF:$USFLAG=AUS EXIT:16 -> übersprungen
+04:10:09 AUSFUEHREN:cd <BASIS> && python3 -I Hilfsprogramme/c8205_basp_setzen.p…
+04:10:09 WARTEN:1000
+04:10:10 PRG0001a laden: Leitadresse 3000
+04:10:10 KLICK:H
+04:10:10 KLICK:G
+04:10:10 KLICK:K0
+04:10:11 KLICK:R
+04:10:11 wartet auf FLAGTEST:E=EIN WEILE=120 MAX=5000
+         FLAGTEST:E=EIN WEILE=120 MAX=5000 -> erfüllt nach 193 ms
+04:10:12 MKLICK:"213000."
+04:10:15 WARTEN:<BANDPAUSE>
+04:10:18 wartet auf FLAGTEST:US=AUS MAX=10000
+         FLAGTEST:US=AUS MAX=10000 -> erfüllt nach 0 ms
+04:10:18 AUSFUEHREN:cp <ASM>/PRG0001a.obj <LESER1>/mt0001_2_prg0001a.bin
+04:10:18 AUSFUEHREN:test -f <LESER1>/mt0001_2_prg0001a.bin
+04:10:18 KLICK:K1
+04:10:18 wartet auf FLAGTEST:E=AUS MAX=20000
+         FLAGTEST:E=AUS MAX=20000 -> erfüllt nach 19 ms
+04:10:18 wartet auf FLAGTEST:E=EIN WEILE=1000 MAX=60000
+         FLAGTEST:E=EIN WEILE=1000 MAX=60000 -> erfüllt nach 2180 ms
+04:10:20 $EFLAG=FLAGTEST:E -> EIN
+04:10:20 IF:$EFLAG=AUS PRINT:ABBRUCH: Bandende von PRG0001a nic… -> übersprungen
+04:10:20 IF:$EFLAG=AUS EXIT:16 -> übersprungen
+04:10:20 $HALTART=HALT:ART -> EINGABE_HALT
+04:10:20 IF:$HALTART=US PRINT:ABBRUCH: nach PRG0001a steht das … -> übersprungen
+04:10:20 IF:$HALTART=US EXIT:16 -> übersprungen
+04:10:20 $HALTADR=HALT:ADRESSE -> 0235
+04:10:20 IF:$HALTADR=KEINE PRINT:ABBRUCH: nach PRG0001a steht d… -> übersprungen
+04:10:20 IF:$HALTADR=KEINE EXIT:16 -> übersprungen
+04:10:20 PRG0001b laden: 1. Leitadresse 2000, 2. Leitadresse 3000
+04:10:20 KLICK:H
+04:10:20 KLICK:G
+04:10:21 KLICK:K0
+04:10:21 KLICK:R
+04:10:22 wartet auf FLAGTEST:E=EIN WEILE=120 MAX=5000
+         FLAGTEST:E=EIN WEILE=120 MAX=5000 -> erfüllt nach 192 ms
+04:10:22 MKLICK:"212000."
+04:10:25 MKLICK:"223000."
+04:10:29 WARTEN:<BANDPAUSE>
+04:10:32 wartet auf FLAGTEST:US=AUS MAX=10000
+         FLAGTEST:US=AUS MAX=10000 -> erfüllt nach 0 ms
+04:10:32 AUSFUEHREN:cp <ASM>/PRG0001b.obj <LESER1>/mt0001_3_prg0001b.bin
+04:10:32 AUSFUEHREN:test -f <LESER1>/mt0001_3_prg0001b.bin
+04:10:32 KLICK:K1
+04:10:32 wartet auf FLAGTEST:E=AUS MAX=20000
+         FLAGTEST:E=AUS MAX=20000 -> erfüllt nach 9 ms
+04:10:32 wartet auf FLAGTEST:E=EIN WEILE=1000 MAX=60000
+         FLAGTEST:E=EIN WEILE=1000 MAX=60000 -> erfüllt nach 3390 ms
+04:10:35 $EFLAG=FLAGTEST:E -> EIN
+04:10:35 IF:$EFLAG=AUS PRINT:ABBRUCH: Bandende von PRG0001b nic… -> übersprungen
+04:10:35 IF:$EFLAG=AUS EXIT:16 -> übersprungen
+04:10:35 $HALTART=HALT:ART -> EINGABE_HALT
+04:10:35 IF:$HALTART=US PRINT:ABBRUCH: nach PRG0001b steht das … -> übersprungen
+04:10:35 IF:$HALTART=US EXIT:16 -> übersprungen
+04:10:35 $HALTADR=HALT:ADRESSE -> 0235
+04:10:35 IF:$HALTADR=KEINE PRINT:ABBRUCH: nach PRG0001b steht d… -> übersprungen
+04:10:35 IF:$HALTADR=KEINE EXIT:16 -> übersprungen
+04:10:35 PRG0001b starten: Sofortbefehl 11. springt auf die letzte 1.
+         Leitadresse 2000, an den Anfang von PRG0001b
+04:10:35 KLICK:H
+04:10:35 KLICK:G
+04:10:35 KLICK:K0
+04:10:36 KLICK:R
+04:10:36 wartet auf FLAGTEST:E=EIN WEILE=120 MAX=5000
+         FLAGTEST:E=EIN WEILE=120 MAX=5000 -> erfüllt nach 192 ms
+04:10:37 MKLICK:"11."
+04:10:38 wartet auf FLAGTEST:E=AUS MAX=5000
+         FLAGTEST:E=AUS MAX=5000 -> erfüllt nach 1 ms
+04:10:38 $EFLAG=FLAGTEST:E -> AUS
+04:10:38 IF:$EFLAG=EIN PRINT:ABBRUCH: 11. nicht angenommen, E b… -> übersprungen
+04:10:38 IF:$EFLAG=EIN EXIT:16 -> übersprungen
+04:10:38 wartet auf FLAGTEST:US=EIN WEILE=300 MAX=180000
+04:10:51 Messung ab 2000: 2422 Befehle in 4,848 s Trommelzeit = 500 Befehle/s
+         (Wanduhr 12,5 s); Ende us
+         FLAGTEST:US=EIN WEILE=300 MAX=180000 -> erfüllt nach 12818 ms
+04:10:51 $USFLAG=FLAGTEST:US -> EIN
+04:10:51 IF:$USFLAG=AUS PRINT:ABBRUCH: PRG0001b hat nicht gehal… -> übersprungen
+04:10:51 IF:$USFLAG=AUS EXIT:16 -> übersprungen
+04:10:51 WARTEN:3000
+04:10:54 NETZ:AUS
+04:10:54 AUSFUEHREN:sh -c 'while pgrep -f "[c]8205_grafik.py" > /dev/null; do s…
+04:10:57 AUSFUEHREN:cmp -s <STANZER>/stanzer.ls <TESTORDNER>/soll/PRG0001b_stan…
+04:10:57 Stanzer-Ausgabe gleich der Vergleichsdatei
+         soll/PRG0001b_stanzer_soll.txt.
+04:10:57 EXIT:0
+04:10:57 Scriptende: STANZER:KORB /home/share… -> STANZERKORB/20261212_041057.ls
+04:10:57 Ende, Rückkehrcode 0

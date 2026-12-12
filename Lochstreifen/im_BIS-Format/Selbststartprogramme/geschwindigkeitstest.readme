@@ -1,0 +1,30 @@
+geschwindigkeitstest - Selbststartprogramm: Messband für die Lesegeschwindigkeit des BIS-Minimalprogramms (Karte)
+Stand: 09.12.2026, Quelle geschwindigkeitstest.asm (Assembler/Projekt_1/namen_raten), c82ass 1.04-025, Streifen geschwindigkeitstest.obj (5347 Zeichen)
+Alle Adressen oktal; relativ = Abstand von der Leitadresse LA1.
+Art:          Selbststartprogramm (Band mit POSTCOMMAND per Definition, Festlegung des Inhabers 09.12.2026)
+
+Zweck:        Langes, lauffähiges Band (frühere Fassung des Ratespiels namen_raten) zur Messung der Eingabegeschwindigkeit des
+              BIS-Minimalprogramms in Zeichen je Sekunde; das Band startet sich am Bandende selbst
+Aufruf:       `bash testscripte/bis_messen.sh` (Windows: `testscripte\bis_messen.bat`); Benutzer-Script
+              geschwindigkeitstest_Minimalprogramm.sh (nur im Gesamt-Zip)
+Leitadresse:  kein PRECOMMAND (Festlegung des Inhabers 05.12.2026: Bänder im Ordner Lochstreifen sind frei ladbar); der Bediener
+              tippt vor dem Streifen die Leitadresse, z. B. `212000.` (LA1 = 02000); das Programm ist relativ adressiert
+POSTCOMMAND: Pflicht (Definition)
+              Ein Selbststartprogramm enthält per Definition ein POSTCOMMAND: das Band endet mit dem Startbefehl `11.` vor dem `/`
+              (Sprung auf LA1 + 0, lageunabhängig); das Prüfskript lochstreifen_regeln_pruefen.py erlaubt es und verlangt es (R2, R2b)
+Übersetzung:  relativ ab Rel 0 (das .asm beginnt hinter `start` mit Befehlen; das Band beginnt ohne Adreßsetzwort mit `004500030.`)
+Einsprung:    relativ 0000 (Symbol anfang); der POSTCOMMAND `11.` springt dorthin, von Hand: `1 0 <LA1> 000 .`, bei LA1 = 2000 also `102000000.`
+Lage:         relativ 0000 bis 1077 (Befehle ab 0000, Name-, Zeichen- und Sprungtabellen dahinter)
+Arbeitszellen:keine außerhalb des Bandes (Zähler und Zeiger liegen als Befehle und Daten im Band)
+Braucht:      B 1.1 (BIS-Minimalprogramm) auf der Trommel, KEP geladen
+Laden:        Leitadresse tippen, dann Streifen im BIS-Format über das BIS-Minimalprogramm lesen (Leser 1); am `/` startet
+              der POSTCOMMAND `11.` das Programm, die Eingabe der Buchstaben erfolgt am Schreibwerk (SW)
+Tasten:       H G K0 SW R, `212000.` tippen, K1 (Streifen in Leser 1) lädt und startet
+Assemblieren: Art Selbststartprogramm; `;#POSTCOMMAND=11.` im Quelltext, ohne `;#PRECOMMAND`, ohne `--BAUSTEIN`; Streifen byte-gleich
+              mit frischer Assemblierung (09.12.2026, c82ass 1.04-025)
+Messung:      Neumessung 09.12.2026: 124,3 Zeichen/s (Einzelheiten Aufgabenstellung_BIS-Minimalprogramm.md und C8205-Interpreter-BIS.md,
+              Tabelle 13); das Messskript zählt gelesene Zeichen als Eingabebefehle minus 1
+Bahnsperre:   Betrieb mit `111111` (Festlegung 06.12.2026); nicht nachgewiesen (offen)
+Testablauf:   offen (entsteht gemeinsam mit dem Inhaber)
+Besonderheiten:Frühere Fassung von namen_raten (derselbe Spielkern), die das POSTCOMMAND `11.` behält; namen_raten.obj selbst trägt seit
+              06.12.2026 keines mehr (Ordner Spiele)

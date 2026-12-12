@@ -136,7 +136,7 @@ Trommeldatei:
 0224: 00000261240 # 240 ML0004JQX ; rest := Wort (nie negativ, z0 bis z2 sind 0)
 0225: 00000341330 # ML0007JQX: 330 l0002 ; Vergleich des Rests mit 0 (keine Operation), der AC bleibt der Rest
 0226: 00000247170 # 170 ML0001JQX ; Rest 0: Wort fertig, Rueckkehr
-0227: 00007675642 # 642 07675 ; 15 mal Rechtsverschiebung (Operand nach Festlegung 026)
+0227: 00007675642 # 642 ML0001MTA ; 15 mal Rechtsverschiebung
 0230: 00000353200 # 200 l0012 ; nur das Zeichen behalten
 0231: 00000262240 # 240 ML0005JQX ; zeichen := Code mal 01000
 0232: 00000354330 # 330 l0013 ; Vergleich mit kat5 054 (Um. KB)
@@ -148,7 +148,7 @@ Trommeldatei:
 0240: 00000241240 # 240 ML0009JQX ; Ausgabebefehl auf die naechste Zelle speichern
 0242: 00000261211 # 211 ML0004JQX ; AC := Zeichenrest
 0243: 00000357200 # 200 l0016 ; erstes Zeichen entfernen (die unteren 24 Bit bleiben)
-0244: 00007662644 # 644 07662 ; 6 mal Linksverschiebung (Operand nach Festlegung 026)
+0244: 00007662644 # 644 ML0001PWD ; 6 mal Linksverschiebung
 0245: 00000261240 # 240 ML0004JQX ; rest := Rest
 0246: 00000225000 # 000 ML0007JQX ; naechstes Zeichen (der AC ist der Rest)
 0250: 00007774211 # ML0011JQX: 211 ML0015JQX ; Um. KB / Um. GB: AC := R3 = Adresse der Zustandszelle (Adressfeld)
@@ -156,7 +156,7 @@ Trommeldatei:
 0252: 00000256240 # 240 ML0012JQX ; Speicherbefehl auf die uebernaechste Zelle
 0253: 00000262211 # 211 ML0005JQX ; AC := Code mal 01000 (054000 oder 055000)
 0254: 00000354220 # 220 l0013 ; AC := 0 (Um. KB) oder 01000 (Um. GB)
-0255: 00007653642 # 642 07653 ; 9 mal Rechtsverschiebung (Operand nach Festlegung 026)
+0255: 00007653642 # 642 ML0001SZG ; 9 mal Rechtsverschiebung
 0257: 00000262211 # 211 ML0005JQX ; AC := Code mal 01000, zurueck zur Ausgabe des Zeichens
 0260: 00000236000 # 000 ML0008JQX ; Zeichen ausgeben
 0263: 00000320030 # ML0013JQX: dto \ \ ; Tabelle, Code 01: Leerzeichen

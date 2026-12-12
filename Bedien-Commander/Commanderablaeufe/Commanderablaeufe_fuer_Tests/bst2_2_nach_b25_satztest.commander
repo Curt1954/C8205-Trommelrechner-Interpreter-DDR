@@ -1,0 +1,88 @@
+LOG:bst2_2_nach_b25_satztest.log
+PRINT:Testzweck: Laedt B 2.5, dann B 2.2 und einen Satz aus 10 Zahlen in GRAFIK und prueft auf der Trommel, ob B 2.2 den Satz richtig auf 04000 bis 04011 ablegt und die Stellen von B 2.5 unveraendert bleiben.
+# bst2_2_nach_b25_satztest.commander - Ladereihenfolge und Satztest B 2.5 -> B 2.2 im GRAFIK-Interpreter (Gegenstueck zu Assembler/BIS-Bausteine/Bst2.2/bst2_2_nach_b25_satztest.sh)
+# Commander-Anweisungen und einfache Shellzeilen in Linux-Syntax (unter Windows uebersetzt der Commander sie); kein Zusatzprogramm, die Trommel setzt und prueft der Commander selbst mit TROMMEL:ZELLE; bash, sed und awk werden nicht gebraucht.
+# Ein Commander-Test assembliert nicht (Festlegung des Inhabers, 08.12.2026): die Baender B 2.5 und B 2.2 liegen fertig in Lochstreifen/im_BIS-Format/BIS-Bausteine, ob die Ablage zum Quelltext passt, prueft das Assembler-Projekt.
+# Ablauf: drei Baender bauen (B 2.5 / 212000. + B 2.2 / 214000.9 + 10 Zahlen), die Nachbarzellen herstellen, die Baender nacheinander ueber Leser 1
+# mit dem BIS laden, Netz aus (GRAFIK schreibt die Trommel), dann die Trommel gegen die Sollwerte pruefen (TROMMEL:ZELLE, fuenf Gruppen; ABBRUCH bei NEIN oder FEHLT, die Abweichungen stehen in der Anzeige).
+# Bahnsperrenschalter (BASP): beim Laden der Bausteine (Band 1 und 2) 100000, erst danach 111100. Die Maschine wird nur EINMAL ein- und am Ende ausgeschaltet (Einschalten der echten C8205 ist Verschleiss):
+# die Stellung wird nach Band 2 mit dem Hilfsprogramm Hilfsprogramme/c8205_basp_setzen.py (mit --TROMMEL auf die gemeinsame Trommel/trommel.txt) umgelegt, die laufende GRAFIK uebernimmt sie von selbst (G5-004), kein Netz-Aus, kein Neustart.
+# Alle Wartebedingungen ohne Zeitgrenze, KEINE feste Pause nach R: Wartevorgang wie bei B 2.5 (Readme: H G K1 R, nichts tippen; K1 steht schon vor R, der Streifen laeuft sofort; Band 1 und 2 enden im Stopp, Flag US=EIN mit WEILE=120); eine feste Pause nur nach dem Umlegen der Schalter. Band 3 hat keinen Sofortbefehl und endet nicht im Stopp: Ende = E bleibt 5 s EIN.
+# Aenderung 08.12.2026 (Anweisung des Inhabers "2x ja mache es"): die Bedienfolgen Neustart mit Leser 1 fuer Band 2 und 3 (BIS_NEUSTART_K1; Band 1 klickt SW zwischen K1 und R und bleibt ausgeschrieben) kommen aus den gemeinsamen Makros in ../bedienfolgen.inc (EINBINDEN, RUFE; Commander-Beschreibung 3.9); die eingesetzten Anweisungen sind dieselben wie vorher.
+# Gemeinsame Bedienfolgen (Makro BIS_NEUSTART_K1): Datei im Ordner Commanderablaeufe/ darueber
+EINBINDEN:../bedienfolgen.inc
+<BASIS>=/home/shared_folder_1/scan/fertig/neu
+<TROMMEL>=<BASIS>/Trommel
+<LESER1>=<BASIS>/virtuelle_Geraete/Leser1
+<ARBEIT>=<BASIS>/Bedien-Commander/Arbeit/b22b25
+<ABL>=<BASIS>/Lochstreifen/im_BIS-Format/BIS-Bausteine
+# Die zwei Nachbarzellen des Satzes mit ihren hergestellten Werten (Wechselmuster 0101... und 1010... ueber 33 Bit, ungleich 0 und ungleich dem, was B 2.2 je schreibt, damit ein Ueberschreiben mit 0 oder mit einem Satzwert auffaellt); Schritt 0d setzt sie, Schritt 5 verlangt sie unveraendert
+<VOR>=25252525252
+<HINTER>=52525252525
+# 0a. Arbeitsordner fuer die drei Baender anlegen
+AUSFUEHREN:rm -rf <ARBEIT> && mkdir -p <ARBEIT>
+NOLOG
+# 0b. Die drei Baender bauen (Textband in binaer codiertes Lochband umwandeln: Leerzeichen = ZR)
+AUSFUEHREN:cp <ABL>/bst2_5.obj <ARBEIT>/band_b25.bin
+AUSFUEHREN:printf '%s' '212000.' > <ARBEIT>/vorspann.txt && cd <BASIS> && python3 -I Hilfsprogramme/c8205_lochstreifen_umwandlung.py --LS-LESER <ARBEIT>/vorspann.txt --LS-STANZER <ARBEIT>/vorspann.bin --IN-BIN > <ARBEIT>/umwandlung.log 2>&1 && cat <ARBEIT>/vorspann.bin <ABL>/bst2_2.obj > <ARBEIT>/band_b22.bin
+AUSFUEHREN:printf '%s' '214000.91.12.,123. 1234.12345.-123456.3,1415.2147483647.-2147483647.1234567890.:/' > <ARBEIT>/satz.txt && cd <BASIS> && python3 -I Hilfsprogramme/c8205_lochstreifen_umwandlung.py --LS-LESER <ARBEIT>/satz.txt --LS-STANZER <ARBEIT>/satz.bin --IN-BIN > <ARBEIT>/umwandlung.log 2>&1
+# 0c. Trommel (Festlegung des Inhabers, 08.12.2026): GRAFIK arbeitet immer auf der gemeinsamen Trommel/trommel.txt, keine eigene Trommel des Commanders und keine Kopie von MP.txt darueber. Die Altlasten bleiben erhalten, das Band ueberschreibt nur die Adressen, die es laedt. Voraussetzung: KEP und BIS-Minimalprogramm stehen auf trommel.txt. Ausnahme: ein Benutzerscript kann trommel.txt vor dem Start durch KEP.txt oder MP.txt ERSETZEN (Kopie darueber); der Ablauf nimmt auch dann trommel.txt und baut dafuer nichts ein. Zellen, die der Ablauf nicht selbst laedt, haben undefinierten Inhalt (Magnettrommel): was er pruefen will, stellt er vorher selbst her.
+# 0d. Nachbarzellen herstellen (Festlegung des Inhabers, 08.12.2026: auf einer Magnettrommel ist der Zellinhalt fuer ein neu gestartetes Programm undefiniert, was geprueft werden soll, muss vorher hergestellt werden): 03777 (vor dem Satz) und 04012 (dahinter) bekommen feste Werte ungleich 0 in trommel.txt, BEVOR GRAFIK startet; die Pruefung am Ende verlangt genau diese Werte (B 2.2 darf sie nicht aendern).
+TROMMEL:ZELLE <TROMMEL>/trommel.txt 3777=<VOR> 4012=<HINTER>
+# 1. Band 1 (B 2.5) in den Leser, dann GRAFIK mit genau diesem Leserordner, der Arbeitstrommel und BASP 100000 (Bausteine laden)
+LESER:KORB <LESER1>
+AUSFUEHREN:cp <ARBEIT>/band_b25.bin <LESER1>/b22b25_1_bst2_5.bin
+AUSFUEHREN:test -f <LESER1>/b22b25_1_bst2_5.bin
+AUSFUEHREN:cd <BASIS> && ./c8205_grafik.sh --trommel <TROMMEL>/trommel.txt --trommelzeit echt --LS-LESER-TYP=FS751 --BASP 100000 --leser1 <LESER1> --PULTPORT
+NETZ:EIN
+WARTENBIS:FLAGTEST:B=EIN
+# BIS starten mit Leser 1 schon angewaehlt (H G K1, SW, R; nichts tippen): B 2.5 wird gelesen, am Ende Stopp sx (Flag US). US=AUS vor US=EIN: der Stopp der vorigen Runde zaehlt nicht
+KLICK:H
+KLICK:G
+KLICK:K1
+KLICK:SW
+KLICK:R
+WARTENBIS:FLAGTEST:US=AUS
+WARTENBIS:FLAGTEST:US=EIN WEILE=120
+LOG
+# 2. Band 2 (212000. + B 2.2): Leser neu bestuecken, BIS neu starten (SW bleibt in diesem GRAFIK-Lauf eingerastet, nicht noch einmal klicken)
+LESER:KORB <LESER1>
+AUSFUEHREN:cp <ARBEIT>/band_b22.bin <LESER1>/b22b25_2_bst2_2.bin
+AUSFUEHREN:test -f <LESER1>/b22b25_2_bst2_2.bin
+RUFE:BIS_NEUSTART_K1
+WARTENBIS:FLAGTEST:US=AUS
+WARTENBIS:FLAGTEST:US=EIN WEILE=120
+# 2b. Alle Bausteine sind geladen: Bahnsperrenschalter auf 111100 umlegen, GRAFIK laeuft weiter (kein Netz-Aus, kein Neustart). Das Hilfsprogramm schreibt die Schalterdatei der gemeinsamen Trommel, GRAFIK uebernimmt sie nach etwa 0,1 s.
+AUSFUEHREN:cd <BASIS> && python3 -I Hilfsprogramme/c8205_basp_setzen.py --BASP=111100 --TROMMEL=<TROMMEL>/trommel.txt
+WARTEN:1000
+# 3. Band 3 (214000.9, 10 Zahlen, Satzende :, Ende /): kein Neustart, SW bleibt eingerastet (nicht noch einmal klicken). Das Laden endet hier NICHT im Stopp, sondern in der Eingabe (siehe unten, Flag E)
+LESER:KORB <LESER1>
+AUSFUEHREN:cp <ARBEIT>/satz.bin <LESER1>/b22b25_3_satz.bin
+AUSFUEHREN:test -f <LESER1>/b22b25_3_satz.bin
+RUFE:BIS_NEUSTART_K1
+WARTENBIS:FLAGTEST:US=AUS
+# Band 3 hat keinen Sofortbefehl: nach dem / springt das BIS (Pultstart 0000) zurueck in die Eingabe und wartet auf das naechste Zeichen, ohne Stopp (US bleibt AUS). Erst E=AUS (der Streifen laeuft), dann muss E 5 s lang EIN bleiben (der Leser ist leer, die Datei liegt im LOCHSTREIFENKORB), erst dann geht es weiter
+WARTENBIS:FLAGTEST:E=AUS
+WARTENBIS:FLAGTEST:E=EIN WEILE=5000
+# 4. Netz aus (einziges Ausschalten): GRAFIK schreibt die Trommel und endet; abwarten
+NETZ:AUS
+AUSFUEHREN:sh -c 'while pgrep -f "[c]8205_grafik.py" > /dev/null; do sleep 1; done'
+# 5. Trommel pruefen (TROMMEL:ZELLE, fuenf Gruppen). Die Sollwerte stehen als Zahlen hier, unabhaengig vom Baustein aus den Zahlen des Satzes gerechnet: dwf legt je Zahl Z das Wort 2 * Z ab (negativ im Zweierkomplement ueber 33 Bit, elf Oktalziffern); Lage von RA, LA1, PS, LAC
+# laut BIS-Minimalprogramm; Ansprungzellen = unbedingter Sprung 000 auf die Anschlusszelle HLA (02000) + Einsprung von B 2.2 (einspr_k5 = 1, einspr_k9 = 174, einspr61 = 1, einspr65 = 201; Festlegung des Inhabers 05.12.2026); Stoppzellen von B 2.5 = Stopp 020 auf die Zelle selbst.
+# Geprueft: Satz 04000..04011 (10 Zahlen), die Nachbarzellen 04012 und 03777 (der in 0d hergestellte Wert muss noch dastehen), RA, LA1, PS, LAC, Anschluss- und Ansprungzellen von B 2.2 (0205, 0211, 7573, 7565) und die unveraenderten Stoppzellen von B 2.5 (7540, 7577, 0403, 0410, 0430, 0437): 26 Zellen.
+$SATZ=TROMMEL:ZELLE <TROMMEL>/trommel.txt 4000=00000000002,00000000030,00000000366,00000004644,00000060162,77777035600,00000172556,37777777776,40000000002,22313002644
+ABBRUCH:$SATZ=FEHLT Trommel oder Zellen 04000 bis 04011 nicht gefunden
+ABBRUCH:$SATZ=NEIN der Satz auf 04000 bis 04011 stimmt nicht (abweichende Zellen in der Anzeige darueber)
+$NACHBARN=TROMMEL:ZELLE <TROMMEL>/trommel.txt 4012=<HINTER> 3777=<VOR>
+ABBRUCH:$NACHBARN=FEHLT Zelle 04012 oder 03777 nicht gefunden
+ABBRUCH:$NACHBARN=NEIN B 2.2 hat die Nachbarzellen 04012 oder 03777 veraendert (abweichende Zellen in der Anzeige darueber)
+$MINPROG=TROMMEL:ZELLE <TROMMEL>/trommel.txt 7717=00000012000,00004000000 7740=00004012240 7762=00004000240
+ABBRUCH:$MINPROG=FEHLT Zelle RA, LA1, PS oder LAC (07717, 07720, 07740, 07762) nicht gefunden
+ABBRUCH:$MINPROG=NEIN RA, LA1, PS oder LAC stehen nicht wie erwartet (abweichende Zellen in der Anzeige darueber)
+$ANSCHLUSS=TROMMEL:ZELLE <TROMMEL>/trommel.txt 0205=00002001000 0211=00002174000 7573=00002001000 7565=00002201000
+ABBRUCH:$ANSCHLUSS=FEHLT Anschluss- oder Ansprungzelle von B 2.2 (0205, 0211, 7573, 7565) nicht gefunden
+ABBRUCH:$ANSCHLUSS=NEIN die Anschluss- oder Ansprungzellen von B 2.2 stehen nicht wie erwartet (abweichende Zellen in der Anzeige darueber)
+$STOPP=TROMMEL:ZELLE <TROMMEL>/trommel.txt 7540=00007540020 7577=00007577020 0403=00000403020 0410=00000410020 0430=00000430020 0437=00000437020
+ABBRUCH:$STOPP=FEHLT Stoppzelle von B 2.5 (7540, 7577, 0403, 0410, 0430, 0437) nicht gefunden
+ABBRUCH:$STOPP=NEIN eine Stoppzelle von B 2.5 wurde veraendert (abweichende Zellen in der Anzeige darueber)
+PRINT:Trommel geprueft: 26 Zellen in fuenf Gruppen stimmen mit den Sollwerten ueberein

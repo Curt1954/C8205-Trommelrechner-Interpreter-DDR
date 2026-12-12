@@ -1,0 +1,62 @@
+Trommeldatei:
+#DOK-0001 Echo von 8 Zeichen a bis h ueber K0 auf K2
+#SPEI-0001 0000-0047
+#PROT STUFE=2
+#TROMMEL=LEER
+--k0 datei=Test-virtuelleGeraete/T-SW-Eingabe/kat4eingabe_8.txt
+0000: 00004500030 # 030 04500 ; 4500 oder K2 oder LSL2 oder SW1 Output
+0001: 00001170030 # dz $inkb ; Umschaltung in Kleinbuchstabe
+0002: 00002720030 # dz $wrzl ; Zeilenschaltung
+0003: 00004700030 # 030 04700 ; 4700 oder K0 oder SW1 Input oder KON Input
+0004: 00000047241 # 241 arb ; Zeichen 1: AC := 0
+0005: 00000100010 # 010 ztab ; Zeichen 1 lesen: AC := Ausgabebefehl aus der Tabelle (ztab ODER Eingabecode)
+0006: 00000036240 # 240 o1 ; Ausgabebefehl auf die Zelle o1 speichern
+0007: 00000047241 # 241 arb ; Zeichen 2: AC := 0
+0010: 00000100010 # 010 ztab ; Zeichen 2 lesen: AC := Ausgabebefehl aus der Tabelle (ztab ODER Eingabecode)
+0011: 00000037240 # 240 o2 ; Ausgabebefehl auf die Zelle o2 speichern
+0012: 00000047241 # 241 arb ; Zeichen 3: AC := 0
+0013: 00000100010 # 010 ztab ; Zeichen 3 lesen: AC := Ausgabebefehl aus der Tabelle (ztab ODER Eingabecode)
+0014: 00000040240 # 240 o3 ; Ausgabebefehl auf die Zelle o3 speichern
+0015: 00000047241 # 241 arb ; Zeichen 4: AC := 0
+0016: 00000100010 # 010 ztab ; Zeichen 4 lesen: AC := Ausgabebefehl aus der Tabelle (ztab ODER Eingabecode)
+0017: 00000041240 # 240 o4 ; Ausgabebefehl auf die Zelle o4 speichern
+0020: 00000047241 # 241 arb ; Zeichen 5: AC := 0
+0021: 00000100010 # 010 ztab ; Zeichen 5 lesen: AC := Ausgabebefehl aus der Tabelle (ztab ODER Eingabecode)
+0022: 00000042240 # 240 o5 ; Ausgabebefehl auf die Zelle o5 speichern
+0023: 00000047241 # 241 arb ; Zeichen 6: AC := 0
+0024: 00000100010 # 010 ztab ; Zeichen 6 lesen: AC := Ausgabebefehl aus der Tabelle (ztab ODER Eingabecode)
+0025: 00000043240 # 240 o6 ; Ausgabebefehl auf die Zelle o6 speichern
+0026: 00000047241 # 241 arb ; Zeichen 7: AC := 0
+0027: 00000100010 # 010 ztab ; Zeichen 7 lesen: AC := Ausgabebefehl aus der Tabelle (ztab ODER Eingabecode)
+0030: 00000044240 # 240 o7 ; Ausgabebefehl auf die Zelle o7 speichern
+0031: 00000047241 # 241 arb ; Zeichen 8: AC := 0
+0032: 00000100010 # 010 ztab ; Zeichen 8 lesen: AC := Ausgabebefehl aus der Tabelle (ztab ODER Eingabecode)
+0033: 00000045240 # 240 o8 ; Ausgabebefehl auf die Zelle o8 speichern
+0034: 00004500030 # 030 04500 ; 4500 oder K2 oder LSL2 oder SW1 Output
+0035: 00001170030 # dz $inkb ; Umschaltung in Kleinbuchstabe
+0046: 00000000020 # 020 0 ; Halt
+0047: 00000000000 # arb: dw 0 ; Arbeitszelle
+0121: 00000610030 # dw 00000610030 ; 0121: a  030 0610
+0122: 00000620030 # dw 00000620030 ; 0122: b  030 0620
+0123: 00000430030 # dw 00000430030 ; 0123: c  030 0430
+0124: 00000640030 # dw 00000640030 ; 0124: d  030 0640
+0125: 00000450030 # dw 00000450030 ; 0125: e  030 0450
+0126: 00000460030 # dw 00000460030 ; 0126: f  030 0460
+0127: 00000670030 # dw 00000670030 ; 0127: g  030 0670
+0130: 00000700030 # dw 00000700030 ; 0130: h  030 0700
+Tastenfolge:
+H SW=1 G R
+Prüfungen:
+BZ=0047
+0004: 00000047241   # Zeichen 1: 241 arb
+0005: 00000100010   # Zeichen 1: 010 ztab
+0006: 00000036240   # Zeichen 1: 240 o1
+0031: 00000047241   # Zeichen 8: 241 arb
+0033: 00000045240   # Zeichen 8: 240 o8
+0034: 00004500030   # K2
+0035: 00001170030   # dz $inkb
+0036: 00000610030   # o1: a
+0041: 00000640030   # o4: d
+0045: 00000700030   # o8: h
+0046: 00000000020   # Halt
+0047: 00000000000   # arb

@@ -1,0 +1,25 @@
+Trommeldatei:
+#DOK-0001
+#SPEI-0001 0000-0000
+#PROT STUFE=2
+#TROMMEL=LEER
+0000: 00000001000 # 000 haupt ; Zelle 0000: Sprung zum Hauptprogramm
+0001: 00000000020 # haupt: 020 0 ; Zelle 0001: Halt (die Makros dahinter laufen nicht)
+0002: 00037572025 # dw 037572025 ; Aufruf `025 7572` mit Parameterwort (z8 bis z11)
+0003: 00000013211 # 211 opa ; AC := Operand aus der Quellzelle
+0004: 00007773240 # 240 07773 ; Register := Operand
+0005: 24627555025 # dw 024627555025 ; Aufruf `025 7555` mit Parameterwort (z0 bis z3, z4 bis z7, z8 bis z11)
+0006: 00000013211 # 211 opa ; AC := Operand aus der Quellzelle
+0007: 00007773240 # 240 07773 ; Register := Operand
+0010: 00000014211 # 211 opb ; AC := Operand aus der Quellzelle
+0011: 00007774240 # 240 07774 ; Register := Operand
+0012: 20007542025 # dw 020007542025 ; Aufruf `025 7542` mit Parameterwort (z0 bis z2)
+0013: 00000000000 # opa: dw 0 ; Zelle 0013: Operand A
+0014: 00000000000 # opb: dw 0 ; Zelle 0014: Operand B
+Tastenfolge:
+H G R
+Prüfungen:
+BZ=0002 AC=00000000000 US=1
+0002: 00037572025   # BST_FKK_EIN 3
+0005: 24627555025   # BST_FK_AUS_II opa 5 3 2
+0012: 20007542025   # BST_FK_MUL_O opa opb 2

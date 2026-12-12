@@ -223,7 +223,10 @@ def main():
             cmd += ['--LS-LESER-TYP', args.leser]
         grenze = args.timeout if args.timeout else int(60 + len(zeilen) / 30)   # erwartet: Zeilen / 60 s + 15 s Leerlauf; BL-004: war 90 + 0,1 s je Zeile
         try:
-            r = subprocess.run(cmd, cwd=stamm, env=env, capture_output=True, text=True, encoding='utf-8', errors='replace', timeout=grenze)
+            sys.path.insert(0, os.path.join(stamm, 'testscripte'))
+            from papierkorb_sauber import papierkorb_sauber       # Aufgabe 025 A6: GRAFIK legt in jedem Lauf eine Papierdatei an, hier wieder entfernen
+            with papierkorb_sauber(stamm):
+                r = subprocess.run(cmd, cwd=stamm, env=env, capture_output=True, text=True, encoding='utf-8', errors='replace', timeout=grenze)
         except subprocess.TimeoutExpired:
             fehler('GRAFIK-Lauf nach %d s abgebrochen: das Programm hat das Band nicht bis zum Ende gelesen (--timeout erhoehen? '
                    'Band mit Leitadresse? Trommel mit Minimalprogramm?)' % grenze, 8)

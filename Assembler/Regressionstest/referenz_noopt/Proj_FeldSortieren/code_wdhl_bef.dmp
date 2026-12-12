@@ -1,7 +1,7 @@
 0000: 01 0114 241                 241    i                   ; i löschen, damit Programm mehrfach gestartet werden kann.
       00 0570 030                 dz     $ingb               ; Umschaltung in Großbuchstabe
 0002: 01 0100 211                 211    len0                ; Lade len0 in AC (keine Verschiebung)
-0003: 01 7653 644                 644    07653               ; 9 mal Linksverschiebung (Operand nach Festlegung 026)
+0003: 00 7653 644                 644    ML0001JQX           ; 9 mal Linksverschiebung
 0004: 01 0101 240                 240    len                 
 0005: 01 0011 000                 000    firstEntry          
 0006: 01 0114 211    loop1:       211    i                   ; Lade i

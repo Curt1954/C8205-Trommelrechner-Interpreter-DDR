@@ -1,6 +1,6 @@
 # C 8205 – GRAFIK-Interpreter: Prüfverfahren
 
-Version: 0.95-032
+Version: 0.95-033
 
 **Stand 19.10.2026 (Checkpoint G6-009): §1 bis §10 geschrieben, Entwurf, nicht abgenommen.** Das PDF dazu (`C8205-GRAFIK_Pruefverfahren_A4.pdf`) wird mit `make_all_pdf.sh` erzeugt. Entstanden in Stufe 6 (Dokumentation konsolidieren); Plan und Anforderungen: Stufe-6-Beschreibung (Dokument 12, fällt nach Abschluss weg). **Nachgeführt 10.11.2026 (Version 0.95-029):** Der Sammellauf hat jetzt 22 Blöcke (neu: die beiden Takt-Blöcke 15 und 16; frühere Blöcke 15 bis 20 tragen die Nummern 17 bis 22), §3.3 nennt die Proben, §7.9 beschreibt die Taktmessung, §10.1 ist als Stand 19.10.2026 gekennzeichnet. Der Vermerk „nicht abgenommen“ bleibt, die Abnahme entscheidet der Projektinhaber. **Nachgeführt 10.11.2026 (Version 0.95-030):** neu §3.4 (Log-Möglichkeiten von GRAFIK: Schalter, Dateien, Kategorien des Debug-Logs, Klickspur aufnehmen und abspielen) und §3.5 (Zuordnung Prüfverfahren → GRAFIK-Aufruf → Log); Verweise in §1, §5.10 und §6.2 ergänzt. Das Soll (was GRAFIK tun muss) steht in `C8205-Interpreter-GRAFIK_Beschreibung.md`; dieses Dokument sagt, **wie man prüft, dass er es tut**.
 
@@ -470,13 +470,13 @@ Alles, was Aussehen, Gehör, Zeitgefühl und das Verhalten des Fenstermanagers b
 | H-3 | Fokus: SW-Text, Rückgabe an das Pult, HW-Check | Beschreibung §5.7, §8; hängt vom Fenstermanager ab | Tk-Test, WARNUNG beobachten | Tk-Test 1 WARNUNG (HW-Check, B-5) als bekannte Eigenschaft akzeptiert; „Fokus zum Pult zurück“ einmal nicht übernommen (12:27), später OK |
 | H-4 | Hörprüfung | Handliste §7.3 | `./c8205_grafik.sh --HWCHECK` ohne `--STUMM` | Linux: Hörprüfung 1 (Befunde), Hörprüfung 2 **ok** (19.10.2026); Windows: Grundgeräusch, LL und LS gehört (26.10.2026), Rest offen |
 | H-5 | Taktgefühl: Reaktion auf Klicks im Dauerlauf R | Wirkung eines Klicks spätestens 50 ms (OP-17); Tastenklang: Verzögerung höchstens 50 ms (Mischer, B-1), Vorlauf 20 ms + Puffer 20 ms | Dauerlauf starten, H und Tasten klicken; Logik misst die Reaktionszeit von H (Block 3) | vorläufig entschieden, **Erprobung im Dauerlauf offen** (OP-17) |
-| H-6 | Puffer im SW-Fenster am echten Fenster | 8 Eingaben, Ausnahme für Paare, kein Verfall (bestätigt 19.10.2026, OP-07) | Schnelltipp `a A a A` und längere Folgen; angezeigt = beim Rechner angekommen; mit `--DEBUGLOG` zeigt `SW Taste … voll` das Überlaufen | **nicht erprobt** |
+| H-6 | Puffer im SW-Fenster am echten Fenster | 8 Eingaben, Ausnahme für Paare, kein Verfall | Schnelltipp `a A a A` und längere Folgen; angezeigt = beim Rechner angekommen; mit `--DEBUGLOG` zeigt `SW Taste … voll` das Überlaufen | **nicht erprobt** |
 | H-7 | Eingabeklang beim Tastendruck | jedes Zeichen klingt **beim Tastendruck**, sobald es im Puffer ist (Beschreibung §6.2, OP-09, entschieden 21.10.2026); die Anzeige kommt erst bei der Annahme durch den Rechner; das **erste** Zeichen nach dem Einschalten (Paar mit Umschaltzeichen) klingt ebenfalls beim Drücken, angezeigt wird es nach dem Loslassen und der Annahme (§6.10 Nr. 3) | `testscripte/op09_eingabeklang.sh` starten (Test `sw_zwei_ziffern` auf frischer Trommelkopie, mit `--DEBUGLOG op09_debug.log`): Netz ein, G, R, als erstes Zeichen `2` tippen, danach `3`; Fenster schließen; Log lesen (`grep -E "Taste|Loslassen|Eingabeklang" op09_debug.log`): `SW Taste … -> folgt` und **sofort danach** `SW Eingabeklang …` (und `Stimmen im Mischer danach: n`, n größer 0); später `zweite Eingabe beim Loslassen -> geliefert` (Anzeige). Es muss **bei jedem Tastendruck** klicken, auch beim ersten und auch wenn der Rechner noch schreibt; ein Klick je Taste, keiner mehr bei der Anzeige. Steht die Zeile `Eingabeklang` da und es bleibt still: Tonstrom (Abspielprogramm) | Beobachtung 19.10.2026: kein Klick beim ersten Zeichen; Ursache 21.10.2026: Aufforderung des Testprogramms nach dem Umschaltzeichen (1,70 s); **Entscheidung (b) 21.10.2026, umgesetzt (G4-008/G4-010), Tests grün; Hören am Fenster steht aus** |
-| H-8 | `E+`: AR-Lampen zeigen BZ; G bei gehaltenem E | Beschreibung §3.8 Nr. 1, 2, 6 | Pult: E niederdrücken (ohne M), Lampenreihe AR ablesen (= BZ), loslassen; mit gehaltenem M: AR-Lampen zeigen das erhöhte AR; G bei gehaltenem E: nur FÜ erlischt, BR/AR bleiben | OP-10 und OP-11 entschieden 21.10.2026 und umgesetzt (G4-005, G2-011); Tests `EGetrennt` in `grafik_pult_tests.py` (82 von 82); **Handprüfung am Fenster nicht durchgeführt**; Fortsetzung nach G im Überlaufhalt bestätigt (OP-41) |
+| H-8 | `E+`: AR-Lampen zeigen BZ; G bei gehaltenem E | Beschreibung §3.8 Nr. 1, 2, 6 | Pult: E niederdrücken (ohne M), Lampenreihe AR ablesen (= BZ), loslassen; mit gehaltenem M: AR-Lampen zeigen das erhöhte AR; G bei gehaltenem E: nur FÜ erlischt, BR/AR bleiben | OP-10 und OP-11 entschieden 21.10.2026 und umgesetzt (G4-005, G2-011); Tests `EGetrennt` in `grafik_pult_tests.py` (82 von 82); **Handprüfung am Fenster nicht durchgeführt**; Fortsetzung nach G im Überlaufhalt (OP-41) |
 | H-9 | Ausfall des Tonstroms im Betrieb | Fehlermeldung, Abbruch mit Code 16 (S4-04) | Abspielprogramm im Lauf beenden | Start geprüft (G4-019); **Ausfall im Betrieb am echten Gerät offen** |
 | H-10 | Bildschirm: Fensterlage und -größe | 1920 × 1080; Pult 1148 × 860 fest; Überlappen erlaubt (F-05) | Sichtprüfung; die gemerkte Fensterlage (in den Tests mit `C8205_FENSTERLAGE=aus` abgeschaltet) | Aussehen nicht beurteilt außer „keine Beanstandung gemeldet“; HiDPI, Mehrmonitorbetrieb, Wayland ungeprüft |
 | H-11 | Windows | → §9 | | teilweise (26.10.2026), Rest offen |
-| H-12 | Lampenmittelung („ruhiges Bild“) im Dauerlauf | Fenster 40 ms; leuchtet ab 60 % „an“, dunkel bis 40 %, dazwischen bleibt der Zustand; bei Halt sofort genau (Beschreibung §3.5, OP-37) | Handliste §7.5 | Logik durch Tests belegt (`grafik_pult_tests.py`, Klasse `Beruhigung`); Werte vom Projektinhaber **bestätigt 21.10.2026** (OP-37); **Handprüfung am laufenden Fenster nicht durchgeführt** |
+| H-12 | Lampenmittelung („ruhiges Bild“) im Dauerlauf | Fenster 40 ms; leuchtet ab 60 % „an“, dunkel bis 40 %, dazwischen bleibt der Zustand; bei Halt sofort genau (Beschreibung §3.5, OP-37) | Handliste §7.5 | Logik durch Tests belegt (`grafik_pult_tests.py`, Klasse `Beruhigung`); Werte (OP-37); **Handprüfung am laufenden Fenster nicht durchgeführt** |
 
 ### 7.2 Handliste SW-Fenster (`grafik_sw_tk_test.py --manuell --DEBUGLOG`)
 
@@ -512,7 +512,7 @@ Aufruf: `./c8205_grafik.sh --HWCHECK` (ohne `--STUMM`), Lautstärke je Gruppe mi
 | SW-Tastenanschlag | Pegel 2,0 (doppelt so laut wie zuerst) | „muss doppelt so laut werden“ → umgesetzt |
 | Verzögerung des Tastenklangs | Vorlauf 20 ms, Puffer des Abspielprogramms 20 ms | „bemerkbar, vielleicht 0,1 s, nicht sehr viel“; nachzuprüfen |
 | Mischung Grundgeräusch und Tastenklick | gut gemischt | gut |
-| Leser | Schwelle 100 ms, 60 ms; Pegel LL 1,3 (OP-06, bestätigt) | nicht gehört bzw. nicht berichtet |
+| Leser | Schwelle 100 ms, 60 ms; Pegel LL 1,3 (OP-06) | nicht gehört bzw. nicht berichtet |
 | Stanzer | 50 ms, 5 s (Dauerstanzen), LS | nicht berichtet |
 | angezeigte Eingabe, TAB, WRZL | Eingabe klingt wie Ausgabe; Umschaltzeichen stumm; TAB 400 ms | nicht berichtet |
 | WR (Wagenrücklauf ohne Zeilenschaltung) | eigener kurzer Klang, 120 ms, Anfang des WRZL-Klangs ohne den lauten Schlag (OP-42); zu hören mit `python3 ton/sw_ton.py "ab<WR>cd\r"`: WR kurz, `\r` = WRZL lang | **neu 21.10.2026, nicht gehört**; ob der Schnitt (vor dem Schlag bei etwa 126 ms) der gemeinte „markante Ton“ ist, entscheidet das Ohr (Beschreibung §6.10 Nr. 6) |
@@ -539,7 +539,7 @@ Die Trommel wird in den Blöcken 15 (`test_c8205_trommel`, 11 Tests) und 16 (`ma
 | alte 17-Byte-Datei | wird abgewiesen (erste Zeile auf stderr ist erwartet) | wie Soll |
 | Takt | Tickzahl gleich der Uhr (2529) | 2529; Aufwach-Verspätung im Mittel 25 µs, größte 1,9 ms |
 
-**Zusätzliche Werkzeuge (Linux, einmalig gelaufen, nicht Teil des Sammellaufs):** AddressSanitizer und UndefinedBehaviorSanitizer ohne Meldung; ThreadSanitizer nach der Behebung eines Datenwettlaufs (`req_wartet`) ohne Warnung. Die Beobachtungsvariable `trommel_aktuelle_sektornummer` ist absichtlich lockfrei lesbar (bestätigt 16.10.2026) und für ThreadSanitizer ein formaler Wettlauf; die Tests nutzen `trommel_aktueller_sektor()`.
+**Zusätzliche Werkzeuge (Linux, einmalig gelaufen, nicht Teil des Sammellaufs):** AddressSanitizer und UndefinedBehaviorSanitizer ohne Meldung; ThreadSanitizer nach der Behebung eines Datenwettlaufs (`req_wartet`) ohne Warnung. Die Beobachtungsvariable `trommel_aktuelle_sektornummer` ist absichtlich lockfrei lesbar und für ThreadSanitizer ein formaler Wettlauf; die Tests nutzen `trommel_aktueller_sektor()`.
 
 **Python-Seite (Block 17):** Lesen mit Wartezeit 0 bis 31, Schreiben und Rücklesen mit Begrenzung auf 33 Bit, Bahnsperre, Fehler und `TrommelAbbruch`, Abbruch-Flag, Sektor und Statistik, Abweisung einer Datei im alten Format, Pfad mit Umlaut, Strg+C (Rückkehrcode 8, `ausschalten()` im `finally`, Trommeldatei danach mit 4096 gültigen Zeilen), Lader (nicht ladbar: Meldung und Code 16).
 
@@ -631,7 +631,7 @@ Kurzfassung der Kriterien und ihres Standes, als Referenz. Die Einzelheiten steh
 
 | Stufe | Inhalt | Abnahme durch den Projektinhaber | Ausnahmen |
 |---|---|---|---|
-| 1 | Kern und Trommel (`c8205_grafik.py`, C-Modul), Geräte | **18.10.2026** („abgenommen“, nach Hinweis auf den Stand in Checkpoint 49) | Windows: Teilabnahme 26.10.2026 (§9); Standardannahmen (1) bis (3) unbestätigt |
+| 1 | Kern und Trommel (`c8205_grafik.py`, C-Modul), Geräte | **18.10.2026** („abgenommen“, nach Hinweis auf den Stand in Checkpoint 49) | Windows: Teilabnahme 26.10.2026 (§9) |
 | 2 | Pult-Fenster, Netzablauf, Rechnertöne, `--HWCHECK` | **18.10.2026** (ebenso) | Töne nicht gehört geprüft (dann Stufe 4); Windows; halber E-Befehl (OP-20); Dok. 06 nur zum Teil |
 | 3 | SW-Fenster | **18.10.2026** („bis hierhin alles ok, abgenommen“, nach Checkpoint 46/48) | PDFs durch den Projektinhaber (A-6, später erledigt); Handliste `[ ] #`, Schnelltipp, Kopieren nur gemeldet |
 | 4 | Töne (Mischer, Schreibwerk, Leser, Stanzer) | **19.10.2026** („ich nehme Stufe 4 ab“) | B-2 Windows: Bau erledigt, Dauerbetrieb offen; B-6 Windows teilweise (§9); Handbücher am 21.10.2026 auf Töne durchgesehen, keine Änderung nötig (OP-21, Beschreibung §10.5) |
@@ -678,7 +678,7 @@ Weitere belegte Meilensteine: erster echter Tk-Lauf `r300_eingabe` (Checkpoint 2
 | A5-4 | `./c8205_interpreter.sh Tests/0015-030.txt` und `c8205_bis_test.sh` wie vor Stufe 5 | erfüllt (Stand der Stufe 5 mit den damaligen Einzeltests `pj2-bis_*.txt`, inzwischen entfallen); BIS-Tests: 49 × Code 0, 1 × Code 6 (`pj2-bis_ps_zv_fehler.txt`, erwartet falsch) |
 | A5-5 | `grafik_gleichwertigkeit.py --alle` grün | erfüllt |
 | A5-6 | Alle Aufrufe von `c8205_interp.py` mit Testdatei tragen `--MODUS=TEST` (Suchbefehl) | erfüllt (G5-004) |
-| A5-7 | PDFs neu erzeugt | erfüllt (G5-009), bestätigt |
+| A5-7 | PDFs neu erzeugt | erfüllt (G5-009) |
 | A5-8 | Windows (S5-12) | teilweise (§9) |
 
 Suchbefehl zu A5-6 (im Projektordner):
@@ -709,7 +709,7 @@ Windows ist **eigene Abnahme** (O5-3, O6-5). Sie läuft gegen dieses Verfahren, 
 
 ### 9.2 Abnahmekriterien Windows (Vorschlag, aus den Quellen abgeleitet)
 
-*Diese Kriterien sind **Vorschläge des Entwicklers** (Kennungen W-1 bis W-9 neu in diesem Dokument, nicht im Register). Sie bündeln B-2, B-6, S4-15, S5-12 und A5-8 zu prüfbaren Schritten. Der Projektinhaber bestätigt sie oder ändert sie. **Stand 19.10.2026: nicht bestätigt; der Projektinhaber kannte sie nicht und hat nicht entschieden.** Sie sind für keine bisherige Abnahme nötig und werden erst gebraucht, wenn ein Windows-Tester da ist. Teile davon sind am 26.10.2026 beim Projektinhaber erledigt (Stand unten); bestätigt sind die Kriterien weiterhin nicht.*
+*Diese Kriterien sind **Vorschläge des Entwicklers** (Kennungen W-1 bis W-9 neu in diesem Dokument, nicht im Register). Sie bündeln B-2, B-6, S4-15, S5-12 und A5-8 zu prüfbaren Schritten. Sie sind für keine bisherige Abnahme nötig und werden erst gebraucht, wenn ein Windows-Tester da ist. Teile davon sind am 26.10.2026 beim Projektinhaber erledigt (Stand unten).*
 
 | Nr. | Kriterium | Aus | Prüfer |
 |---|---|---|---|

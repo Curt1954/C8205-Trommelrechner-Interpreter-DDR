@@ -1,0 +1,18 @@
+=== VORHERIGER STAND (Lieferung 007, unveraendert uebernommen) ===
+Arbeitsstand 08.12.2026 (Zip 0.98.5-041 plus Lieferung 002, 004, 005, 006), Checkpoint 3 (Lieferung 007, nur Doku): die Commander-Beschreibung nennt fuer das Bandende ohne Sofortbefehl die Halt-Variante als Vorzugsvariante und E=EIN WEILE=5000 als weiter zulaessige Alternative.
+
+AUFGABE (Inhaber, 08.12.2026): "korrigiere: Offen bleibt die Doku. In der Commander-Beschreibung stehen in Abschnitt 7 und in Abschnitt 10, Regel 2 noch 5000 ms., lass es aber als alternative stehen, mache die halt-variante nur zur vorzugsvariante. lasse die anderen BedienCommander-Scripte unveraendert"
+
+ERLEDIGT
+ 1. Bedien-Commander/Dokumentation/C8205_Bedien-Commander_Beschreibung.md 0.97-023 -> 0.97-024: Abschnitt 7 "Ende eines Bandes ohne Sofortbefehl": Vorzugsvariante (E=AUS, E=EIN WEILE=1000, $EFLAG, Gegenprobe HALT:ART und HALT:ADRESSE, Muster mt-0001, Messbefund), danach "Alternative (bisher, weiter zulaessig)" mit E=EIN WEILE=5000 und Gegenprobe ueber das Flag US. Abschnitt 10 Regel 2: dieselbe Reihenfolge in einem Satz (bevorzugt 1000 ms mit Halt, Alternative 5000 ms mit US). Sonst nichts geaendert.
+ 2. Andere Bedien-Commander-Abläufe und -Scripte: unveraendert (Wunsch des Inhabers); sie warten weiter mit WEILE=5000 (bst2_2_nach_b25_satztest, bis-laden_namen_raten) und stehen jetzt als zulaessige Alternative in der Doku.
+
+GEPRUEFT
+ - Nur Doku: kein Testlauf. Nur die zwei Stellen und die Versionszeile geaendert (Vergleich alt/neu). Keine .md angelegt oder umbenannt (md_namen_pruefen.py nicht noetig).
+
+OFFEN
+ a) PDF der Commander-Beschreibung ist noch nicht neu erzeugt (Stand 0.97-022 im PDF); auf Wunsch erzeugen.
+ b) Mini-Tests_README.md nicht nachgesehen, ob dort 5 s Bandende-Wartezeit steht (grep in der Sitzung: keine Fundstelle fuer WEILE=5000 oder 5 s ununterbrochen).
+ c) Aus Lieferung 004 weiter offen: Beschreibung Abschnitt 11 (Signalschnittstelle), dort die Signale frage_hwcheck, hwcheck_beobachten, hwcheck in die Protokolltabelle.
+ Der Punkt "OFFEN a) Doku" der Lieferungen 005 und 006 ist damit erledigt; "OFFEN b)" dort (andere Ablaeufe) entfaellt auf Wunsch des Inhabers.
+

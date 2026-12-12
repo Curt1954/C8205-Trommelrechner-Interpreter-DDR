@@ -28,7 +28,7 @@
 0033: 00 7775 211               211    ML0053GNU    ; AC := KBGB
 0034: 01 0134 240               240    ML0031GNU    ; KBGB merken (der Streifen fuehrt KBGB nach, am Ende wird zurueckgestellt)
 0035: 00 7776 211               211    ML0051GNU    ; AC := R2 (Trommelnummer d)
-0036: 01 7645 644               644    07645        ; 7 mal Linksverschiebung (Operand nach Festlegung 026)
+0036: 00 7645 644               644    ML0001JQX    ; 7 mal Linksverschiebung
 0037: 00 7774 210               210    ML0052GNU    ; plus R3 (Spurnummer s)
 0040: 01 0127 240               240    ML0002GNU    ; p := 128 * d + s (laufende Zielspur)
 0041: 01 0130 241               241    ML0003GNU    ; Sektorzaehler := 0, AC := 0
@@ -61,13 +61,13 @@
 0074: 01 0120 170               170    ML0020GNU    ; Puffer leer: keine Spur mehr zu schreiben
 0075: 01 0127 211    ML0015GNU: 211    ML0002GNU    ; Spur schreiben: AC := p
 0076: 01 0450 200               200    l0009        ; nur die Trommelnummer (Bit 7 und 8 von p)
-0077: 01 7670 644               644    07670        ; 8 mal Linksverschiebung (Operand nach Festlegung 026)
+0077: 00 7670 644               644    ML0001MTA    ; 8 mal Linksverschiebung
 0100: 01 0451 210               210    l0010        ; plus Anwahl ZT 0: 5k00 030 (k = d + 1)
 0101: 01 0102 240               240    ML0016GNU    ; Anwahlbefehl auf die naechste Zelle
 0102: 20 0103        ML0016GNU: db     1            ; Laufzeit: 5k00 030, ZT d anwaehlen (K1 bleibt angewaehlt)
 0103: 01 0127 211               211    ML0002GNU    ; AC := p
 0104: 01 0441 200               200    l0002        ; nur die Spur s (Bit 0 bis 6 von p)
-0105: 01 7656 644               644    07656        ; 26 mal Linksverschiebung (Operand nach Festlegung 026)
+0105: 00 7656 644               644    ML0001PWD    ; 26 mal Linksverschiebung
 0106: 01 0133 210               210    ML0030GNU    ; plus Adresse des Spurpuffers
 0107: 01 0452 210               210    l0011        ; plus Operationscode 601 (Ausgabe HT -> ZT)
 0110: 01 0111 240               240    ML0017GNU    ; Ausgabebefehl auf die naechste Zelle
@@ -109,7 +109,7 @@
 0154: 01 0440 220               220    l0001        ; AC := zaehler - 1
 0155: 01 0317 240               240    ML0017SZG    ; zaehler := zaehler - 1
 0156: 01 0314 211               211    ML0014SZG    ; AC := Wort 2 bisher
-0157: 01 7662 644               644    07662        ; 6 mal Linksverschiebung (Operand nach Festlegung 026)
+0157: 00 7662 644               644    ML0001VCJ    ; 6 mal Linksverschiebung
 0160: 01 0334 210               210    ML0016SZG    ; plus Code des neuen Kennzeichens
 0161: 01 0314 240               240    ML0014SZG    ; Wort 2 := neues Wort 2
 0162: 01 0142 000               000    ML0003SZG    ; naechstes Zeichen
@@ -118,7 +118,7 @@
 0165: 01 0440 220               220    l0001        ; AC := AC - 1 (negativ, wenn Oktalziffer)
 0166: 01 0142 050               050    ML0003SZG    ; AC >= 0: 8, 9 oder +: ignorieren
 0167: 01 0313 211               211    ML0013SZG    ; AC := Wort 1 bisher
-0170: 01 7671 644               644    07671        ; 3 mal Linksverschiebung (Operand nach Festlegung 026)
+0170: 00 7671 644               644    ML0001YFM    ; 3 mal Linksverschiebung
 0171: 01 0334 210               210    ML0016SZG    ; plus Code der neuen Ziffer
 0172: 01 0313 240               240    ML0013SZG    ; Wort 1 := neues Wort 1
 0173: 01 0142 000               000    ML0003SZG    ; naechstes Zeichen
@@ -127,7 +127,7 @@
 0176: 01 0200 170               170    ML0007SZG    ; 1: nur ein Kennzeichen gelesen, es gehoert nach Kennzeichen 1
 0177: 01 0203 000               000    ML0008SZG    ; sonst: Wort 2 ist richtig (0 oder 2 Kennzeichen; bei 2 ist Wort 2 = 0)
 0200: 01 0314 211    ML0007SZG: 211    ML0014SZG    ; AC := Wort 2 (ein Kennzeichen)
-0201: 01 7662 644               644    07662        ; 6 mal Linksverschiebung (Operand nach Festlegung 026)
+0201: 00 7662 644               644    ML0001BIP    ; 6 mal Linksverschiebung
 0202: 01 0314 240               240    ML0014SZG    ; Wort 2 := Kennzeichen 1 und 0
 0203: 00 7773 211    ML0008SZG: 211    ML0050SZG    ; AC := R1 (Adresse des Bereichs)
 0204: 01 0455 210               210    l0014        ; plus Operationscode 240: Befehl 240 <Wort 1>

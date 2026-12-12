@@ -1,0 +1,18 @@
+bst2_2_nach_b25_satztest - Satz mit 10 Zahlen (K1 = 9) nach B 2.5 -> B 2.2
+
+Assemblerkommando:  cd Assembler && ./_Linux/c82ass -p <Ordner mit bst2_2.asm> -s bst2_2.asm -WARN=ALLE --BAUSTEIN --OHNE-ENDEKZ --no-color
+Test-Lochband:      satz.bin (aus satz.txt): 214000.91.12.,123. 1234.12345.-123456.3,1415.2147483647.-2147483647.1234567890.:/
+
+Satz auf 04000 bis 04011 (oktal), dwf: Wort = 2 * Z, negativ im Zweierkomplement über 33 Bit
+
+Nr   Adresse oktal (dezimal)   Zahl dezimal   Wort dwf (oktal)
+1    4000 (2048)                          1   00000000002
+2    4001 (2049)                         12   00000000030
+3    4002 (2050)                        123   00000000366
+4    4003 (2051)                       1234   00000004644
+5    4004 (2052)                      12345   00000060162
+6    4005 (2053)                    -123456   77777035600
+7    4006 (2054)                      31415   00000172556
+8    4007 (2055)                 2147483647   37777777776
+9    4010 (2056)                -2147483647   40000000002
+10   4011 (2057)                 1234567890   22313002644

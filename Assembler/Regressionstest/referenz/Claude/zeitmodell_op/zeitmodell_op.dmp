@@ -1,0 +1,68 @@
+0000: 01 0100 000         000 ga    ; Zelle 0000: zur Befehlsfolge
+      20 0000 0100        equ 00100 ; Sektor 0
+0100: 01 0200 330    ga:  330 o00   ; Sektor 00, Operand auf Sektor 00, Abstand 0
+0101: 01 0202 330         330 o02   ; Sektor 01, Operand auf Sektor 02, Abstand 1
+0102: 01 0204 330         330 o04   ; Sektor 02, Operand auf Sektor 04, Abstand 2
+0103: 01 0206 330         330 o06   ; Sektor 03, Operand auf Sektor 06, Abstand 3
+0104: 01 0210 330         330 o08   ; Sektor 04, Operand auf Sektor 08, Abstand 4
+0105: 01 0212 330         330 o10   ; Sektor 05, Operand auf Sektor 10, Abstand 5
+0106: 01 0214 330         330 o12   ; Sektor 06, Operand auf Sektor 12, Abstand 6
+0107: 01 0216 330         330 o14   ; Sektor 07, Operand auf Sektor 14, Abstand 7
+0110: 01 0220 330         330 o16   ; Sektor 08, Operand auf Sektor 16, Abstand 8
+0111: 01 0222 330         330 o18   ; Sektor 09, Operand auf Sektor 18, Abstand 9
+0112: 01 0224 330         330 o20   ; Sektor 10, Operand auf Sektor 20, Abstand 10
+0113: 01 0226 330         330 o22   ; Sektor 11, Operand auf Sektor 22, Abstand 11
+0114: 01 0230 330         330 o24   ; Sektor 12, Operand auf Sektor 24, Abstand 12
+0115: 01 0232 330         330 o26   ; Sektor 13, Operand auf Sektor 26, Abstand 13
+0116: 01 0234 330         330 o28   ; Sektor 14, Operand auf Sektor 28, Abstand 14
+0117: 01 0236 330         330 o30   ; Sektor 15, Operand auf Sektor 30, Abstand 15
+0120: 01 0200 330         330 o00   ; Sektor 16, Operand auf Sektor 00, Abstand 16
+0121: 01 0202 330         330 o02   ; Sektor 17, Operand auf Sektor 02, Abstand 17
+0122: 01 0204 330         330 o04   ; Sektor 18, Operand auf Sektor 04, Abstand 18
+0123: 01 0206 330         330 o06   ; Sektor 19, Operand auf Sektor 06, Abstand 19
+0124: 01 0210 330         330 o08   ; Sektor 20, Operand auf Sektor 08, Abstand 20
+0125: 01 0212 330         330 o10   ; Sektor 21, Operand auf Sektor 10, Abstand 21
+0126: 01 0214 330         330 o12   ; Sektor 22, Operand auf Sektor 12, Abstand 22
+0127: 01 0216 330         330 o14   ; Sektor 23, Operand auf Sektor 14, Abstand 23
+0130: 01 0220 330         330 o16   ; Sektor 24, Operand auf Sektor 16, Abstand 24
+0131: 01 0222 330         330 o18   ; Sektor 25, Operand auf Sektor 18, Abstand 25
+0132: 01 0224 330         330 o20   ; Sektor 26, Operand auf Sektor 20, Abstand 26
+0133: 01 0226 330         330 o22   ; Sektor 27, Operand auf Sektor 22, Abstand 27
+0134: 01 0230 330         330 o24   ; Sektor 28, Operand auf Sektor 24, Abstand 28
+0135: 01 0232 330         330 o26   ; Sektor 29, Operand auf Sektor 26, Abstand 29
+0136: 01 0234 330         330 o28   ; Sektor 30, Operand auf Sektor 28, Abstand 30
+0137: 01 0236 330         330 o30   ; Sektor 31, Operand auf Sektor 30, Abstand 31
+0140: 01 0000 020         020 0     ; Halt
+      20 0000 0200        equ 00200 ; Operandzellen, Sektor = Adresse mod 32
+      20 0000 0200        equ 00200 ; Sektor 00
+0200: 0              o00: dw  0     
+      20 0000 0202        equ 00202 ; Sektor 02
+0202: 0              o02: dw  0     
+      20 0000 0204        equ 00204 ; Sektor 04
+0204: 0              o04: dw  0     
+      20 0000 0206        equ 00206 ; Sektor 06
+0206: 0              o06: dw  0     
+      20 0000 0210        equ 00210 ; Sektor 08
+0210: 0              o08: dw  0     
+      20 0000 0212        equ 00212 ; Sektor 10
+0212: 0              o10: dw  0     
+      20 0000 0214        equ 00214 ; Sektor 12
+0214: 0              o12: dw  0     
+      20 0000 0216        equ 00216 ; Sektor 14
+0216: 0              o14: dw  0     
+      20 0000 0220        equ 00220 ; Sektor 16
+0220: 0              o16: dw  0     
+      20 0000 0222        equ 00222 ; Sektor 18
+0222: 0              o18: dw  0     
+      20 0000 0224        equ 00224 ; Sektor 20
+0224: 0              o20: dw  0     
+      20 0000 0226        equ 00226 ; Sektor 22
+0226: 0              o22: dw  0     
+      20 0000 0230        equ 00230 ; Sektor 24
+0230: 0              o24: dw  0     
+      20 0000 0232        equ 00232 ; Sektor 26
+0232: 0              o26: dw  0     
+      20 0000 0234        equ 00234 ; Sektor 28
+0234: 0              o28: dw  0     
+      20 0000 0236        equ 00236 ; Sektor 30
+0236: 0              o30: dw  0     

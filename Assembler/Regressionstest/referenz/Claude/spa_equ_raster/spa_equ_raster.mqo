@@ -1,0 +1,35 @@
+        000     haupt   ; Zelle 0000: Sprung zum Halt
+haupt:  020     0       ; Zelle 0001: Halt, BZ danach 0002
+        equ     00400    ; Zaehler 0400
+        db      1       ; 0400: belegt, Zaehler danach 0401 (untere Spur)
+        equ100  00500       ; 0401 -> 0500 (naechste 0100-Grenze)
+a_fenster: spa     00503   ; Zelle 0503
+        dw      0503    ; 0503
+        spa     00544   ; Zelle 0544 (obere Spur desselben Blocks, vorwaerts)
+        dw      0544    ; 0544
+        equ100  00600       ; 0545 -> 0600 (neuer Block)
+        spa     00601   ; Zelle 0601
+        dw      0601    ; 0601
+        equ     00700    ; Zaehler 0700
+        db      1       ; 0700: belegt, Zaehler danach 0701 (untere Spur)
+        spa     00745   ; richtig: Zelle 0745, kein equ davor
+        dw      0745    ; 0745
+        equ     01000   ; Zaehler 01000
+        db      1       ; 01000: belegt, Zaehler danach 01001 (untere Spur)
+        equ100  01100       ; 01001 -> 01100: ueberspringt die obere Spur 01040..01077
+        spa     01145   ; landet auf 01145 (nicht 01045): bei diesem Wert ist equ100 * davor ein Fehler
+        dw      01145   ; 01145
+        equ     01200   ; Zaehler 01200
+        db      1       ; 01200: belegt, Zaehler danach 01201
+        equ40   01240       ; 01201 -> 01240 (obere Spur)
+        spa     01203   ; springt zurueck auf 01203 (untere Spur, noch frei)
+        dw      01203   ; 01203
+        equ     01300   ; Zaehler 01300
+        db      1       ; 01300: belegt, Zaehler danach 01301 (untere Spur)
+        equ40   01340       ; 01301 -> 01340 (obere Spur, Sektor 0)
+        spa     01343   ; Versatz 03: Wert 043 -> 01343
+        dw      01343   ; 01343
+        equ40   01400       ; Versatz 040: neue Spur, 01344 -> 01400
+        spa     01402   ; Versatz 042: (01340+042)&077 = 002 -> 01402
+        dw      01402   ; 01402
+        equ     02000   ; Ende hinter den Zellen

@@ -1,0 +1,243 @@
+Trommeldatei:
+#DOK-0001
+#SPEI-0001 0000-0000
+#PROT STUFE=2
+#TROMMEL=LEER
+0000: 00000031000 # 000 haupt ; ueber die Daten
+0001: 00011326416 # a0: dw 011326416 ; a = 1234567
+0002: 00000000262 # b0: dw 0262 ; b = 89
+0003: 00000000000 # e0: dw 0 ; Produkt
+0004: 00000000006 # a1: dw 06 ; a = 3
+0005: 12334447000 # b1: dw 012334447000 ; b = 700000000
+0006: 00000000000 # e1: dw 0 ; Produkt
+0007: 00000265012 # a2: dw 0265012 ; a = 46341
+0010: 00000265010 # b2: dw 0265010 ; b = 46340
+0011: 00000000000 # e2: dw 0 ; Produkt
+0012: 00012730316 # a3: dw 012730316 ; a = 1431655
+0013: 00000005252 # b3: dw 05252 ; b = 1365
+0014: 00000000000 # e3: dw 0 ; Produkt
+0015: 00000000002 # a4: dw 02 ; a = 1
+0016: 37777777776 # b4: dw 037777777776 ; b = 2147483647
+0017: 00000000000 # e4: dw 0 ; Produkt
+0020: 77777171262 # a5: dw 077777171262 ; a = -100007
+0021: 00000123516 # b5: dw 0123516 ; b = 21415
+0022: 00000000000 # e5: dw 0 ; Produkt
+0023: 12525252524 # a6: dw 012525252524 ; a = 715827882
+0024: 77777777774 # b6: dw 077777777774 ; b = -2
+0025: 00000000000 # e6: dw 0 ; Produkt
+0026: 00000377776 # a7: dw 0377776 ; a = 65535
+0027: 00000177776 # b7: dw 0177776 ; b = 32767
+0030: 00000000000 # e7: dw 0 ; Produkt
+0031: 00000001211 # haupt 211 a0 ; a
+0032: 00007773240 # 240 r1 ; R1
+0033: 00000002211 # 211 b0 ; b
+0034: 00007776240 # 240 r2 ; R2
+0035: 00000116025 # 025 fk_mul ; multiplizieren
+0036: 00000003240 # 240 e0 ; ablegen
+0037: 00000004211 # 211 a1 ; a
+0040: 00007773240 # 240 r1 ; R1
+0041: 00000005211 # 211 b1 ; b
+0042: 00007776240 # 240 r2 ; R2
+0043: 00000116025 # 025 fk_mul ; multiplizieren
+0044: 00000006240 # 240 e1 ; ablegen
+0045: 00000007211 # 211 a2 ; a
+0046: 00007773240 # 240 r1 ; R1
+0047: 00000010211 # 211 b2 ; b
+0050: 00007776240 # 240 r2 ; R2
+0051: 00000116025 # 025 fk_mul ; multiplizieren
+0052: 00000011240 # 240 e2 ; ablegen
+0053: 00000012211 # 211 a3 ; a
+0054: 00007773240 # 240 r1 ; R1
+0055: 00000013211 # 211 b3 ; b
+0056: 00007776240 # 240 r2 ; R2
+0057: 00000116025 # 025 fk_mul ; multiplizieren
+0060: 00000014240 # 240 e3 ; ablegen
+0061: 00000015211 # 211 a4 ; a
+0062: 00007773240 # 240 r1 ; R1
+0063: 00000016211 # 211 b4 ; b
+0064: 00007776240 # 240 r2 ; R2
+0065: 00000116025 # 025 fk_mul ; multiplizieren
+0066: 00000017240 # 240 e4 ; ablegen
+0067: 00000020211 # 211 a5 ; a
+0070: 00007773240 # 240 r1 ; R1
+0071: 00000021211 # 211 b5 ; b
+0072: 00007776240 # 240 r2 ; R2
+0073: 00000116025 # 025 fk_mul ; multiplizieren
+0074: 00000022240 # 240 e5 ; ablegen
+0075: 00000023211 # 211 a6 ; a
+0076: 00007773240 # 240 r1 ; R1
+0077: 00000024211 # 211 b6 ; b
+0100: 00007776240 # 240 r2 ; R2
+0101: 00000116025 # 025 fk_mul ; multiplizieren
+0102: 00000025240 # 240 e6 ; ablegen
+0103: 00000026211 # 211 a7 ; a
+0104: 00007773240 # 240 r1 ; R1
+0105: 00000027211 # 211 b7 ; b
+0106: 00007776240 # 240 r2 ; R2
+0107: 00000116025 # 025 fk_mul ; multiplizieren
+0110: 00000030240 # 240 e7 ; ablegen
+0111: 00000000020 # 020 0 ; Halt
+0116: 00000414240 # fk_mul 240 fkm_rueck ; Eintritt: Rueckkehrwort sichern
+0117: 00000112241 # 241 fkm_fl ; fl := 0 (Multiplikation), AC := 0
+0120: 00007773211 # fkm_md 211 fkm_r1 ; R1
+0121: 00000334240 # 240 fkm_xa ; Operand a
+0122: 00007776211 # 211 fkm_r2 ; R2
+0123: 00000321240 # 240 fkm_xb ; Operand b
+0124: 00000321311 # 311 fkm_xb ; AC := b, V3 bei b = 0
+0125: 00000261170 # 170 fkm_b0 ; b = 0
+0126: 00000334311 # 311 fkm_xa ; AC := a, V3 bei a = 0
+0127: 00000224170 # 170 fkm_null ; a = 0: Ergebnis 0
+0130: 00000113241 # 241 fkm_sg ; sg := 0, AC := 0
+0131: 00000334211 # 211 fkm_xa ; a
+0132: 00000137050 # 050 fkm_a1 ; a >= 0: Betrag steht schon da
+0133: 00000334221 # 221 fkm_xa ; AC := -a (a = -2^32: Ueberlauf der Maschine)
+0134: 00000334240 # 240 fkm_xa ; Betrag von a
+0135: 00000156211 # 211 l0001 ; AC := 1
+0136: 00000113240 # 240 fkm_sg ; sg := 1
+0137: 00000321211 # fkm_a1 211 fkm_xb ; b
+0140: 00000146050 # 050 fkm_b1 ; b >= 0: Betrag steht schon da
+0141: 00000321221 # 221 fkm_xb ; AC := -b (b = -2^32: Ueberlauf der Maschine)
+0142: 00000321240 # 240 fkm_xb ; Betrag von b
+0143: 00000113211 # 211 fkm_sg ; sg
+0144: 00000156210 # 210 l0001 ; sg + 1 (0, 1 oder 2; 1 heisst: Ergebnis negativ)
+0145: 00000113240 # 240 fkm_sg ; merken
+0146: 00000112311 # fkm_b1 311 fkm_fl ; AC := fl, V3 bei Multiplikation
+0147: 00000377170 # 170 fkm_mu ; fl = 0: Multiplikation
+0150: 00000334215 # 215 fkm_xa ; AC := 2 a (Linksverschiebung)
+0151: 00000336240 # 240 fkm_y ; y := 2 a: Dividend, wird zum Quotienten
+0152: 00000311241 # 241 fkm_r ; Rest := 0, AC := 0
+0153: 00000157211 # 211 l0002 ; 32 Einsen: Zaehler fuer 33 Durchlaeufe
+0154: 00000302240 # 240 fkm_cn ; Zaehler
+0155: 00000200000 # 000 fkm_dl ; in das Fenster
+0156: 00000000001 # l0001 dw 1
+0157: 37777777777 # l0002 dw 037777777777
+0200: 00000336211 # fkm_dl 211 fkm_y ; laden
+0201: 00000342040 # 040 fkm_d1 ; Sprung, wenn negativ
+0202: 00000311211 # fkm_d0 211 fkm_r ; laden
+0203: 00000227000 # 000 fkm_f027 ; Sprung
+0204: 00000336215 # fkm_f004 215 fkm_y ; laden und links schieben
+0205: 00000371000 # 000 fkm_f171 ; Sprung
+0206: 00000114221 # fkm_ng 221 fkm_z ; [Fueller] AC := -Betrag
+0207: 00000414000 # 000 fkm_rueck ; [Fueller] zurueck
+0210: 00000302240 # fkm_f010 240 fkm_cn ; speichern
+0211: 00000200040 # 040 fkm_dl ; Sprung, wenn negativ
+0212: 00000221000 # 000 fkm_dx ; Sprung
+0213: 00000336211 # fkm_mz 211 fkm_y ; [Fueller] Betrag des Produkts (Wort)
+0214: 00000250000 # 000 fkm_fin ; [Fueller] Vorzeichen anbringen
+0215: 00000256040 # fkm_f015 040 fkm_n0 ; Sprung, wenn negativ
+0216: 00000242000 # 000 fkm_f042 ; Sprung
+0217: 00000311240 # fkm_f017 240 fkm_r ; speichern
+0220: 00000204000 # 000 fkm_f004 ; Sprung
+0221: 00000336311 # fkm_dx 311 fkm_y ; AC := Quotient
+0222: 00000263040 # 040 fkm_fue ; Sprung, wenn negativ
+0223: 00000250000 # 000 fkm_fin ; Sprung
+0224: 00000414001 # fkm_null 001 fkm_rueck ; [Fueller] Ergebnis 0: AC loeschen, zurueck
+0227: 00000321220 # fkm_f027 220 fkm_xb ; abziehen
+0230: 00000311210 # 210 fkm_r ; addieren
+0231: 00000215000 # 000 fkm_f015 ; Sprung
+0233: 00000302240 # fkm_f033 240 fkm_cn ; speichern
+0234: 00000200040 # 040 fkm_dl ; Sprung, wenn negativ
+0235: 00000221000 # 000 fkm_dx ; Sprung
+0242: 00000311240 # fkm_f042 240 fkm_r ; speichern
+0243: 00000267000 # 000 fkm_f067 ; Sprung
+0244: 00000336215 # fkm_f044 215 fkm_y ; laden und links schieben
+0245: 00000336240 # 240 fkm_y ; speichern
+0246: 00000302215 # 215 fkm_cn ; laden und links schieben
+0247: 00000233000 # 000 fkm_f033 ; Sprung
+0250: 00000114240 # fkm_fin 240 fkm_z ; [Fueller] Vorzeichen anbringen: Betrag merken
+0251: 00000113211 # 211 fkm_sg ; [Fueller] sg
+0252: 00000156330 # 330 l0001 ; [Fueller] mit 1 vergleichen
+0253: 00000206170 # 170 fkm_ng ; [Fueller] 1: Ergebnis negativ
+0254: 00000114211 # 211 fkm_z ; [Fueller] Betrag
+0255: 00000414000 # 000 fkm_rueck ; [Fueller] zurueck
+0256: 00000321210 # fkm_n0 210 fkm_xb ; addieren
+0257: 00000311240 # 240 fkm_r ; speichern
+0260: 00000244000 # 000 fkm_f044 ; Sprung
+0261: 00000112311 # fkm_b0 311 fkm_fl ; [Fueller] b = 0: AC := fl, V3 bei Multiplikation
+0262: 00000224170 # 170 fkm_null ; [Fueller] Multiplikation mit 0: Ergebnis 0
+0263: 00000157211 # fkm_fue 211 l0002 ; [Fueller] Division durch 0, Quotient zu gross: 2^32 - 1
+0264: 00000156210 # 210 l0001 ; [Fueller] + 1: Ueberlauf (FUE), Halt beim naechsten Befehl
+0265: 00000414000 # 000 fkm_rueck ; [Fueller] (nie erreicht)
+0267: 00000336215 # fkm_f067 215 fkm_y ; laden und links schieben
+0270: 00000271000 # 000 fkm_f071 ; Sprung
+0271: 00000300210 # fkm_f071 210 fkm_c1 ; addieren
+0272: 00000336240 # 240 fkm_y ; speichern
+0273: 00000302215 # 215 fkm_cn ; laden und links schieben
+0274: 00000302240 # 240 fkm_cn ; speichern
+0275: 00000200040 # 040 fkm_dl ; Sprung, wenn negativ
+0276: 00000221000 # 000 fkm_dx ; Sprung
+0300: 00000000001 # fkm_c1: dw 1 ; Konstante 1
+0304: 00000336215 # fkm_f104 215 fkm_y ; laden und links schieben
+0305: 00000336240 # 240 fkm_y ; speichern
+0306: 00000302215 # 215 fkm_cn ; laden und links schieben
+0307: 00000210000 # 000 fkm_f010 ; Sprung
+0316: 00000321210 # fkm_n1 210 fkm_xb ; addieren
+0317: 00000311240 # 240 fkm_r ; speichern
+0320: 00000304000 # 000 fkm_f104 ; Sprung
+0322: 00000311311 # fkm_me 311 fkm_r ; [Fueller] AC := unterstes Bit von b, V3 bei 0
+0323: 00000213170 # 170 fkm_mz ; [Fueller] 0: fertig
+0324: 00000336211 # 211 fkm_y ; [Fueller] Summe
+0325: 00000115210 # 210 fkm_h ; [Fueller] + a / 2 (Ueberlauf: Maschine)
+0326: 00000250000 # 000 fkm_fin ; [Fueller] Betrag des Produkts im AC
+0327: 00000321220 # fkm_f127 220 fkm_xb ; abziehen
+0330: 00000311210 # 210 fkm_r ; addieren
+0331: 00000300210 # 210 fkm_c1 ; addieren
+0332: 00000316040 # 040 fkm_n1 ; Sprung, wenn negativ
+0333: 00000217000 # 000 fkm_f017 ; Sprung
+0342: 00000311211 # fkm_d1 211 fkm_r ; laden
+0343: 00000327000 # 000 fkm_f127 ; Sprung
+0344: 00000313213 # fkm_ml 213 fkm_t ; [Fueller] AC := t / 2
+0345: 00000302240 # 240 fkm_cn ; [Fueller] cn := t / 2
+0346: 00000302210 # 210 fkm_cn ; [Fueller] AC := 2 * (t / 2)
+0347: 00000241240 # 240 fkm_d ; [Fueller] d := 2 * (t / 2)
+0350: 00000313211 # 211 fkm_t ; [Fueller] t
+0351: 00000241220 # 220 fkm_d ; [Fueller] t - 2 * (t / 2) = unterstes Bit von t
+0352: 00000241240 # 240 fkm_d ; [Fueller] d := unterstes Bit von t
+0353: 00000241311 # 311 fkm_d ; [Fueller] AC := d, V3 bei d = 0
+0354: 00000360170 # 170 fkm_m0 ; [Fueller] Bit 0: nichts addieren
+0355: 00000336211 # 211 fkm_y ; [Fueller] Summe
+0356: 00000334210 # 210 fkm_xa ; [Fueller] + a * 2^i (Ueberlauf: Maschine)
+0357: 00000336240 # 240 fkm_y ; [Fueller] merken
+0360: 00000302211 # fkm_m0 211 fkm_cn ; [Fueller] t / 2
+0361: 00000313240 # 240 fkm_t ; [Fueller] t := t / 2
+0362: 00000313311 # 311 fkm_t ; [Fueller] AC := t, V3 bei t = 0
+0363: 00000322170 # 170 fkm_me ; [Fueller] t = 0: alle Bits behandelt
+0364: 00000334211 # 211 fkm_xa ; [Fueller] a * 2^i
+0365: 00000334210 # 210 fkm_xa ; [Fueller] 2 mal
+0366: 00000334240 # 240 fkm_xa ; [Fueller] a * 2^(i+1) (nur, wenn noch Bits folgen; Ueberlauf: Maschine)
+0367: 00000344000 # 000 fkm_ml ; [Fueller] naechstes Bit
+0371: 00000300210 # fkm_f171 210 fkm_c1 ; addieren
+0372: 00000336240 # 240 fkm_y ; speichern
+0373: 00000302215 # 215 fkm_cn ; laden und links schieben
+0374: 00000302240 # 240 fkm_cn ; speichern
+0375: 00000200040 # 040 fkm_dl ; Sprung, wenn negativ
+0376: 00000221000 # 000 fkm_dx ; Sprung
+0377: 00000336241 # fkm_mu 241 fkm_y ; Summe := 0, AC := 0
+0400: 00000321213 # 213 fkm_xb ; AC := Betrag b / 2 (Rechtsverschiebung)
+0401: 00000313240 # 240 fkm_t ; t := b / 2 (Multiplikator)
+0402: 00000313210 # 210 fkm_t ; AC := 2 * (b / 2)
+0403: 00000311240 # 240 fkm_r ; r := 2 * (b / 2)
+0404: 00000321211 # 211 fkm_xb ; Betrag b
+0405: 00000311220 # 220 fkm_r ; - 2 * (b / 2) = unterstes Bit von b
+0406: 00000311240 # 240 fkm_r ; r := unterstes Bit von b (0 oder 1)
+0407: 00000334213 # 213 fkm_xa ; AC := Betrag a / 2
+0410: 00000115240 # 240 fkm_h ; h := a / 2
+0411: 00000313311 # 311 fkm_t ; AC := t, V3 bei t = 0
+0412: 00000322170 # 170 fkm_me ; t = 0 (b = 1): kein Teilprodukt
+0413: 00000344000 # 000 fkm_ml ; in die Schleife (die Zweige der Multiplikation und das Ende liegen in den Luecken des Fensters)
+0415: 00000414240 # fk_div 240 fkm_rueck ; Eintritt: Rueckkehrwort sichern
+0416: 00000156211 # 211 l0001 ; AC := 1
+0417: 00000112240 # 240 fkm_fl ; fl := 1 (Division)
+0420: 00000120000 # 000 fkm_md ; weiter zum gemeinsamen Anfang (steht schon an anderer Stelle)
+Tastenfolge:
+H G R
+Prüfungen:
+0003: 01506224736   # 1234567 * 89
+0006: 37225565000   # 3 * 700000000
+0011: 37777535050   # 46341 * 46340
+0014: 35075335146   # 1431655 * 1365
+0017: 37777777776   # 1 * 2147483647
+0022: 40054404036   # -100007 * 21415
+0025: 52525252530   # 715827882 * -2
+0030: 37777200002   # 65535 * 32767
+US=1

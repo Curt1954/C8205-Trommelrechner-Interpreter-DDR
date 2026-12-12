@@ -1,0 +1,27 @@
+fk_heron - Unterprogramme: Quadratwurzel nach Heron (Newton) im Festkomma dwf (fk_heron) mit den Grundrechenarten fk_add, fk_sub, fk_mul, fk_div (Karte)
+Stand: 10.12.2026, Quelle fk_heron.asm (Assembler/Projekt_Festkomma), c82ass 1.04-025, Streifen fk_heron.obj
+Alle Adressen oktal; relativ = Abstand von der Leitadresse LA1.
+Art:          Unterprogramme (Band ohne Hauptprogramm, Festlegung des Inhabers 10.12.2026); nicht ohne Hauptprogramm startbar (das gilt für jedes Unterprogrammband)
+
+Zweck:        fk_heron liefert die Quadratwurzel eines Festkommawertes (dwf-Wort) nach dem Heron-Verfahren im AC; das Band enthält auch die vier Grundrechenarten fk_add, fk_sub, fk_mul, fk_div, die das Hauptprogramm über dieselbe 2. Leitadresse ruft
+Aufruf:       kein Externbefehl, keine Anschlusszelle; das Hauptprogramm legt R1 (7773) := N und R2 (7776) := Startwert und springt mit 025 auf den Einsprung; Ergebnis im AC; Rückkehr über die Rückkehrzelle des Bandes (der Befehl 025 liefert das Rückkehrwort im AC, das UP sichert es beim Eintritt)
+              Parameter fk_hn = Zahl der Iterationen (Vorgabe 8, mindestens 1); das Hauptprogramm darf ihn vor dem Aufruf ändern (`2§ 240 fk_hn`)
+Einsprünge:   fk_heron relativ 0322 · fk_add 0000, fk_sub 0004, fk_mul 0014, fk_div 0017 · Parameter fk_hn relativ 0321 · Rückkehrzelle fkh_rueck relativ 0357 (die genauen Werte liefert fk_heron.sym beim Assemblieren)
+Leitadresse:  Vielfaches von 0100, mindestens 0400; Eingabe `2 1 aaaa .`; kein PRECOMMAND
+Übersetzung:  relativ ab Rel 0 (das Band beginnt ohne Adreßsetzwort bei Rel 0000)
+Einsprung:    relativ 0322 (fk_heron) und die vier Grundrechenarten; das Band startet nicht selbst (kein POSTCOMMAND) und ist ohne Hauptprogramm nicht startbar: ein Hauptprogramm ruft die Einsprünge auf (Lage + relative Adresse), wie bei jedem Unterprogrammband
+Lage:         relativ 0000 bis 0357 (FK_MATH ab 0000, Heron-Zellen und Einsprung dahinter, Literale zuletzt); kein Zugriff unter 02000
+Arbeitszellen: abs 7773 (R1) und 7776 (R2); eigene Zellen im Band (fkh_*, fkm_*)
+Arbeitsspuren: Arbeitsspur 7640 bis 7677 und R3 bleiben unberührt; sonst keine Zelle außerhalb des Bandes
+Zeichenlage:  druckt nichts, berührt kein Gerät
+Aufruf aus einem Hauptprogramm in einem zweiten Band (Laden mit 2. Leitadresse):
+              Das UP-Band wird mit `21<LA_UP>.` geladen; das Hauptprogramm mit `21<LA_haupt>.` und `22<LA_UP>.`, trägt `;#SYMFILE2=fk_heron.sym`
+              (die .sym entsteht beim Assemblieren der Unterprogramme) und vor jeder Zeile mit einem UP-Symbol den Vorsatz `2§`
+              (Assemblerdokumentation 3.3.22). Muster: Assembler/Projekt_Festkomma/fk_wurzeltabelle_haupt.asm (Test-Hauptprogramm, bleibt im Assemblerprojekt)
+Tasten:       H G K0 SW R, `21<LA_UP>.` tippen, K1 (Streifen in Leser 1); danach das Hauptprogramm laden und von Hand starten
+Assemblieren: Art Unterprogramme; ohne `;#PRECOMMAND`, ohne `;#POSTCOMMAND`, ohne `--BAUSTEIN`; kein Test-Hauptprogramm im Band; erst fk_heron.asm, dann das Hauptprogramm (die .sym)
+Prüfung:      bash testscripte/fk_wurzeltabelle_getrennt_test.sh (UP ab 3000, Hauptprogramm ab 2000, Start 102000000., Ausgabe gleich Soll-Datei Test-Ergebnisvergleiche/fk_wurzeltabelle-sw-ausgabe.txt)
+              Allein mit asm_und_test.sh hält das Band ohne Hauptprogramm am ersten Rechenbefehl: das ist kein Fehler und kein Test dieses Bandes
+Bahnsperre:   Laden und Betrieb mit `111111` (Festlegung 06.12.2026), nachgewiesen am 10.12.2026: Laden allein `bash testscripte/lochstreifen_basp_pruefen.sh Lochstreifen/im_BIS-Format/Unterprogramme/fk_heron.obj 3000 -`; Laden beider Baender und Betrieb mit dem Hauptprogramm `BASP=111111 bash testscripte/fk_wurzeltabelle_getrennt_test.sh` (je kein gesperrter Schreibzugriff)
+Testablauf:   Standard-Test fk_wurzeltabelle (Bedien-Commander/Commanderablaeufe/Commanderablaeufe_fuer_Tests/fk_wurzeltabelle.commander, Start Benutzerscripte_fuer_Tests.sh/ bzw. .bat/fk_wurzeltabelle oder Menue starte_Beispiele.sh): laedt B 4.4, dieses Band mit 213000. und das Test-Hauptprogramm; Karte Assembler/Projekt_Festkomma/fk_wurzeltabelle_haupt.readme (Band Lochstreifen/im_BIS-Format/Testbaender/fk_wurzeltabelle_haupt.obj)
+Besonderheiten: Das Ergebnis ist abgeschnitten, nicht gerundet (Wort = 2 * Z + z32); Voraussetzung N > 0 und Startwert > 0 (keine Prüfung); die Laufzeit liegt in fk_div (Bit für Bit)

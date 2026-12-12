@@ -1,12 +1,13 @@
 ; C8205 BIS - Testprogramm für die Anschlusszellen des BIS-Minimalprogramms (K1 = 3 bis 9, +, B, D)
 ;
-; Speicherung des Hauptprogrammes nach 02000
-;#PRECOMMAND=212000.
+; Speicherung des Hauptprogrammes nach 02000: kein PRECOMMAND (Festlegung des Inhabers 05.12.2026: Baender im Ordner Lochstreifen sind frei ladbar);
+; der Bediener gibt die Leitadresse vor dem Streifen selbst ein: 2 1 2 0 0 0 .
 ;
 ; Start der Initialisierung
 ;#POSTCOMMAND=11"fill_anschl"025.
 ;
-; #DOK-0001 BIS-Anschlusstest: BIS-Objektcode-Hauptprogramm (geladen mit 2 1 2000 . auf 02000); jede Anschlusszelle 0203 bis 0211, 0220, 0222, 0224 enthält nach dem Laden einen Aufruf 025 auf eine eigene Einsprungstelle,
+; #DOK-0001 BIS-Anschlusstest: BIS-Objektcode-Hauptprogramm (geladen mit 2 1 2000 . auf 02000); jede Anschlusszelle 0203 bis 0211, 0220, 0222, 0224 enthält nach dem Laden einen unbedingten Sprung `000 <Einsprung>`
+; #DOK-0001         auf eine eigene Einsprungstelle (das BIS-Minimalprogramm ruft die Anschlusszelle mit 025 auf, im AC steht das Rückkehrwort; vor dem Laden steht dort ein Stopp `.STOP <eigene Adresse>`),
 ; #DOK-0001         die das Rückkehrwort sichert, Kanal 2 (SW1) anwählt, das Kennzeichen K1 druckt, eine Zeilenschaltung gibt und über das gesicherte Rückkehrwort zum BIS-Minimalprogramm (PA1 bzw. PB1, nächstes Kennzeichen) zurückkehrt.
 ; #PROT STUFE=2
 ; #TROMMEL=LEER
@@ -15,7 +16,7 @@
 ; Soll-Ausgabe auf SW1 bei der Eingabe 3 4 5 6 7 8 9 B D (jede Zeile mit Zeilenschaltung):
 ;     K1 = 3 ... K1 = 9, K1 = B, K1 = D
 ;
-; Nach dem Einschalten wird mit H G R K1 der Lochstreifen eingelesen. Er agiert als Baustein-Test.
+; Nach dem Einschalten wird mit H G K0 SW R und der Eingabe 2 1 2 0 0 0 . (Leitadresse) und dann K1 der Lochstreifen eingelesen. Er agiert als Baustein-Test.
 ; Es erfolgt beim Initialisieren des Test-Bausteins die Ausschrift:  Kennzeichen 3 .. 9 oder + B D eintippen
 ; Danach hält der Automat im Stopp des BIS-Minimalprogramms (sx, Normalverhalten nach einem Sofortbefehl 025); das / am Streifenende wird dabei nicht gelesen.
 ; Mit H G K0 SW R wird die Eingabe über das eingestellte SW ermöglicht.
@@ -141,14 +142,14 @@ fill_anschl:    240     rs            ; Start per Sofortbefehl 025 (Festlegung 0
                 000     rs              ; Rückkehr in die Folgezelle des Sofortbefehls (PX1): dort hält das BIS-Minimalprogramm (Stopp sx), Normalverhalten
 muell:          db      1
 ;
-bef3:           025     einsprung3      ; K1 = 3
-bef4:           025     einsprung4
-bef5:           025     einsprung5
-bef6:           025     einsprung6
-bef7:           025     einsprung7
-bef8:           025     einsprung8
-bef9:           025     einsprung9
-befp:           025     einsprung_plus
-befb:           025     einsprung_B
-befd:           025     einsprung_D
+bef3:           000     einsprung3      ; K1 = 3
+bef4:           000     einsprung4
+bef5:           000     einsprung5
+bef6:           000     einsprung6
+bef7:           000     einsprung7
+bef8:           000     einsprung8
+bef9:           000     einsprung9
+befp:           000     einsprung_plus
+befb:           000     einsprung_B
+befd:           000     einsprung_D
                 end

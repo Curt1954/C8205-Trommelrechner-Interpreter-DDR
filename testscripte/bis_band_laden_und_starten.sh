@@ -8,6 +8,10 @@
 #   <startadresse>  Startadresse = Leitadresse + relative Adresse des Starts, oktal, z. B. 4000
 #                   (Startbefehl 1 0 <Adresse> 000 . als letztes Wort vor dem /: 104000000./)
 #   BZ=WERT         erwarteter Befehlszähler am Ende (oktal; Halt-Befehl plus 1), Vorgabe: nur US=1 prüfen
+#   K0=<datei>      (ab 09.12.2026) Tastatureingabe aus Datei (ein Zeichen je Zeile, wie --k0 datei=), Wippe SW=1 wird gesetzt;
+#                   Muster Test-virtuelleGeraete/T-SW-Eingabe/gk_ausgabe.txt (Pfad relativ zum Projektstamm oder absolut)
+#   SWSOLL=<datei>  (ab 09.12.2026) Schreibwerk-Ausgabe mit dieser Datei vergleichen (--pruefe-sw-ausgabe); setzt K0=… nicht voraus,
+#                   Muster Test-Ergebnisvergleiche/gk_ausgabe-sw-ausgabe.txt
 #   AAAA=WERT       erwartete Zelle, Adresse 4 und Wert 11 Oktalziffern (vorher von Hand herleiten)
 #
 # Ablauf: Nulltrommel mit geladenem KEP (--kep: das BIS liest die KEP-Zellen 0020, 0025, 0035), BIS-Minimalprogramm mit --LOADONLY darauf laden, Lader aus drei Zellen bei 1000
@@ -33,12 +37,18 @@ case "$LA$ST" in *[!0-7]*) echo "Fehler: Adressen nur oktal (0 bis 7)."; exit 2;
 [ ${#LA} -eq 4 ] && [ ${#ST} -eq 4 ] || { echo "Fehler: Adressen vierstellig angeben (z. B. 2000, 4000)."; exit 2; }
 
 BZSOLL=""
+K0DATEI=""
+SWSOLL=""
 ZELLEN=()
 for a in "$@"; do
     case "$a" in
         BZ=*) BZSOLL="${a#BZ=}";;
+        K0=*) K0DATEI="${a#K0=}"; case "$K0DATEI" in /*) ;; *) K0DATEI="$BASIS/$K0DATEI";; esac
+              [ -f "$K0DATEI" ] || { echo "Fehler: K0-Datei $K0DATEI fehlt."; exit 2; };;
+        SWSOLL=*) SWSOLL="${a#SWSOLL=}"; case "$SWSOLL" in /*) ;; *) SWSOLL="$BASIS/$SWSOLL";; esac
+              [ -f "$SWSOLL" ] || { echo "Fehler: Soll-Datei $SWSOLL fehlt."; exit 2; };;
         [0-7][0-7][0-7][0-7]=*) ZELLEN+=("$a");;
-        *) echo "Fehler: Argument '$a' nicht verstanden (BZ=WERT oder AAAA=WERT)."; exit 2;;
+        *) echo "Fehler: Argument '$a' nicht verstanden (BZ=WERT, K0=DATEI, SWSOLL=DATEI oder AAAA=WERT)."; exit 2;;
     esac
 done
 
@@ -74,13 +84,16 @@ cat "$T/pre.txt" "$T/obj.txt" "$T/post.txt" > "$T/band.txt"
     echo "#TROMMEL=KEEP"
     echo "#BZ=0777                      # Start bei 1000: die Tastenfolge H M+ E M- R zählt BZ um 1 weiter"
     echo "--leser1 $T/band.txt"
+    [ -n "$K0DATEI" ] && echo "--k0 datei=$K0DATEI"
+    [ -n "$SWSOLL" ] && echo "--sw-ausgabe $T/sw_ausgabe"
     echo "1000: 00004600030 # 030 04600 ; K1 anwählen"
     echo "1001: 00000263025 # 025 kz_eingabe ; BIS: Wörter bis zum / lesen, der Startbefehl verlässt das BIS"
     echo "1002: 00000000020 # 020 0 ; Halt, falls kein Start erfolgte"
     echo "Tastenfolge:"
-    echo "H M+ E M- R"
+    echo "H${K0DATEI:+ SW=1} M+ E M- R"
     echo "Prüfungen:"
     echo "${BZSOLL:+BZ=$BZSOLL }US=1"
+    [ -n "$SWSOLL" ] && echo "--pruefe-sw-ausgabe $SWSOLL"
     for z in "${ZELLEN[@]}"; do echo "${z%%=*}: ${z#*=}   # erwartet"; done
 } > "$T/lader.test"
 

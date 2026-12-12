@@ -12,7 +12,7 @@ einsprung3:                               240                                   
 ; 
 ; 
                                           dz                                        $wrzl                                     ; Zeilenschaltung
-                                          000                                       rs-1                                      ; Rückkehr über das gesicherte Rückkehrwort (000 0167 -> lb_neu): nächstes Kennzeichen
+                                          000                                       rs-1                                      ; Rückkehr über das gesicherte Rückkehrwort (000 7750 -> PA1, pa_ret): AC speichern, nächstes Kennzeichen
 einsprung4:                               240                                       rs                                        
                                           030                                       a_kanal                                   
                                           dz                                        $wrzl                                     ; Zeilenschaltung
@@ -27,7 +27,7 @@ einsprung4:                               240                                   
 ; 
 ; 
                                           dz                                        $wrzl                                     ; Zeilenschaltung
-                                          000                                       rs-1                                      ; Rückkehr über das gesicherte Rückkehrwort (000 0167 -> lb_neu): nächstes Kennzeichen
+                                          000                                       rs-1                                      ; Rückkehr über das gesicherte Rückkehrwort (000 7750 -> PA1, pa_ret): AC speichern, nächstes Kennzeichen
 einsprung5:                               240                                       rs                                        
                                           030                                       a_kanal                                   
                                           dz                                        $wrzl                                     ; Zeilenschaltung
@@ -42,7 +42,7 @@ einsprung5:                               240                                   
 ; 
 ; 
                                           dz                                        $wrzl                                     
-                                          000                                       rs-1                                      ; Rückkehr über das gesicherte Rückkehrwort (000 0167 -> lb_neu): nächstes Kennzeichen
+                                          000                                       rs-1                                      ; Rückkehr über das gesicherte Rückkehrwort (000 7750 -> PA1, pa_ret): AC speichern, nächstes Kennzeichen
 einsprung6:                               240                                       rs                                        
                                           030                                       a_kanal                                   
                                           dz                                        $wrzl                                     ; Zeilenschaltung
@@ -57,7 +57,7 @@ einsprung6:                               240                                   
 ; 
 ; 
                                           dz                                        $wrzl                                     
-                                          000                                       rs-1                                      ; Rückkehr über das gesicherte Rückkehrwort (000 0167 -> lb_neu): nächstes Kennzeichen
+                                          000                                       rs-1                                      ; Rückkehr über das gesicherte Rückkehrwort (000 7750 -> PA1, pa_ret): AC speichern, nächstes Kennzeichen
 einsprung7:                               240                                       rs                                        
                                           030                                       a_kanal                                   
                                           dz                                        $wrzl                                     ; Zeilenschaltung
@@ -72,7 +72,7 @@ einsprung7:                               240                                   
 ; 
 ; 
                                           dz                                        $wrzl                                     
-                                          000                                       rs-1                                      ; Rückkehr über das gesicherte Rückkehrwort (000 0167 -> lb_neu): nächstes Kennzeichen
+                                          000                                       rs-1                                      ; Rückkehr über das gesicherte Rückkehrwort (000 7750 -> PA1, pa_ret): AC speichern, nächstes Kennzeichen
 einsprung8:                               240                                       rs                                        
                                           030                                       a_kanal                                   
                                           dz                                        $wrzl                                     ; Zeilenschaltung
@@ -87,7 +87,7 @@ einsprung8:                               240                                   
 ; 
 ; 
                                           dz                                        $wrzl                                     
-                                          000                                       rs-1                                      ; Rückkehr über das gesicherte Rückkehrwort (000 0167 -> lb_neu): nächstes Kennzeichen
+                                          000                                       rs-1                                      ; Rückkehr über das gesicherte Rückkehrwort (000 7750 -> PA1, pa_ret): AC speichern, nächstes Kennzeichen
 einsprung9:                               240                                       rs                                        
                                           030                                       a_kanal                                   
                                           dz                                        $wrzl                                     ; Zeilenschaltung
@@ -102,7 +102,7 @@ einsprung9:                               240                                   
 ; 
 ; 
                                           dz                                        $wrzl                                     
-                                          000                                       rs-1                                      ; Rückkehr über das gesicherte Rückkehrwort (000 0167 -> lb_neu): nächstes Kennzeichen
+                                          000                                       rs-1                                      ; Rückkehr über das gesicherte Rückkehrwort (000 7750 -> PA1, pa_ret): AC speichern, nächstes Kennzeichen
 einsprung_plus:                           240                                       rs                                        
                                           030                                       a_kanal                                   
                                           dz                                        $wrzl                                     ; Zeilenschaltung
@@ -117,7 +117,7 @@ einsprung_plus:                           240                                   
 ; 
 ; 
                                           dz                                        $wrzl                                     
-                                          000                                       rs-1                                      ; Rückkehr über das gesicherte Rückkehrwort (000 0167 -> lb_neu): nächstes Kennzeichen
+                                          000                                       rs-1                                      ; Rückkehr über das gesicherte Rückkehrwort (000 7750 -> PA1, pa_ret): AC speichern, nächstes Kennzeichen
 einsprung_B:                              240                                       rs                                        
                                           030                                       a_kanal                                   
                                           dz                                        $wrzl                                     ; Zeilenschaltung
@@ -131,7 +131,7 @@ einsprung_B:                              240                                   
 ; 
 ; 
                                           dz                                        $wrzl                                     
-                                          000                                       rs-1                                      ; Rückkehr über das gesicherte Rückkehrwort (000 0167 -> lb_neu): nächstes Kennzeichen
+                                          000                                       rs-1                                      ; Rückkehr über das gesicherte Rückkehrwort (000 7705 -> PB1, rs0): nichts speichern, nächstes Kennzeichen
 einsprung_D:                              240                                       rs                                        
                                           030                                       a_kanal                                   
                                           dz                                        $wrzl                                     ; Zeilenschaltung
@@ -145,7 +145,7 @@ einsprung_D:                              240                                   
 ; 
 ; 
                                           dz                                        $wrzl                                     
-                                          000                                       rs-1                                      ; Rückkehr über das gesicherte Rückkehrwort (000 0167 -> lb_neu): nächstes Kennzeichen
+                                          000                                       rs-1                                      ; Rückkehr über das gesicherte Rückkehrwort (000 7705 -> PB1, rs0): nichts speichern, nächstes Kennzeichen
                                           030                                       e_kanal                                   ; Kanal 0 (Eingabe SW1) anwählen
 rs:                                       db                                        1                                         ; Rücksprungbefehl aus den Unterrpogrammen
 fill_anschl:                              240                                       rs                                        ; Start per Sofortbefehl 025 (Festlegung 02.12.2026): Rücksprung sichern
@@ -172,7 +172,7 @@ fill_anschl:                              240                                   
                                           240                                       anschld                                   
                                           030                                       a_kanal                                   ; Kanal 2 (Ausgabe SW1) anwählen
                                           dz                                        $wrzl                                     ; Zeilenschaltung
-                                          dtm                                       Kennzeichen 3 .. 9 oder + B D eintippen   ; Hinweis vor dem Halt auf XW1
+                                          dtm                                       Kennzeichen 3 .. 9 oder + B D eintippen   ; Hinweis vor dem Stopp sx
 ; 
 ; 
 ; 
@@ -219,13 +219,13 @@ fill_anschl:                              240                                   
                                           030                                       lb_kanal                                  ; Kanal, von dem das Lochbandende gelesen werden kann
                                           000                                       rs                                        ; Rückkehr in die Folgezelle des Sofortbefehls (PX1): dort hält das BIS-Minimalprogramm (Stopp sx), Normalverhalten
 muell:                                    db                                        1                                         
-bef3:                                     025                                       einsprung3                                ; K1 = 3
-bef4:                                     025                                       einsprung4                                
-bef5:                                     025                                       einsprung5                                
-bef6:                                     025                                       einsprung6                                
-bef7:                                     025                                       einsprung7                                
-bef8:                                     025                                       einsprung8                                
-bef9:                                     025                                       einsprung9                                
-befp:                                     025                                       einsprung_plus                            
-befb:                                     025                                       einsprung_B                               
-befd:                                     025                                       einsprung_D                               
+bef3:                                     000                                       einsprung3                                ; K1 = 3
+bef4:                                     000                                       einsprung4                                
+bef5:                                     000                                       einsprung5                                
+bef6:                                     000                                       einsprung6                                
+bef7:                                     000                                       einsprung7                                
+bef8:                                     000                                       einsprung8                                
+bef9:                                     000                                       einsprung9                                
+befp:                                     000                                       einsprung_plus                            
+befb:                                     000                                       einsprung_B                               
+befd:                                     000                                       einsprung_D                               

@@ -78,7 +78,7 @@ ML0004GNU:     200            l0002          ; AC := Code des Zeichens (6 Bit)
                220            l0004          ; AC := zaehler - 1
                240            ML0017GNU      ; zaehler := zaehler - 1
                211            ML0014GNU      ; AC := Wort 2 bisher
-               644            07662          ; 6 mal Linksverschiebung (Operand nach Festlegung 026)
+               644            ML0001JQX      ; 6 mal Linksverschiebung
                210            ML0016GNU      ; plus Code des neuen Kennzeichens
                240            ML0014GNU      ; Wort 2 := neues Wort 2
                000            ML0003GNU      ; naechstes Zeichen
@@ -87,7 +87,7 @@ ML0005GNU:     211            ML0016GNU      ; Ziffernteil: AC := Code
                220            l0004          ; AC := AC - 1 (negativ, wenn Oktalziffer)
                050            ML0003GNU      ; AC >= 0: 8, 9 oder +: ignorieren
                211            ML0013GNU      ; AC := Wort 1 bisher
-               644            07671          ; 3 mal Linksverschiebung (Operand nach Festlegung 026)
+               644            ML0001MTA      ; 3 mal Linksverschiebung
                210            ML0016GNU      ; plus Code der neuen Ziffer
                240            ML0013GNU      ; Wort 1 := neues Wort 1
                000            ML0003GNU      ; naechstes Zeichen
@@ -96,7 +96,7 @@ ML0006GNU:     211            ML0017GNU      ; Ende (. oder :): AC := noch zu le
                170            ML0007GNU      ; 1: nur ein Kennzeichen gelesen, es gehoert nach Kennzeichen 1
                000            ML0008GNU      ; sonst: Wort 2 ist richtig (0 oder 2 Kennzeichen; bei 2 ist Wort 2 = 0)
 ML0007GNU:     211            ML0014GNU      ; AC := Wort 2 (ein Kennzeichen)
-               644            07662          ; 6 mal Linksverschiebung (Operand nach Festlegung 026)
+               644            ML0001PWD      ; 6 mal Linksverschiebung
                240            ML0014GNU      ; Wort 2 := Kennzeichen 1 und 0
 ML0008GNU:     211            ML0050GNU      ; AC := R1 (Adresse des Bereichs)
                210            l0006          ; plus Operationscode 240: Befehl 240 <Wort 1>

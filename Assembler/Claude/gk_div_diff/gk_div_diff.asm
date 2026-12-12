@@ -1,0 +1,1830 @@
+; gk_div_diff.asm -- ERZEUGT von Assembler/Claude/gk_div_diff/gen/gk_div_diff_gen.py (Aenderungen nur dort; .py und .asm zusammen liefern).
+; Zweck: Division an den Exponentengrenzen gegen die exakte Bruchrechnung pruefen (592 Faelle ohne Ueberlauf).
+;   Sollwerte aus exakter Bruchrechnung (gk_modell.enc_exact), nicht aus dem Verfahren.
+;#TROMMEL=LEER
+;#BZ=1777
+;#TASTENFOLGE H M+ E M- R
+; Test: Tastenfolge H M+ E M- R (E zaehlt 1 dazu: Start bei 02000).
+                start                ; Zaehlung beginnt bei 0000 (relativ): gk_div ab 0000, Testhauptprogramm ab 02000
+                GK_MATH div          ; gk_div: R1 / R2 (eigener Pfad, mit gemeinsamem Teil)
+
+                equ     02000        ; relative Adresse 02000 (Testhauptprogramm)
+haupt:          211     @res         ; Zeiger auf die Ergebniszellen
+                240     rz           ; merken
+                211     @fall        ; Zeiger auf die Falltabelle
+                240     fz           ; merken
+fa_l:           211     fz           ; Zeiger auf a
+                251     0            ; AC := a
+                240     r1           ; nach R1
+                211     fz           ; Zeiger
+                210     #01000       ; auf b
+                251     0            ; AC := b
+                240     r2           ; nach R2
+                025     gk_div       ; AC := a / b
+                240     tm           ; Ergebnis merken
+                211     rz           ; Zeiger auf die Ergebniszelle
+                210     #0240        ; + Speicherbefehl
+                240     sp           ; auf die naechste Zelle legen
+                211     tm           ; Ergebnis
+sp:             db      1            ; Laufzeit: 240 res_i
+                ZEIGER_NAECHST rz    ; naechste Ergebniszelle
+                ZEIGER_NAECHST fz    ; a weiter
+                ZEIGER_NAECHST fz    ; b weiter
+                211     fz           ; Zeiger
+                220     @fallend     ; Zeiger - Ende der Falltabelle
+                040     fa_l         ; kleiner (negativ): naechster Fall
+                020     0            ; Halt: alle Faelle gerechnet
+rz:             db      1            ; Zeiger Ergebniszelle
+fz:             db      1            ; Zeiger Falltabelle
+tm:             db      1            ; Ergebnis (Zwischenspeicher)
+
+                equ     02400        ; Falltabelle: Paare a, b (dwg)
+fall:
+                dw      077271062040     ; Fall 1 a
+                dw      076200000000     ; Fall 1 b
+                dw      016610377204     ; Fall 2 a
+                dw      060677777777     ; Fall 2 b
+                dw      017725252525     ; Fall 3 a
+                dw      060700000001     ; Fall 3 b
+                dw      036700000000     ; Fall 4 a
+                dw      057377777776     ; Fall 4 b
+                dw      016700000000     ; Fall 5 a
+                dw      061252525252     ; Fall 5 b
+                dw      040700000001     ; Fall 6 a
+                dw      021231042206     ; Fall 6 b
+                dw      040700000001     ; Fall 7 a
+                dw      041200000002     ; Fall 7 b
+                dw      060700000000     ; Fall 8 a
+                dw      076777777775     ; Fall 8 b
+                dw      017700000000     ; Fall 9 a
+                dw      020300000000     ; Fall 9 b
+                dw      021277777777     ; Fall 10 a
+                dw      020372415332     ; Fall 10 b
+                dw      040277777777     ; Fall 11 a
+                dw      077600000000     ; Fall 11 b
+                dw      016777777776     ; Fall 12 a
+                dw      040200000000     ; Fall 12 b
+                dw      040600000002     ; Fall 13 a
+                dw      041222040142     ; Fall 13 b
+                dw      021200000001     ; Fall 14 a
+                dw      036271641574     ; Fall 14 b
+                dw      001600000000     ; Fall 15 a
+                dw      040777777777     ; Fall 15 b
+                dw      001625076336     ; Fall 16 a
+                dw      021200000000     ; Fall 16 b
+                dw      041200000002     ; Fall 17 a
+                dw      056652525252     ; Fall 17 b
+                dw      020600000001     ; Fall 18 a
+                dw      076200000000     ; Fall 18 b
+                dw      077376036674     ; Fall 19 a
+                dw      060225207246     ; Fall 19 b
+                dw      077271076041     ; Fall 20 a
+                dw      020200000002     ; Fall 20 b
+                dw      057725252525     ; Fall 21 a
+                dw      077600000000     ; Fall 21 b
+                dw      020277777777     ; Fall 22 a
+                dw      036767275367     ; Fall 22 b
+                dw      060200000000     ; Fall 23 a
+                dw      001600000000     ; Fall 23 b
+                dw      001600000002     ; Fall 24 a
+                dw      077700000000     ; Fall 24 b
+                dw      016636576022     ; Fall 25 a
+                dw      076200000002     ; Fall 25 b
+                dw      041624141773     ; Fall 26 a
+                dw      001700000001     ; Fall 26 b
+                dw      060732212035     ; Fall 27 a
+                dw      057736147450     ; Fall 27 b
+                dw      001633046201     ; Fall 28 a
+                dw      036275632704     ; Fall 28 b
+                dw      021252525252     ; Fall 29 a
+                dw      057777777777     ; Fall 29 b
+                dw      060655361271     ; Fall 30 a
+                dw      037777777775     ; Fall 30 b
+                dw      040700000000     ; Fall 31 a
+                dw      040347762010     ; Fall 31 b
+                dw      036200000000     ; Fall 32 a
+                dw      076677777777     ; Fall 32 b
+                dw      036600000002     ; Fall 33 a
+                dw      060652525252     ; Fall 33 b
+                dw      056725252525     ; Fall 34 a
+                dw      001252525252     ; Fall 34 b
+                dw      016600000002     ; Fall 35 a
+                dw      017377777775     ; Fall 35 b
+                dw      000772735513     ; Fall 36 a
+                dw      057377777775     ; Fall 36 b
+                dw      041600000001     ; Fall 37 a
+                dw      017260411247     ; Fall 37 b
+                dw      076256435412     ; Fall 38 a
+                dw      077772766347     ; Fall 38 b
+                dw      036377777775     ; Fall 39 a
+                dw      077300000001     ; Fall 39 b
+                dw      057777777776     ; Fall 40 a
+                dw      040652525252     ; Fall 40 b
+                dw      000277777777     ; Fall 41 a
+                dw      040377777775     ; Fall 41 b
+                dw      057663747140     ; Fall 42 a
+                dw      001670515123     ; Fall 42 b
+                dw      041777777776     ; Fall 43 a
+                dw      040672040211     ; Fall 43 b
+                dw      000777777776     ; Fall 44 a
+                dw      000777777775     ; Fall 44 b
+                dw      037335520766     ; Fall 45 a
+                dw      036377777776     ; Fall 45 b
+                dw      041241003002     ; Fall 46 a
+                dw      017377777775     ; Fall 46 b
+                dw      036600000002     ; Fall 47 a
+                dw      077200000000     ; Fall 47 b
+                dw      056602667664     ; Fall 48 a
+                dw      016677777777     ; Fall 48 b
+                dw      077777777776     ; Fall 49 a
+                dw      036600000001     ; Fall 49 b
+                dw      000242615122     ; Fall 50 a
+                dw      056674062650     ; Fall 50 b
+                dw      076252525252     ; Fall 51 a
+                dw      021377777775     ; Fall 51 b
+                dw      036200000000     ; Fall 52 a
+                dw      017777777776     ; Fall 52 b
+                dw      076300000000     ; Fall 53 a
+                dw      060665716721     ; Fall 53 b
+                dw      037700000000     ; Fall 54 a
+                dw      020652712515     ; Fall 54 b
+                dw      021372561327     ; Fall 55 a
+                dw      077200000000     ; Fall 55 b
+                dw      057713220477     ; Fall 56 a
+                dw      077300000000     ; Fall 56 b
+                dw      040704240025     ; Fall 57 a
+                dw      076716756144     ; Fall 57 b
+                dw      016756771564     ; Fall 58 a
+                dw      060377777776     ; Fall 58 b
+                dw      040707141526     ; Fall 59 a
+                dw      001300000000     ; Fall 59 b
+                dw      041600000000     ; Fall 60 a
+                dw      021200000002     ; Fall 60 b
+                dw      016777777776     ; Fall 61 a
+                dw      060777777775     ; Fall 61 b
+                dw      041300000001     ; Fall 62 a
+                dw      076777777775     ; Fall 62 b
+                dw      017777777775     ; Fall 63 a
+                dw      076377777777     ; Fall 63 b
+                dw      041200000002     ; Fall 64 a
+                dw      000652525252     ; Fall 64 b
+                dw      037252525252     ; Fall 65 a
+                dw      021200000000     ; Fall 65 b
+                dw      061325252525     ; Fall 66 a
+                dw      017600000002     ; Fall 66 b
+                dw      020600000001     ; Fall 67 a
+                dw      020717344263     ; Fall 67 b
+                dw      021252525252     ; Fall 68 a
+                dw      057302114152     ; Fall 68 b
+                dw      061236221170     ; Fall 69 a
+                dw      077235276512     ; Fall 69 b
+                dw      077300000001     ; Fall 70 a
+                dw      036317327756     ; Fall 70 b
+                dw      077623557044     ; Fall 71 a
+                dw      077377777776     ; Fall 71 b
+                dw      001777777776     ; Fall 72 a
+                dw      000732252705     ; Fall 72 b
+                dw      001777777776     ; Fall 73 a
+                dw      036300000000     ; Fall 73 b
+                dw      016600000000     ; Fall 74 a
+                dw      060617032003     ; Fall 74 b
+                dw      040325252525     ; Fall 75 a
+                dw      060777777776     ; Fall 75 b
+                dw      036766776500     ; Fall 76 a
+                dw      076377777777     ; Fall 76 b
+                dw      040364122356     ; Fall 77 a
+                dw      061300000001     ; Fall 77 b
+                dw      041377777777     ; Fall 78 a
+                dw      037377777776     ; Fall 78 b
+                dw      020252525252     ; Fall 79 a
+                dw      057377777777     ; Fall 79 b
+                dw      000325252525     ; Fall 80 a
+                dw      041236763716     ; Fall 80 b
+                dw      020700000001     ; Fall 81 a
+                dw      077300000000     ; Fall 81 b
+                dw      057325252525     ; Fall 82 a
+                dw      020377777775     ; Fall 82 b
+                dw      041600000000     ; Fall 83 a
+                dw      036677777777     ; Fall 83 b
+                dw      020600000001     ; Fall 84 a
+                dw      041700000001     ; Fall 84 b
+                dw      057673600413     ; Fall 85 a
+                dw      076643442774     ; Fall 85 b
+                dw      021277777777     ; Fall 86 a
+                dw      061200000001     ; Fall 86 b
+                dw      017700000000     ; Fall 87 a
+                dw      037777777775     ; Fall 87 b
+                dw      057677777777     ; Fall 88 a
+                dw      020777777775     ; Fall 88 b
+                dw      000200000000     ; Fall 89 a
+                dw      060300017361     ; Fall 89 b
+                dw      040652525252     ; Fall 90 a
+                dw      061325252525     ; Fall 90 b
+                dw      060700000000     ; Fall 91 a
+                dw      060200000002     ; Fall 91 b
+                dw      057377777777     ; Fall 92 a
+                dw      020200000001     ; Fall 92 b
+                dw      036700000001     ; Fall 93 a
+                dw      077200000001     ; Fall 93 b
+                dw      020600000001     ; Fall 94 a
+                dw      037200000002     ; Fall 94 b
+                dw      020200000000     ; Fall 95 a
+                dw      040777777777     ; Fall 95 b
+                dw      060777777775     ; Fall 96 a
+                dw      020725252525     ; Fall 96 b
+                dw      060377777776     ; Fall 97 a
+                dw      037765504673     ; Fall 97 b
+                dw      076325252525     ; Fall 98 a
+                dw      037652525252     ; Fall 98 b
+                dw      020377777775     ; Fall 99 a
+                dw      060700000001     ; Fall 99 b
+                dw      001600000002     ; Fall 100 a
+                dw      001300000000     ; Fall 100 b
+                dw      040774521251     ; Fall 101 a
+                dw      000725252525     ; Fall 101 b
+                dw      077325252525     ; Fall 102 a
+                dw      036677777777     ; Fall 102 b
+                dw      017777777777     ; Fall 103 a
+                dw      057600000001     ; Fall 103 b
+                dw      057300000000     ; Fall 104 a
+                dw      056725252525     ; Fall 104 b
+                dw      040252525252     ; Fall 105 a
+                dw      017200000000     ; Fall 105 b
+                dw      061377777776     ; Fall 106 a
+                dw      017304225431     ; Fall 106 b
+                dw      001300000001     ; Fall 107 a
+                dw      077600000000     ; Fall 107 b
+                dw      020322572637     ; Fall 108 a
+                dw      057700000000     ; Fall 108 b
+                dw      036372506607     ; Fall 109 a
+                dw      017677777777     ; Fall 109 b
+                dw      057703674446     ; Fall 110 a
+                dw      017300000000     ; Fall 110 b
+                dw      060325252525     ; Fall 111 a
+                dw      077276467353     ; Fall 111 b
+                dw      057300000000     ; Fall 112 a
+                dw      036332371445     ; Fall 112 b
+                dw      076277777777     ; Fall 113 a
+                dw      060202114020     ; Fall 113 b
+                dw      057600000002     ; Fall 114 a
+                dw      000377777776     ; Fall 114 b
+                dw      000377777776     ; Fall 115 a
+                dw      020237220230     ; Fall 115 b
+                dw      057377777777     ; Fall 116 a
+                dw      056700000001     ; Fall 116 b
+                dw      001636051360     ; Fall 117 a
+                dw      076322355644     ; Fall 117 b
+                dw      061377777776     ; Fall 118 a
+                dw      077622625727     ; Fall 118 b
+                dw      057711205000     ; Fall 119 a
+                dw      036251447007     ; Fall 119 b
+                dw      020377777776     ; Fall 120 a
+                dw      057614510627     ; Fall 120 b
+                dw      037600000001     ; Fall 121 a
+                dw      077777777776     ; Fall 121 b
+                dw      020671653076     ; Fall 122 a
+                dw      020777777776     ; Fall 122 b
+                dw      076377777776     ; Fall 123 a
+                dw      060777777776     ; Fall 123 b
+                dw      020654562226     ; Fall 124 a
+                dw      077354044144     ; Fall 124 b
+                dw      021377777775     ; Fall 125 a
+                dw      017322557073     ; Fall 125 b
+                dw      037600000000     ; Fall 126 a
+                dw      076327615767     ; Fall 126 b
+                dw      020200000000     ; Fall 127 a
+                dw      057300000001     ; Fall 127 b
+                dw      060377777775     ; Fall 128 a
+                dw      056700000001     ; Fall 128 b
+                dw      057600000001     ; Fall 129 a
+                dw      056725613350     ; Fall 129 b
+                dw      036200000001     ; Fall 130 a
+                dw      056700000001     ; Fall 130 b
+                dw      076350375064     ; Fall 131 a
+                dw      037231003534     ; Fall 131 b
+                dw      000600000000     ; Fall 132 a
+                dw      017700000000     ; Fall 132 b
+                dw      040236710474     ; Fall 133 a
+                dw      061320566530     ; Fall 133 b
+                dw      056700000001     ; Fall 134 a
+                dw      056765715057     ; Fall 134 b
+                dw      016771447172     ; Fall 135 a
+                dw      041600000001     ; Fall 135 b
+                dw      036300000001     ; Fall 136 a
+                dw      061300444307     ; Fall 136 b
+                dw      020700000001     ; Fall 137 a
+                dw      076665074353     ; Fall 137 b
+                dw      057200000001     ; Fall 138 a
+                dw      076677777777     ; Fall 138 b
+                dw      056700000001     ; Fall 139 a
+                dw      001200000001     ; Fall 139 b
+                dw      057300000000     ; Fall 140 a
+                dw      000700000001     ; Fall 140 b
+                dw      076774063561     ; Fall 141 a
+                dw      036700000000     ; Fall 141 b
+                dw      000777777776     ; Fall 142 a
+                dw      020643121016     ; Fall 142 b
+                dw      000600000001     ; Fall 143 a
+                dw      076700000000     ; Fall 143 b
+                dw      040277777777     ; Fall 144 a
+                dw      021300000001     ; Fall 144 b
+                dw      017300000000     ; Fall 145 a
+                dw      040700000001     ; Fall 145 b
+                dw      000700000000     ; Fall 146 a
+                dw      056623261363     ; Fall 146 b
+                dw      017721352220     ; Fall 147 a
+                dw      041725252525     ; Fall 147 b
+                dw      076651036736     ; Fall 148 a
+                dw      020614012555     ; Fall 148 b
+                dw      017252525252     ; Fall 149 a
+                dw      077600000002     ; Fall 149 b
+                dw      077367427525     ; Fall 150 a
+                dw      037752073653     ; Fall 150 b
+                dw      000345051501     ; Fall 151 a
+                dw      060725252525     ; Fall 151 b
+                dw      056600000002     ; Fall 152 a
+                dw      020600000001     ; Fall 152 b
+                dw      036375121110     ; Fall 153 a
+                dw      057761054744     ; Fall 153 b
+                dw      040700000001     ; Fall 154 a
+                dw      020600000001     ; Fall 154 b
+                dw      016700000000     ; Fall 155 a
+                dw      037200000000     ; Fall 155 b
+                dw      061300000000     ; Fall 156 a
+                dw      076221435241     ; Fall 156 b
+                dw      060777777777     ; Fall 157 a
+                dw      021200000001     ; Fall 157 b
+                dw      037300000001     ; Fall 158 a
+                dw      060677777777     ; Fall 158 b
+                dw      060277777777     ; Fall 159 a
+                dw      037600000002     ; Fall 159 b
+                dw      057605771043     ; Fall 160 a
+                dw      077700000001     ; Fall 160 b
+                dw      016600000002     ; Fall 161 a
+                dw      040600000001     ; Fall 161 b
+                dw      000377600332     ; Fall 162 a
+                dw      040600000002     ; Fall 162 b
+                dw      001325252525     ; Fall 163 a
+                dw      000677777777     ; Fall 163 b
+                dw      040200000002     ; Fall 164 a
+                dw      036600000000     ; Fall 164 b
+                dw      017373767760     ; Fall 165 a
+                dw      040725252525     ; Fall 165 b
+                dw      061325252525     ; Fall 166 a
+                dw      077700000001     ; Fall 166 b
+                dw      036377777775     ; Fall 167 a
+                dw      060652525252     ; Fall 167 b
+                dw      000626260145     ; Fall 168 a
+                dw      017600000000     ; Fall 168 b
+                dw      077333067641     ; Fall 169 a
+                dw      037224001502     ; Fall 169 b
+                dw      000743213673     ; Fall 170 a
+                dw      020600000002     ; Fall 170 b
+                dw      041625212074     ; Fall 171 a
+                dw      036252333303     ; Fall 171 b
+                dw      041277777777     ; Fall 172 a
+                dw      057725252525     ; Fall 172 b
+                dw      020200000000     ; Fall 173 a
+                dw      016652525252     ; Fall 173 b
+                dw      036313577511     ; Fall 174 a
+                dw      076277777777     ; Fall 174 b
+                dw      017300000000     ; Fall 175 a
+                dw      001600000002     ; Fall 175 b
+                dw      016777777777     ; Fall 176 a
+                dw      060200000002     ; Fall 176 b
+                dw      000301750553     ; Fall 177 a
+                dw      001300000000     ; Fall 177 b
+                dw      020200000001     ; Fall 178 a
+                dw      001377777777     ; Fall 178 b
+                dw      001777777775     ; Fall 179 a
+                dw      016677777777     ; Fall 179 b
+                dw      056652525252     ; Fall 180 a
+                dw      000633571206     ; Fall 180 b
+                dw      001300000001     ; Fall 181 a
+                dw      036325252525     ; Fall 181 b
+                dw      057252065712     ; Fall 182 a
+                dw      000725252525     ; Fall 182 b
+                dw      041277777777     ; Fall 183 a
+                dw      021200000000     ; Fall 183 b
+                dw      000712713346     ; Fall 184 a
+                dw      036600000001     ; Fall 184 b
+                dw      000200000001     ; Fall 185 a
+                dw      001777777776     ; Fall 185 b
+                dw      000377777776     ; Fall 186 a
+                dw      057725252525     ; Fall 186 b
+                dw      077327125721     ; Fall 187 a
+                dw      076777777775     ; Fall 187 b
+                dw      017777777777     ; Fall 188 a
+                dw      021300000000     ; Fall 188 b
+                dw      017600000000     ; Fall 189 a
+                dw      076375772014     ; Fall 189 b
+                dw      036311731132     ; Fall 190 a
+                dw      076377777777     ; Fall 190 b
+                dw      061200000000     ; Fall 191 a
+                dw      036756033763     ; Fall 191 b
+                dw      037777777776     ; Fall 192 a
+                dw      060600000002     ; Fall 192 b
+                dw      001652525252     ; Fall 193 a
+                dw      017304742612     ; Fall 193 b
+                dw      041725252525     ; Fall 194 a
+                dw      057377777777     ; Fall 194 b
+                dw      021377777777     ; Fall 195 a
+                dw      060600000001     ; Fall 195 b
+                dw      041300000001     ; Fall 196 a
+                dw      001666253535     ; Fall 196 b
+                dw      041265674551     ; Fall 197 a
+                dw      016777777775     ; Fall 197 b
+                dw      017200000001     ; Fall 198 a
+                dw      041377777777     ; Fall 198 b
+                dw      016734545755     ; Fall 199 a
+                dw      056700000001     ; Fall 199 b
+                dw      041600000000     ; Fall 200 a
+                dw      037667661521     ; Fall 200 b
+                dw      057200000000     ; Fall 201 a
+                dw      020777777777     ; Fall 201 b
+                dw      036777777775     ; Fall 202 a
+                dw      060725252525     ; Fall 202 b
+                dw      060733317015     ; Fall 203 a
+                dw      037777777776     ; Fall 203 b
+                dw      077347314617     ; Fall 204 a
+                dw      076777777777     ; Fall 204 b
+                dw      040360425707     ; Fall 205 a
+                dw      060300764177     ; Fall 205 b
+                dw      040777777775     ; Fall 206 a
+                dw      056600000002     ; Fall 206 b
+                dw      077652525252     ; Fall 207 a
+                dw      077277777777     ; Fall 207 b
+                dw      061377777775     ; Fall 208 a
+                dw      021252525252     ; Fall 208 b
+                dw      037200000002     ; Fall 209 a
+                dw      077772612126     ; Fall 209 b
+                dw      021252525252     ; Fall 210 a
+                dw      060200000000     ; Fall 210 b
+                dw      057644752163     ; Fall 211 a
+                dw      057325252525     ; Fall 211 b
+                dw      000377777776     ; Fall 212 a
+                dw      017200000001     ; Fall 212 b
+                dw      060200000001     ; Fall 213 a
+                dw      077377777776     ; Fall 213 b
+                dw      040600000000     ; Fall 214 a
+                dw      017377777777     ; Fall 214 b
+                dw      017600000000     ; Fall 215 a
+                dw      017600000002     ; Fall 215 b
+                dw      020300000000     ; Fall 216 a
+                dw      001377777777     ; Fall 216 b
+                dw      036600000001     ; Fall 217 a
+                dw      076200000000     ; Fall 217 b
+                dw      020367617021     ; Fall 218 a
+                dw      057776725224     ; Fall 218 b
+                dw      061200000001     ; Fall 219 a
+                dw      016777777775     ; Fall 219 b
+                dw      001700000000     ; Fall 220 a
+                dw      060700000001     ; Fall 220 b
+                dw      076300000001     ; Fall 221 a
+                dw      076377777777     ; Fall 221 b
+                dw      001377777776     ; Fall 222 a
+                dw      001377777776     ; Fall 222 b
+                dw      017350070230     ; Fall 223 a
+                dw      060200000001     ; Fall 223 b
+                dw      020777777776     ; Fall 224 a
+                dw      017677777777     ; Fall 224 b
+                dw      041700000000     ; Fall 225 a
+                dw      000216243231     ; Fall 225 b
+                dw      020252525252     ; Fall 226 a
+                dw      060652525252     ; Fall 226 b
+                dw      001377777777     ; Fall 227 a
+                dw      000620656767     ; Fall 227 b
+                dw      001652525252     ; Fall 228 a
+                dw      001626116273     ; Fall 228 b
+                dw      076670123142     ; Fall 229 a
+                dw      036313417037     ; Fall 229 b
+                dw      040777777776     ; Fall 230 a
+                dw      040777777776     ; Fall 230 b
+                dw      001327130321     ; Fall 231 a
+                dw      020276615170     ; Fall 231 b
+                dw      076305072011     ; Fall 232 a
+                dw      060200000000     ; Fall 232 b
+                dw      041345040364     ; Fall 233 a
+                dw      017777777775     ; Fall 233 b
+                dw      056600000002     ; Fall 234 a
+                dw      040716714025     ; Fall 234 b
+                dw      001341712071     ; Fall 235 a
+                dw      036200000002     ; Fall 235 b
+                dw      001300000000     ; Fall 236 a
+                dw      021217724011     ; Fall 236 b
+                dw      041377777776     ; Fall 237 a
+                dw      036377777776     ; Fall 237 b
+                dw      057216166706     ; Fall 238 a
+                dw      017666713451     ; Fall 238 b
+                dw      061377777776     ; Fall 239 a
+                dw      037677777777     ; Fall 239 b
+                dw      057652525252     ; Fall 240 a
+                dw      036600000001     ; Fall 240 b
+                dw      000252525252     ; Fall 241 a
+                dw      041700000001     ; Fall 241 b
+                dw      057252525252     ; Fall 242 a
+                dw      021300000000     ; Fall 242 b
+                dw      001257612723     ; Fall 243 a
+                dw      017277777777     ; Fall 243 b
+                dw      036777777776     ; Fall 244 a
+                dw      037300000001     ; Fall 244 b
+                dw      041777777777     ; Fall 245 a
+                dw      040214015011     ; Fall 245 b
+                dw      036600000001     ; Fall 246 a
+                dw      057377777777     ; Fall 246 b
+                dw      076377777776     ; Fall 247 a
+                dw      017277777777     ; Fall 247 b
+                dw      057300000000     ; Fall 248 a
+                dw      017765457756     ; Fall 248 b
+                dw      017277777777     ; Fall 249 a
+                dw      060652525252     ; Fall 249 b
+                dw      037325252525     ; Fall 250 a
+                dw      060377777775     ; Fall 250 b
+                dw      040312017102     ; Fall 251 a
+                dw      037644461722     ; Fall 251 b
+                dw      057746603330     ; Fall 252 a
+                dw      041252525252     ; Fall 252 b
+                dw      036252525252     ; Fall 253 a
+                dw      060207424250     ; Fall 253 b
+                dw      016700000001     ; Fall 254 a
+                dw      040277777777     ; Fall 254 b
+                dw      057753655203     ; Fall 255 a
+                dw      037300000001     ; Fall 255 b
+                dw      000200000000     ; Fall 256 a
+                dw      076702252542     ; Fall 256 b
+                dw      076600000002     ; Fall 257 a
+                dw      076600000001     ; Fall 257 b
+                dw      000600000000     ; Fall 258 a
+                dw      036277777777     ; Fall 258 b
+                dw      061300000001     ; Fall 259 a
+                dw      036200000002     ; Fall 259 b
+                dw      020777777776     ; Fall 260 a
+                dw      041624760377     ; Fall 260 b
+                dw      056777777775     ; Fall 261 a
+                dw      001202726500     ; Fall 261 b
+                dw      036377777776     ; Fall 262 a
+                dw      021300000000     ; Fall 262 b
+                dw      017677777777     ; Fall 263 a
+                dw      040353540141     ; Fall 263 b
+                dw      001377777775     ; Fall 264 a
+                dw      041700000001     ; Fall 264 b
+                dw      057350666336     ; Fall 265 a
+                dw      077600000002     ; Fall 265 b
+                dw      060377777777     ; Fall 266 a
+                dw      041340571065     ; Fall 266 b
+                dw      076725252525     ; Fall 267 a
+                dw      017772451101     ; Fall 267 b
+                dw      016607127667     ; Fall 268 a
+                dw      017233462366     ; Fall 268 b
+                dw      040652525252     ; Fall 269 a
+                dw      017230034105     ; Fall 269 b
+                dw      076300000000     ; Fall 270 a
+                dw      036725252525     ; Fall 270 b
+                dw      020377777775     ; Fall 271 a
+                dw      021300000000     ; Fall 271 b
+                dw      017700000000     ; Fall 272 a
+                dw      057257246177     ; Fall 272 b
+                dw      060725252525     ; Fall 273 a
+                dw      037703122061     ; Fall 273 b
+                dw      057615553500     ; Fall 274 a
+                dw      057677777777     ; Fall 274 b
+                dw      016600000002     ; Fall 275 a
+                dw      036715765260     ; Fall 275 b
+                dw      020325252525     ; Fall 276 a
+                dw      036377777775     ; Fall 276 b
+                dw      000200000002     ; Fall 277 a
+                dw      056725252525     ; Fall 277 b
+                dw      036735165675     ; Fall 278 a
+                dw      076677777777     ; Fall 278 b
+                dw      061300652104     ; Fall 279 a
+                dw      020333305576     ; Fall 279 b
+                dw      057700000000     ; Fall 280 a
+                dw      060377777775     ; Fall 280 b
+                dw      017206272553     ; Fall 281 a
+                dw      077200000001     ; Fall 281 b
+                dw      001223756035     ; Fall 282 a
+                dw      036600000000     ; Fall 282 b
+                dw      040325252525     ; Fall 283 a
+                dw      036300000000     ; Fall 283 b
+                dw      037325252525     ; Fall 284 a
+                dw      020757635163     ; Fall 284 b
+                dw      037725252525     ; Fall 285 a
+                dw      020652525252     ; Fall 285 b
+                dw      017277777777     ; Fall 286 a
+                dw      037677777777     ; Fall 286 b
+                dw      041200000000     ; Fall 287 a
+                dw      041600000002     ; Fall 287 b
+                dw      017377777776     ; Fall 288 a
+                dw      017350261256     ; Fall 288 b
+                dw      020700000001     ; Fall 289 a
+                dw      057277777777     ; Fall 289 b
+                dw      076600000002     ; Fall 290 a
+                dw      077277777777     ; Fall 290 b
+                dw      041200000000     ; Fall 291 a
+                dw      020777777777     ; Fall 291 b
+                dw      041652525252     ; Fall 292 a
+                dw      037200000000     ; Fall 292 b
+                dw      057220171603     ; Fall 293 a
+                dw      017624525037     ; Fall 293 b
+                dw      061324572721     ; Fall 294 a
+                dw      077600000000     ; Fall 294 b
+                dw      056600000001     ; Fall 295 a
+                dw      076600000000     ; Fall 295 b
+                dw      040600000000     ; Fall 296 a
+                dw      077677777777     ; Fall 296 b
+                dw      077200000002     ; Fall 297 a
+                dw      061200000002     ; Fall 297 b
+                dw      057777777776     ; Fall 298 a
+                dw      001200000002     ; Fall 298 b
+                dw      040677777777     ; Fall 299 a
+                dw      041700000001     ; Fall 299 b
+                dw      020700000001     ; Fall 300 a
+                dw      076337240655     ; Fall 300 b
+                dw      000303337560     ; Fall 301 a
+                dw      020322303354     ; Fall 301 b
+                dw      020753270256     ; Fall 302 a
+                dw      056725252525     ; Fall 302 b
+                dw      057377777776     ; Fall 303 a
+                dw      037725231331     ; Fall 303 b
+                dw      057273363401     ; Fall 304 a
+                dw      041360175043     ; Fall 304 b
+                dw      000244005557     ; Fall 305 a
+                dw      057677777777     ; Fall 305 b
+                dw      037277777777     ; Fall 306 a
+                dw      076777777776     ; Fall 306 b
+                dw      017600000000     ; Fall 307 a
+                dw      061311573644     ; Fall 307 b
+                dw      056625517170     ; Fall 308 a
+                dw      077677777777     ; Fall 308 b
+                dw      001600000001     ; Fall 309 a
+                dw      021325252525     ; Fall 309 b
+                dw      040600000000     ; Fall 310 a
+                dw      037600000002     ; Fall 310 b
+                dw      001300000000     ; Fall 311 a
+                dw      016700000000     ; Fall 311 b
+                dw      077364250510     ; Fall 312 a
+                dw      060325252525     ; Fall 312 b
+                dw      060700000000     ; Fall 313 a
+                dw      017700000001     ; Fall 313 b
+                dw      017300000000     ; Fall 314 a
+                dw      016777777775     ; Fall 314 b
+                dw      061377777776     ; Fall 315 a
+                dw      076603663212     ; Fall 315 b
+                dw      017725252525     ; Fall 316 a
+                dw      021277777777     ; Fall 316 b
+                dw      077600000001     ; Fall 317 a
+                dw      076377777775     ; Fall 317 b
+                dw      017377777777     ; Fall 318 a
+                dw      021367366214     ; Fall 318 b
+                dw      076600000002     ; Fall 319 a
+                dw      017763551410     ; Fall 319 b
+                dw      041700000001     ; Fall 320 a
+                dw      000330252440     ; Fall 320 b
+                dw      076600000001     ; Fall 321 a
+                dw      021377777775     ; Fall 321 b
+                dw      057374036675     ; Fall 322 a
+                dw      037377777777     ; Fall 322 b
+                dw      036343607612     ; Fall 323 a
+                dw      061364365157     ; Fall 323 b
+                dw      000377777777     ; Fall 324 a
+                dw      041600000001     ; Fall 324 b
+                dw      016670426201     ; Fall 325 a
+                dw      040336730770     ; Fall 325 b
+                dw      000356712046     ; Fall 326 a
+                dw      037203505076     ; Fall 326 b
+                dw      000377777777     ; Fall 327 a
+                dw      000377777775     ; Fall 327 b
+                dw      041200000000     ; Fall 328 a
+                dw      057727003233     ; Fall 328 b
+                dw      040725252525     ; Fall 329 a
+                dw      076341460503     ; Fall 329 b
+                dw      041245033664     ; Fall 330 a
+                dw      037720173673     ; Fall 330 b
+                dw      041600000000     ; Fall 331 a
+                dw      076706346223     ; Fall 331 b
+                dw      057725252525     ; Fall 332 a
+                dw      061300000001     ; Fall 332 b
+                dw      061325252525     ; Fall 333 a
+                dw      041777777777     ; Fall 333 b
+                dw      017200000002     ; Fall 334 a
+                dw      040344464533     ; Fall 334 b
+                dw      076700000000     ; Fall 335 a
+                dw      020200000002     ; Fall 335 b
+                dw      000335526760     ; Fall 336 a
+                dw      000600000001     ; Fall 336 b
+                dw      057377777777     ; Fall 337 a
+                dw      017377777777     ; Fall 337 b
+                dw      020377777776     ; Fall 338 a
+                dw      057725252525     ; Fall 338 b
+                dw      076600000000     ; Fall 339 a
+                dw      057777777777     ; Fall 339 b
+                dw      020700000001     ; Fall 340 a
+                dw      061200000002     ; Fall 340 b
+                dw      020300000000     ; Fall 341 a
+                dw      017200000002     ; Fall 341 b
+                dw      061221671427     ; Fall 342 a
+                dw      057720670066     ; Fall 342 b
+                dw      057261610077     ; Fall 343 a
+                dw      001206576551     ; Fall 343 b
+                dw      000725252525     ; Fall 344 a
+                dw      076200000002     ; Fall 344 b
+                dw      060652525252     ; Fall 345 a
+                dw      036203224325     ; Fall 345 b
+                dw      060777777775     ; Fall 346 a
+                dw      017266134474     ; Fall 346 b
+                dw      000363536144     ; Fall 347 a
+                dw      060777777776     ; Fall 347 b
+                dw      040671674254     ; Fall 348 a
+                dw      037600000000     ; Fall 348 b
+                dw      040677777777     ; Fall 349 a
+                dw      057777777775     ; Fall 349 b
+                dw      016700000000     ; Fall 350 a
+                dw      001755604715     ; Fall 350 b
+                dw      017301533445     ; Fall 351 a
+                dw      076200000002     ; Fall 351 b
+                dw      057761232657     ; Fall 352 a
+                dw      017725252525     ; Fall 352 b
+                dw      061300000001     ; Fall 353 a
+                dw      061250772220     ; Fall 353 b
+                dw      060300000001     ; Fall 354 a
+                dw      057377777776     ; Fall 354 b
+                dw      001652525252     ; Fall 355 a
+                dw      020200000001     ; Fall 355 b
+                dw      017777777777     ; Fall 356 a
+                dw      040760461306     ; Fall 356 b
+                dw      040607146770     ; Fall 357 a
+                dw      001677777777     ; Fall 357 b
+                dw      001377777776     ; Fall 358 a
+                dw      041377777775     ; Fall 358 b
+                dw      001652525252     ; Fall 359 a
+                dw      037322605613     ; Fall 359 b
+                dw      041700000000     ; Fall 360 a
+                dw      036625451406     ; Fall 360 b
+                dw      061300000001     ; Fall 361 a
+                dw      017725252525     ; Fall 361 b
+                dw      000777777775     ; Fall 362 a
+                dw      000377777777     ; Fall 362 b
+                dw      040600000001     ; Fall 363 a
+                dw      020200000001     ; Fall 363 b
+                dw      020377777777     ; Fall 364 a
+                dw      020677777777     ; Fall 364 b
+                dw      017200000000     ; Fall 365 a
+                dw      057372162416     ; Fall 365 b
+                dw      017377777776     ; Fall 366 a
+                dw      036323737124     ; Fall 366 b
+                dw      000325252525     ; Fall 367 a
+                dw      060677777777     ; Fall 367 b
+                dw      077714003643     ; Fall 368 a
+                dw      076765627303     ; Fall 368 b
+                dw      060377777776     ; Fall 369 a
+                dw      060377777775     ; Fall 369 b
+                dw      017251511055     ; Fall 370 a
+                dw      041300000000     ; Fall 370 b
+                dw      001200000000     ; Fall 371 a
+                dw      060300000001     ; Fall 371 b
+                dw      077700000000     ; Fall 372 a
+                dw      036377777775     ; Fall 372 b
+                dw      000777777776     ; Fall 373 a
+                dw      057777777777     ; Fall 373 b
+                dw      001252525252     ; Fall 374 a
+                dw      037377777775     ; Fall 374 b
+                dw      001304332753     ; Fall 375 a
+                dw      037201673501     ; Fall 375 b
+                dw      041635104572     ; Fall 376 a
+                dw      001212066461     ; Fall 376 b
+                dw      001725252525     ; Fall 377 a
+                dw      001774716060     ; Fall 377 b
+                dw      020300000000     ; Fall 378 a
+                dw      037200000000     ; Fall 378 b
+                dw      021256711432     ; Fall 379 a
+                dw      056777777775     ; Fall 379 b
+                dw      020200000001     ; Fall 380 a
+                dw      040725252525     ; Fall 380 b
+                dw      041326236147     ; Fall 381 a
+                dw      036700000000     ; Fall 381 b
+                dw      057325252525     ; Fall 382 a
+                dw      077300000000     ; Fall 382 b
+                dw      016652525252     ; Fall 383 a
+                dw      077600000000     ; Fall 383 b
+                dw      001746321256     ; Fall 384 a
+                dw      017725252525     ; Fall 384 b
+                dw      016700000000     ; Fall 385 a
+                dw      037377777775     ; Fall 385 b
+                dw      001773446433     ; Fall 386 a
+                dw      077377777776     ; Fall 386 b
+                dw      000200000001     ; Fall 387 a
+                dw      057600000002     ; Fall 387 b
+                dw      036277777777     ; Fall 388 a
+                dw      037700000001     ; Fall 388 b
+                dw      041777777777     ; Fall 389 a
+                dw      020266427655     ; Fall 389 b
+                dw      017677777777     ; Fall 390 a
+                dw      020700000000     ; Fall 390 b
+                dw      041614131403     ; Fall 391 a
+                dw      041300000000     ; Fall 391 b
+                dw      076600000000     ; Fall 392 a
+                dw      061377777776     ; Fall 392 b
+                dw      057677777777     ; Fall 393 a
+                dw      060677777777     ; Fall 393 b
+                dw      057664055530     ; Fall 394 a
+                dw      016670264000     ; Fall 394 b
+                dw      060200042564     ; Fall 395 a
+                dw      060777777775     ; Fall 395 b
+                dw      040277777777     ; Fall 396 a
+                dw      061223524631     ; Fall 396 b
+                dw      077200000000     ; Fall 397 a
+                dw      076267403227     ; Fall 397 b
+                dw      057777777775     ; Fall 398 a
+                dw      000677777777     ; Fall 398 b
+                dw      001264167724     ; Fall 399 a
+                dw      000325252525     ; Fall 399 b
+                dw      000700000000     ; Fall 400 a
+                dw      060777777776     ; Fall 400 b
+                dw      001377777777     ; Fall 401 a
+                dw      061333666547     ; Fall 401 b
+                dw      057777777777     ; Fall 402 a
+                dw      076327756733     ; Fall 402 b
+                dw      017652525252     ; Fall 403 a
+                dw      040600000001     ; Fall 403 b
+                dw      041330313332     ; Fall 404 a
+                dw      040213465641     ; Fall 404 b
+                dw      001200000000     ; Fall 405 a
+                dw      060777777777     ; Fall 405 b
+                dw      041325252525     ; Fall 406 a
+                dw      020310315306     ; Fall 406 b
+                dw      040371304753     ; Fall 407 a
+                dw      041257307123     ; Fall 407 b
+                dw      017600000000     ; Fall 408 a
+                dw      037600000002     ; Fall 408 b
+                dw      040377777777     ; Fall 409 a
+                dw      076777777775     ; Fall 409 b
+                dw      020200000000     ; Fall 410 a
+                dw      036671455472     ; Fall 410 b
+                dw      020752144651     ; Fall 411 a
+                dw      001777777777     ; Fall 411 b
+                dw      000252525252     ; Fall 412 a
+                dw      037200000000     ; Fall 412 b
+                dw      076736050452     ; Fall 413 a
+                dw      020377777777     ; Fall 413 b
+                dw      057317611636     ; Fall 414 a
+                dw      020777777775     ; Fall 414 b
+                dw      057627113057     ; Fall 415 a
+                dw      076700000000     ; Fall 415 b
+                dw      017377777777     ; Fall 416 a
+                dw      021377777776     ; Fall 416 b
+                dw      000600000002     ; Fall 417 a
+                dw      040677777777     ; Fall 417 b
+                dw      020600000000     ; Fall 418 a
+                dw      036715346004     ; Fall 418 b
+                dw      000232446351     ; Fall 419 a
+                dw      000776053001     ; Fall 419 b
+                dw      057377777776     ; Fall 420 a
+                dw      076601250156     ; Fall 420 b
+                dw      060263172137     ; Fall 421 a
+                dw      077676647454     ; Fall 421 b
+                dw      037700000001     ; Fall 422 a
+                dw      036252525252     ; Fall 422 b
+                dw      016600000002     ; Fall 423 a
+                dw      021200000001     ; Fall 423 b
+                dw      020377777776     ; Fall 424 a
+                dw      001623223747     ; Fall 424 b
+                dw      060624417250     ; Fall 425 a
+                dw      016725252525     ; Fall 425 b
+                dw      076300000001     ; Fall 426 a
+                dw      037710317334     ; Fall 426 b
+                dw      060377777775     ; Fall 427 a
+                dw      060272642425     ; Fall 427 b
+                dw      056725252525     ; Fall 428 a
+                dw      076663303241     ; Fall 428 b
+                dw      076300000001     ; Fall 429 a
+                dw      057777777777     ; Fall 429 b
+                dw      037325252525     ; Fall 430 a
+                dw      020777777777     ; Fall 430 b
+                dw      040202277745     ; Fall 431 a
+                dw      000377777776     ; Fall 431 b
+                dw      020222140332     ; Fall 432 a
+                dw      016777777777     ; Fall 432 b
+                dw      000754075407     ; Fall 433 a
+                dw      060320727357     ; Fall 433 b
+                dw      040252525252     ; Fall 434 a
+                dw      041200000002     ; Fall 434 b
+                dw      021325252525     ; Fall 435 a
+                dw      060677777777     ; Fall 435 b
+                dw      000200000001     ; Fall 436 a
+                dw      037263131320     ; Fall 436 b
+                dw      056600000001     ; Fall 437 a
+                dw      037300000000     ; Fall 437 b
+                dw      036211056244     ; Fall 438 a
+                dw      076705351540     ; Fall 438 b
+                dw      037670014462     ; Fall 439 a
+                dw      021200000002     ; Fall 439 b
+                dw      016771676522     ; Fall 440 a
+                dw      076662427477     ; Fall 440 b
+                dw      001600000002     ; Fall 441 a
+                dw      056777777775     ; Fall 441 b
+                dw      000767564747     ; Fall 442 a
+                dw      020300000000     ; Fall 442 b
+                dw      017247543651     ; Fall 443 a
+                dw      036300000000     ; Fall 443 b
+                dw      056664205515     ; Fall 444 a
+                dw      021377777777     ; Fall 444 b
+                dw      040300000001     ; Fall 445 a
+                dw      000743145273     ; Fall 445 b
+                dw      040677777777     ; Fall 446 a
+                dw      077600000001     ; Fall 446 b
+                dw      061300000000     ; Fall 447 a
+                dw      076700000001     ; Fall 447 b
+                dw      060377777775     ; Fall 448 a
+                dw      020335311125     ; Fall 448 b
+                dw      000277777777     ; Fall 449 a
+                dw      076247735462     ; Fall 449 b
+                dw      076777777775     ; Fall 450 a
+                dw      036277777777     ; Fall 450 b
+                dw      057252525252     ; Fall 451 a
+                dw      057652525252     ; Fall 451 b
+                dw      041777777775     ; Fall 452 a
+                dw      057325252525     ; Fall 452 b
+                dw      040277777777     ; Fall 453 a
+                dw      037700000001     ; Fall 453 b
+                dw      056600000000     ; Fall 454 a
+                dw      037777777775     ; Fall 454 b
+                dw      001325252525     ; Fall 455 a
+                dw      057300000001     ; Fall 455 b
+                dw      041667632045     ; Fall 456 a
+                dw      040777777777     ; Fall 456 b
+                dw      041600000000     ; Fall 457 a
+                dw      020715731502     ; Fall 457 b
+                dw      020200000002     ; Fall 458 a
+                dw      076700000000     ; Fall 458 b
+                dw      016700000001     ; Fall 459 a
+                dw      017777777776     ; Fall 459 b
+                dw      036356400406     ; Fall 460 a
+                dw      060716442360     ; Fall 460 b
+                dw      040652525252     ; Fall 461 a
+                dw      041377777777     ; Fall 461 b
+                dw      020317674260     ; Fall 462 a
+                dw      036341023347     ; Fall 462 b
+                dw      001626540523     ; Fall 463 a
+                dw      077600000000     ; Fall 463 b
+                dw      076377777775     ; Fall 464 a
+                dw      036300000000     ; Fall 464 b
+                dw      057600000000     ; Fall 465 a
+                dw      057377777777     ; Fall 465 b
+                dw      041721531266     ; Fall 466 a
+                dw      057677777777     ; Fall 466 b
+                dw      056736671450     ; Fall 467 a
+                dw      041777777775     ; Fall 467 b
+                dw      061300000001     ; Fall 468 a
+                dw      061252525252     ; Fall 468 b
+                dw      057300000001     ; Fall 469 a
+                dw      060700000001     ; Fall 469 b
+                dw      077725252525     ; Fall 470 a
+                dw      077700000001     ; Fall 470 b
+                dw      001200000002     ; Fall 471 a
+                dw      000377777776     ; Fall 471 b
+                dw      001325252525     ; Fall 472 a
+                dw      041377777775     ; Fall 472 b
+                dw      001200000002     ; Fall 473 a
+                dw      020777777776     ; Fall 473 b
+                dw      020600000000     ; Fall 474 a
+                dw      036340500763     ; Fall 474 b
+                dw      060277777777     ; Fall 475 a
+                dw      041777777776     ; Fall 475 b
+                dw      037677777777     ; Fall 476 a
+                dw      021377777775     ; Fall 476 b
+                dw      020377777775     ; Fall 477 a
+                dw      021300000001     ; Fall 477 b
+                dw      020700000001     ; Fall 478 a
+                dw      001700000001     ; Fall 478 b
+                dw      017377777775     ; Fall 479 a
+                dw      060200000002     ; Fall 479 b
+                dw      037200000000     ; Fall 480 a
+                dw      061252525252     ; Fall 480 b
+                dw      061300000001     ; Fall 481 a
+                dw      036377777775     ; Fall 481 b
+                dw      077700000001     ; Fall 482 a
+                dw      020325252525     ; Fall 482 b
+                dw      057620560255     ; Fall 483 a
+                dw      041777777776     ; Fall 483 b
+                dw      041617462643     ; Fall 484 a
+                dw      021236601267     ; Fall 484 b
+                dw      001253443356     ; Fall 485 a
+                dw      017242413067     ; Fall 485 b
+                dw      001600000002     ; Fall 486 a
+                dw      017634461653     ; Fall 486 b
+                dw      061300000000     ; Fall 487 a
+                dw      016656421563     ; Fall 487 b
+                dw      060700000001     ; Fall 488 a
+                dw      001322344406     ; Fall 488 b
+                dw      060773677457     ; Fall 489 a
+                dw      056777777777     ; Fall 489 b
+                dw      020600000002     ; Fall 490 a
+                dw      037377777775     ; Fall 490 b
+                dw      016777777775     ; Fall 491 a
+                dw      017300000000     ; Fall 491 b
+                dw      037200000002     ; Fall 492 a
+                dw      061252525252     ; Fall 492 b
+                dw      077311054413     ; Fall 493 a
+                dw      017736463254     ; Fall 493 b
+                dw      036676135075     ; Fall 494 a
+                dw      037703663314     ; Fall 494 b
+                dw      016600000002     ; Fall 495 a
+                dw      017600000000     ; Fall 495 b
+                dw      056600000002     ; Fall 496 a
+                dw      001377777776     ; Fall 496 b
+                dw      057600000001     ; Fall 497 a
+                dw      041751436624     ; Fall 497 b
+                dw      060725252525     ; Fall 498 a
+                dw      001373005022     ; Fall 498 b
+                dw      000252525252     ; Fall 499 a
+                dw      056700000001     ; Fall 499 b
+                dw      076600000001     ; Fall 500 a
+                dw      057300000001     ; Fall 500 b
+                dw      060700000001     ; Fall 501 a
+                dw      020377777776     ; Fall 501 b
+                dw      016631060212     ; Fall 502 a
+                dw      020300000000     ; Fall 502 b
+                dw      061277777777     ; Fall 503 a
+                dw      076700000000     ; Fall 503 b
+                dw      036300000001     ; Fall 504 a
+                dw      076737012760     ; Fall 504 b
+                dw      001277777777     ; Fall 505 a
+                dw      037600000002     ; Fall 505 b
+                dw      041746713044     ; Fall 506 a
+                dw      036674766734     ; Fall 506 b
+                dw      037677777777     ; Fall 507 a
+                dw      037777777775     ; Fall 507 b
+                dw      020200000001     ; Fall 508 a
+                dw      040600763004     ; Fall 508 b
+                dw      041325252525     ; Fall 509 a
+                dw      040200000000     ; Fall 509 b
+                dw      000700000000     ; Fall 510 a
+                dw      021277777777     ; Fall 510 b
+                dw      021252525252     ; Fall 511 a
+                dw      060252525252     ; Fall 511 b
+                dw      000777777776     ; Fall 512 a
+                dw      001671055474     ; Fall 512 b
+                dw      040316510065     ; Fall 513 a
+                dw      077244426324     ; Fall 513 b
+                dw      036725252525     ; Fall 514 a
+                dw      037652525252     ; Fall 514 b
+                dw      041756747335     ; Fall 515 a
+                dw      016677777777     ; Fall 515 b
+                dw      077627020224     ; Fall 516 a
+                dw      021372602564     ; Fall 516 b
+                dw      057200000002     ; Fall 517 a
+                dw      001652525252     ; Fall 517 b
+                dw      001300000000     ; Fall 518 a
+                dw      041777777776     ; Fall 518 b
+                dw      041745701154     ; Fall 519 a
+                dw      060227467260     ; Fall 519 b
+                dw      041600000000     ; Fall 520 a
+                dw      017670144016     ; Fall 520 b
+                dw      057600000001     ; Fall 521 a
+                dw      016740732171     ; Fall 521 b
+                dw      056612632705     ; Fall 522 a
+                dw      000700000001     ; Fall 522 b
+                dw      057377777775     ; Fall 523 a
+                dw      057277777777     ; Fall 523 b
+                dw      041725252525     ; Fall 524 a
+                dw      060760374345     ; Fall 524 b
+                dw      000377777777     ; Fall 525 a
+                dw      041677777777     ; Fall 525 b
+                dw      057677777777     ; Fall 526 a
+                dw      060325252525     ; Fall 526 b
+                dw      041377777777     ; Fall 527 a
+                dw      001377777776     ; Fall 527 b
+                dw      000777777777     ; Fall 528 a
+                dw      040377777776     ; Fall 528 b
+                dw      020325252525     ; Fall 529 a
+                dw      076300000000     ; Fall 529 b
+                dw      037377777777     ; Fall 530 a
+                dw      037237571034     ; Fall 530 b
+                dw      017200000002     ; Fall 531 a
+                dw      061315347024     ; Fall 531 b
+                dw      021200000002     ; Fall 532 a
+                dw      020725117460     ; Fall 532 b
+                dw      060652525252     ; Fall 533 a
+                dw      017220214641     ; Fall 533 b
+                dw      016600000001     ; Fall 534 a
+                dw      061277777777     ; Fall 534 b
+                dw      000725252525     ; Fall 535 a
+                dw      040200000002     ; Fall 535 b
+                dw      040777777777     ; Fall 536 a
+                dw      056762420221     ; Fall 536 b
+                dw      056650023071     ; Fall 537 a
+                dw      076323555323     ; Fall 537 b
+                dw      037700000001     ; Fall 538 a
+                dw      037377777776     ; Fall 538 b
+                dw      017200000001     ; Fall 539 a
+                dw      076725252525     ; Fall 539 b
+                dw      041200000001     ; Fall 540 a
+                dw      037653776260     ; Fall 540 b
+                dw      057277777777     ; Fall 541 a
+                dw      016725645050     ; Fall 541 b
+                dw      077266620613     ; Fall 542 a
+                dw      057702414740     ; Fall 542 b
+                dw      017777777777     ; Fall 543 a
+                dw      020377777775     ; Fall 543 b
+                dw      020377777775     ; Fall 544 a
+                dw      020335703150     ; Fall 544 b
+                dw      060700000001     ; Fall 545 a
+                dw      041361441156     ; Fall 545 b
+                dw      001677777777     ; Fall 546 a
+                dw      020336657371     ; Fall 546 b
+                dw      060775565044     ; Fall 547 a
+                dw      057652525252     ; Fall 547 b
+                dw      041377777777     ; Fall 548 a
+                dw      040625674730     ; Fall 548 b
+                dw      020725252525     ; Fall 549 a
+                dw      060725252525     ; Fall 549 b
+                dw      060600000002     ; Fall 550 a
+                dw      056677777777     ; Fall 550 b
+                dw      016670445451     ; Fall 551 a
+                dw      076375153305     ; Fall 551 b
+                dw      036653030003     ; Fall 552 a
+                dw      060655207030     ; Fall 552 b
+                dw      021252525252     ; Fall 553 a
+                dw      056640522133     ; Fall 553 b
+                dw      076342212174     ; Fall 554 a
+                dw      057300000001     ; Fall 554 b
+                dw      060225701470     ; Fall 555 a
+                dw      056616413750     ; Fall 555 b
+                dw      040745125160     ; Fall 556 a
+                dw      076377777777     ; Fall 556 b
+                dw      057777777776     ; Fall 557 a
+                dw      001277777777     ; Fall 557 b
+                dw      076200000000     ; Fall 558 a
+                dw      056777777776     ; Fall 558 b
+                dw      061257302152     ; Fall 559 a
+                dw      037200000002     ; Fall 559 b
+                dw      017742735327     ; Fall 560 a
+                dw      076725252525     ; Fall 560 b
+                dw      000200000000     ; Fall 561 a
+                dw      060377777777     ; Fall 561 b
+                dw      000377777777     ; Fall 562 a
+                dw      060200000000     ; Fall 562 b
+                dw      000300000000     ; Fall 563 a
+                dw      060300000000     ; Fall 563 b
+                dw      000252525252     ; Fall 564 a
+                dw      060300000001     ; Fall 564 b
+                dw      000600000000     ; Fall 565 a
+                dw      060777777777     ; Fall 565 b
+                dw      000777777777     ; Fall 566 a
+                dw      060600000000     ; Fall 566 b
+                dw      000700000000     ; Fall 567 a
+                dw      060700000000     ; Fall 567 b
+                dw      000652525252     ; Fall 568 a
+                dw      060700000001     ; Fall 568 b
+                dw      000200000000     ; Fall 569 a
+                dw      060777777777     ; Fall 569 b
+                dw      000377777777     ; Fall 570 a
+                dw      060600000000     ; Fall 570 b
+                dw      000300000000     ; Fall 571 a
+                dw      060700000000     ; Fall 571 b
+                dw      000252525252     ; Fall 572 a
+                dw      060700000001     ; Fall 572 b
+                dw      037600000000     ; Fall 573 a
+                dw      060377777777     ; Fall 573 b
+                dw      037652525252     ; Fall 574 a
+                dw      060300000001     ; Fall 574 b
+                dw      037200000000     ; Fall 575 a
+                dw      060377777777     ; Fall 575 b
+                dw      037377777777     ; Fall 576 a
+                dw      060200000000     ; Fall 576 b
+                dw      037300000000     ; Fall 577 a
+                dw      060300000000     ; Fall 577 b
+                dw      037252525252     ; Fall 578 a
+                dw      060300000001     ; Fall 578 b
+                dw      037200000000     ; Fall 579 a
+                dw      057777777777     ; Fall 579 b
+                dw      037252525252     ; Fall 580 a
+                dw      057700000001     ; Fall 580 b
+                dw      037600000000     ; Fall 581 a
+                dw      060777777777     ; Fall 581 b
+                dw      037777777777     ; Fall 582 a
+                dw      060600000000     ; Fall 582 b
+                dw      037700000000     ; Fall 583 a
+                dw      060700000000     ; Fall 583 b
+                dw      037652525252     ; Fall 584 a
+                dw      060700000001     ; Fall 584 b
+                dw      017600000000     ; Fall 585 a
+                dw      040377777777     ; Fall 585 b
+                dw      017652525252     ; Fall 586 a
+                dw      040300000001     ; Fall 586 b
+                dw      017200000000     ; Fall 587 a
+                dw      040377777777     ; Fall 587 b
+                dw      017377777777     ; Fall 588 a
+                dw      040200000000     ; Fall 588 b
+                dw      017300000000     ; Fall 589 a
+                dw      040300000000     ; Fall 589 b
+                dw      017252525252     ; Fall 590 a
+                dw      040300000001     ; Fall 590 b
+                dw      000000000000     ; Fall 591 a
+                dw      020200000000     ; Fall 591 b
+                dw      064300000001     ; Fall 592 a
+                dw      052200000000     ; Fall 592 b
+fallend:       dw      0            ; Ende
+
+                equ     04660        ; Ergebniszellen, je Fall eine
+res:            db      592
+
+ende:           end                  ; Ende
+r1:             abs     07773        ; Register R1 (nur Bezug)
+r2:             abs     07776        ; Register R2 (nur Bezug)
+
+;#PRUEFE-START
+; US=1   # Halt 020 nach dem letzten Fall
+; 4660: 21671062040   # Fall 1
+; 4661: 56265777006   # Fall 2
+; 4662: 57616161615   # Fall 3
+; 4663: 77700000002   # Fall 4
+; 4664: 56220000001   # Fall 5
+; 4665: 40240435233   # Fall 6
+; 4666: 20277777776   # Fall 7
+; 4667: 02300000002   # Fall 8
+; 4670: 20200000000   # Fall 9
+; 4671: 21304143665   # Fall 10
+; 4672: 00000000000   # Fall 11
+; 4673: 77377777776   # Fall 12
+; 4674: 17740256766   # Fall 13
+; 4675: 03260261351   # Fall 14
+; 4676: 61200000001   # Fall 15
+; 4677: 01225076336   # Fall 16
+; 4700: 02700000004   # Fall 17
+; 4701: 43200000001   # Fall 18
+; 4702: 37731673570   # Fall 19
+; 4703: 77671076036   # Fall 20
+; 4704: 00725252525   # Fall 21
+; 4705: 01706545376   # Fall 22
+; 4706: 77200000000   # Fall 23
+; 4707: 00000000000   # Fall 24
+; 4710: 41236576020   # Fall 25
+; 4711: 60305455243   # Fall 26
+; 4712: 21373360156   # Fall 27
+; 4713: 00000000000   # Fall 28
+; 4714: 61652525253   # Fall 29
+; 4715: 41255361273   # Fall 30
+; 4716: 20723706115   # Fall 31
+; 4717: 57652525254   # Fall 32
+; 4720: 76300000004   # Fall 33
+; 4721: 76240000000   # Fall 34
+; 4722: 17600000004   # Fall 35
+; 4723: 41772735516   # Fall 36
+; 4724: 42671505174   # Fall 37
+; 4725: 16662030511   # Fall 38
+; 4726: 57652525250   # Fall 39
+; 4727: 37677777777   # Fall 40
+; 4730: 60300000001   # Fall 41
+; 4731: 76371370265   # Fall 42
+; 4732: 21660071420   # Fall 43
+; 4733: 20600000001   # Fall 44
+; 4734: 21335520770   # Fall 45
+; 4735: 42241003004   # Fall 46
+; 4736: 60200000002   # Fall 47
+; 4737: 60256365106   # Fall 48
+; 4740: 61777777774   # Fall 49
+; 4741: 41735421741   # Fall 50
+; 4742: 75252525254   # Fall 51
+; 4743: 36600000001   # Fall 52
+; 4744: 36207065245   # Fall 53
+; 4745: 37617635113   # Fall 54
+; 4746: 42772561327   # Fall 55
+; 4747: 01207413052   # Fall 56
+; 4750: 00000000000   # Fall 57
+; 4751: 56756771566   # Fall 58
+; 4752: 60204626344   # Fall 59
+; 4753: 40777777774   # Fall 60
+; 4754: 56600000001   # Fall 61
+; 4755: 00000000000   # Fall 62
+; 4756: 41777777776   # Fall 63
+; 4757: 60700000004   # Fall 64
+; 4760: 36652525252   # Fall 65
+; 4761: 62325252522   # Fall 66
+; 4762: 20235753065   # Fall 67
+; 4763: 62341022732   # Fall 68
+; 4764: 02600573402   # Fall 69
+; 4765: 61354756633   # Fall 70
+; 4766: 20623557045   # Fall 71
+; 4767: 21626052036   # Fall 72
+; 4770: 00000000000   # Fall 73
+; 4771: 56345041420   # Fall 74
+; 4772: 00000000000   # Fall 75
+; 4773: 60766776501   # Fall 76
+; 4774: 00000000000   # Fall 77
+; 4775: 00000000000   # Fall 78
+; 4776: 61252525253   # Fall 79
+; 4777: 57653607761   # Fall 80
+; 5000: 42200000001   # Fall 81
+; 5001: 57325252530   # Fall 82
+; 5002: 00000000000   # Fall 83
+; 5003: 77252525253   # Fall 84
+; 5004: 01622731105   # Fall 85
+; 5005: 60677777776   # Fall 86
+; 5006: 00300000002   # Fall 87
+; 5007: 57300000001   # Fall 88
+; 5010: 40252507453   # Fall 89
+; 5011: 00000000000   # Fall 90
+; 5012: 21277777775   # Fall 91
+; 5013: 57777777775   # Fall 92
+; 5014: 60300000000   # Fall 93
+; 5015: 01777777776   # Fall 94
+; 5016: 77600000001   # Fall 95
+; 5017: 60631463145   # Fall 96
+; 5020: 41205315426   # Fall 97
+; 5021: 57240000000   # Fall 98
+; 5022: 60252525250   # Fall 99
+; 5023: 20652525255   # Fall 100
+; 5024: 60627460631   # Fall 101
+; 5025: 61216161617   # Fall 102
+; 5026: 60777777775   # Fall 103
+; 5027: 20746314632   # Fall 104
+; 5030: 41652525252   # Fall 105
+; 5031: 62646736525   # Fall 106
+; 5032: 00000000000   # Fall 107
+; 5033: 61214374425   # Fall 108
+; 5034: 37247057133   # Fall 109
+; 5035: 61202450304   # Fall 110
+; 5036: 01617205341   # Fall 111
+; 5037: 41340756007   # Fall 112
+; 5040: 36674651141   # Fall 113
+; 5041: 77600000003   # Fall 114
+; 5042: 00715562302   # Fall 115
+; 5043: 21252525251   # Fall 116
+; 5044: 00000000000   # Fall 117
+; 5045: 02337163634   # Fall 118
+; 5046: 42227724564   # Fall 119
+; 5047: 61350772045   # Fall 120
+; 5050: 60200000002   # Fall 121
+; 5051: 20271653077   # Fall 122
+; 5052: 36200000000   # Fall 123
+; 5053: 41673233777   # Fall 124
+; 5054: 22633403514   # Fall 125
+; 5055: 61627670352   # Fall 126
+; 5056: 61252525252   # Fall 127
+; 5057: 22252525250   # Fall 128
+; 5060: 21231221541   # Fall 129
+; 5061: 77652525253   # Fall 130
+; 5062: 57702375726   # Fall 131
+; 5063: 01252525253   # Fall 132
+; 5064: 00000000000   # Fall 133
+; 5065: 20307705356   # Fall 134
+; 5066: 75771447170   # Fall 135
+; 5067: 75377173235   # Fall 136
+; 5070: 42607541416   # Fall 137
+; 5071: 00652525255   # Fall 138
+; 5072: 76300000000   # Fall 139
+; 5073: 76777777777   # Fall 140
+; 5074: 60650042366   # Fall 141
+; 5075: 00710653674   # Fall 142
+; 5076: 00000000000   # Fall 143
+; 5077: 00000000000   # Fall 144
+; 5100: 76777777777   # Fall 145
+; 5101: 42646624531   # Fall 146
+; 5102: 76373262572   # Fall 147
+; 5103: 76632427612   # Fall 148
+; 5104: 40252525247   # Fall 149
+; 5105: 60207257206   # Fall 150
+; 5106: 40211345616   # Fall 151
+; 5107: 56600000001   # Fall 152
+; 5110: 77206321167   # Fall 153
+; 5111: 40700000000   # Fall 154
+; 5112: 00300000000   # Fall 155
+; 5113: 03650656365   # Fall 156
+; 5114: 60377777775   # Fall 157
+; 5115: 77200000001   # Fall 158
+; 5116: 41277777774   # Fall 159
+; 5117: 00262514056   # Fall 160
+; 5120: 76600000001   # Fall 161
+; 5121: 60377600326   # Fall 162
+; 5122: 21216161617   # Fall 163
+; 5123: 00000000000   # Fall 164
+; 5124: 77227141452   # Fall 165
+; 5125: 02216161615   # Fall 166
+; 5126: 76277777776   # Fall 167
+; 5127: 01626260145   # Fall 168
+; 5130: 60675375602   # Fall 169
+; 5131: 00743213667   # Fall 170
+; 5132: 00000000000   # Fall 171
+; 5133: 01746314631   # Fall 172
+; 5134: 21700000001   # Fall 173
+; 5135: 60607652334   # Fall 174
+; 5136: 36277777775   # Fall 175
+; 5137: 57377777773   # Fall 176
+; 5140: 17601233107   # Fall 177
+; 5141: 37200000002   # Fall 178
+; 5142: 03652525252   # Fall 179
+; 5143: 76614212520   # Fall 180
+; 5144: 00000000000   # Fall 181
+; 5145: 76714100531   # Fall 182
+; 5146: 40677777777   # Fall 183
+; 5147: 00000000000   # Fall 184
+; 5150: 16600000002   # Fall 185
+; 5151: 41231463145   # Fall 186
+; 5152: 20727125724   # Fall 187
+; 5153: 17252525252   # Fall 188
+; 5154: 41601007042   # Fall 189
+; 5155: 60311731133   # Fall 190
+; 5156: 42611514246   # Fall 191
+; 5157: 77777777772   # Fall 192
+; 5160: 02735660226   # Fall 193
+; 5161: 02725252526   # Fall 194
+; 5162: 61377777775   # Fall 195
+; 5163: 60206621572   # Fall 196
+; 5164: 42665674553   # Fall 197
+; 5165: 76200000002   # Fall 198
+; 5166: 60623103763   # Fall 199
+; 5167: 00000000000   # Fall 200
+; 5170: 56600000001   # Fall 201
+; 5171: 76631463145   # Fall 202
+; 5172: 41333317017   # Fall 203
+; 5173: 20747314620   # Fall 204
+; 5174: 00637431436   # Fall 205
+; 5175: 02777777771   # Fall 206
+; 5176: 20743434344   # Fall 207
+; 5177: 60677777776   # Fall 208
+; 5200: 57602526661   # Fall 209
+; 5201: 61652525252   # Fall 210
+; 5202: 20705745676   # Fall 211
+; 5203: 01777777774   # Fall 212
+; 5204: 01200000002   # Fall 213
+; 5205: 41600000001   # Fall 214
+; 5206: 20377777774   # Fall 215
+; 5207: 37300000001   # Fall 216
+; 5210: 61200000001   # Fall 217
+; 5211: 60770652155   # Fall 218
+; 5212: 62600000003   # Fall 219
+; 5213: 41377777777   # Fall 220
+; 5214: 20300000002   # Fall 221
+; 5215: 20600000000   # Fall 222
+; 5216: 57750070226   # Fall 223
+; 5217: 21652525252   # Fall 224
+; 5220: 62254535362   # Fall 225
+; 5221: 60200000000   # Fall 226
+; 5222: 21342167257   # Fall 227
+; 5223: 20621371313   # Fall 228
+; 5224: 60747507622   # Fall 229
+; 5225: 20600000000   # Fall 230
+; 5226: 01620274705   # Fall 231
+; 5227: 36705072011   # Fall 232
+; 5230: 41745040367   # Fall 233
+; 5231: 36236301071   # Fall 234
+; 5232: 00000000000   # Fall 235
+; 5233: 00652611374   # Fall 236
+; 5234: 00000000000   # Fall 237
+; 5235: 57707051366   # Fall 238
+; 5236: 42252525252   # Fall 239
+; 5237: 41652525251   # Fall 240
+; 5240: 56743434341   # Fall 241
+; 5241: 56343434343   # Fall 242
+; 5242: 02352271160   # Fall 243
+; 5243: 20252525250   # Fall 244
+; 5244: 22352007376   # Fall 245
+; 5245: 77600000002   # Fall 246
+; 5246: 77652525252   # Fall 247
+; 5247: 57710105261   # Fall 248
+; 5250: 57220000000   # Fall 249
+; 5251: 77325252530   # Fall 250
+; 5252: 00000000000   # Fall 251
+; 5253: 37255042443   # Fall 252
+; 5254: 76641130430   # Fall 253
+; 5255: 77200000001   # Fall 254
+; 5256: 41235163401   # Fall 255
+; 5257: 00000000000   # Fall 256
+; 5260: 20600000001   # Fall 257
+; 5261: 00000000000   # Fall 258
+; 5262: 43677777776   # Fall 259
+; 5263: 77733755513   # Fall 260
+; 5264: 76372225314   # Fall 261
+; 5265: 35652525251   # Fall 262
+; 5266: 77720430042   # Fall 263
+; 5267: 60252525250   # Fall 264
+; 5270: 00350666332   # Fall 265
+; 5271: 37621634644   # Fall 266
+; 5272: 77331745046   # Fall 267
+; 5273: 17736310666   # Fall 268
+; 5274: 42217525540   # Fall 269
+; 5275: 57746314632   # Fall 270
+; 5276: 17652525251   # Fall 271
+; 5277: 61214131141   # Fall 272
+; 5300: 41613726462   # Fall 273
+; 5301: 20274744654   # Fall 274
+; 5302: 00237053020   # Fall 275
+; 5303: 02325252530   # Fall 276
+; 5304: 41631463151   # Fall 277
+; 5305: 60623371177   # Fall 278
+; 5306: 61341007307   # Fall 279
+; 5307: 17700000002   # Fall 280
+; 5310: 40606272552   # Fall 281
+; 5311: 00000000000   # Fall 282
+; 5312: 00000000000   # Fall 283
+; 5313: 36743572130   # Fall 284
+; 5314: 37640000000   # Fall 285
+; 5315: 00200000000   # Fall 286
+; 5316: 17777777774   # Fall 287
+; 5317: 20615017620   # Fall 288
+; 5320: 62200000001   # Fall 289
+; 5321: 17652525256   # Fall 290
+; 5322: 40600000001   # Fall 291
+; 5323: 00000000000   # Fall 292
+; 5324: 57770277577   # Fall 293
+; 5325: 02324572721   # Fall 294
+; 5326: 00600000001   # Fall 295
+; 5327: 00000000000   # Fall 296
+; 5330: 36600000000   # Fall 297
+; 5331: 77377777772   # Fall 298
+; 5332: 17377777775   # Fall 299
+; 5333: 42734064367   # Fall 300
+; 5334: 00355641055   # Fall 301
+; 5335: 62615156465   # Fall 302
+; 5336: 40231477473   # Fall 303
+; 5337: 36307612441   # Fall 304
+; 5340: 40732534752   # Fall 305
+; 5341: 60700000001   # Fall 306
+; 5342: 56642331636   # Fall 307
+; 5343: 00000000000   # Fall 308
+; 5344: 00631463150   # Fall 309
+; 5345: 00000000000   # Fall 310
+; 5346: 03200000000   # Fall 311
+; 5347: 37622461770   # Fall 312
+; 5350: 61377777777   # Fall 313
+; 5351: 20700000002   # Fall 314
+; 5352: 03370414452   # Fall 315
+; 5353: 17216161617   # Fall 316
+; 5354: 21600000003   # Fall 317
+; 5355: 16604317736   # Fall 318
+; 5356: 77206352006   # Fall 319
+; 5357: 61743151023   # Fall 320
+; 5360: 75600000003   # Fall 321
+; 5361: 40374036676   # Fall 322
+; 5362: 75356377221   # Fall 323
+; 5363: 57377777775   # Fall 324
+; 5364: 76723731463   # Fall 325
+; 5365: 00000000000   # Fall 326
+; 5366: 20600000001   # Fall 327
+; 5367: 01630317161   # Fall 328
+; 5370: 00000000000   # Fall 329
+; 5371: 00000000000   # Fall 330
+; 5372: 00000000000   # Fall 331
+; 5373: 17216161615   # Fall 332
+; 5374: 37725252526   # Fall 333
+; 5375: 77217256163   # Fall 334
+; 5376: 77277777775   # Fall 335
+; 5377: 20335526756   # Fall 336
+; 5400: 60600000000   # Fall 337
+; 5401: 61231463145   # Fall 338
+; 5402: 37200000001   # Fall 339
+; 5403: 60277777776   # Fall 340
+; 5404: 21677777775   # Fall 341
+; 5405: 21662621353   # Fall 342
+; 5406: 76650672376   # Fall 343
+; 5407: 00000000000   # Fall 344
+; 5410: 43246307562   # Fall 345
+; 5411: 62263672761   # Fall 346
+; 5412: 00000000000   # Fall 347
+; 5413: 00000000000   # Fall 348
+; 5414: 01300000001   # Fall 349
+; 5415: 35316565535   # Fall 350
+; 5416: 41701533442   # Fall 351
+; 5417: 60620620066   # Fall 352
+; 5420: 20621334014   # Fall 353
+; 5421: 21300000003   # Fall 354
+; 5422: 02252525251   # Fall 355
+; 5423: 77610143610   # Fall 356
+; 5424: 57264211241   # Fall 357
+; 5425: 60600000001   # Fall 358
+; 5426: 00000000000   # Fall 359
+; 5427: 00000000000   # Fall 360
+; 5430: 61746314633   # Fall 361
+; 5431: 20777777776   # Fall 362
+; 5432: 41200000000   # Fall 363
+; 5433: 20252525253   # Fall 364
+; 5434: 60202750677   # Fall 365
+; 5435: 01632471603   # Fall 366
+; 5436: 40216161617   # Fall 367
+; 5437: 21324364141   # Fall 368
+; 5440: 20600000001   # Fall 369
+; 5441: 76342141347   # Fall 370
+; 5442: 41252525252   # Fall 371
+; 5443: 61700000002   # Fall 372
+; 5444: 41377777777   # Fall 373
+; 5445: 00000000000   # Fall 374
+; 5446: 00000000000   # Fall 375
+; 5447: 61221505155   # Fall 376
+; 5450: 20327744342   # Fall 377
+; 5451: 01700000000   # Fall 378
+; 5452: 62656711434   # Fall 379
+; 5453: 77631463150   # Fall 380
+; 5454: 00000000000   # Fall 381
+; 5455: 00616161616   # Fall 382
+; 5456: 00000000000   # Fall 383
+; 5457: 02612175465   # Fall 384
+; 5460: 00000000000   # Fall 385
+; 5461: 00000000000   # Fall 386
+; 5462: 40777777776   # Fall 387
+; 5463: 16777777775   # Fall 388
+; 5464: 42263402401   # Fall 389
+; 5465: 17377777777   # Fall 390
+; 5466: 20672714531   # Fall 391
+; 5467: 35600000001   # Fall 392
+; 5470: 17600000000   # Fall 393
+; 5471: 61372051404   # Fall 394
+; 5472: 17600042566   # Fall 395
+; 5473: 00000000000   # Fall 396
+; 5474: 21262441607   # Fall 397
+; 5475: 77652525252   # Fall 398
+; 5476: 21330217714   # Fall 399
+; 5477: 40300000002   # Fall 400
+; 5500: 40625025565   # Fall 401
+; 5501: 02227564223   # Fall 402
+; 5502: 77652525251   # Fall 403
+; 5503: 21706321155   # Fall 404
+; 5504: 40600000001   # Fall 405
+; 5505: 41610205106   # Fall 406
+; 5506: 17666001227   # Fall 407
+; 5507: 00377777774   # Fall 408
+; 5510: 00000000000   # Fall 409
+; 5511: 01660437630   # Fall 410
+; 5512: 37352144652   # Fall 411
+; 5513: 00000000000   # Fall 412
+; 5514: 76736050453   # Fall 413
+; 5515: 56717611640   # Fall 414
+; 5516: 01311416624   # Fall 415
+; 5517: 16600000001   # Fall 416
+; 5520: 60252525256   # Fall 417
+; 5521: 02237375101   # Fall 418
+; 5522: 17633573204   # Fall 419
+; 5523: 01375275425   # Fall 420
+; 5524: 00760350136   # Fall 421
+; 5525: 22220000001   # Fall 422
+; 5526: 16200000001   # Fall 423
+; 5527: 37336362634   # Fall 424
+; 5530: 62262170627   # Fall 425
+; 5531: 56765206577   # Fall 426
+; 5532: 20657315310   # Fall 427
+; 5533: 00630164075   # Fall 428
+; 5534: 36700000002   # Fall 429
+; 5535: 36725252526   # Fall 430
+; 5536: 60202277746   # Fall 431
+; 5537: 21622140333   # Fall 432
+; 5540: 41220524065   # Fall 433
+; 5541: 17652525247   # Fall 434
+; 5542: 61216161617   # Fall 435
+; 5543: 00000000000   # Fall 436
+; 5544: 00000000000   # Fall 437
+; 5545: 57661570747   # Fall 438
+; 5546: 37270014457   # Fall 439
+; 5547: 40663104433   # Fall 440
+; 5550: 43200000004   # Fall 441
+; 5551: 01245115757   # Fall 442
+; 5552: 01337457614   # Fall 443
+; 5553: 55664205516   # Fall 444
+; 5554: 57730256036   # Fall 445
+; 5555: 00000000000   # Fall 446
+; 5556: 02777777777   # Fall 447
+; 5557: 60624004215   # Fall 448
+; 5560: 00000000000   # Fall 449
+; 5561: 61252525252   # Fall 450
+; 5562: 20200000000   # Fall 451
+; 5563: 03231463145   # Fall 452
+; 5564: 00000000000   # Fall 453
+; 5565: 00000000000   # Fall 454
+; 5566: 42616161615   # Fall 455
+; 5567: 21267632046   # Fall 456
+; 5570: 41237100337   # Fall 457
+; 5571: 41652525255   # Fall 458
+; 5572: 17300000003   # Fall 459
+; 5573: 76223623262   # Fall 460
+; 5574: 17652525253   # Fall 461
+; 5575: 02354357271   # Fall 462
+; 5576: 00000000000   # Fall 463
+; 5577: 60652525251   # Fall 464
+; 5600: 20600000001   # Fall 465
+; 5601: 02613620717   # Fall 466
+; 5602: 35336671453   # Fall 467
+; 5603: 20620000001   # Fall 468
+; 5604: 17200000000   # Fall 469
+; 5605: 20616161615   # Fall 470
+; 5606: 21200000003   # Fall 471
+; 5607: 60325252530   # Fall 472
+; 5610: 00600000003   # Fall 473
+; 5611: 02621701202   # Fall 474
+; 5612: 36700000001   # Fall 475
+; 5613: 36700000001   # Fall 476
+; 5614: 17652525250   # Fall 477
+; 5615: 37600000000   # Fall 478
+; 5616: 57777777771   # Fall 479
+; 5617: 76300000001   # Fall 480
+; 5620: 43300000003   # Fall 481
+; 5621: 77746314633   # Fall 482
+; 5622: 36220560256   # Fall 483
+; 5623: 40747440632   # Fall 484
+; 5624: 02607100305   # Fall 485
+; 5625: 02321200021   # Fall 486
+; 5626: 63214636047   # Fall 487
+; 5627: 77751437070   # Fall 488
+; 5630: 22373677460   # Fall 489
+; 5631: 01600000004   # Fall 490
+; 5632: 20252525251   # Fall 491
+; 5633: 76300000004   # Fall 492
+; 5634: 77747204370   # Fall 493
+; 5635: 17370456277   # Fall 494
+; 5636: 17600000002   # Fall 495
+; 5637: 75600000003   # Fall 496
+; 5640: 36214230422   # Fall 497
+; 5641: 77731446103   # Fall 498
+; 5642: 41743434341   # Fall 499
+; 5643: 37652525253   # Fall 500
+; 5644: 60700000003   # Fall 501
+; 5645: 16714100270   # Fall 502
+; 5646: 02777777777   # Fall 503
+; 5647: 57734310310   # Fall 504
+; 5650: 00000000000   # Fall 505
+; 5651: 00000000000   # Fall 506
+; 5652: 20300000001   # Fall 507
+; 5653: 77776041417   # Fall 508
+; 5654: 21725252525   # Fall 509
+; 5655: 00200000001   # Fall 510
+; 5656: 61600000000   # Fall 511
+; 5657: 17661023777   # Fall 512
+; 5660: 00000000000   # Fall 513
+; 5661: 17640000000   # Fall 514
+; 5662: 43637232224   # Fall 515
+; 5663: 76632141514   # Fall 516
+; 5664: 75700000004   # Fall 517
+; 5665: 57700000002   # Fall 518
+; 5666: 02302051514   # Fall 519
+; 5667: 42261713640   # Fall 520
+; 5670: 61221535667   # Fall 521
+; 5671: 76271043660   # Fall 522
+; 5672: 20652525252   # Fall 523
+; 5673: 01343055447   # Fall 524
+; 5674: 57252525253   # Fall 525
+; 5675: 17746314631   # Fall 526
+; 5676: 60600000001   # Fall 527
+; 5677: 61200000001   # Fall 528
+; 5700: 42616161616   # Fall 529
+; 5701: 20715106472   # Fall 530
+; 5702: 56237374252   # Fall 531
+; 5703: 20631564652   # Fall 532
+; 5704: 62227324166   # Fall 533
+; 5705: 55652525255   # Fall 534
+; 5706: 61325252522   # Fall 535
+; 5707: 02607067245   # Fall 536
+; 5710: 00713137746   # Fall 537
+; 5711: 20700000003   # Fall 538
+; 5712: 40631463150   # Fall 539
+; 5713: 00000000000   # Fall 540
+; 5714: 60745676762   # Fall 541
+; 5715: 37760427660   # Fall 542
+; 5716: 20200000001   # Fall 543
+; 5717: 20623535371   # Fall 544
+; 5720: 37713362250   # Fall 545
+; 5721: 01734442671   # Fall 546
+; 5722: 21676227634   # Fall 547
+; 5723: 21332511703   # Fall 548
+; 5724: 60600000000   # Fall 549
+; 5725: 22252525256   # Fall 550
+; 5726: 40672466745   # Fall 551
+; 5727: 76374562753   # Fall 552
+; 5730: 63207761531   # Fall 553
+; 5731: 37626661375   # Fall 554
+; 5732: 22206465734   # Fall 555
+; 5733: 00000000000   # Fall 556
+; 5734: 77252525252   # Fall 557
+; 5735: 37600000001   # Fall 558
+; 5736: 42657302147   # Fall 559
+; 5737: 41610121516   # Fall 560
+; 5740: 40200000001   # Fall 561
+; 5741: 40777777777   # Fall 562
+; 5742: 40600000000   # Fall 563
+; 5743: 40343434341   # Fall 564
+; 5744: 40200000001   # Fall 565
+; 5745: 40777777777   # Fall 566
+; 5746: 40600000000   # Fall 567
+; 5747: 40343434341   # Fall 568
+; 5750: 00000000000   # Fall 569
+; 5751: 40377777777   # Fall 570
+; 5752: 40200000000   # Fall 571
+; 5753: 00000000000   # Fall 572
+; 5754: 77600000001   # Fall 573
+; 5755: 77743434341   # Fall 574
+; 5756: 77200000001   # Fall 575
+; 5757: 77777777777   # Fall 576
+; 5760: 77600000000   # Fall 577
+; 5761: 77343434341   # Fall 578
+; 5762: 77600000001   # Fall 579
+; 5763: 77743434341   # Fall 580
+; 5764: 77200000001   # Fall 581
+; 5765: 77777777777   # Fall 582
+; 5766: 77600000000   # Fall 583
+; 5767: 77343434341   # Fall 584
+; 5770: 77600000001   # Fall 585
+; 5771: 77743434341   # Fall 586
+; 5772: 77200000001   # Fall 587
+; 5773: 77777777777   # Fall 588
+; 5774: 77600000000   # Fall 589
+; 5775: 77343434341   # Fall 590
+; 5776: 00000000000   # Fall 591
+; 5777: 32700000001   # Fall 592
+;#PRUEFE-ENDE

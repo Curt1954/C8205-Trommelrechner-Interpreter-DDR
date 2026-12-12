@@ -1,0 +1,31 @@
+Trommeldatei:
+#DOK-0001
+#SPEI-0001 0000-0000
+#PROT STUFE=2
+0000: 00004500030 # haupt: 030 04500 ; 4500 oder K2 oder LSL2 oder SW1 Output
+0001: 00001170030 # dz $inkb ; Umschaltung in Kleinbuchstabe
+0002: 00002720030 # dz $wrzl ; Zeilenschaltung
+0003: 00004700030 # 030 04700 ; 4700 oder K0 oder SW1 Input oder KON Input
+0004: 00000025211 # lese: 211 rwe ; Rueckkehrwort der Eingabe
+0005: 00000417240 # 240 gk_rueck_ein ; in die Rueckkehrzelle von gk_eingabe (2. Leitadresse)
+0006: 00000174000 # 000 gk_eingabe ; Zahl einlesen (UP ueber 2. Leitadresse), Ergebnis im AC
+0007: 00000027240 # nache: 240 zw ; gk-Zahl merken
+0010: 00004500030 # 030 04500 ; 4500 oder K2 oder LSL2 oder SW1 Output
+0011: 00001170030 # dz $inkb ; Umschaltung in Kleinbuchstabe
+0012: 00000026211 # 211 rwa ; Rueckkehrwort der Ausgabe
+0013: 00000164240 # 240 gk_rueck ; in die Rueckkehrzelle von gk_ausgabe (2. Leitadresse)
+0014: 00000027211 # 211 zw ; gk-Zahl in den AC
+0015: 00000000000 # 000 gk_ausgabe ; Zahl ausgeben (UP ueber 2. Leitadresse)
+0016: 00002720030 # nacha: dz $wrzl ; Zeilenschaltung
+0017: 00004700030 # 030 04700 ; 4700 oder K0 oder SW1 Input oder KON Input
+0020: 00000030211 # 211 zn ; Zaehler
+0021: 00000031220 # 220 l0001 ; - 1
+0022: 00000030240 # 240 zn ; merken
+0023: 00000004050 # 050 lese ; noch nicht fertig: naechste Zahl
+0024: 00000000020 # 020 0 ; Halt
+0025: 00000007000 # rwe: da nache ; Rueckkehrwort der Eingabe (springt nach nache, 1. Leitadresse)
+0026: 00000016000 # rwa: da nacha ; Rueckkehrwort der Ausgabe (springt nach nacha, 1. Leitadresse)
+0030: 00000000012 # zn: dw 10 ; Zaehler: 11 Zahlen
+0031: 00000000001 # l0001 dw 1
+Tastenfolge:
+H G R

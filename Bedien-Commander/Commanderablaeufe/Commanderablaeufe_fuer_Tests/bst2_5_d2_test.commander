@@ -1,0 +1,66 @@
+LOG:bst2_5_d2_test.log
+PRINT:Testzweck: Prueft, ob B 2.5 zusammen mit B 4.4 Externbefehle richtig ausfuehrt und mit dem Kennzeichen D2 den Inhalt von 7777 als ganze Dezimalzahl druckt, sodass die Stanzer-Ausgabe der Soll-Datei entspricht.
+# bst2_5_d2_test.commander - D2-Ablauftest (B 2.5 + B 4.4, Testband mit Externbefehlen) im GRAFIK-Interpreter; Version 0.01-009
+# Aenderung 0.01-009 (08.12.2026, Anweisung des Inhabers "2x ja mache es"): die dreimal gleiche Ladefolge (Neustart, Leitadresse, E, Bandpause, K1, Ende im Stopp) kommt aus dem gemeinsamen Makro BAND_LADEN_STOPP in ../bedienfolgen.inc (EINBINDEN, RUFE; Commander-Beschreibung 3.9); die eingesetzten Anweisungen sind dieselben wie vorher.
+# Aenderung 0.01-008 (08.12.2026, Anweisung des Inhabers "mache 1 2 und 3"): das Testband baut BAND:BAUEN direkt in Leser 1 und die Stanzer-Datei vergleicht DATEI:GLEICH mit der Soll-Datei; die Shellzeilen mit mktemp, $(...) und bash -c/diff entfallen, der Ablauf ist damit auch unter Windows lauffaehig.
+# Aenderung 0.01-007 (08.12.2026, Festlegung des Inhabers): keine eigene Trommel commander_trommel.txt mehr, GRAFIK und c8205_basp_setzen.py arbeiten auf Trommel/trommel.txt; die Kopie von MP.txt entfaellt.
+# Gestartet wird er mit Bedien-Commander/Benutzerscripte/Benutzerscripte_fuer_Tests.sh/bst2_5_d2_test.sh (Linux) oder .../Benutzerscripte_fuer_Tests.bat/bst2_5_d2_test.bat (Windows).
+# KEINE NEUEN ORDNER (Festlegung des Inhabers, 06.12.2026): Der Ablauf legt keinen Arbeitsordner an (auch keinen unter /tmp). Er benutzt nur vorhandene Ordner: Trommel/ (trommel.txt, die gemeinsame Trommel, wie bis-laden_namen_raten),
+#   virtuelle_Geraete/Leser1 (B 2.5, B 4.4 und das Testband) und virtuelle_Geraete/Stanzer1 (stanzer.ls = die Ausgabe des Testbandes; der Commander legt sie am Scriptende in den STANZERKORB).
+#   Zwischendateien gibt es nicht: BAND:BAUEN legt das Testband direkt in Leser 1 (es entsteht erst unter einem Punktnamen und erhaelt seinen Namen, wenn es fertig ist).
+# Der Ablauf bildet die Handbedienung nach (Festlegung des Inhabers 06.12.2026): jede Leitadresse wird VOR dem Klick auf den Kanal getippt (MKLICK), kein Band traegt eine Kanalanwahl, kein Klick auf SW.
+# LEITADRESSEN: B 2.5 = 210000. (B 2.5 ist absolut adressiert, sein B/D-Teil beginnt mit equ 0400; die bst2_5.obj traegt 210000. zusaetzlich selbst); B 4.4 = 210700. (hinter dem Dauerteil von B 2.5 = 0400 bis 0533, der Hilfscode init_25 0534 bis 0616 wird ueberschrieben; B 4.4 belegt 0540 bis 1773, init_44 1740 bis 1773); Testband = 212100. (die Externbefehle stehen ab 2000, Stopp 1234 auf 2011).
+# KANAL (Korrektur 0.01-005, Rueckmeldung des Inhabers 06.12.2026: bei 0.01-004 lag im Stanzer nichts, das Testband druckte im SW): K1 = Leser 1 bei der Eingabe und Stanzer 1 bei der Ausgabe; K2 = Leser 2 bei der Eingabe und Schreibwerk SW1 bei der Ausgabe (030 04500). Mit K2 ging die Ausgabe des Testbandes deshalb auf das Schreibwerk. Das Testband liegt jetzt in LESER 1, gestartet wird mit K1.
+# Die Stanzer-Datei stanzer.ls schreibt GRAFIK jedes Zeichen sofort (grafik_geraete.GrafikStanzer.stanze: anhaengen und schliessen, in der Sitzung getestet); ein Netz aus ist dafuer nicht noetig (0.01-005 hatte das irrtuemlich angenommen). Nach dem Stopp des Testbandes wird stanzer.ls gegen die Soll-Datei <EXT>/bst2_5_d2_test_stanzer_soll.txt verglichen (DATEI:GLEICH; 24 Zeilen, Inhalt aus dem Lauf des Inhabers 06.12.2026: 4 Leerschritte, 1234,56, Leerschritt, Zeilenende; 6 Leerschritte, 123-, Zeilenende). Die Maschine wird am Ende NICHT ausgeschaltet.
+# Der Commander legt beim Scriptstart eine vorhandene stanzer.ls im Ordner Stanzer1 in den STANZERKORB (GRAFIK haengt immer an) und liegende Baender in Leser 1 und Leser 2 in den LOCHSTREIFENKORB (nichts wird geloescht, Beschreibung 3.6); zwischen den Baendern legt LESER:KORB liegengebliebene Baender weg; andere Dateien im Stanzer-Ordner bleiben.
+# Die Pfade (BASIS) sind die des Inhabers wie bei den anderen Commanderablaeufen, bei anderem Pfad die Zeile aendern.
+# Wartebedingungen: nach der Leitadresse E=EIN WEILE=120 MAX=2000 (Eingabe-Halt abwarten; die Hoechstzeit ersetzt die fruehere feste Pause von 5000 ms, die Anzeige sagt "erfuellt" oder "Zeit abgelaufen") Danach die Bandpause <BANDPAUSE> (3000 ms).
+<BASIS>=/home/shared_folder_1/scan/fertig/neu
+<TROMMEL>=<BASIS>/Trommel
+<LESER1>=<BASIS>/virtuelle_Geraete/Leser1
+<STANZER>=<BASIS>/virtuelle_Geraete/Stanzer1
+<ABL>=<BASIS>/Lochstreifen/im_BIS-Format/BIS-Bausteine
+<EXT>=<BASIS>/Externprogramme/Projekte/bst2_5_d2_test
+# Bandpause (Inhaber 06.12.2026: 3000 ms reichen): nach dem Eingabe-Halt, vor dem Klick auf den Leser; so hoert man die einzelnen Baender (am echten Rechner sind Menschen nicht so schnell).
+<BANDPAUSE>=3000
+# Gemeinsame Bedienfolgen (Makro BAND_LADEN_STOPP): Datei im Ordner Commanderablaeufe/ darueber
+EINBINDEN:../bedienfolgen.inc
+# 0a. Vorhandensein der Quellen pruefen: B 2.5 (die .obj), B 4.4 (die .obj, ohne Vorspann), die Externbefehle des Testbandes (.soll)
+AUSFUEHREN:test -f <ABL>/bst2_5.obj && test -f <ABL>/bst4_4.obj && test -f <EXT>/bst2_5_d2_test.soll
+# 0b. Trommel (Festlegung des Inhabers, 08.12.2026): GRAFIK arbeitet immer auf der gemeinsamen Trommel/trommel.txt, keine eigene Trommel des Commanders und keine Kopie von MP.txt darueber. Die Altlasten bleiben erhalten, das Band ueberschreibt nur die Adressen, die es laedt. Voraussetzung: KEP und BIS-Minimalprogramm stehen auf trommel.txt. Ausnahme: ein Benutzerscript kann trommel.txt vor dem Start durch KEP.txt oder MP.txt ERSETZEN (Kopie darueber); der Ablauf nimmt auch dann trommel.txt und baut dafuer nichts ein. Zellen, die der Ablauf nicht selbst laedt, haben undefinierten Inhalt (Magnettrommel): was er pruefen will, stellt er vorher selbst her.
+# 1. Alte Stanzer-Datei und alte Baender in Leser 1 und Leser 2 entfernen (sonst haengt der Stanzer an die alte Datei an), Band 1 (B 2.5) in Leser 1, GRAFIK mit BASP 100000 (Bausteine laden)
+LESER:KORB <LESER1>
+AUSFUEHREN:cp <ABL>/bst2_5.obj <LESER1>/d2test_1_bst2_5.bin
+AUSFUEHREN:test -f <LESER1>/d2test_1_bst2_5.bin
+AUSFUEHREN:cd <BASIS> && ./c8205_grafik.sh --trommel <TROMMEL>/trommel.txt --trommelzeit echt --LS-LESER-TYP=FS751 --BASP 100000 --leser1 <LESER1> --stanzer1 <STANZER> --PULTPORT
+NETZ:EIN
+WARTENBIS:FLAGTEST:B=EIN
+# B 2.5 laden: BIS starten (H G K0 R), Leitadresse tippen, Leser 1 anwaehlen; B 2.5 wird gelesen, am Ende kehrt init_25 in den Stopp sx des BIS zurueck (Flag US)
+RUFE:BAND_LADEN_STOPP 210000.
+# --> B 2.5 ist gelesen
+LOG
+# 2. Band 2 (B 4.4): Leser neu bestuecken, BIS neu starten, BASP bleibt 100000; am Ende haelt init_44 im Stopp sx (Flag US)
+LESER:KORB <LESER1>
+AUSFUEHREN:cp <ABL>/bst4_4.obj <LESER1>/d2test_2_bst4_4.bin
+AUSFUEHREN:test -f <LESER1>/d2test_2_bst4_4.bin
+RUFE:BAND_LADEN_STOPP 210700.
+# --> B 4.4 ist gelesen
+# 3. B 2.5 und B 4.4 sind geladen: Bahnsperrenschalter wieder auf 111111 (GRAFIK laeuft weiter, kein Netz-Aus)
+AUSFUEHREN:cd <BASIS> && python3 -I Hilfsprogramme/c8205_basp_setzen.py --BASP=111111 --TROMMEL=<TROMMEL>/trommel.txt
+WARTEN:1000
+# --> die Bahnsperren sind wieder gesetzt
+# 4. Leser 1 leeren, Testband direkt in Leser 1 bauen: die Externbefehle aus der .soll (ohne Vorspann und ohne ihr Schluss-/), dahinter der Startbefehl 11 0000 000 . und /
+LESER:KORB <LESER1>
+BAND:BAUEN <LESER1>/d2test_3_testband.bin TEXTDATEI <EXT>/bst2_5_d2_test.soll OHNE=1 TEXT "110000000./"
+AUSFUEHREN:test -s <LESER1>/d2test_3_testband.bin
+# --> der Lochstreifen fuer Leser 1 ist gebaut und hingelegt
+PRINT:B 2.5 und B 4.4 geladen, BASP 111111, Testband liegt in Leser 1. Jetzt: H G K0 R, 212100. tippen, K1 klicken.
+# 5. Testband starten: das Band liegt in Leser 1. Zuerst sagen, wohin die Externbefehle kommen (212100.), dann K1 (Leser 1 bei der Eingabe, Stanzer 1 bei der Ausgabe); das Programm haelt im Stopp 1234 auf 2011 (Flag US)
+RUFE:BAND_LADEN_STOPP 212100.
+WARTEN:3000
+PRINT:Testband in Leser 1 gestartet (K1), Programm haelt im Stopp 1234 auf 2011. Der Stanzer 1 stanzt jedes Zeichen sofort in stanzer.ls; im SW steht nichts. Erwartet: Zeile 1 xxxx1234,56x, Zeile 2 xxxxxx123- (x = Leerschritt).
+# 6. Stanzer-Datei pruefen (DATEI:GLEICH): Zeile fuer Zeile gegen die Soll-Datei; die Datei steht in virtuelle_Geraete/Stanzer1/stanzer.ls (am Scriptende legt der Commander sie in den STANZERKORB). Bei Abweichung nennt die Anzeige die erste abweichende Zeile. Kein Netz aus.
+$STANZERERG=DATEI:GLEICH "<STANZER>/stanzer.ls" "<EXT>/bst2_5_d2_test_stanzer_soll.txt"
+ABBRUCH:$STANZERERG=FEHLT keine Stanzer-Datei in <STANZER>, das Testband hat nichts gestanzt
+ABBRUCH:$STANZERERG=NEIN die Stanzer-Datei weicht von der Soll-Datei ab (erste abweichende Zeile in der Anzeige darueber)
+PRINT:D2 Test wahr: die Stanzer-Datei ist gleich der Soll-Datei

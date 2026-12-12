@@ -34,7 +34,7 @@ Trommeldatei:
 0033: 00007775211 # 211 ML0053GNU ; AC := KBGB
 0034: 00000134240 # 240 ML0031GNU ; KBGB merken (der Streifen fuehrt KBGB nach, am Ende wird zurueckgestellt)
 0035: 00007776211 # 211 ML0051GNU ; AC := R2 (Trommelnummer d)
-0036: 00007645644 # 644 07645 ; 7 mal Linksverschiebung (Operand nach Festlegung 026)
+0036: 00007645644 # 644 ML0001JQX ; 7 mal Linksverschiebung
 0037: 00007774210 # 210 ML0052GNU ; plus R3 (Spurnummer s)
 0040: 00000127240 # 240 ML0002GNU ; p := 128 * d + s (laufende Zielspur)
 0041: 00000130241 # 241 ML0003GNU ; Sektorzaehler := 0, AC := 0
@@ -66,12 +66,12 @@ Trommeldatei:
 0074: 00000120170 # 170 ML0020GNU ; Puffer leer: keine Spur mehr zu schreiben
 0075: 00000127211 # ML0015GNU: 211 ML0002GNU ; Spur schreiben: AC := p
 0076: 00000450200 # 200 l0009 ; nur die Trommelnummer (Bit 7 und 8 von p)
-0077: 00007670644 # 644 07670 ; 8 mal Linksverschiebung (Operand nach Festlegung 026)
+0077: 00007670644 # 644 ML0001MTA ; 8 mal Linksverschiebung
 0100: 00000451210 # 210 l0010 ; plus Anwahl ZT 0: 5k00 030 (k = d + 1)
 0101: 00000102240 # 240 ML0016GNU ; Anwahlbefehl auf die naechste Zelle
 0103: 00000127211 # 211 ML0002GNU ; AC := p
 0104: 00000441200 # 200 l0002 ; nur die Spur s (Bit 0 bis 6 von p)
-0105: 00007656644 # 644 07656 ; 26 mal Linksverschiebung (Operand nach Festlegung 026)
+0105: 00007656644 # 644 ML0001PWD ; 26 mal Linksverschiebung
 0106: 00000133210 # 210 ML0030GNU ; plus Adresse des Spurpuffers
 0107: 00000452210 # 210 l0011 ; plus Operationscode 601 (Ausgabe HT -> ZT)
 0110: 00000111240 # 240 ML0017GNU ; Ausgabebefehl auf die naechste Zelle
@@ -105,7 +105,7 @@ Trommeldatei:
 0154: 00000440220 # 220 l0001 ; AC := zaehler - 1
 0155: 00000317240 # 240 ML0017SZG ; zaehler := zaehler - 1
 0156: 00000314211 # 211 ML0014SZG ; AC := Wort 2 bisher
-0157: 00007662644 # 644 07662 ; 6 mal Linksverschiebung (Operand nach Festlegung 026)
+0157: 00007662644 # 644 ML0001VCJ ; 6 mal Linksverschiebung
 0160: 00000334210 # 210 ML0016SZG ; plus Code des neuen Kennzeichens
 0161: 00000314240 # 240 ML0014SZG ; Wort 2 := neues Wort 2
 0162: 00000142000 # 000 ML0003SZG ; naechstes Zeichen
@@ -114,7 +114,7 @@ Trommeldatei:
 0165: 00000440220 # 220 l0001 ; AC := AC - 1 (negativ, wenn Oktalziffer)
 0166: 00000142050 # 050 ML0003SZG ; AC >= 0: 8, 9 oder +: ignorieren
 0167: 00000313211 # 211 ML0013SZG ; AC := Wort 1 bisher
-0170: 00007671644 # 644 07671 ; 3 mal Linksverschiebung (Operand nach Festlegung 026)
+0170: 00007671644 # 644 ML0001YFM ; 3 mal Linksverschiebung
 0171: 00000334210 # 210 ML0016SZG ; plus Code der neuen Ziffer
 0172: 00000313240 # 240 ML0013SZG ; Wort 1 := neues Wort 1
 0173: 00000142000 # 000 ML0003SZG ; naechstes Zeichen
@@ -123,7 +123,7 @@ Trommeldatei:
 0176: 00000200170 # 170 ML0007SZG ; 1: nur ein Kennzeichen gelesen, es gehoert nach Kennzeichen 1
 0177: 00000203000 # 000 ML0008SZG ; sonst: Wort 2 ist richtig (0 oder 2 Kennzeichen; bei 2 ist Wort 2 = 0)
 0200: 00000314211 # ML0007SZG: 211 ML0014SZG ; AC := Wort 2 (ein Kennzeichen)
-0201: 00007662644 # 644 07662 ; 6 mal Linksverschiebung (Operand nach Festlegung 026)
+0201: 00007662644 # 644 ML0001BIP ; 6 mal Linksverschiebung
 0202: 00000314240 # 240 ML0014SZG ; Wort 2 := Kennzeichen 1 und 0
 0203: 00007773211 # ML0008SZG: 211 ML0050SZG ; AC := R1 (Adresse des Bereichs)
 0204: 00000455210 # 210 l0014 ; plus Operationscode 240: Befehl 240 <Wort 1>

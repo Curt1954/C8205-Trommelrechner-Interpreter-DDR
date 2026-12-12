@@ -1,0 +1,16 @@
+Trommeldatei:
+#DOK-0001
+#SPEI-0001 0000-0000
+#PROT STUFE=2
+0000: 00000001000 # 000 haupt ; Zelle 0000: Pultstart springt zum Hauptprogramm
+0001: 00004500030 # haupt: 030 04500 ; 4500 oder K2 oder LSL2 oder SW1 Output
+0002: 00001170030 # dz $inkb ; Zeichenlage KB setzen (Falle 6): nach jeder Anwahl von K2 zuerst die Zeichenlage
+0003: 00000010030 # dto 1 ; Ziffer 1 ausgeben, ohne Umschaltzeichen (Zeichen haengt von der Zeichenlage ab)
+0004: 00000020030 # dto 2 ; Ziffer 2 ausgeben, ohne Umschaltzeichen
+0005: 00002720030 # dz $wrzl ; Zeilenschaltung
+0006: 00004700030 # 030 04700 ; 4700 oder K0 oder SW1 Input oder KON Input
+0007: 00000000020 # 020 0 ; Halt
+Tastenfolge:
+H G R
+Prüfungen:
+BZ=0010 US=1

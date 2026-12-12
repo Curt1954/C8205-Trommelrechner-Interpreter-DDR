@@ -1,0 +1,29 @@
+# ablauf.commander - Commander-Ablauf dieses Mini-Tests (Vorlage: kopieren, Ordner mt-NNNN_<Kurzname> nennen, Kopfzeilen und Ablauf anpassen).
+# Gestartet wird nur ueber start.sh / start.bat des Testordners (mt_lauf.py ersetzt die drei Platzhalter in den Zeilen <BASIS>=, <TESTORDNER>= und <ARBEIT>= und in PRINT-Zeilen; die Zeilennummern bleiben gleich).
+# Erwartete Rueckkehrcodes (Kommentarzeilen, vom Commander ueberlesen, von mt_lauf.py ausgewertet; ohne Zeile gilt 0):
+# ERWARTET-RC: 0
+# ERWARTET-VORPRUEFUNG: 0
+<BASIS>=@BASIS@
+<TESTORDNER>=@TESTORDNER@
+<ARBEIT>=<BASIS>/Bedien-Commander/Arbeit/@TESTNAME@
+# Logfile: jede Zeile des Fensters wird zusaetzlich in <TESTORDNER>/ablauf.log geschrieben (neu bei jedem Lauf)
+LOG:<TESTORDNER>/ablauf.log
+PRINT:Testzweck: Hier in einem Satz eintragen, warum man diesen Test startet und was man danach weiss, nicht was er tut.
+#
+# ---- Standardkopf mit GRAFIK (Linux; Muster: Commanderablaeufe/bis-laden_namen_raten.commander, bewaehrt). Zeichen # entfernen und anpassen. ----
+# Die Zeilen mit AUSFUEHREN stehen immer in Linux-Syntax; unter Windows uebersetzt der Commander sie selbst (./c8205_grafik.sh -> c8205_grafik.bat, cp -> copy, mkdir, rm ...; Beschreibung des Commanders 3.1). Pruefung: start.sh --nur-pruefen --system windows.
+# <TROMMEL>=<BASIS>/Trommel
+# <LESER1>=<BASIS>/virtuelle_Geraete/Leser1
+# 1. Arbeitsordner (nur wenn der Test Zwischendateien braucht); die Trommel ist immer die gemeinsame Trommel/trommel.txt, keine eigene Trommel und keine Kopie von MP.txt (Festlegung des Inhabers, 08.12.2026; Altlasten bleiben; Ausnahme: ein Benutzerscript kann trommel.txt vor dem Start durch KEP.txt oder MP.txt ersetzen; was der Test pruefen will und nicht selbst laedt, stellt er vorher selbst her, Zellinhalt einer Magnettrommel ist sonst undefiniert)
+# AUSFUEHREN:mkdir -p <ARBEIT>
+# 2. GRAFIK mit genau diesem Leserordner starten, Netz EIN, warten bis der Rechner bereit ist (B gruen). Das Netz nur einmal ein- und am Ende einmal ausschalten.
+# AUSFUEHREN:cd <BASIS> && ./c8205_grafik.sh --trommel <TROMMEL>/trommel.txt --trommelzeit echt --LS-LESER-TYP=FS751 --BASP 111100 --leser1 <LESER1> --PULTPORT
+# NETZ:EIN
+# WARTENBIS:FLAGTEST:B=EIN
+# 3. Bedienung des Tests (Tasten, Kanal, Leitadresse): hier einfuegen
+# 4. Ende: Netz aus (GRAFIK schreibt die Trommel und endet), dann abwarten, bis der GRAFIK-Prozess weg ist
+# NETZ:AUS
+# AUSFUEHREN:sh -c 'while pgrep -f "[c]8205_grafik.py" > /dev/null; do sleep 1; done'
+# ---- Ende Standardkopf ----
+#
+EXIT:0

@@ -9,12 +9,13 @@
 ;           mit Aufruf gestartet (Sofortbefehl 11 "init_23" 025, wie bei allen Bausteinen, die eine Initialisierung anspringen), trägt die vier Zellen ein und kehrt mit 000 rs
 ;           zurück: die Rückkehr führt in die Folgezelle der Ausführungszelle des Sofortbefehls (PX1), dort steht der Stopp sx (Zelle 0040). Der Rechner hält dort; das ist das
 ;           Normalverhalten (Festlegung des Inhabers, 02.12.2026). Das nächste Zeichen (das / am Bandende) wird nach dem Halt nicht gelesen; die Taste R wiederholt den Sofortbefehl.
-; Anschluss: 7570 = 025 <HLA + einspr62>, 7571 = 025 <HLA + einspr63>, 0206 = 025 <HLA + einspr_k6>, 0207 = 025 <HLA + einspr_k7>.
+; Anschluss: 7570 = 000 <HLA + einspr62>, 7571 = 000 <HLA + einspr63>, 0206 = 000 <HLA + einspr_k6>, 0207 = 000 <HLA + einspr_k7> (alle vier unbedingte Sprünge, Festlegung des Inhabers 05.12.2026).
 ; Hinweis:  Die Zelle 0000 und alles ab init_23 (0341 bis 0356) gehört nach dem Laden nicht mehr zum Baustein.
 ; Assemblieren: wie alle BIS-Bausteine (außer B 1.1) immer mit ;#VERSCHIEBEGRENZE=07540 (Zeile unten) und --BAUSTEIN, dazu --OHNE-ENDEKZ (kein / am Streifenende: der Hilfscode
 ;           wird mit 025 gestartet, das Minimalprogramm hält danach im Stopp und liest das / nie): c82ass -WARN=ALLE --BAUSTEIN --OHNE-ENDEKZ --QLISTE.
 ;#POSTCOMMAND=11"init_23"025.
 ;#VERSCHIEBEGRENZE=07540
+;#ASMOPTIONEN --BAUSTEIN --OHNE-ENDEKZ
 ;
                 start                    ; Zählung beginnt bei 0000 (relativ zur Hauptleitadresse)
                 equ     0001             ; erste Zelle des Bausteins ist 0001, Zelle 0000 bleibt unbelegt
@@ -111,17 +112,17 @@ anschl63:       abs     07571            ; Ansprungzelle +63
 k1_6:           abs     0206             ; Anschlusszelle K1 = 6
 k1_7:           abs     0207             ; Anschlusszelle K1 = 7
 init_23:        240     rs               ; Hilfscode ab hier, nach dem Laden frei (Start mit 025): Rückkehrwort (AC) sichern
-                211     upruf_62         ; Aufrufbefehl 025 einspr62 holen
+                211     upruf_62         ; Sprung 000 einspr62 holen (Ansprungzelle 7570: unbedingter Sprung)
                 240     anschl62         ; in Zelle 7570 schreiben
-                211     upruf_63         ; Aufrufbefehl 025 einspr63 holen
+                211     upruf_63         ; Sprung 000 einspr63 holen (Ansprungzelle 7571: unbedingter Sprung)
                 240     anschl63         ; in Zelle 7571 schreiben
-                211     upruf_k6         ; Aufrufbefehl 025 einspr_k6 holen
+                211     sprung_k6        ; Sprung 000 einspr_k6 holen (Anschlusszelle K1 = 6: unbedingter Sprung, das Minimalprogramm ruft sie mit 025 auf)
                 240     k1_6             ; in Anschlusszelle 0206 schreiben
-                211     upruf_k7         ; Aufrufbefehl 025 einspr_k7 holen
+                211     sprung_k7        ; Sprung 000 einspr_k7 holen (Anschlusszelle K1 = 7: unbedingter Sprung)
                 240     k1_7             ; in Anschlusszelle 0207 schreiben
                 000     rs               ; Rückkehr: Folgezelle der Ausführungszelle des Sofortbefehls, dort hält der Rechner (Stopp sx)
-upruf_62:       025     einspr62         ; Befehlswort für 7570 (beim Laden plus Hauptleitadresse)
-upruf_63:       025     einspr63         ; Befehlswort für 7571
-upruf_k6:       025     einspr_k6        ; Befehlswort für 0206
-upruf_k7:       025     einspr_k7        ; Befehlswort für 0207
+upruf_62:       000     einspr62         ; Inhalt der Ansprungzelle 7570: unbedingter Sprung zum Baustein (beim Laden plus Hauptleitadresse)
+upruf_63:       000     einspr63         ; Inhalt der Ansprungzelle 7571: unbedingter Sprung zum Baustein
+sprung_k6:      000     einspr_k6        ; Inhalt der Anschlusszelle 0206: unbedingter Sprung zum Baustein
+sprung_k7:      000     einspr_k7        ; Inhalt der Anschlusszelle 0207: unbedingter Sprung zum Baustein
                 end

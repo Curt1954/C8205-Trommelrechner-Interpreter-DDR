@@ -1,0 +1,23 @@
+
+Kennzeichen 3 .. 9 oder + B D eintippen
+3
+K1 = 3
+4
+K1 = 4
+5
+K1 = 5
+6
+K1 = 6
+7
+K1 = 7
+8
+K1 = 8
+9
+K1 = 9
++
+K1 = +
+B
+K1 = B
+D
+K1 = D
+/

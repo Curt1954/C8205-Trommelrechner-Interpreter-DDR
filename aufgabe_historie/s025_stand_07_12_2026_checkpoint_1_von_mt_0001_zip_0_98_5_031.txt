@@ -1,0 +1,26 @@
+=== Stand 07.12.2026, Checkpoint 1 von mt-0001 (Zip 0.98.5-031) ===
+Arbeitsstand 07.12.2026 (Zip 0.98.5-031), Checkpoint 1: Entwurf ablauf.commander von Mini-Test mt-0001_leitadressen_1_2 liegt vor (noch nicht freigegeben)
+
+AUFTRAG des Inhabers (Mini-Test Aufgabenstellung 0001, Zweck: Test des Zusammenspiels 1. und 2. Leitadresse):
+ A) PRG0001a: Feld fk_feld mit dwf (110 120 130 140 150 161 171 -181 -192 -99999), BIS-Objektcode ohne PRE/POST, Laden mit 21yyyy.
+ B) PRG0001b: gibt das Feld unter der 2. Leitadresse auf SW und Stanzer aus bis -99999, ohne PRE/POST, Laden mit 21xxxx. und 22yyyy.
+ C) Commander-Script: A laden, B laden, B starten, Stanzer-Ausgabe gegen Vergleichsdatei pruefen.
+ Reihenfolge laut Inhaber: ZUERST .asm und Commander-Script zeigen, erst nach seinem OK die Aufgabenstellung schreiben und den Mini-Test-Ordner vollstaendig anlegen.
+
+ENTSCHIEDEN vom Inhaber (07.12.2026): Das Commander-Script laedt B 4.4 selbst (nicht: Zahlen ohne Baustein auf den Stanzer). Ruft ein Programm Anschlusszellen auf, ist der Baustein zu laden, ggf. auch B 2.5, wenn die Aufgabe es erfordert (CLAUDE.md 0.90-026). Speicherbelegung von unten nach oben: KEP, Minimalprogramm, B 2.5, uebrige Bausteine dicht gepackt, Programme (keine Ueberlappung), Datenbereich, Anschlusszellen ab 07540 und Arbeitszellen (CLAUDE.md, Commander-Beschreibung 0.97-017 Abschnitt 7, Mini-Tests-README).
+
+ERLEDIGT
+1. asm/PRG0001a.asm und asm/PRG0001b.asm (Stand wie zuvor, beide assemblieren fehlerfrei mit c82ass 1.04-025; zuerst A, dann B wegen PRG0001a.sym).
+2. NEU: ablauf.commander (Entwurf, 59 Anweisungen). Ablauf: A und B assemblieren, frische MP-Trommel, B 4.4 (bst4_4.obj aus Lochstreifen/im_BIS-Format/BIS-Bausteine) laden mit Leitadresse 0400 und BASP 100000, danach BASP 111111; A mit 213000., B mit 212000. und 223000. (am Pult getippt, die Baender tragen keine Leitadresse); B per Sofortbefehl 102000000. starten; Netz aus; stanzer.ls per cmp gegen soll/PRG0001b_stanzer_soll.txt. Netz nur einmal ein und aus. Testzweck-Satz als erste PRINT-Zeile.
+3. Vorabpruefung: mt_lauf.py <Testordner> --nur-pruefen und mit --system windows: 59 Anweisungen, 0 Fehler (beides bestanden). Ein Lauf mit echtem GRAFIK-Fenster ist nur beim Inhaber moeglich.
+
+ANNAHMEN (Inhaber bitte bestaetigen oder korrigieren)
+ a) Adressen: B 4.4 auf 0400, PRG0001b (xxxx) auf 2000, Feld PRG0001a (yyyy, 2. Leitadresse) auf 3000; B 2.5 wird nicht gebraucht.
+ b) Der Zeiger auf das Feld ist 2§p_feld: da fk_feld mit ;#SYMFILE2=PRG0001a.sym (statt db 01000, das 512 Zellen reservieren wuerde).
+ c) Das Minimalprogramm druckt nur auf dem SW; fuer den Stanzer braucht PRG0001b den Baustein B 4.4 (Ansprungzelle 7557), der deshalb zuerst geladen wird.
+ d) Nicht nachgemessene Stellen im Ablauf (wie in der Commander-Beschreibung Abschnitt 7 vermerkt): (1) nach B 4.4 und nach A bleibt das BIS im Eingabezustand bzw. Stopp; ich starte es nach B 4.4 mit H G K0 R neu und nach A nicht, sondern wechsle mit K0 zur Tastatur; (2) beide Leitadressen 212000. und 223000. werden hintereinander getippt; (3) das Bandende von A und B wird ueber das Flag E erkannt (E=AUS, dann E=EIN 5 s); (4) die Startzeile 102000000. (Sofortbefehl am Pult, Leitadresse 2000 absolut); (5) die Bandpause 3000 ms vor jedem K1; (6) stanzer.ls aus GRAFIK hat dieselbe Form wie die Soll-Datei (die Soll entstand im TEST-Interpreter).
+
+OFFEN
+ 1. Inhaber: ablauf.commander ansehen, OK oder Korrekturen. Nach dem OK: mt-0001_leitadressen_1_2_Aufgabenstellung.md, start.sh, start.bat, Testzweck-Satz in der Aufgabenstellung unter Zweck, danach start.sh --nur-pruefen --system windows und Doku/Tests nach CLAUDE.md.
+ 2. Lauf mit echtem GRAFIK-Fenster nur beim Inhaber moeglich; die Punkte unter Annahme d) sind dort zu messen.
+

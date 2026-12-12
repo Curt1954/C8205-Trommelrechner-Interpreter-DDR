@@ -1,0 +1,30 @@
+=== Stand 07.12.2026, Checkpoint B von mt-0001 (Zip 0.98.5-038), ersetzt durch Checkpoint C ===
+Arbeitsstand 07.12.2026 (Zip 0.98.5-038), Checkpoint B von mt-0001: Ursache der 14 fremden Stanzer-Zeichen GEMESSEN; KEINE Aenderung an Simulator, Commander oder Ablauf (Programmierung der Abhilfe wartet auf die Entscheidung des Inhabers); Doku und Tests folgen erst danach
+
+AUFTRAG des Inhabers (07.12.2026): "der bedien-commander kann jetzt das --befehlsprotokoll schalten. mache mit mt-0001-problem weiter"; danach: "stelle sofort einen checkpoint zum download, das limit ist alle" (dieser Checkpoint, abgebrochen nach der Messung).
+BASIS: Zip 0.98.5-038 (enthaelt c8205_grafik.py G4-035 und grafik_befehlslog.py BL-002, also F4 aus Checkpoint A geklaert) plus Lieferung 001 (aufgabe, aufgabe_historie). In Zip 038 steht noch die alte aufgabe (Stand 035); massgeblich ist diese Datei.
+
+NACHSTELLUNG (Cloud, kein Tkinter, kein pult/-Ordner im Claude-Zip): neuer Treiber testscripte/mt0001_nachstellung_ohne_fenster.py (nicht Teil des Commanders, nur Messwerkzeug). Echter Rechner, echte Trommel (MP.txt, --trommelzeit schnell, BASP 100000, nach B 4.4 111111), echte Leser/Stanzer, Befehlsprotokoll BL-002; Klicks ueber Rechner.pult_taste, Zeichen ueber K0Warteschlange.annehmen('T', z) nur im Eingabebefehl. Ablauf wie ablauf.commander (Schritte 3, 5, 6, 7, ohne PAUSE). Dauer rund 15 s, Rueckgabecode 0. Aufruf: python3 -I testscripte/mt0001_nachstellung_ohne_fenster.py <Projektstamm> <Arbeitsordner> (Stanzer-Datei danach in virtuelle_Geraete/Stanzer1/stanzer.ls, Befehlsprotokoll in <Arbeitsordner>/befprod.log; Option --ac-null setzt den AC vor dem Neustart auf 0, nur Gegenprobe, nicht gelaufen).
+
+BEFUND (gemessen)
+1. Der AC vor und nach G ist gleich (G aendert den AC nicht): nach dem Laden von B 4.4 AC = 00000607000 (Befehlswort "Sprung 0607"), nach dem Laden von PRG0001a AC = 00001314000 (Sprung 1314), nach PRG0001b unveraendert 00001314000. Vor dem ersten Start (frische Trommel) ist AC = 0. Der Simulator verhaelt sich richtig: Originaldoku Bedienpult, Taste G: "Kein Einfluss auf Akkumulator- und Befehlszaehlerinhalt" (markdown-dateien/C8205-Interpreter-Bedienpult_mit_Schaltern.md Zeile 112; Durchfuehrung_eines_Tests.md Zeile 1629). F1 aus Checkpoint A ist damit durch die Doku beantwortet.
+2. Das BIS legt den AC beim Eintritt (Start ueber 0000, dann 0263) in Zelle 7715 als Rueckkehrwort ab; das "/" am Bandende springt dorthin. BIS-Doku (Abschnitt 1.5.2.5, "Start ueber Zelle 0000"): "Der leere AC nach G dient als Rueckkehrwort (Sprung nach 0000)" und "Beim Start von der Pultbedienung ist dieser Wert nicht festgelegt; dieser Fall ist nicht geprueft." Das ist die Wurzel: H G K0 R im Ablauf startet das BIS mit dem AC-Rest des vorigen Laufs.
+3. Die 14 fremden Zeichen im Befehlsprotokoll (befprod.log, '# STANZER'-Zeilen) entstehen so: (a) Neustart vor PRG0001a mit AC = 0607000: am Bandende Rueckkehr nach 0607, Stanzer 020 (Befehl 0633) und 032 (Befehl 0565) = '0 ', dann Halt 0040. (b) Neustart vor PRG0001b mit AC = 1314000: Rueckkehr nach 1314 (Ausgabeteil von B 4.4 mit Altdaten), Stanzer 020 020 020 001 020 023 023 004 007 002, dann ueber 0607 wieder 020 032. Summe 2 + 10 + 2 = 14. (c) Danach erst die Ausgabe von PRG0001b.
+4. Vergleich mit der Vergleichsdatei: stanzer.ls 1098 Byte, soll/PRG0001b_stanzer_soll.txt 972 Byte; Unterschied 126 Byte = 14 Zeichen zu je 9 Byte (8 Lochbitstellen + Zeilenende); cmp meldet "differ: char 5". Das passt genau zum Befund des Inhabers (Zeichen vor der Soll-Ausgabe). Ohne den Rest-AC waere die Datei nach Schritt 3 bis 6 leer.
+5. Frueherer Befund bestaetigt: Keine Taste erzeugt Stanzer-Ausgabe; alle Zeichen kommen aus Programmlaeufen (Rueckkehr nach dem Rest-AC).
+
+NICHT GEMESSEN / NICHT GERATEN
+ - Ob der Ablauf mit AC = 0 vor jedem Neustart (Option --ac-null) bei den Schritten 5 und 6 am Bandende trotzdem im Stopp (US) landet: bei AC = 0 springt "/" nach 0000 und das BIS startet neu und wartet auf Eingabe, das Flag US bleibt dann moeglicherweise AUS; die WARTENBIS-Zeilen des Ablaufs muessten angepasst werden. Nicht gelaufen.
+ - Ein Pult-Weg, den AC vor dem Neustart definiert zu setzen (Kandidat, nicht geprueft: Start mit Rueckkehrabsicht, M ohne E, BR = 0000 025; laut BIS-Doku ist der AC dann die Folgeadresse des Aufrufers). Nicht gelaufen.
+
+OFFEN / FRAGEN AN DEN INHABER
+ F5. Welche Abhilfe soll gebaut werden? (a) Stanzer-Datei erst vor dem Start von PRG0001b (Schritt 7) leeren, also Fremdzeichen aus Schritt 5 und 6 einfach verwerfen (kleinste Aenderung, Vergleich bleibt gueltig, versteckt aber das AC-Verhalten); (b) vor jedem Neustart einen definierten AC herstellen (Pult-Weg erst messen); (c) Ablauf so lassen und nur den Testzweck-Satz um den Hinweis ergaenzen, dass Fremdzeichen aus dem BIS-Neustart kommen. Ohne Antwort keine Aenderung am Ablauf (Commanderablaeufe entstehen gemeinsam mit dem Inhaber, CLAUDE.md).
+ F2 (aus Checkpoint A, offen): Wollte der Inhaber die Zeichen (a) und (b) vor PRG0001b? Siehe F5.
+ F3 (aus Checkpoint A): Satz zur Taste fehlt weiter; nach diesem Befund nicht mehr noetig (keine Taste beteiligt).
+ D1. Doku nach dem Download: BIS-Doku-Hinweis oder Mini-Tests_README: "BIS-Neustart mit H G K0 R: der AC bleibt (G aendert ihn nicht), Rueckkehr bei '/' geht auf den AC-Rest"; Commander-Beschreibung Abschnitt 7 (Neustart zwischen Baendern). Versionen +1 der geaenderten .md.
+ D2. Tests nach dem Download: der Treiber testscripte/mt0001_nachstellung_ohne_fenster.py laeuft bisher nur von Hand; ob er als Test in testscripte/ eingehaengt wird, entscheidet der Inhaber (kein Pruefprogramm gebaut).
+ D3. Gemessene Befehlsprotokoll-Datei (33 000 Zeilen) liegt nicht in der Lieferung (zu gross, erzeugt).
+
+Naechster Schritt (nach Antwort auf F5): Abhilfe programmieren, Lauf mit Treiber (und danach mit Commander beim Inhaber), erst dann Doku und Tests. Ueberholt ist der Naechste-Schritt-Satz aus Checkpoint A ("AC-Rest pruefen"): erledigt, siehe Befund.
+
+

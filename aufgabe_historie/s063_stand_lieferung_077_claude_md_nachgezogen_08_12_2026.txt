@@ -1,0 +1,21 @@
+Stand Lieferung 077 (CLAUDE.md und Projektstruktur nachgezogen, 08.12.2026; Wortlaut aus aufgabe, ersetzt durch 078)
+LIEFERUNG 077 (CLAUDE.md und Projektstruktur nachgezogen, 08.12.2026; baut auf dem Zip 0.98.5-047 Claude auf; enthaelt CLAUDE.md, markdown-dateien/C8205-Projektstruktur.md, aufgabe, aufgabe_historie/s062).
+AUFTRAG (Inhaber, 08.12.2026): "ja bitte aendere" OFFEN 12 aus 076 entsprechend Vorschlag: die Zeitangabe "etwa 10 Minuten" aus CLAUDE.md nehmen (die Zeit gehoert in den Vorspann bzw. die Aufgabe, nicht in die Karte) und aufgabe_historie als Ordner beschreiben.
+ERLEDIGT 077
+ a. CLAUDE.md 0.90-045 (044 auf 045): Abgabe-Absatz "auch jeder Checkpoint nach etwa 10 Minuten" ersetzt durch "auch jeder Checkpoint; wann einer faellig ist, nennt der Inhaber in seiner Aufgabe"; Zeile "Ein Checkpoint nach 10 Minuten loest keinen Gesamtlauf aus" ersetzt durch "Ein Checkpoint loest keinen Gesamtlauf aus" (Sinn unveraendert); im Absatz "Zip-Fassungen und Arbeitsstand" neuer Satz zu den fruehen Staenden: Ordner aufgabe_historie/ mit kleinen Dateien s<NNN>_<kurzname>.txt, nie ganz lesen, nur gezielt suchen, "aeltere aufgabe in die aufgabe_historie verschieben" = alten Stand als neue Datei mit der naechsten Nummer in den Ordner legen, Lieferung enthaelt nur die neue Datei und die aufgabe.
+ b. markdown-dateien/C8205-Projektstruktur.md 0.97-078 (077 auf 078): neue Zeile fuer den Ordner aufgabe_historie/ (nach der Zeile aufgabe); in der Zeile CLAUDE.md "derzeit rund 120 Zeilen" auf "rund 150 Zeilen" (Stand 152).
+ c. Befund zu OFFEN 12 aus 076: CLAUDE.md und Projektstruktur haben aufgabe_historie vorher gar nicht als Datei genannt (nur die Minutenangaben standen drin); die Aussage in 075 und 076 war zu weit. Sonst im Projekt nennt nur Bedien-Commander-Beschreibung (Zeile 397) aufgabe_historie, dort nur beilaeufig ("Kommentare im Code und in aufgabe_historie tragen die alten Nummern"), weiterhin richtig.
+GEPRUEFT 077: Aenderungen mit diff gegen das Zip 0.98.5-047 gelesen (nur die genannten Stellen); keine neue .md, daher kein md_namen_pruefen; keine Programme, keine Testlaeufe (nur Doku).
+OFFEN
+ 1. Frage an den Inhaber: soll aufgabe_historie/ in die schlanke Claude-Variante? Jetzt: ja (kein Ausschluss in c8205_zip_packen.sh).
+ 2. Test fuer sw_tippen in testscripte/grafik_pultport_tests.py: wartet auf das komplette Beispiel des Inhabers nach Abschluss; nichts bauen, bis es da ist.
+ 3. bst2_2 baut seine Baender noch mit Shellzeilen; BAND:BAUEN wuerde sie ersetzen. Nur auf Anweisung.
+ 4. mt-0001/ablauf.commander nennt in einem Kommentar (Zeile 41) bst4_4_test als Muster; mt-0001 bleibt unveraendert.
+ 5. Backslash mitten im Text von MSW<x>KLICK: bleibt unbemerkt, keine Meldung (beschrieben in 3.10).
+ 6. Unveraendert offen aus 051 bis 055 (Wortlaut: grep -l 'Stand Lieferung 055' aufgabe_historie/*): Tests mit GRAFIK ohne papierkorb_sauber, PAPIER:KORB in anschlusszellentest-BIS, SW-Fenster zeigt nur den Text des laufenden Starts, Doku-Auffindbarkeit (Stand 002), Luecken (b), (c), (f), (g) am Commander.
+ 7. Aus 069 d: bei NETZ:AUS gleich nach dem Halt war die Papierausgabe abgeschnitten (Ursache nicht untersucht); der Mini-Test wartet vor NETZ:AUS 1,5 s.
+ 8. Bricht ein Ablauf mit Fehler ab (rc 16), bleibt GRAFIK laufen; der naechste Start meldet "GRAFIK laeuft bereits" (Cloud: pkill -f '[c]8205_grafik.py').
+ 9. Im Claude-Zip fehlen pult/ und ton/: sieben Bloecke von grafik_alle_tests.sh --schnell sind dort nicht auswertbar (siehe 072).
+ 10. Wo Doku oder Karten das gestrichene bedien_commander_tests.py noch nennen, wurde nicht durchsucht (aus 074).
+VON HAND LOESCHEN (Inhaber): wie bisher alte logfile1.log; ablauf.log in Mini-Tests/mt-0002_sw_klick/ (nicht in der Lieferung).
+ANNAHMEN: 1. Lieferungsnummer 077. 2. "entsprechend vorschlag" gelesen als: nur die in OFFEN 12 genannten Punkte (Zeitangaben raus, Ordner beschreiben), nicht das Auslagern von Absaetzen der Regeln. 3. Build +1 je geaenderter versionierter Datei (CLAUDE.md 044 auf 045, Projektstruktur 077 auf 078); .build-nummer unveraendert. 4. Arbeitsgrundlage: Zip 0.98.5-047 Claude.

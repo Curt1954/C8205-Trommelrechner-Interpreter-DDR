@@ -1,0 +1,87 @@
+PRINT:Testzweck: Zeigt, ob man sich beim Programmieren eigener Bausteine darauf verlassen kann, dass das BIS-Minimalprogramm auf der Trommel alle zehn Anschlusszellen richtig anspringt und danach wieder Kennzeichen annimmt.
+# anschlusszellentest-BIS.commander - Standard-Ablauf (kein Mini-Test): Streifen BIS-Anschlusstest.obj ueber das BIS laden, die zehn Anschlusszellen auf trommel.txt pruefen und das BIS zur Eingabe an den Bediener uebergeben (SW-Fenster). Der Bediener tippt die Kennzeichen selbst.
+# Gegenstueck zu Benutzer-Scripte/anschlusszellentest-BIS.sh (Gesamt-Zip), aber ohne die Trommel neu zu bauen: GRAFIK arbeitet auf der gemeinsamen Trommel/trommel.txt. Der Ablauf tippt keine Kennzeichen selbst.
+# Voraussetzung: KEP und BIS-Minimalprogramm stehen auf trommel.txt. Der Ablauf belegt die Anschlusszellen 0203 bis 0211, 0220, 0222, 0224 neu und laedt auf 02000 (ein Programm B 2.5 auf diesen Zellen ist danach neu zu laden).
+# Das Band traegt keine Leitadresse (212000. tippen); sein POSTCOMMAND startet fill_anschl, danach steht das BIS im Stopp. Das / am Bandende bleibt bis dahin ungelesen.
+# Der Ablauf endet absichtlich OHNE Netz aus (Regel 15). Alle Wartestellen haben eine Hoechstzeit (MAX); Abbruch mit Meldung und Rueckkehrcode 16.
+# Aenderung 08.12.2026 (Anweisung des Inhabers "2x ja mache es"): die Bedienfolgen Neustart (BIS_NEUSTART) und Uebergabe an den Bediener (UEBERGABE_SW) kommen aus den gemeinsamen Makros in ../bedienfolgen.inc (EINBINDEN, RUFE; Commander-Beschreibung 3.9); die eingesetzten Anweisungen sind dieselben wie vorher.
+# Gemeinsame Bedienfolgen (Makros BIS_NEUSTART, UEBERGABE_SW): Datei im Ordner Commanderablaeufe/ darueber
+EINBINDEN:../bedienfolgen.inc
+<BASIS>=/home/shared_folder_1/scan/fertig/neu
+<TROMMEL>=<BASIS>/Trommel
+<LESER1>=<BASIS>/virtuelle_Geraete/Leser1
+<BAND>=<BASIS>/Lochstreifen/im_BIS-Format/Testbaender/BIS-Anschlusstest.obj
+<PAPIER>=<BASIS>/virtuelle_Geraete/SW1
+<BANDPAUSE>=3000
+# 1. Leserordner leeren, Band vorhanden? (das Band kommt erst spaeter in den Leser, Falle 5)
+LESER:KORB <LESER1>
+AUSFUEHREN:test -f <BAND>
+# 2. GRAFIK starten, Netz einmal EIN. Geladen wird mit Bahnsperre 100000: fill_anschl schreibt die Anschlusszellen unter 02000 (mit 111111 bleiben sie unveraendert).
+AUSFUEHREN:cd <BASIS> && ./c8205_grafik.sh --trommel <TROMMEL>/trommel.txt --trommelzeit echt --LS-LESER-TYP=FS751 --BASP 100000 --leser1 <LESER1> --PULTPORT
+NETZ:EIN
+WARTENBIS:FLAGTEST:B=EIN MAX=60000
+$BFLAG=FLAGTEST:B
+ABBRUCH:$BFLAG=AUS der Rechner wird nicht bereit (B bleibt AUS)
+# 3. BIS starten, Leitadresse tippen, dann erst das Band einlegen und Leser 1 anwaehlen
+PRINT:Leitadresse 212000. eintippen und BIS-Anschlusstest laden
+RUFE:BIS_NEUSTART
+$EFLAG=FLAGTEST:E
+ABBRUCH:$EFLAG=AUS das BIS wartet nicht auf Eingabe, steht das Minimalprogramm auf trommel.txt?
+MKLICK:"212000."
+WARTEN:<BANDPAUSE>
+AUSFUEHREN:cp <BAND> <LESER1>/BIS-Anschlusstest.bin
+AUSFUEHREN:test -f <LESER1>/BIS-Anschlusstest.bin
+KLICK:K1
+# Band mit Sofortbefehl: Ende am Stopp
+WARTENBIS:FLAGTEST:US=EIN WEILE=300 MAX=180000
+$USFLAG=FLAGTEST:US
+ABBRUCH:$USFLAG=AUS kein Stopp nach dem Laden, der Hilfscode fill_anschl ist nicht gelaufen
+$ERG=DATEI:ENTHAELT "<PAPIER>/SW1-ENDLOSPAPIER_*.txt" "Kennzeichen 3 .. 9 oder + B D eintippen" GENAU
+ABBRUCH:$ERG=FEHLT keine Papierdatei in SW1 (GRAFIK hat SW1-ENDLOSPAPIER_*.txt nicht angelegt; Zeile SW1-Endlospapier in Bedien-Commander/grafik_ausgabe.txt zeigt den Ordner)
+ABBRUCH:$ERG=NEIN der Hinweis von fill_anschl steht nicht im Papier
+# Betrieb wieder mit Bahnsperre 111111, mitten im Lauf gesetzt (kein zweiter GRAFIK-Start)
+AUSFUEHREN:cd <BASIS> && python3 -I Hilfsprogramme/c8205_basp_setzen.py --BASP=111111 --TROMMEL=<TROMMEL>/trommel.txt
+WARTEN:1000
+# 4. Die zehn Anschlusszellen auf trommel.txt pruefen (fill_anschl hat sie belegt); gerufen werden sie vom Bediener
+$ERG=DATEI:ENTHAELT "<TROMMEL>/trommel.txt" "0203: 00002000000"
+ABBRUCH:$ERG=NEIN Anschlusszelle 0203 (Kennzeichen 3) ist nicht auf den Einsprung 2000 gesetzt
+ABBRUCH:$ERG=FEHLT trommel.txt nicht gefunden
+$ERG=DATEI:ENTHAELT "<TROMMEL>/trommel.txt" "0204: 00002017000"
+ABBRUCH:$ERG=NEIN Anschlusszelle 0204 (Kennzeichen 4) ist nicht auf den Einsprung 2017 gesetzt
+ABBRUCH:$ERG=FEHLT trommel.txt nicht gefunden
+$ERG=DATEI:ENTHAELT "<TROMMEL>/trommel.txt" "0205: 00002036000"
+ABBRUCH:$ERG=NEIN Anschlusszelle 0205 (Kennzeichen 5) ist nicht auf den Einsprung 2036 gesetzt
+ABBRUCH:$ERG=FEHLT trommel.txt nicht gefunden
+$ERG=DATEI:ENTHAELT "<TROMMEL>/trommel.txt" "0206: 00002055000"
+ABBRUCH:$ERG=NEIN Anschlusszelle 0206 (Kennzeichen 6) ist nicht auf den Einsprung 2055 gesetzt
+ABBRUCH:$ERG=FEHLT trommel.txt nicht gefunden
+$ERG=DATEI:ENTHAELT "<TROMMEL>/trommel.txt" "0207: 00002074000"
+ABBRUCH:$ERG=NEIN Anschlusszelle 0207 (Kennzeichen 7) ist nicht auf den Einsprung 2074 gesetzt
+ABBRUCH:$ERG=FEHLT trommel.txt nicht gefunden
+$ERG=DATEI:ENTHAELT "<TROMMEL>/trommel.txt" "0210: 00002113000"
+ABBRUCH:$ERG=NEIN Anschlusszelle 0210 (Kennzeichen 8) ist nicht auf den Einsprung 2113 gesetzt
+ABBRUCH:$ERG=FEHLT trommel.txt nicht gefunden
+$ERG=DATEI:ENTHAELT "<TROMMEL>/trommel.txt" "0211: 00002132000"
+ABBRUCH:$ERG=NEIN Anschlusszelle 0211 (Kennzeichen 9) ist nicht auf den Einsprung 2132 gesetzt
+ABBRUCH:$ERG=FEHLT trommel.txt nicht gefunden
+$ERG=DATEI:ENTHAELT "<TROMMEL>/trommel.txt" "0220: 00002151000"
+ABBRUCH:$ERG=NEIN Anschlusszelle 0220 (Kennzeichen +) ist nicht auf den Einsprung 2151 gesetzt
+ABBRUCH:$ERG=FEHLT trommel.txt nicht gefunden
+$ERG=DATEI:ENTHAELT "<TROMMEL>/trommel.txt" "0222: 00002170000"
+ABBRUCH:$ERG=NEIN Anschlusszelle 0222 (Kennzeichen B) ist nicht auf den Einsprung 2170 gesetzt
+ABBRUCH:$ERG=FEHLT trommel.txt nicht gefunden
+$ERG=DATEI:ENTHAELT "<TROMMEL>/trommel.txt" "0224: 00002206000"
+ABBRUCH:$ERG=NEIN Anschlusszelle 0224 (Kennzeichen D) ist nicht auf den Einsprung 2206 gesetzt
+ABBRUCH:$ERG=FEHLT trommel.txt nicht gefunden
+PRINT:Alle zehn Anschlusszellen sind belegt: 3 bis 9, + und B, D.
+# 5. BIS zur Eingabe neu starten (H G K0 R) und den Eingabe-Halt abwarten
+PRINT:BIS zur Eingabe starten
+RUFE:BIS_NEUSTART
+$EFLAG=FLAGTEST:E
+ABBRUCH:$EFLAG=AUS das BIS wartet nach dem Laden nicht auf ein Kennzeichen
+$HALTART=HALT:ART
+ABBRUCH:$HALTART=US das BIS steht im Stopp statt im Eingabe-Halt
+# 6. Uebergabe an den Bediener (Regel 15): H, dann SW (nur bei H bedienbar), dann R: die wartende Eingabe liest jetzt aus dem SW-Fenster
+RUFE:UEBERGABE_SW
+PRINT:Jetzt im SW-Fenster nacheinander 3 4 5 6 7 8 9 + B D tippen; erwartet wird je Kennzeichen die Quittung K1 = und das getippte Zeichen im Papier. Ende: / tippen, dann Taste K1 (liest das / am Bandende), danach das Netz am Pult ausschalten.
+EXIT:0

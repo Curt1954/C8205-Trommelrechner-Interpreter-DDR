@@ -1,6 +1,6 @@
 ### Befehlslisten ###
 
-Version: 0.95-009
+Version: 0.95-010
 
 Maschinenbefehle, kurz auch nur Befehle genannt, werden bezüglich des Operationsteiles
 BAZ bitweise dekodiert. Das ist die Grundlage der folgenden generischen Befehlsbeschreibung.
@@ -80,8 +80,8 @@ Dualzahl aufgefaßt.
 - Grundsatz (Festlegung des Inhabers 01.12.2026): Wird der Vergleicher gesetzt, dann immer so: zuerst V3 einschalten
   (beide Flip-Flop), danach korrigieren (nur bei Ungleichheit). Das deckt alle drei Zustände ab: Vgl 1, Vgl 2 und bei
   Gleichheit Vgl 3. Das gilt auch für den Eingabebefehl 2. Art ohne Sprungumstellung (B = 1 wird B = 3, siehe Tabelle der
-  Eingabebefehle). Mit Sprungumstellung wird der Vergleicher nicht gesetzt, er bleibt unverändert (so umgesetzt; vom
-  Inhaber bestätigt 01.12.2026: zuerst löschen, dann Operation, dann Vergleicher setzen, zuletzt Resultatbehandlung). Die Deutung vom 30.11.2026 („die vorbereitende Setzung entfällt“, „bei Gleichheit
+  Eingabebefehle). Mit Sprungumstellung wird der Vergleicher nicht gesetzt, er bleibt unverändert (so umgesetzt:
+  zuerst löschen, dann Operation, dann Vergleicher setzen, zuletzt Resultatbehandlung). Die Deutung vom 30.11.2026 („die vorbereitende Setzung entfällt“, „bei Gleichheit
   bleibt der Vergleicher, wie er war“) war falsch und ist ersetzt.
 - Notation: Das Symbol V(a, b) bedeutet im weiteren, daß a als ⟨Ac⟩
   mit b verglichen wird.

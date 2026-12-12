@@ -1,0 +1,83 @@
+Trommeldatei:
+#DOK-0001
+#SPEI-0001 0000-0000
+#PROT STUFE=2
+0000: 00000020000 # 000 anf ; Zelle 0000: Sprung zum Anfang
+0100: 00000000000 # m0: dw 0 ; Marke Blatt 0
+0101: 00000000000 # m1: dw 0 ; Marke Blatt 1
+0102: 00000000000 # m2: dw 0 ; Marke Blatt 2
+0103: 00000000000 # m3: dw 0 ; Marke Blatt 3
+0104: 00000000000 # m4: dw 0 ; Marke Blatt 4
+0105: 00000000000 # m5: dw 0 ; Marke Blatt 5
+0106: 00000000000 # m6: dw 0 ; Marke Blatt 6
+0107: 00000000000 # m7: dw 0 ; Marke Blatt 7
+0110: 00000000000 # m8: dw 0 ; Marke Blatt 8
+0111: 00000000000 # m9: dw 0 ; Marke Blatt 9
+0112: 00000023613 # rest: dw 023613 ; Rest R = 10123 dezimal
+0113: 00000000000 # erg: dw 0 ; Ergebnis: wiederhergestellter Rest (r0)
+0114: 00000007640 # zwp: dw 07640 ; 2 * p = 4000 dezimal
+0020: 00000112211 # anf: 211 rest ; AC := R
+0021: 00000603000 # 000 stufe ; Sprung zur Stufe in Spur T
+0022: 00000113240 # fin: 240 erg ; Rest nach der Wiederherstellung sichern
+0023: 00000000020 # 020 0 ; Halt
+0400: 00000003720 # dw 03720 ; Potenz p = 2000 dezimal
+0401: 00000003720 # dw 03720 ; Potenz p = 2000 dezimal
+0402: 00000003720 # dw 03720 ; Potenz p = 2000 dezimal
+0403: 00000003720 # dw 03720 ; Potenz p = 2000 dezimal
+0404: 00000003720 # dw 03720 ; Potenz p = 2000 dezimal
+0405: 00000003720 # dw 03720 ; Potenz p = 2000 dezimal
+0406: 00000003720 # dw 03720 ; Potenz p = 2000 dezimal
+0407: 00000003720 # dw 03720 ; Potenz p = 2000 dezimal
+0410: 00000003720 # dw 03720 ; Potenz p = 2000 dezimal
+0411: 00000003720 # dw 03720 ; Potenz p = 2000 dezimal
+0412: 00000003720 # dw 03720 ; Potenz p = 2000 dezimal
+0413: 00000003720 # dw 03720 ; Potenz p = 2000 dezimal
+0414: 00000003720 # dw 03720 ; Potenz p = 2000 dezimal
+0415: 00000003720 # dw 03720 ; Potenz p = 2000 dezimal
+0416: 00000003720 # dw 03720 ; Potenz p = 2000 dezimal
+0417: 00000003720 # dw 03720 ; Potenz p = 2000 dezimal
+0420: 00000003720 # dw 03720 ; Potenz p = 2000 dezimal
+0421: 00000003720 # dw 03720 ; Potenz p = 2000 dezimal
+0422: 00000003720 # dw 03720 ; Potenz p = 2000 dezimal
+0423: 00000003720 # dw 03720 ; Potenz p = 2000 dezimal
+0424: 00000003720 # dw 03720 ; Potenz p = 2000 dezimal
+0425: 00000003720 # dw 03720 ; Potenz p = 2000 dezimal
+0426: 00000003720 # dw 03720 ; Potenz p = 2000 dezimal
+0427: 00000003720 # dw 03720 ; Potenz p = 2000 dezimal
+0430: 00000003720 # dw 03720 ; Potenz p = 2000 dezimal
+0431: 00000003720 # dw 03720 ; Potenz p = 2000 dezimal
+0432: 00000003720 # dw 03720 ; Potenz p = 2000 dezimal
+0433: 00000003720 # dw 03720 ; Potenz p = 2000 dezimal
+0434: 00000003720 # dw 03720 ; Potenz p = 2000 dezimal
+0435: 00000003720 # dw 03720 ; Potenz p = 2000 dezimal
+0436: 00000003720 # dw 03720 ; Potenz p = 2000 dezimal
+0437: 00000003720 # dw 03720 ; Potenz p = 2000 dezimal
+0603: 00000400520 # stufe: 520 0400 ; GX-Subtraktion ab Zelle a (Sektor S0 = 0 der Potenzspur): d + 2 Zellen
+0604: 00000000000 # dw 0 ; b + 1 wird uebersprungen
+0605: 00000114210 # 210 zwp ; b + 2: AC := AC + 2p (Rest wiederherstellen)
+0606: 00000022000 # 000 fin ; b + 3: Sprung
+0607: 00000100240 # 240 m0 ; Blatt 0: AC speichern (Marke)
+0624: 00000101240 # 240 m1 ; Blatt 1: AC speichern (Marke)
+0601: 00000102240 # 240 m2 ; Blatt 2: AC speichern (Marke)
+0616: 00000103240 # 240 m3 ; Blatt 3: AC speichern (Marke)
+0633: 00000104240 # 240 m4 ; Blatt 4: AC speichern (Marke)
+0610: 00000105240 # 240 m5 ; Blatt 5: AC speichern (Marke)
+0625: 00000106240 # 240 m6 ; Blatt 6: AC speichern (Marke)
+0602: 00000107240 # 240 m7 ; Blatt 7: AC speichern (Marke)
+0617: 00000110240 # 240 m8 ; Blatt 8: AC speichern (Marke)
+0634: 00000111240 # 240 m9 ; Blatt 9: AC speichern (Marke)
+Tastenfolge:
+H G R
+Prüfungen:
+BZ=0024 AC=00000000173 US=1
+0105: 77777770333   # m5
+0113: 00000000173   # erg
+0100: 00000000000   # m0 bleibt 0
+0101: 00000000000   # m1 bleibt 0
+0102: 00000000000   # m2 bleibt 0
+0103: 00000000000   # m3 bleibt 0
+0104: 00000000000   # m4 bleibt 0
+0106: 00000000000   # m6 bleibt 0
+0107: 00000000000   # m7 bleibt 0
+0110: 00000000000   # m8 bleibt 0
+0111: 00000000000   # m9 bleibt 0

@@ -1,0 +1,33 @@
+=== aufgabe vom Stand Lieferung 022 (08.12.2026, unveraendert uebernommen) ===
+LESEREGEL (Inhaber): Zu Beginn nur diese Datei lesen; aus CLAUDE.md (mehrere tausend Woerter) nur die Abschnitte "Zuerst", "Regeln des Projektinhabers", "Tests nach Art der Aenderung" und die Fallen (heisst dort "Sechs Fallen", vom Inhaber "Vier Fallen" genannt), gezielt mit python3 -I zipfile oder unzip -p; Zip nicht auflisten, nur bei Bedarf oeffnen. Grundsatz: erst programmieren, nur bei Bedarf nachlesen.
+PFLEGE: Diese Datei bleibt kurz (Stand, Auftrag, erledigt, geprueft, offen, Annahmen). Der Verlauf (fruehere Staende, Wortlaute) wandert nach aufgabe_historie; dort steht auch das Protokoll der Anweisungen des Inhabers.
+
+Arbeitsstand 08.12.2026 (Zip 0.98.5-042 plus Lieferung 013, 014, 015, 018, 019, 020, 021), Lieferung 022: wie 021 (Auslegung der Trommel-Ausnahme berichtigt, Satztest stellt seine Nachbarzellen selbst her), dazu die Klarstellung zum Testinterpreter.
+
+AUFGABE 3 (Inhaber, 08.12.2026, nach Lieferung 021): "der testinterpreter darf natürlich KEP.txt  MP.txt   trommel.txt  leertrommel.txt  benutzen und eigene trommeln nach bedarf anlegen."
+
+AUFGABE 1 und 2 (Inhaber, 08.12.2026, Antwort auf zwei Rueckfragen zu Lieferung 020, Lieferung 021): "1) das muß auch nicht sein. grafik nimmt immer trommel.txt, aber benutzerscripte können trommel.txt durch kep oder mp ERSETZEN, das war gemeint" und zu den Zellen 3777 und 4012: "auf eine magnettrommel gibt es immer undefinierten zellinhalt für ein neu gestartetes programm. wenn etwas geprüft werden soll, muß es vorher hergestellt werden".
+
+ERLEDIGT
+ 0. Lieferung 022: Klarstellung festgehalten: nur GRAFIK und die Commander-Ablaeufe sind an Trommel/trommel.txt gebunden; der Testinterpreter (c8205_interp.py --MODUS=TEST) darf KEP.txt, MP.txt, trommel.txt und Leertrommel.txt benutzen und eigene Trommeln anlegen. CLAUDE.md 0.90-033 -> 0.90-034 (Absatz "Trommel im Commander-Ablauf"), Commander-Beschreibung 0.97-029 -> 0.97-030 (Abschnitt 7). Sonst nichts geaendert; Falle 2 (#TROMMEL=LEER/KEP/MP) und die Tests des Testinterpreters waren schon vorher richtig.
+ 1. Falsche Auslegung ersetzt: Ausnahme = ein Benutzerscript ERSETZT trommel.txt vor dem Start durch KEP.txt oder MP.txt (Kopie darueber); GRAFIK und Ablauf nehmen weiter trommel.txt, im Ablauf ist dafuer nichts eingebaut und nichts noetig (kein Schalter, keine Uebergabe einer anderen Trommel). Berichtigt in CLAUDE.md 0.90-032 -> 0.90-033 (Absatz "Trommel im Commander-Ablauf"), Commander-Beschreibung 0.97-028 -> 0.97-029 (Abschnitt 7 "Die Trommel eines Ablaufs", Regel 12, Absatz Pruefprogramm), Mini-Tests_README.md (Punkt Trommel), Mini-Tests/_vorlage/ablauf.commander und den Trommel-Kommentarzeilen der Ablaeufe bis-laden_namen_raten, bst2_5_d2_test, bst4_4_test, bst2_2_nach_b25_satztest und mt-0001.
+ 2. Neue Festlegung aufgenommen (CLAUDE.md, Beschreibung, README, Kommentare): Eine Magnettrommel hat fuer ein neu gestartetes Programm immer undefinierten Zellinhalt; was ein Test pruefen will (auch "unberuehrt", auch "0"), stellt er vorher selbst her.
+ 3. bst2_2_nach_b25_satztest: neuer Unterbefehl herstellen im Pruefprogramm (0.97-002 -> 0.97-003, schreibt in trommel.txt 3777 = 25252525252 und 4012 = 52525252525, ersetzt nur diese zwei Zeilen, Zeilenende LF oder CRLF bleibt); der Ablauf ruft ihn als Schritt 0d VOR dem GRAFIK-Start auf; der Unterbefehl trommel verlangt am Ende genau diese Werte (frueher 0). Aenderung am Ablauf: nur Schritt 0d, Kommentarzeilen.
+ 4. Rueckfrage 2 aus Lieferung 020 (Vorschlag "Stand merken") damit erledigt: statt Merken Herstellen, wie vom Inhaber verlangt.
+
+GEPRUEFT
+ - bedien_commander --nur-pruefen fuer bst2_2_nach_b25_satztest unter Linux und mit --system windows: 47 Anweisungen, 0 Fehler. Pruefprogramm: py_compile; herstellen auf Kopien von trommel.txt (LF und CRLF: nur 2 Zeilen geaendert, Dateilaenge gleich) und mit fehlender Datei (rc 3) oder Aufruf ohne Option (rc 2); trommel gegen eine hergestellte Trommel: 3777 und 4012 ok, gegen eine nicht hergestellte: beide FEHLER (die anderen 24 Zellen weichen erwartungsgemaess ab, es lief kein GRAFIK).
+ - NICHT geprueft: kein Lauf mit GRAFIK und Pult (Ablauf ganz), kein Windows-Lauf.
+
+OFFEN
+ 1. Offen ist nur, ob Bedien-Commander/Arbeit/mt-0001_leitadressen_1_2 (ohne Nutzer) bleiben soll; Entscheidung beim Inhaber.
+ 2. Kein Benutzerscript ersetzt bisher trommel.txt durch KEP.txt oder MP.txt; gebaut wird es erst, wenn ein Fall da ist (die Ablaeufe setzen KEP und BIS-Minimalprogramm auf trommel.txt voraus).
+ 3. Aus Lieferung 018 unveraendert offen: Rueckfrage 14 Ladetests (vier *_ladetest.sh plus bst2_2_nach_b25_satztest vorhanden), asm_und_test.bat (Entscheidung), Punkt 4 und 5 der Lieferung 014 (Wortlaut: aufgabe_historie, Block "aufgabe vom Stand Lieferung 014").
+
+ANNAHMEN
+ a) Werte der Nachbarzellen: Wechselmuster 25252525252 (3777) und 52525252525 (4012), ungleich 0 und ungleich dem, was B 2.2 schreibt, damit auch ein Ueberschreiben mit 0 auffaellt; der Inhaber hat keine Werte genannt.
+ b) Die Assembler-seitigen Satztests (Assembler/BIS-Bausteine/Bst2.2/bst2_2_nach_b25_satztest.sh und .py) kopieren selbst MP.txt als Trommel, dort steht in 3777 und 4012 hergestellt 0; unveraendert.
+ c) Der Testzweck-Satz bleibt unveraendert (der Zweck des Tests aendert sich nicht).
+ d) .build-nummer bleibt 0.98.5-042; Lieferung 021 enthaelt nur Aenderungen gegenueber Zip plus Lieferung 011 bis 020, Lieferung 022 nur die gegenueber 021 (CLAUDE.md, Commander-Beschreibung, aufgabe, aufgabe_historie).
+
+=====================================================================

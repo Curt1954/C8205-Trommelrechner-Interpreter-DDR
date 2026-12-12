@@ -1,0 +1,78 @@
+0000: 01 0020 000           000 anf    ; Zelle 0000: Sprung zum Anfang
+      20 0000 0100          equ 00100  ; Markenzellen m0 bis m9 (Blatt d speichert den AC nach dem 520)
+0100: 0              m0:    dw  0      ; Marke Blatt 0
+0101: 0              m1:    dw  0      ; Marke Blatt 1
+0102: 0              m2:    dw  0      ; Marke Blatt 2
+0103: 0              m3:    dw  0      ; Marke Blatt 3
+0104: 0              m4:    dw  0      ; Marke Blatt 4
+0105: 0              m5:    dw  0      ; Marke Blatt 5
+0106: 0              m6:    dw  0      ; Marke Blatt 6
+0107: 0              m7:    dw  0      ; Marke Blatt 7
+0110: 0              m8:    dw  0      ; Marke Blatt 8
+0111: 0              m9:    dw  0      ; Marke Blatt 9
+0112: 00 00000027533 rest:  dw  027533 ; Rest R = 12123 dezimal
+0113: 0              erg:   dw  0      ; Ergebnis: wiederhergestellter Rest (r0)
+0114: 00 00000007640 zwp:   dw  07640  ; 2 * p = 4000 dezimal
+      20 0000 0020          equ 00020  ; Anfang des Programms (Sektor 020)
+0020: 01 0112 211    anf:   211 rest   ; AC := R
+0021: 01 0603 000           000 stufe  ; Sprung zur Stufe in Spur T
+0022: 01 0113 240    fin:   240 erg    ; Rest nach der Wiederherstellung sichern
+0023: 01 0000 020           020 0      ; Halt
+      20 0000 0400          equ 00400  ; Potenzspur P: alle 32 Zellen = p
+0400: 00 00000003720        dw  03720  ; Potenz p = 2000 dezimal
+0401: 00 00000003720        dw  03720  ; Potenz p = 2000 dezimal
+0402: 00 00000003720        dw  03720  ; Potenz p = 2000 dezimal
+0403: 00 00000003720        dw  03720  ; Potenz p = 2000 dezimal
+0404: 00 00000003720        dw  03720  ; Potenz p = 2000 dezimal
+0405: 00 00000003720        dw  03720  ; Potenz p = 2000 dezimal
+0406: 00 00000003720        dw  03720  ; Potenz p = 2000 dezimal
+0407: 00 00000003720        dw  03720  ; Potenz p = 2000 dezimal
+0410: 00 00000003720        dw  03720  ; Potenz p = 2000 dezimal
+0411: 00 00000003720        dw  03720  ; Potenz p = 2000 dezimal
+0412: 00 00000003720        dw  03720  ; Potenz p = 2000 dezimal
+0413: 00 00000003720        dw  03720  ; Potenz p = 2000 dezimal
+0414: 00 00000003720        dw  03720  ; Potenz p = 2000 dezimal
+0415: 00 00000003720        dw  03720  ; Potenz p = 2000 dezimal
+0416: 00 00000003720        dw  03720  ; Potenz p = 2000 dezimal
+0417: 00 00000003720        dw  03720  ; Potenz p = 2000 dezimal
+0420: 00 00000003720        dw  03720  ; Potenz p = 2000 dezimal
+0421: 00 00000003720        dw  03720  ; Potenz p = 2000 dezimal
+0422: 00 00000003720        dw  03720  ; Potenz p = 2000 dezimal
+0423: 00 00000003720        dw  03720  ; Potenz p = 2000 dezimal
+0424: 00 00000003720        dw  03720  ; Potenz p = 2000 dezimal
+0425: 00 00000003720        dw  03720  ; Potenz p = 2000 dezimal
+0426: 00 00000003720        dw  03720  ; Potenz p = 2000 dezimal
+0427: 00 00000003720        dw  03720  ; Potenz p = 2000 dezimal
+0430: 00 00000003720        dw  03720  ; Potenz p = 2000 dezimal
+0431: 00 00000003720        dw  03720  ; Potenz p = 2000 dezimal
+0432: 00 00000003720        dw  03720  ; Potenz p = 2000 dezimal
+0433: 00 00000003720        dw  03720  ; Potenz p = 2000 dezimal
+0434: 00 00000003720        dw  03720  ; Potenz p = 2000 dezimal
+0435: 00 00000003720        dw  03720  ; Potenz p = 2000 dezimal
+0436: 00 00000003720        dw  03720  ; Potenz p = 2000 dezimal
+0437: 00 00000003720        dw  03720  ; Potenz p = 2000 dezimal
+      20 0000 0603          equ 00603  ; Stufe: 520 in b (Sektor 3 von T)
+0603: 01 0400 520    stufe: 520 0400   ; GX-Subtraktion ab Zelle a (Sektor S0 = 0 der Potenzspur): d + 2 Zellen
+0604: 0                     dw  0      ; b + 1 wird uebersprungen
+0605: 01 0114 210           210 zwp    ; b + 2: AC := AC + 2p (Rest wiederherstellen)
+0606: 01 0022 000           000 fin    ; b + 3: Sprung
+      20 0000 0607          equ 00607  ; Blatt 0 auf Sektor 7 (S0 + 13 * (d + 3) mod 32)
+0607: 01 0100 240           240 m0     ; Blatt 0: AC speichern (Marke)
+      20 0000 0624          equ 00624  ; Blatt 1 auf Sektor 20 (S0 + 13 * (d + 3) mod 32)
+0624: 01 0101 240           240 m1     ; Blatt 1: AC speichern (Marke)
+      20 0000 0601          equ 00601  ; Blatt 2 auf Sektor 1 (S0 + 13 * (d + 3) mod 32)
+0601: 01 0102 240           240 m2     ; Blatt 2: AC speichern (Marke)
+      20 0000 0616          equ 00616  ; Blatt 3 auf Sektor 14 (S0 + 13 * (d + 3) mod 32)
+0616: 01 0103 240           240 m3     ; Blatt 3: AC speichern (Marke)
+      20 0000 0633          equ 00633  ; Blatt 4 auf Sektor 27 (S0 + 13 * (d + 3) mod 32)
+0633: 01 0104 240           240 m4     ; Blatt 4: AC speichern (Marke)
+      20 0000 0610          equ 00610  ; Blatt 5 auf Sektor 8 (S0 + 13 * (d + 3) mod 32)
+0610: 01 0105 240           240 m5     ; Blatt 5: AC speichern (Marke)
+      20 0000 0625          equ 00625  ; Blatt 6 auf Sektor 21 (S0 + 13 * (d + 3) mod 32)
+0625: 01 0106 240           240 m6     ; Blatt 6: AC speichern (Marke)
+      20 0000 0602          equ 00602  ; Blatt 7 auf Sektor 2 (S0 + 13 * (d + 3) mod 32)
+0602: 01 0107 240           240 m7     ; Blatt 7: AC speichern (Marke)
+      20 0000 0617          equ 00617  ; Blatt 8 auf Sektor 15 (S0 + 13 * (d + 3) mod 32)
+0617: 01 0110 240           240 m8     ; Blatt 8: AC speichern (Marke)
+      20 0000 0634          equ 00634  ; Blatt 9 auf Sektor 28 (S0 + 13 * (d + 3) mod 32)
+0634: 01 0111 240           240 m9     ; Blatt 9: AC speichern (Marke)

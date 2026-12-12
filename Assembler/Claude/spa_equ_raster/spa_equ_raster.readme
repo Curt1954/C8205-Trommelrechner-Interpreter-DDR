@@ -1,0 +1,19 @@
+spa_equ_raster - Prüfprogramm: spa zusammen mit equ100 * und equ40 * (Karte)
+Stand: 09.12.2026, Quelle spa_equ_raster.asm (Assembler/Claude/spa_equ_raster), c82ass 1.04-025
+Alle Adressen oktal; relativ = Abstand von der Leitadresse LA1.
+
+Art:          sonstiges Programm, reines Prüfprogramm ohne Band (kein Lochstreifen unter Lochstreifen/); nichts wird gerechnet, geprüft werden nur Zellen
+Zweck:        Man weiß danach, wann vor einem spa ein equ100 * richtig ist, wann ein equ40 * nötig ist und wann gar kein equ davor stehen darf (Grundlage des Musters „Fenster mit festen Versätzen“, Assemblerdokumentation 3.3.14).
+Funktionsablauf:
+              A  equ100 * vor dem Fenster und vor einem neuen 0100-Block, spa mit festem Wert: Zellen 0503, 0544, 0601
+              B  Zelle in der oberen Spur desselben Blocks: spa allein ergibt 0745; mit equ100 * davor landet dasselbe spa einen Block weiter (01145)
+              C  equ40 * in der oberen Spur, dann spa mit Wert der unteren Spur: spa springt zurück (01203)
+              D  Fenster nur auf der 040-Grenze: equ40 * am Anfang und vor jeder neuen Spur, spa mit $CALCO((adr(fenster)+Versatz)&077): Zellen 01343 und 01402
+              Jede Zelle trägt als Wert ihre Soll-Adresse; das Programm hält auf 0001.
+Verhalten:    Liest nichts ein, schreibt nichts aus, kein Gerät. Die Sektoren stimmen nur bei Ladeadresse 0 oder einem Vielfachen von 040 (hier nur Adressen im Assembler geprüft).
+Lage:         Code 0000 bis 0001; Prüfzellen zwischen 0503 und 01402, alle unter 07600.
+Start:        Test mit asm_und_test.sh (Startbefehl H M+ E M- R); kein Band, kein Pultstart.
+Arbeitszellen: keine.
+Assemblieren: Art sonstiges Programm; Assembler/asm_und_test.sh Claude/spa_equ_raster spa_equ_raster (Sollwerte im ;#PRUEFE-Block, von Hand hergeleitet).
+Prüfung:      Test wahr (Rückgabecode 0); die Sollwerte B und C zeigen das Fehlverhalten, das die Doku beschreibt, sie sind kein Fehler des Programms.
+Verwandt:     Assemblerdokumentation 3.3.12a (equ100, equ40), 3.3.14 (spa, Muster „Fenster“); Hilfsmakro GK_MATH_DIV in Assembler/Sourcecode/c82ass.makros (Fenster mit equ100 * und spa), Karte Assembler/Makrokarten/GK_MATH.makro.readme; Assembler/Claude/gk_freie_zellen/frei_belegen.asm.

@@ -46,8 +46,11 @@ with open(ziel, 'w', encoding='utf-8', newline='\n') as f:
 print(f'{test}: {len(zellen)} Zellen auf leere Trommel geladen -> {ziel}')
 PY
 if [ "$NUR" = 1 ]; then
+  PK_VOR=$(python3 testscripte/papierkorb_sauber.py vor)    # Aufgabe 025 A6: Papierdatei des Vorbereitungslaufs wieder entfernen
   python3 c8205_grafik.py --STUMM --ohne-fenster --BASP 000000 --trommel "$KOPIE" --entwickler-tasten "H" >/dev/null 2>&1
-  echo "Vorbereitung ok (Rueckgabewert $?), kein Fenster gestartet."
+  RC=$?
+  python3 testscripte/papierkorb_sauber.py nach "$PK_VOR"
+  echo "Vorbereitung ok (Rueckgabewert $RC), kein Fenster gestartet."
   exit 0
 fi
 echo "Start: Netz ein, G, R; dann im SW-Fenster als erstes Zeichen 2 tippen, danach 3.  Log: op09_debug.log"

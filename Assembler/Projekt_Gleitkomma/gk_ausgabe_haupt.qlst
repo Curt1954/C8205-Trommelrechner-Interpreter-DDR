@@ -1,0 +1,39 @@
+; Quellliste (--QLISTE) von gk_ausgabe_haupt.asm, c82ass 1.04-025: nach Adressen sortiert, Textzeilen als dt/dto/dtm/dz (Rueckfall dw)
+; Wieder assemblierbar mit --no-opt (Speicherbild gleich dem des Originals; die .obj hat die Wortfolge nach Adressen)
+                 start  
+;+++ haupt:               ANWAHL               K2                   ; Kanal 2 = Schreibwerk
+haupt:           030     04500          ; 0000 00004500030 ; 4500 oder K2 oder LSL2 oder SW1 Output
+;+++                      KB                                        ; Schreibwerk auf Kleinbuchstaben (KB) schalten
+                 dz      $inkb          ; 0001 ; Umschaltung in Kleinbuchstabe
+;+++                      WRZL                                      ; Zeilenschaltung, danach ist K0 (Eingabe) angewaehlt
+                 dz      $wrzl          ; 0002 ; Zeilenschaltung
+;+++                      ANWAHL               4700
+                 030     04700          ; 0003 00004700030 ; 4700 oder K0 oder SW1 Input oder KON Input
+lese:            211     rwe            ; 0004 00000025211 ; Rueckkehrwort der Eingabe
+2§               240     gk_rueck_ein   ; 0005 00000417240 ; in die Rueckkehrzelle von gk_eingabe (2. Leitadresse)
+2§               000     gk_eingabe     ; 0006 00000174000 ; Zahl einlesen (UP ueber 2. Leitadresse), Ergebnis im AC
+nache:           240     zw             ; 0007 00000027240 ; gk-Zahl merken
+;+++                      ANWAHL               K2                   ; Kanal 2 = Schreibwerk
+                 030     04500          ; 0010 00004500030 ; 4500 oder K2 oder LSL2 oder SW1 Output
+;+++                      KB                                        ; Schreibwerk auf Kleinbuchstaben (KB) schalten
+                 dz      $inkb          ; 0011 ; Umschaltung in Kleinbuchstabe
+                 211     rwa            ; 0012 00000026211 ; Rueckkehrwort der Ausgabe
+2§               240     gk_rueck       ; 0013 00000164240 ; in die Rueckkehrzelle von gk_ausgabe (2. Leitadresse)
+                 211     zw             ; 0014 00000027211 ; gk-Zahl in den AC
+2§               000     gk_ausgabe     ; 0015 00000000000 ; Zahl ausgeben (UP ueber 2. Leitadresse)
+;+++ nacha:               WRZL                                      ; Zeilenschaltung, danach ist K0 (Eingabe) angewaehlt
+nacha:           dz      $wrzl          ; 0016 ; Zeilenschaltung
+;+++                      ANWAHL               4700
+                 030     04700          ; 0017 00004700030 ; 4700 oder K0 oder SW1 Input oder KON Input
+                 211     zn             ; 0020 00000030211 ; Zaehler
+                 220     l0001          ; 0021 00000031220 ; - 1
+                 240     zn             ; 0022 00000030240 ; merken
+                 050     lese           ; 0023 00000004050 ; noch nicht fertig: naechste Zahl
+                 020     0              ; 0024 00000000020 ; Halt
+rwe:             da      nache          ; 0025 00000007000 ; Rueckkehrwort der Eingabe (springt nach nache, 1. Leitadresse)
+rwa:             da      nacha          ; 0026 00000016000 ; Rueckkehrwort der Ausgabe (springt nach nacha, 1. Leitadresse)
+zw:              db      1              ; 0027  ; gelesene gk-Zahl
+zn:              dw      10             ; 0030 00000000012 ; Zaehler: 11 Zahlen
+ende:                                   ; 0031
+l0001:           dw      1              ; 0031 00000000001
+                 end

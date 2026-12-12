@@ -1,0 +1,21 @@
+=== VORHERIGER STAND (Lieferung 009, unveraendert uebernommen) ===
+Arbeitsstand 08.12.2026 (Zip 0.98.5-041 plus Lieferung 002 bis 008), Lieferung 009 (nur Auskunft, am Projekt nichts geaendert): Antwort auf die Frage nach den Interpreter-Aenderungen in Lieferung 008 gegenueber dem Zip.
+
+AUFGABE (Inhaber, 08.12.2026): "was wurde im interpreter geaendert in Lieferung 008 gegenueber dem zip ?"
+
+ERGEBNIS (Vergleich Lieferung 008 gegen Zip 0.98.5-041 Claude, Dateien mit Python-zipfile gelesen, Unterschiede mit difflib, Code mit ast)
+ 1. c8205_interp.py: NICHT geaendert. Die Datei liegt in keiner Lieferung 002 bis 008 und steht im Zip auf 0.95-024.
+ 2. c8205_grafik.py (GRAFIK-Interpreter) G4-035 -> G4-036: 3 Zeilen. Zeile 47 Versionskennung samt Vermerk, Zeile 1601 ein Kommentar (Verweis Anforderungsdatei 9.2/9.8 -> Commander-Beschreibung 11.6). Der Code ist gleich (AST ohne den Versionswert identisch): Verhalten und Knotenablauf unveraendert.
+ 3. grafik-interpreter-module/grafik_pultport.py: NICHT in 008. Sein Unterschied zum Zip (PP-003 -> PP-004, 40 Zeilen, frage_hwcheck / hwcheck_beobachten) stammt aus Lieferung 003 und 004.
+ 4. testscripte/grafik_al02_messung.py: nur die Zeile mit dem Quellenverweis im Kopf. testscripte/grafik_pultport_tests.py: in 008 nur der Quellenverweis im Kopf (2 Zeilen gegen Lieferung 004); die Klasse HwCheck (26 Tests) kommt aus Lieferung 004.
+ Fazit: Programmlogik des Interpreters in 008 unveraendert; geaendert sind nur Kommentare, Verweise und die Versionskennung G4-036.
+
+GEPRUEFT
+ - Nur Dateivergleich (zipfile, difflib, ast). Kein Testlauf, weil nichts geaendert wurde.
+
+OFFEN
+ - Unveraendert wie in Lieferung 008 (a bis d unten).
+
+ANNAHMEN
+ a) "Interpreter" = c8205_interp.py und der GRAFIK-Interpreter (c8205_grafik.py, grafik-interpreter-module/). b) "gegenueber dem Zip" = Zip 0.98.5-041 Claude allein, nicht Zip plus Lieferung 002 bis 007. c) Lieferung 009 enthaelt nur diese Datei aufgabe; es gibt keinen Checkpoint (Laufzeit unter 9 Minuten).
+

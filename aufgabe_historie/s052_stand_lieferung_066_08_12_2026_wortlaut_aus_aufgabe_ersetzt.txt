@@ -1,0 +1,36 @@
+Stand Lieferung 066 (08.12.2026; Wortlaut aus aufgabe, ersetzt durch 067 Checkpoint SW)
+LESEREGEL (Inhaber): Zu Beginn nur diese Datei lesen; aus CLAUDE.md (mehrere tausend Woerter) nur die Abschnitte "Zuerst", "Regeln des Projektinhabers", "Tests nach Art der Aenderung" und die Fallen (heisst dort "Sechs Fallen", vom Inhaber "Vier Fallen" genannt), gezielt mit python3 -I zipfile oder unzip -p; Zip nicht auflisten, nur bei Bedarf oeffnen. Grundsatz: erst programmieren, nur bei Bedarf nachlesen.
+PFLEGE: Diese Datei bleibt kurz (Stand, Auftrag, erledigt, geprueft, offen, Annahmen). Der Verlauf (fruehere Staende, Wortlaute) wandert nach aufgabe_historie; dort steht auch das Protokoll der Anweisungen des Inhabers und der Wortlaut der Aufgabenstellung 025 (Block "aufgabe vom Stand Lieferung 025"). Der Stand vor 056 (mit OFFEN 1 bis 6 aus 051 bis 055) steht im Block "Stand Lieferung 055", der Stand 056 im Block "Stand Lieferung 056", der Stand 057 (Commander ohne ASSEMBLIEREN, TROMMEL:ZELLE, OFFEN 1 bis 5) im Block "Stand Lieferung 057", der Stand 058 (MAKRO/RUFE/EINBINDEN programmiert) im Block "Stand Lieferung 058", der Stand 059 (Einmalpruefung der Fehlerfaelle, Korrekturen in bc_makro 0.97-016) im Block "Stand Lieferung 059", der Stand 060 (Doku zu MAKRO/RUFE/EINBINDEN geschrieben, Checkpoint) im Block "Stand Lieferung 060", der Stand 061 (Doku gegengelesen, Befunde (1) bis (3) zur Entscheidung) im Block "Stand Lieferung 061", der Stand 062 (Checkpoint: Programm zu den drei Befunden) im Block "Stand Lieferung 062", der Stand 063 (Checkpoint: Ablaeufe auf bedienfolgen.inc umgestellt, Doku noch offen) im Block "Stand Lieferung 063", der Stand 064 (Checkpoint nach der Programmierung: Kopfkommentar bc_makro.py, Doku noch offen) im Block "Stand Lieferung 064", der Stand 065 (Checkpoint: Doku zu MAKRO/RUFE/EINBINDEN geschrieben, nicht gegengelesen) im Block "Stand Lieferung 065", jeweils am Ende der Datei.
+LIEFERUNG 066 (08.12.2026; Basis Zip 0.98.5-045 Claude plus Lieferungen 052 bis 065 in Nummernfolge; enthaelt NUR aufgabe und aufgabe_historie; NICHTS programmiert).
+AUFTRAG (Inhaber, 08.12.2026): "nur antworten und eine aufgabe zum download stellen, keine programmierung machen".
+NAECHSTE AUFGABE (programmieren erst auf Auftrag): Der Bedien-Commander tippt Text am Schreibwerk SWx; GRAFIK gibt ihn dem Rechner wie von der SW-Tastatur.
+BESPROCHEN (08.12.2026, Inhaber)
+ 1. Z. Z. gibt es nur x=1. Das Signal traegt die Nummer, GRAFIK weist andere vorerst ab.
+ 2. Der Rechner liest die SW-Tastatur nur bei K0 (K1 bis K3 nicht angewaehlt) und Wippe SW; bei K1 und K2 liest er Leser 1 und 2. Die Bedingung zum Senden richtet sich danach (nicht K2).
+ 3. Kein Lesen vom SW, nur die Quittung. Was das SW druckt, prueft DATEI:ENTHAELT an der Papierdatei.
+ 4. Es geht nur um die druckbaren R300-Code-Zeichen gemaess Codetabelle; alle anderen wirken kommentarlos nicht. Also keine Zeichenpruefung beim Einlesen des Scripts und keine Meldung.
+ 5. Der Text steht zwischen \...\ ; \ fehlt im R300-Code, deshalb keine Maskierung.
+ 6. Frage des Inhabers zur SwEingabe ohne Fenster: "koennte Claude das gebrauchen oder ist es zu teuer". Antwort: ja, und billig; Empfehlung: mitbauen.
+BEFUND AM CODE (nur gelesen, GRAFIK G4-037)
+ a. grafik_sw.py SwEingabe braucht kein Tk (Importe: threading, time, c8205_interp). r.m.k0 (K0Warteschlange), die Papierdatei und ein 40-ms-Takt sind in virtuell_betrieb schon da.
+ b. SwEingabe.tippen() verwirft heute schon still, was nicht druckbar ist ('verworfen'), auch ≈ ≋ △ (Festlegung 18.10.2026: nicht darstellbar). Randbefund: Ǒ (Kode 465 aus Tabelle 1) wird als △ angenommen.
+ c. tippen() liefert sonst: 'geliefert', 'folgt', 'vorgemerkt', 'blockiert' (nicht K0/SW), 'angehalten' (H ohne Eingabebefehl), 'voll' (Puffer 8 Eingaben; ein Zeichen mit Umschaltung braucht 2).
+ d. In der Cloud fehlt tkinter: Ohne SwEingabe in --VIRTUELLPULT kann Claude die neue Anweisung nicht laufen lassen.
+ZU TUN (grob geschaetzt rund 100 Zeilen Programm, davon 10 bis 20 fuer die SwEingabe ohne Fenster)
+ 1. c8205_grafik.py: in virtuell_betrieb eine SwEingabe anlegen (Echo und Ruecktaste an die Papierdatei), im Takt liefern(); Hinweiszeile "keine Zeicheneingabe am Schreibwerk" anpassen. Im Fensterbetrieb die SwEingabe des SW-Fensters (sw_fenster.eingabe) an den Pult-Port geben.
+ 2. grafik_pultport.py: neues Schaltsignal (SW-Nummer, Text) und Quittung. Der Lese-Thread legt den Text nur ab; zugespielt wird im Takt Zeichen fuer Zeichen.
+ 3. bedien_commander.py: Anweisung dafuer, Quittung entgegennehmen.
+ 4. Checkpoint, danach Doku (GRAFIK-Beschreibung 5.11, Commander-Beschreibung) und ein Mini-Test mit --VIRTUELLPULT. Anzeige und Anschlag im SW-Fenster prueft der Inhaber.
+OFFEN
+ 1. Der Wortlaut der urspruenglichen Anforderung (Name und Schreibweise der Anweisung, Bedingung zum Senden) steht in keiner Projektdatei, die geprueft wurde: bitte nachreichen.
+ 2. Bestaetigung: SwEingabe auch bei --VIRTUELLPULT (Empfehlung ja).
+ 3. Quittung (Vorschlag): sie kommt, wenn der Rechner das letzte Zeichen angenommen hat; kann der Text nicht ankommen (nicht K0/SW, H ohne Eingabebefehl), sagt sie das, damit das Script nicht haengt.
+ 4. Wagenruecklauf (WRZL) und Tabulator: Annahme "nicht druckbar", also in \...\ nicht vorgesehen. Falls gebraucht, sagen.
+ 5. Aus 065: Doku zu MAKRO/RUFE/EINBINDEN und bedienfolgen.inc ist nicht gegengelesen (Beschreibung 3.9 gegen bedienfolgen.inc und bc_makro.py; Zeile 47 und Tabelle der Makros).
+ 6. bst2_2 baut seine Baender noch mit Shellzeilen; BAND:BAUEN wuerde sie ersetzen. Nur auf Anweisung.
+ 7. mt-0001/ablauf.commander nennt in einem Kommentar (Zeile 41) bst4_4_test als Muster; mt-0001 bleibt unveraendert.
+ 8. Unveraendert offen aus 051 bis 055 (Wortlaut im Block "Stand Lieferung 055"): Tests mit GRAFIK ohne papierkorb_sauber, PAPIER:KORB in anschlusszellentest-BIS, SW-Fenster zeigt nur den Text des laufenden Starts, Aenderungstabellen der drei .md (u. a. nennt die Beschreibung in Abschnitt 2 bei --version noch 0.97-009, das Programm ist 0.97-018), Doku-Auffindbarkeit (Stand 002), Luecken (b), (c), (f), (g) am Commander.
+VON HAND LOESCHEN (Inhaber): wie bisher alte logfile1.log.
+GEPRUEFT 066: nur Code gelesen, dazu angenommene Zeichen der SwEingabe gegen Tabelle 1 und "import tkinter" abgefragt. Kein Testlauf (nichts geaendert).
+ANNAHMEN: 1. Lieferungsnummer 066. 2. Zwischenraum zaehlt zu den druckbaren Zeichen. 3. Die Zeilenzahlen sind eine Schaetzung aus dem Lesen, kein Versuch. 4. .build-nummer unveraendert.
+========================================

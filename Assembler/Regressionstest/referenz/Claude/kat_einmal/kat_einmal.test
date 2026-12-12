@@ -24,7 +24,7 @@ Trommeldatei:
 0024: 00000147220 # 220 l0008 ; AC := AC - 1
 0025: 00000071240 # 240 ML0005PWD ; m := AC
 0026: 00000067211 # 211 ML0003PWD ; AC := Wort
-0027: 00007670642 # 642 07670 ; 8 mal Rechtsverschiebung (Operand nach Festlegung 026)
+0027: 00007670642 # 642 ML0001SZG ; 8 mal Rechtsverschiebung
 0030: 00000067240 # 240 ML0003PWD ; wort := ausgerichtetes Wort
 0031: 00000021000 # 000 ML0008PWD ; naechstes fehlendes Zeichen
 0032: 00000067211 # ML0009PWD 211 ML0003PWD ; AC := ausgerichtetes Wort
@@ -32,7 +32,7 @@ Trommeldatei:
 0034: 00000067240 # 240 ML0003PWD ; wort := Endwort mit z0
 0035: 00000056000 # 000 ML0010PWD ; Wort speichern
 0036: 00000067211 # ML0007PWD 211 ML0003PWD ; AC := bisheriges Wort
-0037: 00007670642 # 642 07670 ; 8 mal Rechtsverschiebung (Operand nach Festlegung 026)
+0037: 00007670642 # 642 ML0001VCJ ; 8 mal Rechtsverschiebung
 0040: 00000200010 # 010 ML0026PWD ; Zeichen lesen: AC := AC + (ztab ODER Eingabeadresse), Sprungzeichen springen auf hNN
 0041: 00000067240 # ML0012PWD 240 ML0003PWD ; wort := Wort mit neuem Zeichen (Sprungzeichen kommen hierher)
 0042: 00000070211 # 211 ML0004PWD ; AC := zaehl
@@ -191,7 +191,7 @@ Trommeldatei:
 0303: 00000340240 # 240 ML0004BIP ; rest := Wort (nie negativ, z0 bis z2 sind 0)
 0304: 00000141330 # ML0007BIP 330 l0002 ; Vergleich des Rests mit 0 (keine Operation), der AC bleibt der Rest
 0305: 00000326170 # 170 ML0001BIP ; Rest 0: Wort fertig, Rueckkehr
-0306: 00007675642 # 642 07675 ; 15 mal Rechtsverschiebung (Operand nach Festlegung 026)
+0306: 00007675642 # 642 ML0001ELS ; 15 mal Rechtsverschiebung
 0307: 00000166200 # 200 l0023 ; nur das Zeichen behalten
 0310: 00000341240 # 240 ML0005BIP ; zeichen := Code mal 01000
 0311: 00000167330 # 330 l0024 ; Vergleich mit kat5 054 (Um. KB)
@@ -203,7 +203,7 @@ Trommeldatei:
 0317: 00000320240 # 240 ML0009BIP ; Ausgabebefehl auf die naechste Zelle speichern
 0321: 00000340211 # 211 ML0004BIP ; AC := Zeichenrest
 0322: 00000172200 # 200 l0027 ; erstes Zeichen entfernen (die unteren 24 Bit bleiben)
-0323: 00007662644 # 644 07662 ; 6 mal Linksverschiebung (Operand nach Festlegung 026)
+0323: 00007662644 # 644 ML0001HOV ; 6 mal Linksverschiebung
 0324: 00000340240 # 240 ML0004BIP ; rest := Rest
 0325: 00000304000 # 000 ML0007BIP ; naechstes Zeichen (der AC ist der Rest)
 0327: 00007774211 # ML0011BIP 211 ML0015BIP ; Um. KB / Um. GB: AC := R3 = Adresse der Zustandszelle (Adressfeld)
@@ -211,7 +211,7 @@ Trommeldatei:
 0331: 00000335240 # 240 ML0012BIP ; Speicherbefehl auf die uebernaechste Zelle
 0332: 00000341211 # 211 ML0005BIP ; AC := Code mal 01000 (054000 oder 055000)
 0333: 00000167220 # 220 l0024 ; AC := 0 (Um. KB) oder 01000 (Um. GB)
-0334: 00007653642 # 642 07653 ; 9 mal Rechtsverschiebung (Operand nach Festlegung 026)
+0334: 00007653642 # 642 ML0001KRY ; 9 mal Rechtsverschiebung
 0336: 00000341211 # 211 ML0005BIP ; AC := Code mal 01000, zurueck zur Ausgabe des Zeichens
 0337: 00000315000 # 000 ML0008BIP ; Zeichen ausgeben
 0342: 00000320030 # ML0013BIP: dto \ \ ; Tabelle, Code 01: Leerzeichen
@@ -264,7 +264,7 @@ Trommeldatei:
 0421: 00000173211 # 211 l0028 ; AC := 4
 0422: 00000453240 # 240 ML0004QXE ; zaehl := 4 (noch anzunehmende Zeichen minus 1)
 0423: 00000452211 # ML0007QXE 211 ML0003QXE ; Zeichen lesen: AC := bisheriges Wort
-0424: 00007662644 # 644 07662 ; 6 mal Linksverschiebung (Operand nach Festlegung 026)
+0424: 00007662644 # 644 ML0001TAH ; 6 mal Linksverschiebung
 0425: 00000600010 # 010 ML0026QXE ; Zeichen lesen: AC := AC + (ztab ODER Eingabeadresse), Sprungzeichen springen auf hNN
 0426: 00000423040 # 040 ML0007QXE ; AC negativ (z0 aus der Tabelle): Taste ohne kat5-Zeichen, ueberlesen
 0427: 00000452240 # ML0012QXE 240 ML0003QXE ; wort := Wort mit neuem Zeichen (Sprungzeichen kommen hierher)
@@ -277,7 +277,7 @@ Trommeldatei:
 0436: 00000147220 # 220 l0008 ; AC := zaehl - 1
 0437: 00000453240 # 240 ML0004QXE ; zaehl := AC
 0440: 00000452211 # 211 ML0003QXE ; AC := Wort
-0441: 00007662644 # 644 07662 ; 6 mal Linksverschiebung (Operand nach Festlegung 026)
+0441: 00007662644 # 644 ML0001WDK ; 6 mal Linksverschiebung
 0442: 00000452240 # 240 ML0003QXE ; wort := ausgerichtetes Wort
 0443: 00000434000 # 000 ML0008QXE ; naechstes fehlendes Zeichen
 0444: 00007773211 # ML0010QXE 211 ML0027QXE ; AC := R1 = Adresse des Wortes (Adressfeld)
@@ -387,7 +387,7 @@ Trommeldatei:
 0724: 00000147220 # 220 l0008 ; AC := m - 1 (der AC enthaelt m noch von oben)
 0725: 00000775240 # 240 ML0005RYF ; m := AC
 0726: 00000773211 # 211 ML0003RYF ; AC := Wort
-0727: 00007662642 # 642 07662 ; 6 mal Rechtsverschiebung (Operand nach Festlegung 026)
+0727: 00007662642 # 642 ML0001UBI ; 6 mal Rechtsverschiebung
 0730: 00000773240 # 240 ML0003RYF ; wort := ausgerichtetes Wort
 0731: 00000722000 # 000 ML0008RYF ; naechstes fehlendes Zeichen
 0732: 00000773211 # ML0009RYF 211 ML0003RYF ; AC := ausgerichtetes Wort mit Stoppbit
@@ -395,7 +395,7 @@ Trommeldatei:
 0734: 00000773240 # 240 ML0003RYF ; wort := Endwort mit z0
 0735: 00000762000 # 000 ML0010RYF ; Wort speichern
 0736: 00000773211 # ML0007RYF 211 ML0003RYF ; AC := bisheriges Wort
-0737: 00007662642 # 642 07662 ; 6 mal Rechtsverschiebung (Operand nach Festlegung 026)
+0737: 00007662642 # 642 ML0001XEL ; 6 mal Rechtsverschiebung
 0740: 00001100010 # 010 ML0026RYF ; Zeichen lesen: AC := AC + (ztab ODER Eingabeadresse), Sprungzeichen springen auf hNN
 0741: 00000736040 # 040 ML0007RYF ; AC negativ (z0 aus der Tabelle): Taste ohne kat6-Zeichen, ueberlesen
 0742: 00000773240 # ML0012RYF 240 ML0003RYF ; wort := Wort mit neuem Zeichen (Sprungzeichen kommen hierher)
@@ -532,11 +532,11 @@ Trommeldatei:
 1230: 00000253200 # 200 l0039 ; Bits 8 4 2 1
 1231: 00001262210 # 210 ML0015CJQ ; plus (Code UND 060)
 1232: 00001262210 # 210 ML0015CJQ ; plus (Code UND 060) noch einmal: AC := Zeichen (8 Bit, p = w = 0)
-1233: 00007644644 # 644 07644 ; 12 mal Linksverschiebung (Operand nach Festlegung 026)
+1233: 00007644644 # 644 ML0001FMT ; 12 mal Linksverschiebung
 1234: 00000145210 # 210 l0006 ; plus Operationscode 030 (Ausgabe)
 1235: 00001236240 # 240 ML0009CJQ ; Ausgabebefehl auf die naechste Zelle speichern
 1237: 00001257211 # 211 ML0004CJQ ; AC := Zeichenrest
-1240: 00007662642 # 642 07662 ; 6 mal Rechtsverschiebung (Operand nach Festlegung 026)
+1240: 00007662642 # 642 ML0001IPW ; 6 mal Rechtsverschiebung
 1241: 00001257240 # 240 ML0004CJQ ; rest := Rest
 1242: 00001214000 # 000 ML0007CJQ ; naechstes Zeichen (der AC ist der Rest)
 1243: 00001256211 # ML0010CJQ 211 ML0003CJQ ; AC := Textwort mit z0 (negativ beim letzten Wort)
@@ -546,7 +546,7 @@ Trommeldatei:
 1250: 00001254240 # 240 ML0012CJQ ; Speicherbefehl auf die uebernaechste Zelle
 1251: 00001261211 # 211 ML0005CJQ ; AC := kat6-Code (037 oder 057)
 1252: 00000254200 # 200 l0040 ; Bit u: 037 hat es (Um. GB), 057 nicht (Um. KB)
-1253: 00007654642 # 642 07654 ; 4 mal Rechtsverschiebung (Operand nach Festlegung 026)
+1253: 00007654642 # 642 ML0001LSZ ; 4 mal Rechtsverschiebung
 1255: 00001224000 # 000 ML0008CJQ ; Zeichen ausgeben
 1263: 00001316240 # k4aus 240 ML0001DKR ; Rueckkehrwort sichern
 1264: 00007773211 # 211 ML0010DKR ; AC := Startadresse des Textes
@@ -565,11 +565,11 @@ Trommeldatei:
 1301: 00000144330 # 330 l0005 ; Vergleich mit kat4 117 (Um. KB)
 1302: 00001331170 # 170 ML0013DKR ; Um. KB: Zustand := KB
 1303: 00001326211 # ML0014DKR 211 ML0011DKR ; AC := Zeichen (Rueckkehr der Zustandsbehandlung)
-1304: 00007644644 # 644 07644 ; 12 mal Linksverschiebung (Operand nach Festlegung 026)
+1304: 00007644644 # 644 ML0001GNU ; 12 mal Linksverschiebung
 1305: 00000145210 # 210 l0006 ; Operationscode 030 (Ausgabe) dazu
 1306: 00001307240 # 240 ML0004DKR ; Ausgabebefehl auf die naechste Zelle speichern
 1310: 00001324211 # 211 ML0008DKR ; AC := Zeichenrest
-1311: 00007670642 # 642 07670 ; 8 mal Rechtsverschiebung (Operand nach Festlegung 026)
+1311: 00007670642 # 642 ML0001JQX ; 8 mal Rechtsverschiebung
 1312: 00001324240 # 240 ML0008DKR ; wort := Rest
 1313: 00001272000 # 000 ML0003DKR ; naechstes Zeichen
 1314: 00001323211 # ML0005DKR 211 ML0007DKR ; AC := Textwort mit z0 (negativ beim letzten Wort)

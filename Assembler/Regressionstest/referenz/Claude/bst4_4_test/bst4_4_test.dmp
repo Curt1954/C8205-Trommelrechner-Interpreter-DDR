@@ -1,0 +1,117 @@
+0000: 00 4600 030    haupt: 030   a_k1         ; Stanzer 1 anwaehlen (K1)
+0001: 01 0136 211           211   z01          ; AC := Operand aus der Quellzelle
+0002: 00 00007773240        dw    07773240     ; Register := Operand (240 mit absoluter Registeradresse)
+0003: 00 00627557025        dw    0627557025   ; Aufruf `025 7557` mit Parameterwort (z4 bis z7, z8 bis z11)
+      00 2720 030           dz    $wrzl        ; WRZL nach Fall 01
+0005: 01 0137 211           211   z02          ; AC := Operand aus der Quellzelle
+0006: 00 00007773240        dw    07773240     ; Register := Operand (240 mit absoluter Registeradresse)
+0007: 00 00417557025        dw    0417557025   ; Aufruf `025 7557` mit Parameterwort (z4 bis z7, z8 bis z11)
+      00 2720 030           dz    $wrzl        ; WRZL nach Fall 02
+0011: 01 0140 211           211   z03          ; AC := Operand aus der Quellzelle
+0012: 00 00007773240        dw    07773240     ; Register := Operand (240 mit absoluter Registeradresse)
+0013: 00 00647557025        dw    0647557025   ; Aufruf `025 7557` mit Parameterwort (z4 bis z7, z8 bis z11)
+      00 2720 030           dz    $wrzl        ; WRZL nach Fall 03
+0015: 01 0141 211           211   z04          ; AC := Operand aus der Quellzelle
+0016: 00 00007773240        dw    07773240     ; Register := Operand (240 mit absoluter Registeradresse)
+0017: 00 00207557025        dw    0207557025   ; Aufruf `025 7557` mit Parameterwort (z4 bis z7, z8 bis z11)
+      00 2720 030           dz    $wrzl        ; WRZL nach Fall 04
+0021: 01 0142 211           211   z05          ; AC := Operand aus der Quellzelle
+0022: 00 00007773240        dw    07773240     ; Register := Operand (240 mit absoluter Registeradresse)
+0023: 00 00607557025        dw    0607557025   ; Aufruf `025 7557` mit Parameterwort (z4 bis z7, z8 bis z11)
+      00 2720 030           dz    $wrzl        ; WRZL nach Fall 05
+0025: 01 0143 211           211   z06          ; AC := Operand aus der Quellzelle
+0026: 00 00007773240        dw    07773240     ; Register := Operand (240 mit absoluter Registeradresse)
+0027: 00 00627557025        dw    0627557025   ; Aufruf `025 7557` mit Parameterwort (z4 bis z7, z8 bis z11)
+      00 2720 030           dz    $wrzl        ; WRZL nach Fall 06
+0031: 01 0144 211           211   z07          ; AC := Operand aus der Quellzelle
+0032: 00 00007773240        dw    07773240     ; Register := Operand (240 mit absoluter Registeradresse)
+0033: 00 00007557025        dw    07557025     ; Aufruf `025 7557` mit Parameterwort (z4 bis z7, z8 bis z11)
+      00 2720 030           dz    $wrzl        ; WRZL nach Fall 07
+0035: 01 0145 211           211   z08          ; AC := Operand aus der Quellzelle
+0036: 00 00007773240        dw    07773240     ; Register := Operand (240 mit absoluter Registeradresse)
+0037: 00 00007557025        dw    07557025     ; Aufruf `025 7557` mit Parameterwort (z4 bis z7, z8 bis z11)
+      00 2720 030           dz    $wrzl        ; WRZL nach Fall 08
+0041: 01 0146 211           211   z09          ; AC := Operand aus der Quellzelle
+0042: 00 00007773240        dw    07773240     ; Register := Operand (240 mit absoluter Registeradresse)
+0043: 00 00037557025        dw    037557025    ; Aufruf `025 7557` mit Parameterwort (z4 bis z7, z8 bis z11)
+      00 2720 030           dz    $wrzl        ; WRZL nach Fall 09
+0045: 01 0147 211           211   z10          ; AC := Operand aus der Quellzelle
+0046: 00 00007773240        dw    07773240     ; Register := Operand (240 mit absoluter Registeradresse)
+0047: 00 02407557025        dw    02407557025  ; Aufruf `025 7557` mit Parameterwort (z4 bis z7, z8 bis z11)
+      00 2720 030           dz    $wrzl        ; WRZL nach Fall 10
+0051: 01 0150 211           211   z11          ; AC := Operand aus der Quellzelle
+0052: 00 00007773240        dw    07773240     ; Register := Operand (240 mit absoluter Registeradresse)
+0053: 00 02407557025        dw    02407557025  ; Aufruf `025 7557` mit Parameterwort (z4 bis z7, z8 bis z11)
+      00 2720 030           dz    $wrzl        ; WRZL nach Fall 11
+0055: 01 0151 211           211   z12          ; AC := Operand aus der Quellzelle
+0056: 00 00007773240        dw    07773240     ; Register := Operand (240 mit absoluter Registeradresse)
+0057: 00 01257557025        dw    01257557025  ; Aufruf `025 7557` mit Parameterwort (z4 bis z7, z8 bis z11)
+      00 2720 030           dz    $wrzl        ; WRZL nach Fall 12
+0061: 01 0152 211           211   z13          ; AC := Operand aus der Quellzelle
+0062: 00 00007773240        dw    07773240     ; Register := Operand (240 mit absoluter Registeradresse)
+0063: 00 02407557025        dw    02407557025  ; Aufruf `025 7557` mit Parameterwort (z4 bis z7, z8 bis z11)
+      00 2720 030           dz    $wrzl        ; WRZL nach Fall 13
+0065: 01 0153 211           211   z14          ; AC := Operand aus der Quellzelle
+0066: 00 00007773240        dw    07773240     ; Register := Operand (240 mit absoluter Registeradresse)
+0067: 00 01467557025        dw    01467557025  ; Aufruf `025 7557` mit Parameterwort (z4 bis z7, z8 bis z11)
+      00 2720 030           dz    $wrzl        ; WRZL nach Fall 14
+0071: 01 0154 211           211   z15          ; AC := Operand aus der Quellzelle
+0072: 00 00007773240        dw    07773240     ; Register := Operand (240 mit absoluter Registeradresse)
+0073: 00 02207557025        dw    02207557025  ; Aufruf `025 7557` mit Parameterwort (z4 bis z7, z8 bis z11)
+      00 2720 030           dz    $wrzl        ; WRZL nach Fall 15
+0075: 01 0155 211           211   z16          ; AC := Operand aus der Quellzelle
+0076: 00 00007773240        dw    07773240     ; Register := Operand (240 mit absoluter Registeradresse)
+0077: 00 01057557025        dw    01057557025  ; Aufruf `025 7557` mit Parameterwort (z4 bis z7, z8 bis z11)
+      00 2720 030           dz    $wrzl        ; WRZL nach Fall 16
+0101: 01 0156 211           211   z17          ; AC := Operand aus der Quellzelle
+0102: 00 00007773240        dw    07773240     ; Register := Operand (240 mit absoluter Registeradresse)
+0103: 00 00027557025        dw    027557025    ; Aufruf `025 7557` mit Parameterwort (z4 bis z7, z8 bis z11)
+      00 2720 030           dz    $wrzl        ; WRZL nach Fall 17
+0105: 01 0157 211           211   z18          ; AC := Operand aus der Quellzelle
+0106: 00 00007773240        dw    07773240     ; Register := Operand (240 mit absoluter Registeradresse)
+0107: 00 02407557025        dw    02407557025  ; Aufruf `025 7557` mit Parameterwort (z4 bis z7, z8 bis z11)
+      00 2720 030           dz    $wrzl        ; WRZL nach Fall 18
+0111: 01 0160 211           211   z19          ; AC := Operand aus der Quellzelle
+0112: 00 00007773240        dw    07773240     ; Register := Operand (240 mit absoluter Registeradresse)
+0113: 00 00217557025        dw    0217557025   ; Aufruf `025 7557` mit Parameterwort (z4 bis z7, z8 bis z11)
+      00 2720 030           dz    $wrzl        ; WRZL nach Fall 19
+0115: 01 0161 211           211   z20          ; AC := Operand aus der Quellzelle
+0116: 00 00007773240        dw    07773240     ; Register := Operand (240 mit absoluter Registeradresse)
+0117: 00 02407557025        dw    02407557025  ; Aufruf `025 7557` mit Parameterwort (z4 bis z7, z8 bis z11)
+      00 2720 030           dz    $wrzl        ; WRZL nach Fall 20
+0121: 01 0162 211           211   z21          ; AC := Operand aus der Quellzelle
+0122: 00 00007773240        dw    07773240     ; Register := Operand (240 mit absoluter Registeradresse)
+0123: 00 02407557025        dw    02407557025  ; Aufruf `025 7557` mit Parameterwort (z4 bis z7, z8 bis z11)
+      00 2720 030           dz    $wrzl        ; WRZL nach Fall 21
+0125: 01 0163 211           211   z22          ; AC := Operand aus der Quellzelle
+0126: 00 00007773240        dw    07773240     ; Register := Operand (240 mit absoluter Registeradresse)
+0127: 00 00317557025        dw    0317557025   ; Aufruf `025 7557` mit Parameterwort (z4 bis z7, z8 bis z11)
+      00 2720 030           dz    $wrzl        ; WRZL nach Fall 22
+0131: 01 0164 211           211   z23          ; AC := Operand aus der Quellzelle
+0132: 00 00007773240        dw    07773240     ; Register := Operand (240 mit absoluter Registeradresse)
+0133: 00 00427557025        dw    0427557025   ; Aufruf `025 7557` mit Parameterwort (z4 bis z7, z8 bis z11)
+      00 2720 030           dz    $wrzl        ; WRZL nach Fall 23
+0135: 01 0000 020    ende:  .STOP 0            ; Stopp (BZ = ende + 1)
+0136: 00 77367112420 z01:   dw    077367112420 ; Z = -34715000, Wort = 2 * Z
+0137: 00 77367112420 z02:   dw    077367112420 ; Z = -34715000, Wort = 2 * Z
+0140: 00 03456752700 z03:   dw    003456752700 ; Z = 241036000, Wort = 2 * Z
+0141: 0              z04:   dw    000000000000 ; Z = 0, Wort = 2 * Z
+0142: 0              z05:   dw    000000000000 ; Z = 0, Wort = 2 * Z
+0143: 0              z06:   dw    000000000000 ; Z = 0, Wort = 2 * Z
+0144: 0              z07:   dw    000000000000 ; Z = 0, Wort = 2 * Z
+0145: 00 00000000016 z08:   dw    000000000016 ; Z = 7, Wort = 2 * Z
+0146: 00 22313002644 z09:   dw    022313002644 ; Z = 1234567890, Wort = 2 * Z
+0147: 00 37777777776 z10:   dw    037777777776 ; Z = 2147483647, Wort = 2 * Z
+0150: 00 40000000002 z11:   dw    040000000002 ; Z = -2147483647, Wort = 2 * Z
+0151: 00 37777777776 z12:   dw    037777777776 ; Z = 2147483647, Wort = 2 * Z
+0152: 00 77777777766 z13:   dw    077777777766 ; Z = -5, Wort = 2 * Z
+0153: 00 00000000366 z14:   dw    000000000366 ; Z = 123, Wort = 2 * Z
+0154: 00 01374357330 z15:   dw    001374357330 ; Z = 100200300, Wort = 2 * Z
+0155: 00 76403420450 z16:   dw    076403420450 ; Z = -100200300, Wort = 2 * Z
+0156: 00 00000000012 z17:   dw    000000000012 ; Z = 5, Wort = 2 * Z
+0157: 00 16715312000 z18:   dw    016715312000 ; Z = 1000000000, Wort = 2 * Z
+0160: 00 77777777776 z19:   dw    077777777776 ; Z = -1, Wort = 2 * Z
+0161: 00 00000000306 z20:   dw    000000000306 ; Z = 99, Wort = 2 * Z
+0162: 00 00007502202 z21:   dw    000007502202 ; Z = 1000001, Wort = 2 * Z
+0163: 00 35632624000 z22:   dw    035632624000 ; Z = 2000000000, Wort = 2 * Z
+0164: 00 01660336620 z23:   dw    001660336620 ; Z = 123789000, Wort = 2 * Z

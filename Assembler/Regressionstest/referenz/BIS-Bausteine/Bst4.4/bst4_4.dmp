@@ -1,0 +1,585 @@
+      20 0000 0001              equ 00001       ; Code ab Zelle 0001 (Platzierung nach Sektoren)
+0001: 00 00000001000 c_e9:      dw  01000       ; Adresseneinheit (1 im Adreßfeld), Kopie 9
+      20 0000 0004              equ 00004       ; Code ab Zelle 0004 (Platzierung nach Sektoren)
+0004: 00 7746 240    einspr44:  240 rs          ; +44VN: Rückkehrwort 000 <Folgeadresse> sichern
+0005: 01 0354 220               220 c_e1        ; AC := Adresse der Aufrufzelle (Folgeadresse - 1) im Adreßfeld
+0006: 00 0000 251               251 0           ; R-Lesebefehl: AC := Aufrufwort 0 V N 7557 025
+0007: 00 7733 240               240 aw          ; Aufrufwort merken
+0010: 01 0202 200               200 m_v         ; V * 2^25 ausblenden
+0011: 01 1103 616               616 z17         ; 17 mal links drehen (Nullspur): V * 2^9, V als Index im Adreßfeld
+0012: 00 7744 240               240 iv          ; Index V
+0013: 00 7733 211               211 aw          ; Aufrufwort
+0014: 01 0146 200               200 m_n         ; N * 2^21 ausblenden
+0015: 01 1117 616               616 z21         ; 21 mal links drehen (Nullspur): N * 2^9
+0016: 00 7744 210               210 iv          ; V + N (N steht im AC)
+0017: 00 7735 240               240 it          ; Index T = V + N (Stellen insgesamt)
+0020: 00 7744 211    p2:        211 iv          ; Index V
+0021: 01 0253 220               220 c_e2        ; V - 1
+0022: 01 0355 040               040 v0          ; V = 0: Komma zuerst, keine Leerschritte
+0023: 00 7734 240               240 nsp         ; V - 1 merken
+0024: 00 7773 211               211 r1          ; Zahl (Wort = 2 * Z)
+0025: 01 0152 040               040 negat       ; negativ
+0026: 00 7760 240               240 r           ; Betrag (bleibt im AC)
+0027: 01 1175 000               000 thrb        ; Stellenzahl bestimmen (520 über die Schwellenspur; das Blatt lädt 10 - n)
+      20 0000 0033              equ 00033       ; Code ab Zelle 0033 (Platzierung nach Sektoren)
+0033: 00 7767 240    cont:      240 lzc         ; führende Nullen (Index)
+0034: 00 7734 211               211 nsp         ; V - 1
+0035: 00 7767 220               220 lzc         ; (V - 1) - führende Nullen
+0036: 01 0041 050               050 sok         ; V - 1 >= führende Nullen: s = führende Nullen
+0037: 00 7734 211               211 nsp         ; sonst s = V - 1
+0040: 00 7767 240               240 lzc         ;
+0041: 00 7767 211    sok:       211 lzc         ; s = Zahl der Leerschritte (bleibt in lzc fuer den Nachlauf)
+0042: 01 0374 210               210 tb1         ; Tabellenbasis tti addieren
+0043: 00 0040 251               251 040         ; AC := 000 b(s): Einsprung in die Stufe s (Tabelle JT)
+0044: 00 7736 240               240 dfv         ; Einsprung 000 b(s) merken (dfv: wird erst am Komma wieder gebraucht)
+0045: 00 7767 211               211 lzc         ; s
+0046: 01 0100 220               220 c_e3        ; s - 1
+0047: 01 0150 040               040 go0         ; s = 0: kein Leerschritt, Sprungzellen patchen
+0050: 00 00000320030            dw  0320030     ; ERSTES ZEICHEN: Leerschritt (AC bleibt s - 1); das Patchen läuft während der Ausgabe
+0051: 00 7743 240               240 nz          ; verbleibende Leerschritte (der Zähler muss das Patchen überstehen)
+0052: 00 7735 211    pat:       211 it          ; T
+0053: 00 7744 220               220 iv          ; N = T - V
+0054: 01 0346 220               220 c_e4        ; N - 1
+0055: 01 0326 040               040 p1          ; N = 0: kein Komma, J(V-1) ist J(T-1): nur das Ende patchen
+0056: 00 7744 211    patk:      211 iv          ; Index
+0057: 01 0111 210               210 tb2         ; Tabellenbasis tti addieren (251 wird beim Laden nicht verschoben)
+0060: 00 0000 251               251 0           ; AC := 240 jw(i-1) (Tabelle INS; i = 0 und i > 10: dum)
+0061: 00 7700 240               240 X           ; Speicherbefehl in die Arbeitszelle X (Ausführung dort; Folgezelle X1 enthält das Rückkehrwort)
+0062: 01 0114 211               211 c_p1        ; Rückkehrziel
+0063: 00 7701 240               240 X1          ; Rückkehrwort direkt in X1 (Ausführung: 240 jw in X, dann 000 Rückkehr in X1)
+0064: 01 0116 211               211 wk          ; Patchwort 000 komma_rtn
+0065: 00 7700 000               000 X           ; ausführen: 240 jw: Sprungzelle patchen
+      20 0000 0067              equ 00067       ; Code ab Zelle 0067 (Platzierung nach Sektoren)
+0067: 00 7773 221    negv:      221 r1          ; AC := -Wort
+0070: 00 7760 240               240 r           ; Betrag
+0071: 01 0326 000               000 p1          ; V = 0: nur das Ende patchen
+      20 0000 0074              equ 00074       ; Code ab Zelle 0074 (Platzierung nach Sektoren)
+0074: 01 1000 000    tb4:       000 tti         ; Tabellenbasis tti (K2 = 1), Kopie 4
+      20 0000 0100              equ 00100       ; Code ab Zelle 0100 (Platzierung nach Sektoren)
+0100: 00 00000001000 c_e3:      dw  01000       ; Adresseneinheit (1 im Adreßfeld), Kopie 3
+0101: 01 1000 000    tb8:       000 tti         ; Tabellenbasis tti (K2 = 1), Kopie 8
+      20 0000 0103              equ 00103       ; Code ab Zelle 0103 (Platzierung nach Sektoren)
+0103: 01 0163 000    we:        000 ende_rtn    ; Patchwort: Sprung zum Ende
+0104: 00 00000001000 c_e5:      dw  01000       ; Adresseneinheit (1 im Adreßfeld), Kopie 5
+      20 0000 0107              equ 00107       ; Code ab Zelle 0107 (Platzierung nach Sektoren)
+0107: 00 00000001000 c_e7:      dw  01000       ; Adresseneinheit (1 im Adreßfeld), Kopie 7
+      20 0000 0111              equ 00111       ; Code ab Zelle 0111 (Platzierung nach Sektoren)
+0111: 01 1000 000    tb2:       000 tti         ; Tabellenbasis tti (K2 = 1), Kopie 2
+      20 0000 0114              equ 00114       ; Code ab Zelle 0114 (Platzierung nach Sektoren)
+0114: 01 0326 000    c_p1:      000 p1          ; Rückkehrziel
+      20 0000 0116              equ 00116       ; Code ab Zelle 0116 (Platzierung nach Sektoren)
+0116: 01 0400 000    wk:        000 komma_rtn   ; Patchwort: Sprung zum Komma
+      20 0000 0121              equ 00121       ; Code ab Zelle 0121 (Platzierung nach Sektoren)
+0121: 01 1000 000    tb3:       000 tti         ; Tabellenbasis tti (K2 = 1), Kopie 3
+      20 0000 0124              equ 00124       ; Code ab Zelle 0124 (Platzierung nach Sektoren)
+0124: 00 7773 211    vzeich:    211 r1          ; Vorzeichen der Zahl
+0125: 01 0143 040               040 minus       ; negativ
+0126: 00 00000320030            dw  0320030     ; Ausgabebefehl Leerschritt (030 $zr)
+0127: 00 7746 000               000 rs          ; Rücksprung
+      20 0000 0137              equ 00137       ; Code ab Zelle 0137 (Platzierung nach Sektoren)
+0137: 00 7746 000    p4:        000 rs          ; Rücksprung
+0140: 00 00000001000 c_e11:     dw  01000       ; Adresseneinheit (1 im Adreßfeld), Kopie 11
+      20 0000 0143              equ 00143       ; Code ab Zelle 0143 (Platzierung nach Sektoren)
+0143: 00 00001000030 minus:     dw  01000030    ; Ausgabebefehl Minus (030 "-")
+0144: 00 7746 000               000 rs          ; Rücksprung
+0145: 01 1000 000    tb6:       000 tti         ; Tabellenbasis tti (K2 = 1), Kopie 6
+0146: 00 00170000000 m_n:       dw  0170000000  ; Maske der Bits 2^21 bis 2^24 (N)
+      20 0000 0150              equ 00150       ; Code ab Zelle 0150 (Platzierung nach Sektoren)
+0150: 00 7743 241    go0:       241 nz          ; s = 0: AC := 0, keine weiteren Leerschritte
+0151: 01 0052 000               000 pat         ; Sprungzellen patchen
+0152: 00 7773 221    negat:     221 r1          ; AC := -Wort
+0153: 00 7760 240               240 r           ; Betrag (bleibt im AC)
+0154: 01 1175 000               000 thrb        ; Stellenzahl bestimmen
+      20 0000 0157              equ 00157       ; Code ab Zelle 0157 (Platzierung nach Sektoren)
+0157: 01 1000 000    tb7:       000 tti         ; Tabellenbasis tti (K2 = 1), Kopie 7
+      20 0000 0163              equ 00163       ; Code ab Zelle 0163 (Platzierung nach Sektoren)
+0163: 00 7773 211    ende_rtn:  211 r1          ; Vorzeichen der Zahl
+0164: 01 0273 040               040 minus2      ; negativ
+0165: 00 00000320030            dw  0320030     ; Ausgabebefehl Leerschritt (030 $zr)
+0166: 01 0274 000               000 rst         ; Sprungzellen zurücksetzen
+0167: 00 7735 211    np2:       211 it          ; T
+0170: 00 7744 220               220 iv          ; N = T - V
+0171: 01 0340 210               210 c_e8        ; N + 1 Stellen bleiben (die letzte vor dem Komma, N hinter dem Komma)
+0172: 00 7743 240               240 nz          ;
+0173: 01 0001 211               211 c_e9        ; Komma hinter einer Null
+0174: 00 7753 240               240 nv          ;
+0175: 01 0233 000               000 nl          ;
+      20 0000 0202              equ 00202       ; Code ab Zelle 0202 (Platzierung nach Sektoren)
+0202: 00 03600000000 m_v:       dw  03600000000 ; Maske der Bits 2^25 bis 2^28 (V)
+      20 0000 0207              equ 00207       ; Code ab Zelle 0207 (Platzierung nach Sektoren)
+0207: 00 7767 211    nach:      211 lzc         ; s
+0210: 01 0310 220               220 c_10i       ; s - 10
+0211: 01 0225 040               040 nn1         ; s < 10: keine Leerschritte hinter d0
+0212: 00 7744 211               211 iv          ; Z = 0 und V >= 11: hinter d0 noch V - 11 Leerschritte
+0213: 01 0224 220               220 c_11i       ; V - 11
+0214: 00 7734 240               240 nsp         ;
+0215: 00 7734 211    np:        211 nsp         ;
+0216: 01 0107 220               220 c_e7        ; einer weniger
+0217: 01 0167 040               040 np2         ; keiner mehr
+0220: 00 7734 240               240 nsp         ;
+0221: 00 00000320030            dw  0320030     ; Ausgabebefehl Leerschritt
+0222: 01 0215 000               000 np          ;
+      20 0000 0224              equ 00224       ; Code ab Zelle 0224 (Platzierung nach Sektoren)
+0224: 00 00000013000 c_11i:     dw  013000      ; 11 im Adreßfeld
+0225: 00 7735 211    nn1:       211 it          ; T
+0226: 01 0310 220               220 c_10i       ; T - 10 Nullen
+0227: 00 7743 240               240 nz          ;
+0230: 00 7744 211               211 iv          ; V
+0231: 01 0310 220               220 c_10i       ; V - 10: Nullen bis zum Komma (<= 0: Komma schon gedruckt)
+0232: 00 7753 240               240 nv          ;
+0233: 00 00000200030 nl:        dw  0200030     ; Ausgabebefehl Ziffer 0
+0234: 00 7743 211               211 nz          ; Zähler der Nullen
+0235: 01 0420 220               220 c_e10       ; eine weniger
+0236: 00 7743 240               240 nz          ;
+0237: 01 0140 220               220 c_e11       ; noch eine übrig?
+0240: 01 0163 040               040 ende_rtn    ; nein: Ende
+0241: 00 7753 211               211 nv          ; Zähler bis zum Komma
+0242: 01 0372 220               220 c_e12       ; einer weniger
+0243: 00 7753 240               240 nv          ;
+0244: 01 0233 040               040 nl          ; schon vorbei
+0245: 01 0376 220               220 c_e13       ; genau jetzt?
+0246: 01 0233 050               050 nl          ; noch nicht
+0247: 00 00001530030            dw  01530030    ; Ausgabebefehl Komma
+0250: 01 0233 000               000 nl          ;
+0251: 00 7760 211    go:        211 r           ; Betrag in den AC: Rest für die Kette
+0252: 00 7736 000               000 dfv         ; Einsprung in die Kette: dfv = 000 b(s)
+0253: 00 00000001000 c_e2:      dw  01000       ; Adresseneinheit (1 im Adreßfeld), Kopie 2
+      20 0000 0255              equ 00255       ; Code ab Zelle 0255 (Platzierung nach Sektoren)
+0255: 01 0714 000    c_b0:      000 b0          ; Einsprung in die Kette ab Stufe 0
+      20 0000 0262              equ 00262       ; Code ab Zelle 0262 (Platzierung nach Sektoren)
+0262: 01 0314 000    c_p3:      000 p3          ; Rückkehrziel
+      20 0000 0264              equ 00264       ; Code ab Zelle 0264 (Platzierung nach Sektoren)
+0264: 01 0411 000    c_p2b:     000 p2b         ; Rückkehrziel
+0265: 00 00000001000 c_e6:      dw  01000       ; Adresseneinheit (1 im Adreßfeld), Kopie 6
+      20 0000 0272              equ 00272       ; Code ab Zelle 0272 (Platzierung nach Sektoren)
+0272: 01 1000 000    tb5:       000 tti         ; Tabellenbasis tti (K2 = 1), Kopie 5
+0273: 00 00001000030 minus2:    dw  01000030    ; Ausgabebefehl Minus (030 "-")
+0274: 01 0262 211    rst:       211 c_p3        ; Rückkehrziel
+0275: 00 7701 240               240 X1          ; Rückkehrwort direkt in X1 (Ausführung: 240 jw in X, dann 000 Rückkehr in X1)
+0276: 00 7744 211               211 iv          ; Index
+0277: 01 0272 210               210 tb5         ; Tabellenbasis tti addieren
+0300: 00 0000 251               251 0           ; AC := 240 jw(i-1) (Tabelle INS)
+0301: 00 7700 240               240 X           ; in die Arbeitszelle X
+0302: 00 7744 211               211 iv          ; Index
+0303: 01 0145 210               210 tb6         ; Tabellenbasis tti addieren
+0304: 00 0040 251               251 040         ; AC := Anfangswert der Sprungzelle (Tabelle JT)
+0305: 00 7700 000               000 X           ; ausführen: Sprungzelle zurücksetzen
+      20 0000 0310              equ 00310       ; Code ab Zelle 0310 (Platzierung nach Sektoren)
+0310: 00 00000012000 c_10i:     dw  012000      ; 10 im Adreßfeld
+      20 0000 0314              equ 00314       ; Code ab Zelle 0314 (Platzierung nach Sektoren)
+0314: 01 0424 211    p3:        211 c_p4        ; Rückkehrziel
+0315: 00 7701 240               240 X1          ; Rückkehrwort direkt in X1 (Ausführung: 240 jw in X, dann 000 Rückkehr in X1)
+0316: 00 7735 211               211 it          ; Index
+0317: 01 0157 210               210 tb7         ; Tabellenbasis tti addieren
+0320: 00 0000 251               251 0           ; AC := 240 jw(i-1) (Tabelle INS)
+0321: 00 7700 240               240 X           ; in die Arbeitszelle X
+0322: 00 7735 211               211 it          ; Index
+0323: 01 0101 210               210 tb8         ; Tabellenbasis tti addieren
+0324: 00 0040 251               251 040         ; AC := Anfangswert der Sprungzelle (Tabelle JT)
+0325: 00 7700 000               000 X           ; ausführen: Sprungzelle zurücksetzen
+0326: 00 7735 211    p1:        211 it          ; Index
+0327: 01 0121 210               210 tb3         ; Tabellenbasis tti addieren (251 wird beim Laden nicht verschoben)
+0330: 00 0000 251               251 0           ; AC := 240 jw(i-1) (Tabelle INS; i = 0 und i > 10: dum)
+0331: 00 7700 240               240 X           ; Speicherbefehl in die Arbeitszelle X (Ausführung dort; Folgezelle X1 enthält das Rückkehrwort)
+0332: 01 0264 211               211 c_p2b       ; Rückkehrziel
+0333: 00 7701 240               240 X1          ; Rückkehrwort direkt in X1 (Ausführung: 240 jw in X, dann 000 Rückkehr in X1)
+0334: 01 0103 211               211 we          ; Patchwort 000 ende_rtn
+0335: 00 7700 000               000 X           ; ausführen: 240 jw: Sprungzelle patchen
+      20 0000 0340              equ 00340       ; Code ab Zelle 0340 (Platzierung nach Sektoren)
+0340: 00 00000001000 c_e8:      dw  01000       ; Adresseneinheit (1 im Adreßfeld), Kopie 8
+      20 0000 0346              equ 00346       ; Code ab Zelle 0346 (Platzierung nach Sektoren)
+0346: 00 00000001000 c_e4:      dw  01000       ; Adresseneinheit (1 im Adreßfeld), Kopie 4
+      20 0000 0354              equ 00354       ; Code ab Zelle 0354 (Platzierung nach Sektoren)
+0354: 00 00000001000 c_e1:      dw  01000       ; Adresseneinheit (1 im Adreßfeld), Kopie 1
+0355: 00 7735 211    v0:        211 it          ; V = 0: T = N
+0356: 01 0265 220               220 c_e6        ; T - 1
+0357: 01 0124 040               040 vzeich      ; T = 0: nur das Vorzeichen
+0360: 00 7767 241               241 lzc         ; s = 0, AC := 0
+0361: 00 00001530030            dw  01530030    ; ERSTES ZEICHEN: Ausgabebefehl Komma (T > 0, also N > 0)
+0362: 00 7743 240               240 nz          ; keine Leerschritte
+0363: 01 0255 211               211 c_b0        ; Einsprung 000 b0
+0364: 00 7736 240               240 dfv         ; merken
+0365: 00 7773 211               211 r1          ; Zahl (Wort = 2 * Z)
+0366: 01 0067 040               040 negv        ; negativ
+0367: 00 7760 240               240 r           ; Betrag
+0370: 01 0326 000               000 p1          ; V = 0: kein Komma-Patch, nur das Ende patchen, danach über p2b und go in die Kette ab Stufe 0
+      20 0000 0372              equ 00372       ; Code ab Zelle 0372 (Platzierung nach Sektoren)
+0372: 00 00000001000 c_e12:     dw  01000       ; Adresseneinheit (1 im Adreßfeld), Kopie 12
+      20 0000 0374              equ 00374       ; Code ab Zelle 0374 (Platzierung nach Sektoren)
+0374: 01 1000 000    tb1:       000 tti         ; Tabellenbasis tti (K2 = 1), Kopie 1
+      20 0000 0376              equ 00376       ; Code ab Zelle 0376 (Platzierung nach Sektoren)
+0376: 00 00000001000 c_e13:     dw  01000       ; Adresseneinheit (1 im Adreßfeld), Kopie 13
+      20 0000 0400              equ 00400       ; Code ab Zelle 0400 (Platzierung nach Sektoren)
+0400: 00 00001530030 komma_rtn: dw  01530030    ; Ausgabebefehl Komma (AC bleibt der Rest)
+0401: 00 7760 240               240 r           ; Rest retten (r wird nach dem Anlauf nicht mehr gebraucht)
+0402: 00 7744 211               211 iv          ; Index V
+0403: 01 0074 210               210 tb4         ; Tabellenbasis tti addieren
+0404: 00 0040 251               251 040         ; AC := Anfangswert von J(V-1) = 000 b(V) (Tabelle JT)
+0405: 00 7736 240               240 dfv         ; merken
+0406: 00 7760 211               211 r           ; Rest
+0407: 00 7736 000               000 dfv         ; weiter mit der nächsten Stufe
+      20 0000 0411              equ 00411       ; Code ab Zelle 0411 (Platzierung nach Sektoren)
+0411: 00 7743 211    p2b:       211 nz          ; verbleibende Leerschritte (Zähler in der Schleife im AC: 4 statt 6 Befehle je Leerschritt)
+0412: 01 0104 220    sl:        220 c_e5        ; einer weniger
+0413: 01 0251 040               040 go          ; keiner mehr
+0414: 00 00000320030            dw  0320030     ; Ausgabebefehl Leerschritt (AC bleibt der Zähler)
+0415: 01 0412 000               000 sl          ;
+      20 0000 0420              equ 00420       ; Code ab Zelle 0420 (Platzierung nach Sektoren)
+0420: 00 00000001000 c_e10:     dw  01000       ; Adresseneinheit (1 im Adreßfeld), Kopie 10
+      20 0000 0424              equ 00424       ; Code ab Zelle 0424 (Platzierung nach Sektoren)
+0424: 01 0137 000    c_p4:      000 p4          ; Rückkehrziel
+      20 0000 0440              equ 00440       ; Stufenkette (7 Spuren)
+      20 0000 0440              equ 00440       ; Adresse 0440
+0440: 00 01372741000            dwf 100000000   ; Potenz 2 * 10^8 (Stufe 1, Fenster B, Zelle 6 von 11)
+0441: 00 35632624000 t0:        dwf 2000000000  ; Konstante 2p der Stufe 0 (Wort = 4 * 10^9)
+      20 0000 0443              equ 00443       ; Adresse 0443
+0443: 00 16715312000 a0:        dwf 1000000000  ; Potenz 2 * 10^9 (Stufe 0, Fenster A, Zelle 0 von 11)
+0444: 00 16715312000            dwf 1000000000  ; Potenz 2 * 10^9 (Stufe 0, Fenster A, Zelle 5 von 11)
+0445: 00 16715312000            dwf 1000000000  ; Potenz 2 * 10^9 (Stufe 0, Fenster A, Zelle 10 von 11)
+0446: 00 01372741000            dwf 100000000   ; Potenz 2 * 10^8 (Stufe 1, Fenster B, Zelle 4 von 11)
+0447: 00 01372741000            dwf 100000000   ; Potenz 2 * 10^8 (Stufe 1, Fenster B, Zelle 9 von 11)
+      20 0000 0452              equ 00452       ; Adresse 0452
+0452: 00 16715312000            dwf 1000000000  ; Potenz 2 * 10^9 (Stufe 0, Fenster A, Zelle 3 von 11)
+0453: 00 16715312000            dwf 1000000000  ; Potenz 2 * 10^9 (Stufe 0, Fenster A, Zelle 8 von 11)
+0454: 00 01372741000            dwf 100000000   ; Potenz 2 * 10^8 (Stufe 1, Fenster B, Zelle 2 von 11)
+0455: 00 01372741000            dwf 100000000   ; Potenz 2 * 10^8 (Stufe 1, Fenster B, Zelle 7 von 11)
+0456: 00 02765702000 t1:        dwf 200000000   ; Konstante 2p der Stufe 1 (Wort = 4 * 10^8)
+      20 0000 0460              equ 00460       ; Adresse 0460
+0460: 00 16715312000            dwf 1000000000  ; Potenz 2 * 10^9 (Stufe 0, Fenster A, Zelle 1 von 11)
+0461: 00 16715312000            dwf 1000000000  ; Potenz 2 * 10^9 (Stufe 0, Fenster A, Zelle 6 von 11)
+0462: 00 01372741000 a1:        dwf 100000000   ; Potenz 2 * 10^8 (Stufe 1, Fenster B, Zelle 0 von 11)
+0463: 00 01372741000            dwf 100000000   ; Potenz 2 * 10^8 (Stufe 1, Fenster B, Zelle 5 von 11)
+0464: 00 01372741000            dwf 100000000   ; Potenz 2 * 10^8 (Stufe 1, Fenster B, Zelle 10 von 11)
+      20 0000 0467              equ 00467       ; Adresse 0467
+0467: 00 16715312000            dwf 1000000000  ; Potenz 2 * 10^9 (Stufe 0, Fenster A, Zelle 4 von 11)
+0470: 00 16715312000            dwf 1000000000  ; Potenz 2 * 10^9 (Stufe 0, Fenster A, Zelle 9 von 11)
+0471: 00 01372741000            dwf 100000000   ; Potenz 2 * 10^8 (Stufe 1, Fenster B, Zelle 3 von 11)
+0472: 00 01372741000            dwf 100000000   ; Potenz 2 * 10^8 (Stufe 1, Fenster B, Zelle 8 von 11)
+      20 0000 0475              equ 00475       ; Adresse 0475
+0475: 00 16715312000            dwf 1000000000  ; Potenz 2 * 10^9 (Stufe 0, Fenster A, Zelle 2 von 11)
+0476: 00 16715312000            dwf 1000000000  ; Potenz 2 * 10^9 (Stufe 0, Fenster A, Zelle 7 von 11)
+0477: 00 01372741000            dwf 100000000   ; Potenz 2 * 10^8 (Stufe 1, Fenster B, Zelle 1 von 11)
+0500: 00 00007502200            dwf 1000000     ; Potenz 2 * 10^6 (Stufe 3, Fenster B, Zelle 6 von 11)
+0501: 00 00230455000 t2:        dwf 20000000    ; Konstante 2p der Stufe 2 (Wort = 4 * 10^7)
+      20 0000 0503              equ 00503       ; Adresse 0503
+0503: 00 00114226400 a2:        dwf 10000000    ; Potenz 2 * 10^7 (Stufe 2, Fenster A, Zelle 0 von 11)
+0504: 00 00114226400            dwf 10000000    ; Potenz 2 * 10^7 (Stufe 2, Fenster A, Zelle 5 von 11)
+0505: 00 00114226400            dwf 10000000    ; Potenz 2 * 10^7 (Stufe 2, Fenster A, Zelle 10 von 11)
+0506: 00 00007502200            dwf 1000000     ; Potenz 2 * 10^6 (Stufe 3, Fenster B, Zelle 4 von 11)
+0507: 00 00007502200            dwf 1000000     ; Potenz 2 * 10^6 (Stufe 3, Fenster B, Zelle 9 von 11)
+      20 0000 0512              equ 00512       ; Adresse 0512
+0512: 00 00114226400            dwf 10000000    ; Potenz 2 * 10^7 (Stufe 2, Fenster A, Zelle 3 von 11)
+0513: 00 00114226400            dwf 10000000    ; Potenz 2 * 10^7 (Stufe 2, Fenster A, Zelle 8 von 11)
+0514: 00 00007502200            dwf 1000000     ; Potenz 2 * 10^6 (Stufe 3, Fenster B, Zelle 2 von 11)
+0515: 00 00007502200            dwf 1000000     ; Potenz 2 * 10^6 (Stufe 3, Fenster B, Zelle 7 von 11)
+0516: 00 00017204400 t3:        dwf 2000000     ; Konstante 2p der Stufe 3 (Wort = 4 * 10^6)
+      20 0000 0520              equ 00520       ; Adresse 0520
+0520: 00 00114226400            dwf 10000000    ; Potenz 2 * 10^7 (Stufe 2, Fenster A, Zelle 1 von 11)
+0521: 00 00114226400            dwf 10000000    ; Potenz 2 * 10^7 (Stufe 2, Fenster A, Zelle 6 von 11)
+0522: 00 00007502200 a3:        dwf 1000000     ; Potenz 2 * 10^6 (Stufe 3, Fenster B, Zelle 0 von 11)
+0523: 00 00007502200            dwf 1000000     ; Potenz 2 * 10^6 (Stufe 3, Fenster B, Zelle 5 von 11)
+0524: 00 00007502200            dwf 1000000     ; Potenz 2 * 10^6 (Stufe 3, Fenster B, Zelle 10 von 11)
+      20 0000 0527              equ 00527       ; Adresse 0527
+0527: 00 00114226400            dwf 10000000    ; Potenz 2 * 10^7 (Stufe 2, Fenster A, Zelle 4 von 11)
+0530: 00 00114226400            dwf 10000000    ; Potenz 2 * 10^7 (Stufe 2, Fenster A, Zelle 9 von 11)
+0531: 00 00007502200            dwf 1000000     ; Potenz 2 * 10^6 (Stufe 3, Fenster B, Zelle 3 von 11)
+0532: 00 00007502200            dwf 1000000     ; Potenz 2 * 10^6 (Stufe 3, Fenster B, Zelle 8 von 11)
+      20 0000 0535              equ 00535       ; Adresse 0535
+0535: 00 00114226400            dwf 10000000    ; Potenz 2 * 10^7 (Stufe 2, Fenster A, Zelle 2 von 11)
+0536: 00 00114226400            dwf 10000000    ; Potenz 2 * 10^7 (Stufe 2, Fenster A, Zelle 7 von 11)
+0537: 00 00007502200            dwf 1000000     ; Potenz 2 * 10^6 (Stufe 3, Fenster B, Zelle 1 von 11)
+0540: 00 00000047040            dwf 10000       ; Potenz 2 * 10^4 (Stufe 5, Fenster B, Zelle 6 von 11)
+0541: 00 00001415200 t4:        dwf 200000      ; Konstante 2p der Stufe 4 (Wort = 4 * 10^5)
+      20 0000 0543              equ 00543       ; Adresse 0543
+0543: 00 00000606500 a4:        dwf 100000      ; Potenz 2 * 10^5 (Stufe 4, Fenster A, Zelle 0 von 11)
+0544: 00 00000606500            dwf 100000      ; Potenz 2 * 10^5 (Stufe 4, Fenster A, Zelle 5 von 11)
+0545: 00 00000606500            dwf 100000      ; Potenz 2 * 10^5 (Stufe 4, Fenster A, Zelle 10 von 11)
+0546: 00 00000047040            dwf 10000       ; Potenz 2 * 10^4 (Stufe 5, Fenster B, Zelle 4 von 11)
+0547: 00 00000047040            dwf 10000       ; Potenz 2 * 10^4 (Stufe 5, Fenster B, Zelle 9 von 11)
+      20 0000 0552              equ 00552       ; Adresse 0552
+0552: 00 00000606500            dwf 100000      ; Potenz 2 * 10^5 (Stufe 4, Fenster A, Zelle 3 von 11)
+0553: 00 00000606500            dwf 100000      ; Potenz 2 * 10^5 (Stufe 4, Fenster A, Zelle 8 von 11)
+0554: 00 00000047040            dwf 10000       ; Potenz 2 * 10^4 (Stufe 5, Fenster B, Zelle 2 von 11)
+0555: 00 00000047040            dwf 10000       ; Potenz 2 * 10^4 (Stufe 5, Fenster B, Zelle 7 von 11)
+0556: 00 00000116100 t5:        dwf 20000       ; Konstante 2p der Stufe 5 (Wort = 4 * 10^4)
+      20 0000 0560              equ 00560       ; Adresse 0560
+0560: 00 00000606500            dwf 100000      ; Potenz 2 * 10^5 (Stufe 4, Fenster A, Zelle 1 von 11)
+0561: 00 00000606500            dwf 100000      ; Potenz 2 * 10^5 (Stufe 4, Fenster A, Zelle 6 von 11)
+0562: 00 00000047040 a5:        dwf 10000       ; Potenz 2 * 10^4 (Stufe 5, Fenster B, Zelle 0 von 11)
+0563: 00 00000047040            dwf 10000       ; Potenz 2 * 10^4 (Stufe 5, Fenster B, Zelle 5 von 11)
+0564: 00 00000047040            dwf 10000       ; Potenz 2 * 10^4 (Stufe 5, Fenster B, Zelle 10 von 11)
+      20 0000 0567              equ 00567       ; Adresse 0567
+0567: 00 00000606500            dwf 100000      ; Potenz 2 * 10^5 (Stufe 4, Fenster A, Zelle 4 von 11)
+0570: 00 00000606500            dwf 100000      ; Potenz 2 * 10^5 (Stufe 4, Fenster A, Zelle 9 von 11)
+0571: 00 00000047040            dwf 10000       ; Potenz 2 * 10^4 (Stufe 5, Fenster B, Zelle 3 von 11)
+0572: 00 00000047040            dwf 10000       ; Potenz 2 * 10^4 (Stufe 5, Fenster B, Zelle 8 von 11)
+      20 0000 0575              equ 00575       ; Adresse 0575
+0575: 00 00000606500            dwf 100000      ; Potenz 2 * 10^5 (Stufe 4, Fenster A, Zelle 2 von 11)
+0576: 00 00000606500            dwf 100000      ; Potenz 2 * 10^5 (Stufe 4, Fenster A, Zelle 7 von 11)
+0577: 00 00000047040            dwf 10000       ; Potenz 2 * 10^4 (Stufe 5, Fenster B, Zelle 1 von 11)
+0600: 00 00000000310            dwf 100         ; Potenz 2 * 10^2 (Stufe 7, Fenster B, Zelle 6 von 11)
+0601: 00 00000007640 t6:        dwf 2000        ; Konstante 2p der Stufe 6 (Wort = 4 * 10^3)
+      20 0000 0603              equ 00603       ; Adresse 0603
+0603: 00 00000003720 a6:        dwf 1000        ; Potenz 2 * 10^3 (Stufe 6, Fenster A, Zelle 0 von 11)
+0604: 00 00000003720            dwf 1000        ; Potenz 2 * 10^3 (Stufe 6, Fenster A, Zelle 5 von 11)
+0605: 00 00000003720            dwf 1000        ; Potenz 2 * 10^3 (Stufe 6, Fenster A, Zelle 10 von 11)
+0606: 00 00000000310            dwf 100         ; Potenz 2 * 10^2 (Stufe 7, Fenster B, Zelle 4 von 11)
+0607: 00 00000000310            dwf 100         ; Potenz 2 * 10^2 (Stufe 7, Fenster B, Zelle 9 von 11)
+      20 0000 0612              equ 00612       ; Adresse 0612
+0612: 00 00000003720            dwf 1000        ; Potenz 2 * 10^3 (Stufe 6, Fenster A, Zelle 3 von 11)
+0613: 00 00000003720            dwf 1000        ; Potenz 2 * 10^3 (Stufe 6, Fenster A, Zelle 8 von 11)
+0614: 00 00000000310            dwf 100         ; Potenz 2 * 10^2 (Stufe 7, Fenster B, Zelle 2 von 11)
+0615: 00 00000000310            dwf 100         ; Potenz 2 * 10^2 (Stufe 7, Fenster B, Zelle 7 von 11)
+0616: 00 00000000620 t7:        dwf 200         ; Konstante 2p der Stufe 7 (Wort = 4 * 10^2)
+      20 0000 0620              equ 00620       ; Adresse 0620
+0620: 00 00000003720            dwf 1000        ; Potenz 2 * 10^3 (Stufe 6, Fenster A, Zelle 1 von 11)
+0621: 00 00000003720            dwf 1000        ; Potenz 2 * 10^3 (Stufe 6, Fenster A, Zelle 6 von 11)
+0622: 00 00000000310 a7:        dwf 100         ; Potenz 2 * 10^2 (Stufe 7, Fenster B, Zelle 0 von 11)
+0623: 00 00000000310            dwf 100         ; Potenz 2 * 10^2 (Stufe 7, Fenster B, Zelle 5 von 11)
+0624: 00 00000000310            dwf 100         ; Potenz 2 * 10^2 (Stufe 7, Fenster B, Zelle 10 von 11)
+      20 0000 0627              equ 00627       ; Adresse 0627
+0627: 00 00000003720            dwf 1000        ; Potenz 2 * 10^3 (Stufe 6, Fenster A, Zelle 4 von 11)
+0630: 00 00000003720            dwf 1000        ; Potenz 2 * 10^3 (Stufe 6, Fenster A, Zelle 9 von 11)
+0631: 00 00000000310            dwf 100         ; Potenz 2 * 10^2 (Stufe 7, Fenster B, Zelle 3 von 11)
+0632: 00 00000000310            dwf 100         ; Potenz 2 * 10^2 (Stufe 7, Fenster B, Zelle 8 von 11)
+      20 0000 0635              equ 00635       ; Adresse 0635
+0635: 00 00000003720            dwf 1000        ; Potenz 2 * 10^3 (Stufe 6, Fenster A, Zelle 2 von 11)
+0636: 00 00000003720            dwf 1000        ; Potenz 2 * 10^3 (Stufe 6, Fenster A, Zelle 7 von 11)
+0637: 00 00000000310            dwf 100         ; Potenz 2 * 10^2 (Stufe 7, Fenster B, Zelle 1 von 11)
+0640: 00 00000000002            dwf 1           ; Potenz 2 * 10^0 (Stufe 9, Fenster B, Zelle 6 von 11)
+0641: 00 00000000050 t8:        dwf 20          ; Konstante 2p der Stufe 8 (Wort = 4 * 10^1)
+      20 0000 0643              equ 00643       ; Adresse 0643
+0643: 00 00000000024 a8:        dwf 10          ; Potenz 2 * 10^1 (Stufe 8, Fenster A, Zelle 0 von 11)
+0644: 00 00000000024            dwf 10          ; Potenz 2 * 10^1 (Stufe 8, Fenster A, Zelle 5 von 11)
+0645: 00 00000000024            dwf 10          ; Potenz 2 * 10^1 (Stufe 8, Fenster A, Zelle 10 von 11)
+0646: 00 00000000002            dwf 1           ; Potenz 2 * 10^0 (Stufe 9, Fenster B, Zelle 4 von 11)
+0647: 00 00000000002            dwf 1           ; Potenz 2 * 10^0 (Stufe 9, Fenster B, Zelle 9 von 11)
+      20 0000 0652              equ 00652       ; Adresse 0652
+0652: 00 00000000024            dwf 10          ; Potenz 2 * 10^1 (Stufe 8, Fenster A, Zelle 3 von 11)
+0653: 00 00000000024            dwf 10          ; Potenz 2 * 10^1 (Stufe 8, Fenster A, Zelle 8 von 11)
+0654: 00 00000000002            dwf 1           ; Potenz 2 * 10^0 (Stufe 9, Fenster B, Zelle 2 von 11)
+0655: 00 00000000002            dwf 1           ; Potenz 2 * 10^0 (Stufe 9, Fenster B, Zelle 7 von 11)
+0656: 00 00000000004 t9:        dwf 2           ; Konstante 2p der Stufe 9 (Wort = 4 * 10^0)
+      20 0000 0660              equ 00660       ; Adresse 0660
+0660: 00 00000000024            dwf 10          ; Potenz 2 * 10^1 (Stufe 8, Fenster A, Zelle 1 von 11)
+0661: 00 00000000024            dwf 10          ; Potenz 2 * 10^1 (Stufe 8, Fenster A, Zelle 6 von 11)
+0662: 00 00000000002 a9:        dwf 1           ; Potenz 2 * 10^0 (Stufe 9, Fenster B, Zelle 0 von 11)
+0663: 00 00000000002            dwf 1           ; Potenz 2 * 10^0 (Stufe 9, Fenster B, Zelle 5 von 11)
+0664: 00 00000000002            dwf 1           ; Potenz 2 * 10^0 (Stufe 9, Fenster B, Zelle 10 von 11)
+      20 0000 0667              equ 00667       ; Adresse 0667
+0667: 00 00000000024            dwf 10          ; Potenz 2 * 10^1 (Stufe 8, Fenster A, Zelle 4 von 11)
+0670: 00 00000000024            dwf 10          ; Potenz 2 * 10^1 (Stufe 8, Fenster A, Zelle 9 von 11)
+0671: 00 00000000002            dwf 1           ; Potenz 2 * 10^0 (Stufe 9, Fenster B, Zelle 3 von 11)
+0672: 00 00000000002            dwf 1           ; Potenz 2 * 10^0 (Stufe 9, Fenster B, Zelle 8 von 11)
+      20 0000 0675              equ 00675       ; Adresse 0675
+0675: 00 00000000024            dwf 10          ; Potenz 2 * 10^1 (Stufe 8, Fenster A, Zelle 2 von 11)
+0676: 00 00000000024            dwf 10          ; Potenz 2 * 10^1 (Stufe 8, Fenster A, Zelle 7 von 11)
+0677: 00 00000000002            dwf 1           ; Potenz 2 * 10^0 (Stufe 9, Fenster B, Zelle 1 von 11)
+0700: 01 0643 520    b8:        520 a8          ; Stufe 8: AC := Rest - (d+2) * p, Blatt nach d+3 Zellen
+0701: 0                         dw  0           ; wird uebersprungen (frei)
+0702: 01 0641 210               210 t8          ; Rest herstellen: AC := AC + 2p
+0703: 00 7731 000    j8:        000 jw8         ; J8: Sprung zur Stufe 9 (Anfangswert; wird fuer Komma und Ende gepatcht)
+0704: 00 00000020030            dw  020030      ; Blatt Ziffer 2: 030 <Ziffer> (Sektor 4, Position 20)
+0705: 00 00000070030            dw  070030      ; Blatt Ziffer 7: 030 <Ziffer> (Sektor 5, Position 25)
+0706: 01 0543 520    b4:        520 a4          ; Stufe 4: AC := Rest - (d+2) * p, Blatt nach d+3 Zellen
+0707: 0                         dw  0           ; wird uebersprungen (frei)
+0710: 01 0541 210               210 t4          ; Rest herstellen: AC := AC + 2p
+0711: 00 7711 000    j4:        000 jw4         ; J4: Sprung zur Stufe 5 (Anfangswert; wird fuer Komma und Ende gepatcht)
+0712: 00 00000200030            dw  0200030     ; Blatt Ziffer 0: 030 <Ziffer> (Sektor 10, Position 18)
+0713: 00 00000250030            dw  0250030     ; Blatt Ziffer 5: 030 <Ziffer> (Sektor 11, Position 23)
+0714: 01 0443 520    b0:        520 a0          ; Stufe 0: AC := Rest - (d+2) * p, Blatt nach d+3 Zellen
+0715: 0                         dw  0           ; wird uebersprungen (frei)
+0716: 01 0441 210               210 t0          ; Rest herstellen: AC := AC + 2p
+0717: 00 7706 000    j0:        000 jw0         ; J0: Sprung zur Stufe 1 (Anfangswert; wird fuer Komma und Ende gepatcht)
+      20 0000 0721              equ 00721       ; Adresse 0721
+0721: 00 00000230030            dw  0230030     ; Blatt Ziffer 3: 030 <Ziffer> (Sektor 17, Position 21)
+0722: 00 00000100030            dw  0100030     ; Blatt Ziffer 8: 030 <Ziffer> (Sektor 18, Position 26)
+0723: 01 0603 520    b6:        520 a6          ; Stufe 6: AC := Rest - (d+2) * p, Blatt nach d+3 Zellen
+0724: 0                         dw  0           ; wird uebersprungen (frei)
+0725: 01 0601 210               210 t6          ; Rest herstellen: AC := AC + 2p
+0726: 00 7716 000    j6:        000 jw6         ; J6: Sprung zur Stufe 7 (Anfangswert; wird fuer Komma und Ende gepatcht)
+0727: 00 00000010030            dw  010030      ; Blatt Ziffer 1: 030 <Ziffer> (Sektor 23, Position 19)
+0730: 00 00000260030            dw  0260030     ; Blatt Ziffer 6: 030 <Ziffer> (Sektor 24, Position 24)
+0731: 01 0503 520    b2:        520 a2          ; Stufe 2: AC := Rest - (d+2) * p, Blatt nach d+3 Zellen
+0732: 0                         dw  0           ; wird uebersprungen (frei)
+0733: 01 0501 210               210 t2          ; Rest herstellen: AC := AC + 2p
+0734: 00 7707 000    j2:        000 jw2         ; J2: Sprung zur Stufe 3 (Anfangswert; wird fuer Komma und Ende gepatcht)
+      20 0000 0736              equ 00736       ; Adresse 0736
+0736: 00 00000040030            dw  040030      ; Blatt Ziffer 4: 030 <Ziffer> (Sektor 30, Position 22)
+0737: 00 00000310030            dw  0310030     ; Blatt Ziffer 9: 030 <Ziffer> (Sektor 31, Position 27)
+0740: 00 00000230030            dw  0230030     ; Blatt Ziffer 3: 030 <Ziffer> (Sektor 0, Position 0)
+0741: 00 00000100030            dw  0100030     ; Blatt Ziffer 8: 030 <Ziffer> (Sektor 1, Position 5)
+0742: 01 0622 520    b7:        520 a7          ; Stufe 7: AC := Rest - (d+2) * p, Blatt nach d+3 Zellen
+0743: 0                         dw  0           ; wird uebersprungen (frei)
+0744: 01 0616 210               210 t7          ; Rest herstellen: AC := AC + 2p
+0745: 00 7713 000    j7:        000 jw7         ; J7: Sprung zur Stufe 8 (Anfangswert; wird fuer Komma und Ende gepatcht)
+0746: 00 00000010030            dw  010030      ; Blatt Ziffer 1: 030 <Ziffer> (Sektor 6, Position 30)
+0747: 00 00000260030            dw  0260030     ; Blatt Ziffer 6: 030 <Ziffer> (Sektor 7, Position 3)
+0750: 01 0522 520    b3:        520 a3          ; Stufe 3: AC := Rest - (d+2) * p, Blatt nach d+3 Zellen
+0751: 0                         dw  0           ; wird uebersprungen (frei)
+0752: 01 0516 210               210 t3          ; Rest herstellen: AC := AC + 2p
+0753: 00 7703 000    j3:        000 jw3         ; J3: Sprung zur Stufe 4 (Anfangswert; wird fuer Komma und Ende gepatcht)
+      20 0000 0755              equ 00755       ; Adresse 0755
+0755: 00 00000040030            dw  040030      ; Blatt Ziffer 4: 030 <Ziffer> (Sektor 13, Position 1)
+0756: 00 00000310030            dw  0310030     ; Blatt Ziffer 9: 030 <Ziffer> (Sektor 14, Position 6)
+0757: 01 0662 520    b9:        520 a9          ; Stufe 9: AC := Rest - (d+2) * p, Blatt nach d+3 Zellen
+0760: 0                         dw  0           ; wird uebersprungen (frei)
+0761: 01 0656 210               210 t9          ; Rest herstellen: AC := AC + 2p
+0762: 00 7732 000    j9:        000 jw9         ; J9: Sprung zum Ende (Anfangswert)
+0763: 00 00000020030            dw  020030      ; Blatt Ziffer 2: 030 <Ziffer> (Sektor 19, Position 31)
+0764: 00 00000070030            dw  070030      ; Blatt Ziffer 7: 030 <Ziffer> (Sektor 20, Position 4)
+0765: 01 0562 520    b5:        520 a5          ; Stufe 5: AC := Rest - (d+2) * p, Blatt nach d+3 Zellen
+0766: 0                         dw  0           ; wird uebersprungen (frei)
+0767: 01 0556 210               210 t5          ; Rest herstellen: AC := AC + 2p
+0770: 00 7712 000    j5:        000 jw5         ; J5: Sprung zur Stufe 6 (Anfangswert; wird fuer Komma und Ende gepatcht)
+0771: 00 00000200030            dw  0200030     ; Blatt Ziffer 0: 030 <Ziffer> (Sektor 25, Position 29)
+0772: 00 00000250030            dw  0250030     ; Blatt Ziffer 5: 030 <Ziffer> (Sektor 26, Position 2)
+0773: 01 0462 520    b1:        520 a1          ; Stufe 1: AC := Rest - (d+2) * p, Blatt nach d+3 Zellen
+0774: 0                         dw  0           ; wird uebersprungen (frei)
+0775: 01 0456 210               210 t1          ; Rest herstellen: AC := AC + 2p
+0776: 00 7714 000    j1:        000 jw1         ; J1: Sprung zur Stufe 2 (Anfangswert; wird fuer Komma und Ende gepatcht)
+      20 0000 1000              equ 01000       ; Tabelle INS: Speicherbefehl 240 J(i-1), i = 0 bis 31 (i = 0 und i > 10: Ersatzzelle dum)
+1000: 00 7754 240    tti:       240 dum         ; INS(0)
+1001: 00 7706 240               240 jw0         ; INS(1)
+1002: 00 7714 240               240 jw1         ; INS(2)
+1003: 00 7707 240               240 jw2         ; INS(3)
+1004: 00 7703 240               240 jw3         ; INS(4)
+1005: 00 7711 240               240 jw4         ; INS(5)
+1006: 00 7712 240               240 jw5         ; INS(6)
+1007: 00 7716 240               240 jw6         ; INS(7)
+1010: 00 7713 240               240 jw7         ; INS(8)
+1011: 00 7731 240               240 jw8         ; INS(9)
+1012: 00 7732 240               240 jw9         ; INS(10)
+1013: 00 7754 240               240 dum         ; INS(11)
+1014: 00 7754 240               240 dum         ; INS(12)
+1015: 00 7754 240               240 dum         ; INS(13)
+1016: 00 7754 240               240 dum         ; INS(14)
+1017: 00 7754 240               240 dum         ; INS(15)
+1020: 00 7754 240               240 dum         ; INS(16)
+1021: 00 7754 240               240 dum         ; INS(17)
+1022: 00 7754 240               240 dum         ; INS(18)
+1023: 00 7754 240               240 dum         ; INS(19)
+1024: 00 7754 240               240 dum         ; INS(20)
+1025: 00 7754 240               240 dum         ; INS(21)
+1026: 00 7754 240               240 dum         ; INS(22)
+1027: 00 7754 240               240 dum         ; INS(23)
+1030: 00 7754 240               240 dum         ; INS(24)
+1031: 00 7754 240               240 dum         ; INS(25)
+1032: 00 7754 240               240 dum         ; INS(26)
+1033: 00 7754 240               240 dum         ; INS(27)
+1034: 00 7754 240               240 dum         ; INS(28)
+1035: 00 7754 240               240 dum         ; INS(29)
+1036: 00 7754 240               240 dum         ; INS(30)
+1037: 00 7754 240               240 dum         ; INS(31)
+      20 0000 1040              equ 01040       ; Tabelle JT: Anfangswerte der Sprungzellen 000 b(i), i = 0 bis 15 (i >= 10: Nachlauf)
+1040: 01 0714 000    ttj:       000 b0          ; JT(0)
+1041: 01 0773 000    jt1:       000 b1          ; JT(1)
+1042: 01 0731 000    jt2:       000 b2          ; JT(2)
+1043: 01 0750 000    jt3:       000 b3          ; JT(3)
+1044: 01 0706 000    jt4:       000 b4          ; JT(4)
+1045: 01 0765 000    jt5:       000 b5          ; JT(5)
+1046: 01 0723 000    jt6:       000 b6          ; JT(6)
+1047: 01 0742 000    jt7:       000 b7          ; JT(7)
+1050: 01 0700 000    jt8:       000 b8          ; JT(8)
+1051: 01 0757 000    jt9:       000 b9          ; JT(9)
+1052: 01 0207 000    jt10:      000 nach        ; JT(10)
+1053: 01 0207 000               000 nach        ; JT(11)
+1054: 01 0207 000               000 nach        ; JT(12)
+1055: 01 0207 000               000 nach        ; JT(13)
+1056: 01 0207 000               000 nach        ; JT(14)
+1057: 01 0207 000               000 nach        ; JT(15)
+      20 0000 1100              equ 01100       ; Nullspur mit Schwellenspur (Positionen 0 bis 10) und Nullzellen (Positionen 11 bis 31)
+1100: 00 00000000002 thr:       dwf 1           ; Schwelle t(1): Summe bis hier 2 * 10^0
+1101: 00 00000537440            dwf 90000       ; Schwelle t(6): Summe bis hier 2 * 10^5
+1102: 00 21703214000            dwf 1200000000  ; Schwelle t(11): Summe bis hier 2 * 10^10
+1103: 0              z17:       dw  0           ; Nullzelle (Drehbefehl 616 über die Nullspur), Position 15: 17 Drehungen
+1104: 0                         dw  0           ; Nullzelle (Drehbefehl 616 über die Nullspur)
+1105: 0                         dw  0           ; Nullzelle (Drehbefehl 616 über die Nullspur)
+1106: 0                         dw  0           ; Nullzelle (Drehbefehl 616 über die Nullspur)
+1107: 00 00000003410            dwf 900         ; Schwelle t(4): Summe bis hier 2 * 10^3
+1110: 00 01256512400            dwf 90000000    ; Schwelle t(9): Summe bis hier 2 * 10^8
+1111: 0                         dw  0           ; Nullzelle (Drehbefehl 616 über die Nullspur)
+1112: 0                         dw  0           ; Nullzelle (Drehbefehl 616 über die Nullspur)
+1113: 0                         dw  0           ; Nullzelle (Drehbefehl 616 über die Nullspur)
+1114: 0                         dw  0           ; Nullzelle (Drehbefehl 616 über die Nullspur)
+1115: 00 00000000022            dwf 9           ; Schwelle t(2): Summe bis hier 2 * 10^1
+1116: 00 00006673500            dwf 900000      ; Schwelle t(7): Summe bis hier 2 * 10^6
+1117: 0              z21:       dw  0           ; Nullzelle (Drehbefehl 616 über die Nullspur), Position 11: 21 Drehungen
+1120: 0                         dw  0           ; Nullzelle (Drehbefehl 616 über die Nullspur)
+1121: 0                         dw  0           ; Nullzelle (Drehbefehl 616 über die Nullspur)
+1122: 0                         dw  0           ; Nullzelle (Drehbefehl 616 über die Nullspur)
+1123: 0                         dw  0           ; Nullzelle (Drehbefehl 616 über die Nullspur)
+1124: 00 00000043120            dwf 9000        ; Schwelle t(5): Summe bis hier 2 * 10^4
+1125: 00 15322351000            dwf 900000000   ; Schwelle t(10): Summe bis hier 2 * 10^9
+1126: 0                         dw  0           ; Nullzelle (Drehbefehl 616 über die Nullspur)
+1127: 0                         dw  0           ; Nullzelle (Drehbefehl 616 über die Nullspur)
+1130: 0                         dw  0           ; Nullzelle (Drehbefehl 616 über die Nullspur)
+1131: 0                         dw  0           ; Nullzelle (Drehbefehl 616 über die Nullspur)
+1132: 00 00000000264            dwf 90          ; Schwelle t(3): Summe bis hier 2 * 10^2
+1133: 00 00104524200            dwf 9000000     ; Schwelle t(8): Summe bis hier 2 * 10^7
+1134: 0                         dw  0           ; Nullzelle (Drehbefehl 616 über die Nullspur)
+1135: 0                         dw  0           ; Nullzelle (Drehbefehl 616 über die Nullspur)
+1136: 0                         dw  0           ; Nullzelle (Drehbefehl 616 über die Nullspur)
+1137: 0                         dw  0           ; Nullzelle (Drehbefehl 616 über die Nullspur)
+      20 0000 1140              equ 01140       ; Blattspur der Schwellenspur
+1140: 00 00000012000 kz0:       dw  012000      ; Konstante: 10 führende Nullen im Adreßfeld
+1141: 01 1144 211               211 kz2         ; Blatt n = 2 Stellen: AC := 8 führende Nullen
+1142: 01 1154 211               211 kz7         ; Blatt n = 7 Stellen: AC := 3 führende Nullen
+1143: 00 00000011000 kz1:       dw  011000      ; Konstante: 9 führende Nullen im Adreßfeld
+1144: 00 00000010000 kz2:       dw  010000      ; Konstante: 8 führende Nullen im Adreßfeld
+1145: 00 00000007000 kz3:       dw  07000       ; Konstante: 7 führende Nullen im Adreßfeld
+1146: 00 00000006000 kz4:       dw  06000       ; Konstante: 6 führende Nullen im Adreßfeld
+1147: 01 1140 211               211 kz0         ; Blatt n = 0 Stellen: AC := 10 führende Nullen
+1150: 01 1152 211               211 kz5         ; Blatt n = 5 Stellen: AC := 5 führende Nullen
+1151: 01 1161 211               211 kz10        ; Blatt n = 10 Stellen: AC := 0 führende Nullen
+1152: 00 00000005000 kz5:       dw  05000       ; Konstante: 5 führende Nullen im Adreßfeld
+1153: 00 00000004000 kz6:       dw  04000       ; Konstante: 4 führende Nullen im Adreßfeld
+1154: 00 00000003000 kz7:       dw  03000       ; Konstante: 3 führende Nullen im Adreßfeld
+1155: 00 00000002000 kz8:       dw  02000       ; Konstante: 2 führende Nullen im Adreßfeld
+1156: 01 1145 211               211 kz3         ; Blatt n = 3 Stellen: AC := 7 führende Nullen
+1157: 01 1155 211               211 kz8         ; Blatt n = 8 Stellen: AC := 2 führende Nullen
+1160: 00 00000001000 kz9:       dw  01000       ; Konstante: 1 führende Nullen im Adreßfeld
+1161: 0              kz10:      dw  00          ; Konstante: 0 führende Nullen im Adreßfeld
+1162: 0                         dw  0           ; frei
+1163: 0                         dw  0           ; frei
+1164: 01 1143 211               211 kz1         ; Blatt n = 1 Stellen: AC := 9 führende Nullen
+1165: 01 1153 211               211 kz6         ; Blatt n = 6 Stellen: AC := 4 führende Nullen
+1166: 0                         dw  0           ; frei
+1167: 0                         dw  0           ; frei
+1170: 0                         dw  0           ; frei
+1171: 0                         dw  0           ; frei
+1172: 0                         dw  0           ; frei
+1173: 01 1146 211               211 kz4         ; Blatt n = 4 Stellen: AC := 6 führende Nullen
+1174: 01 1160 211               211 kz9         ; Blatt n = 9 Stellen: AC := 1 führende Nullen
+1175: 01 1100 520    thrb:      520 thr         ; Stellenzahl: AC := Betrag - (n+2) Schwellen, Blatt auf Position 3 + n der Spur dieser Zelle + 1
+1176: 0                         dw  0           ; wird von 520 übersprungen
+1177: 01 0033 000               000 cont        ; hinter dem Blatt: weiter im Code
+      20 0000 1200              equ 01200       ; Hilfscode hinter allen bleibenden Zellen
+1200: 00 7746 240    init_44:   240 rs          ; Hilfscode ab hier, nach dem Laden frei (Start mit 025): Rückkehrwort (AC) sichern
+1201: 01 1232 211               211 upruf_44    ; Sprung 000 einspr44 holen (Ansprungzelle 7557: unbedingter Sprung)
+1202: 00 7557 240               240 anschl44    ; in Zelle 7557 schreiben
+1203: 01 1233 211               211 cx1_44      ; 000 ptr: Anfangswert von X1 (ohne Funktion seit 0.01-009, jeder Patch schreibt X1 neu)
+1204: 00 7701 240               240 X1          ; in X1 (Arbeitsbereich; jeder Patch schreibt X1 neu)
+1205: 01 1041 211               211 jt1         ; Anfangswert 000 b(1) der Sprungzelle jw0
+1206: 00 7706 240               240 jw0         ; dauerhaft in die Arbeitszelle jw0
+1207: 01 1042 211               211 jt2         ; Anfangswert 000 b(2) der Sprungzelle jw1
+1210: 00 7714 240               240 jw1         ; dauerhaft in die Arbeitszelle jw1
+1211: 01 1043 211               211 jt3         ; Anfangswert 000 b(3) der Sprungzelle jw2
+1212: 00 7707 240               240 jw2         ; dauerhaft in die Arbeitszelle jw2
+1213: 01 1044 211               211 jt4         ; Anfangswert 000 b(4) der Sprungzelle jw3
+1214: 00 7703 240               240 jw3         ; dauerhaft in die Arbeitszelle jw3
+1215: 01 1045 211               211 jt5         ; Anfangswert 000 b(5) der Sprungzelle jw4
+1216: 00 7711 240               240 jw4         ; dauerhaft in die Arbeitszelle jw4
+1217: 01 1046 211               211 jt6         ; Anfangswert 000 b(6) der Sprungzelle jw5
+1220: 00 7712 240               240 jw5         ; dauerhaft in die Arbeitszelle jw5
+1221: 01 1047 211               211 jt7         ; Anfangswert 000 b(7) der Sprungzelle jw6
+1222: 00 7716 240               240 jw6         ; dauerhaft in die Arbeitszelle jw6
+1223: 01 1050 211               211 jt8         ; Anfangswert 000 b(8) der Sprungzelle jw7
+1224: 00 7713 240               240 jw7         ; dauerhaft in die Arbeitszelle jw7
+1225: 01 1051 211               211 jt9         ; Anfangswert 000 b(9) der Sprungzelle jw8
+1226: 00 7731 240               240 jw8         ; dauerhaft in die Arbeitszelle jw8
+1227: 01 1052 211               211 jt10        ; Anfangswert 000 b(10) der Sprungzelle jw9
+1230: 00 7732 240               240 jw9         ; dauerhaft in die Arbeitszelle jw9
+1231: 00 7746 000               000 rs          ; Rückkehr: Folgezelle der Ausführungszelle des Sofortbefehls (Stopp sx)
+1232: 01 0004 000    upruf_44:  000 einspr44    ; Inhalt der Ansprungzelle 7557: unbedingter Sprung zum Baustein
+1233: 00 7737 000    cx1_44:    000 ptr         ; Anfangswert von X1: Sprung in die Arbeitszelle ptr (ohne Funktion)

@@ -736,7 +736,7 @@ class Beispiele:
         self.tmp = tempfile.mkdtemp(prefix='testhandbuch_')
         # Arbeitsordner: Kopien von Tests/, Test-virtuelleGeraete/ und den Beispieltests; Ausgaben der Tests
         # (Stanzer, Schreibwerk) landen so in den Kopien, das Projekt bleibt unverändert.
-        for name in ('Tests', 'Test-virtuelleGeraete', 'Test-Ergebnisvergleiche', 'Assembler/Claude/BIS-Minimalprogramm'):
+        for name in ('Tests', 'Test-virtuelleGeraete', 'Test-Ergebnisvergleiche', 'Assembler/Claude/BIS-Minimalprogramm_Test'):
             quelle = os.path.join(self.proj, name)
             if os.path.isdir(quelle):                      # Soll-Dateien der Dateiprüfungen (3b)
                 shutil.copytree(quelle, os.path.join(self.tmp, name))
@@ -776,8 +776,9 @@ class Beispiele:
             return rc, out, [l.rstrip() for l in f.read().split('\n')]
 
     MINIMAL = 'Tests/BIS-Minimalprogramm.test'
-    BIS_ORDNER = 'Assembler/Claude/BIS-Minimalprogramm'
-    BIS_PRAEFIX = 'BIS-Minimalprogramm_'
+    BIS_ORDNER = 'Assembler/Claude/BIS-Minimalprogramm_Test'      # Neuprogrammierung: Tests getrennt vom echten Minimalprogramm
+    BIS_NAME = 'BIS-Minimalprogramm_'
+    BIS_PRAEFIX = 'BIS-Minimalprogramm_Test'                       # Test (Band a), Test_b, Test_c ...
 
     def bis_lauf(self, test, extra=()):
         """Wie c8205_bis_test.sh (11.4): erst das BIS-Minimalprogramm nur laden (--LOADONLY), dann den Test;
@@ -2620,10 +2621,10 @@ def kap11_4(S, ex):
             'braucht das **BIS-Minimalprogramm auf der Trommel**. Quelltext ist `Assembler/Claude/BIS-Minimalprogramm/'
             'BIS-Minimalprogramm.asm`; die Spezifikation steht in `C8205-Interpreter-BIS.md`. Es gibt zwei Wege:')]
     S += numbered([
-        '**Abbild im Test (der Normalfall).** Jeder Test `Assembler/Claude/BIS-Minimalprogramm/BIS-Minimalprogramm_*.test` '
+        '**Abbild im Test (der Normalfall).** Jeder Test `Assembler/Claude/BIS-Minimalprogramm_Test/BIS-Minimalprogramm_Test*.test` '
         'trägt das Abbild des BIS-Minimalprogramms selbst im Trommelabschnitt, setzt `#TROMMEL=LEER` und ist damit auf '
         'jeder Trommel reproduzierbar. Das Hauptprogramm des Tests, der Treiber, liegt außerhalb dieser Zellen '
-        '(üblicherweise ab 1000) und endet mit einem Stopp.',
+        '(bei den Tests des Minimalprogramms ab 2000) und endet mit einem Stopp.',
         '**BIS-Minimalprogramm vorher laden.** `c8205_bis_test.sh TESTDATEI` bereitet die Trommel wie am Gerät vor '
         '(das KEP kommt mit `--LOADONLY` auf die leere Trommel, dann liest das KEP das BIS-Minimalprogramm von Leser 2) '
         'und führt dann den Test aus. Dieser Weg gilt für Tests ohne eingebettetes Abbild. Das Minimalprogramm allein '
@@ -2638,7 +2639,7 @@ def kap11_4(S, ex):
             'Anwahlbefehl), dann folgt `025 ansprungzelle`. Die Rückkehr erfolgt in die Zelle hinter dem Aufruf.')]
     ex.leere_trommel()
     rc1, out1 = ex.lauf(ex.MINIMAL, ['--LOADONLY', '--NO-TERMOUT'])
-    test = ex.BIS_ORDNER + '/' + ex.BIS_PRAEFIX + 'ae_wort.test'
+    test = ex.BIS_ORDNER + '/' + ex.BIS_PRAEFIX + '.test'
     ex.leere_trommel()
     rc2, out2 = ex.lauf(test)
     z2 = zeilen(out2)
@@ -2656,7 +2657,7 @@ def kap11_4(S, ex):
             zeigen.append(l[:100])
     zeigen = [('# … %d Zellen: Abbild des BIS-Minimalprogramms und Treiber …' % nabb) if l == '@@' else l for l in zeigen]
     S += [P('Echtes Beispiel `%s`: Der Test trägt das Abbild des BIS-Minimalprogramms samt Treiber (%d Zellen), liest sein '
-            'Lochband aus `Test-virtuelleGeraete/Leser1/%sae_wort.txt` und prüft den Endzustand sowie die Zellen, die die '
+            'Lochband aus `Test-virtuelleGeraete/Leser1/%s_a.txt` (Kennzeichen 0 mit Ziffer K2, Kennzeichen 2, Komma, ZR und `/`) und prüft den Endzustand sowie die Zellen, die die '
             'eingegebenen Wörter aufnehmen. Von der Testdatei sind hier die Kopfzeilen, die Prüfungen und die Sollzellen '
             'gezeigt; die Zellen des Abbilds sind ausgelassen:' % (test, nabb, ex.BIS_PRAEFIX))]
     S += code(kompakt('\n'.join(zeigen)))
@@ -2669,19 +2670,22 @@ def kap11_4(S, ex):
     ordner = os.path.join(ex.tmp, ex.BIS_ORDNER)
     bis = sorted(f for f in os.listdir(ordner) if f.startswith(ex.BIS_PRAEFIX) and f.endswith('.test'))
     S += [P('**Die %d Tests `%s*`.** Je Test eine Zeile mit dem Ergebnis eines echten Laufs (Abbild im Test, '
-            'Trommel zu Beginn geleert); alle sind `Test wahr`. Das Namensmuster nennt den Baustein: `kz_` Wort mit '
-            'Kennzeichen, `k1_` Kennzeichen 1 (Sofortbefehl), `ra_` Relativadresse RA und Leitadressen (Kennzeichen 2), '
-            '`ae_` Adresseneingabe, `nullwort` ein Wort ohne Ziffern:' % (len(bis), ex.BIS_PRAEFIX))]
+            'Trommel zu Beginn geleert); alle sind `Test wahr`. Der Buchstabe nennt das Lochband und damit den Gegenstand: '
+            '`Test` (Band a) Eingabeteil mit Kennzeichen 0, 1, 2, Komma, ZR und `/`; `b` Anschlusszellen, Adresseneingabe 0316 '
+            'und Wort 0262 aus einem Baustein, Sofortbefehl; `c` Wortende-Zeichen und fehlende Kennzeichen; `d` die drei '
+            'Druckunterprogramme; `e` und `f` Wort 0262 direkt, zwei Aufrufe hintereinander, Fortsetzung des Sofortbefehls; '
+            '`g` bis `h` Wortende, ZR und Komma in den Ziffern; `i` Adresseneingabe 0316 unmittelbar aus dem Hauptprogramm; '
+            '`j` und `k` Komma in den Ziffern und zwischen K1 und K2; `l` Nullwort und Sofortbefehl mit K2 = 9:' % (len(bis), ex.BIS_PRAEFIX))]
     rows = [['Test', 'BZ', 'AC', 'Rückkehrcode']]
     for f in bis:
         ex.leere_trommel()
         rc, out = ex.lauf(ex.BIS_ORDNER + '/' + f)
         m = re.search(r'Ende: .*?BZ=(\d+) AC=(\d+) AR=(\d+)', out)
-        rows.append([f[len(ex.BIS_PRAEFIX):-5], m.group(1), m.group(2), str(rc)])
+        rows.append([f[len(ex.BIS_NAME):-5], m.group(1), m.group(2), str(rc)])
         assert rc == 0 and 'Test wahr' in out, f
     S += tbl(rows, wd(3.6, 1.2, 2.6, 1.6), first_bold=True)
     S += [P('**Eingaben vom Lochstreifen und vom Bedienpult.** Die meisten Tests lesen ihre Zeichen aus '
-            'Bändern `Test-virtuelleGeraete/Leser1/%s<Name>.txt` (R-300-Code, eine Zeile je Zeichen im Format '
+            'Bändern `Test-virtuelleGeraete/Leser1/%s_<Buchstabe>.txt` (R-300-Code, eine Zeile je Zeichen im Format '
             '`w v u p 8 4 2 1`, 9.1) oder aus `Test-virtuelleGeraete/T-SW-Eingabe/`. Die Sollwerte (Register, Zellen, '
             'Schreibwerk-Ausgabe) sind je Test von Hand aus der Spezifikation hergeleitet.' % ex.BIS_PRAEFIX)]
 

@@ -154,8 +154,8 @@ class ZifferEndeZuEnde(unittest.TestCase):
         """Regel des Projektinhabers (18.10.2026): Fuer die Eingabe am SW zaehlt nur die Lage des SW, nie die des Rechners.
         SW auf KB: nur die Ziffer geht an den Rechner (sofort geliefert), gleich ob der Rechner auf KB oder GB steht.
         SW auf GB: zuerst Um. KB, dann die Ziffer, der Rechner bekommt ZWEI Eingabezeichen. ziffern_2 kennt Um. KB nicht (G4-017: kein Neubeginn,
-        Sprung nach 0047 = Programmtext). Seit 18.10.2026 07:56 gibt es keine Vormerkung: Die Ziffer (zweite Eingabe, 0,25 s spaeter) kommt an, wenn das
-        Programm dann wieder bei 011 ist (hier ja: der Interpreter ohne Schreibwerk-Zeit); sonst waere sie blockiert und der Bediener muesste erneut tippen."""
+        Um. KB springt nach oktal 057, mitten in den Auswertezweig). Die zweite Eingabe (0,25 s spaeter) kommt nur an, wenn das Programm dann wieder bei einem 011 ist; ziffern_2 ist es nach Um. KB
+        nicht (Ausgabe-Halt mit Flag A, siehe unten), die Ziffer bleibt im Puffer."""
         for rechner in ('KB', 'GB'):
             with self.subTest(sw='KB', rechner=rechner):
                 l = self.pruefe('ziffern_2', '2', lage_erzwingen='KB', rechner_lage=rechner)
@@ -163,21 +163,27 @@ class ZifferEndeZuEnde(unittest.TestCase):
                 self.assertEqual(len(l.protokoll), 1)
         for rechner in ('KB', 'GB'):
             with self.subTest(sw='GB', rechner=rechner):
-                # G4-017: ziffern_2 kennt kein Umschaltzeichen (U-12, F-58). Um. KB springt per Sprung-Umstellung nach 0040 ODER 047 = 0047, dort liegt
-                # Programmtext, kein Neubeginn. Geprueft wird deshalb nur, was die Regel verlangt: SW auf GB -> der Rechner bekommt ZWEI Eingabezeichen
-                # (Um. KB, dann die Ziffer), die Lage des SW wird KB, die Aufforderung steht einmal im Fenster. Ein Programmende wird nicht erwartet.
+                # G4-017: ziffern_2 kennt kein Umschaltzeichen (U-12, F-58). Um. KB springt per Sprung-Umstellung nach 0040 ODER 057 = 0057, mitten
+                # im Programm, kein Neubeginn. Geprueft wird deshalb nur, was die Regel verlangt: SW auf GB -> der Rechner bekommt ZWEI Eingabezeichen
+                # (Um. KB, dann die Ziffer), die Lage des SW wird KB, die Aufforderung steht einmal im Fenster. Ein regulaeres Programmende wird nicht erwartet (der Rechner haelt mit Flag A, siehe unten).
                 l = Lauf('ziffern_2', '2', lage_erzwingen='GB', rechner_lage=rechner)
                 try:
                     l.ausfuehren(zeit=4)
                     self.assertIsNone(l.fehler)
                     self.assertEqual([(a, g) for _, a, g in l.protokoll], [('folgt', 'GB')])      # Um. KB geliefert, die Ziffer folgt
-                    # Stand 18.11.2026: Die Ziffer (zweite Eingabe) wird geliefert, sobald das Programm nach der wiederholten Aufforderung wieder bei 011 ist
-                    # (keine Vormerkung seit 18.10.2026, siehe Docstring). Die Fassung vom 21.10.2026 (Ziffer bleibt im Puffer, nichts geliefert) war veraltet.
-                    self.assertEqual(l.zweite, ['geliefert'])
-                    self.assertEqual(l.sw.puffer, [])
+                    # Stand 10.12.2026: ziffern_2 kennt Um. KB nicht. Die Eingabeadresse des Um. KB (Tabelle 1, Zeile 25) ist dezimal 47 = oktal 057;
+                    # die Sprung-Umstellung bringt das Programm mitten in den Auswertezweig, an eine Ausgabe, ohne dass vorher K2 angewaehlt wurde (K0
+                    # ist angewaehlt). Der Rechner haelt dort nach der Originaldokumentation 4.3.2.5 mit Flag A (Ausgabe ohne Ausgabegeraet); ohne Fenster
+                    # (pult_modus=False) bleibt er stehen und fragt nie wieder mit 011 nach einem Zeichen. Deshalb bleibt die Ziffer (zweite Eingabe)
+                    # im Puffer, nichts wird geliefert, nichts angezeigt (so schon die Fassung vom 21.10.2026). Die Fassung vom 18.11.2026 (wiederholte
+                    # Aufforderung, Ziffer geliefert) ist in den Zips 064 und 065 nicht reproduzierbar.
+                    self.assertEqual(l.zweite, [])
+                    self.assertEqual([e[0] for e in l.sw.puffer], ['2'])
                     self.assertEqual(l.sw.lage, 'KB')
-                    self.assertEqual(l.ausgabe(), 'Geben Sie eine Ziffer von 0-3 ein\nGeben Sie eine Ziffer von 0-3 ein\nZiffer 2 eingegeben, machen Sie weiter ...\n')      # Aufforderung nach Um. KB noch einmal (Programm kennt Um. KB nicht)
-                    self.assertEqual(l.eingabe_angezeigt(), '2')
+                    self.assertEqual(l.ergebnis['grund'], 'Ausgabe-Halt ohne Ausgabegeraet (Flag A)')
+                    self.assertTrue(l.r.m.fl['A'])
+                    self.assertEqual(l.ausgabe(), 'Geben Sie eine Ziffer von 0-3 ein\n')      # die Aufforderung nur einmal: nach Um. KB folgt keine Ausgabe mehr
+                    self.assertEqual(l.eingabe_angezeigt(), '')
                 finally:
                     l.schliessen()
 

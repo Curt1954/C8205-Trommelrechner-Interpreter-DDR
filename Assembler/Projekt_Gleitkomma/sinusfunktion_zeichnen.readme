@@ -1,0 +1,27 @@
+sinusfunktion_zeichnen - Test-Hauptprogramm: Sinuskurve als Zeichnung aus * auf dem Schreibwerk SW1 (Karte)
+Stand: 09.12.2026, Quelle sinusfunktion_zeichnen.asm (Assembler/Projekt_Gleitkomma), Band sinusfunktion_zeichnen.obj
+Alle Adressen oktal; relativ = Abstand von der Leitadresse LA1. Aufbau nach der Vorlage sinusfunktion_zeichnen_ausgabe.readme.
+
+Art:          Test-Hauptprogramm (bleibt im Assemblerprojekt, kein Band unter Lochstreifen/); allein startbar, braucht kein zweites Band (gk_add, gk_sub, gk_mul und gk_sin bringt das Makro GK_SIN selbst mit)
+Zweck:        Zeichnet eine volle Periode y = sin(2*pi*x) für x = 0 bis 1 mit dem Zeichen * auf SW1.
+              Danach weiß man: die Gleitkommarechnung (gk_sin, gk_add, gk_mul) liefert die richtigen Zeilenzahlen, und das Schreibwerk druckt das Bild in der richtigen Zeichenlage
+Funktionsablauf:
+              Teil 1  rechnet für die 26 Spalten j = 0 bis 25 (x = j/25) mit gk_sin die Zeilenzahl n_j = 7 + Rundung(7*sin(x)) und legt sie in die Tabelle tab; x := x + 2*pi/25
+              Teil 2  zwei Zeilenschaltungen, dann die Zeilen r = 14 bis 0 (15 Zeilen zu 26 Zeichen): ein * in Spalte j, wenn n_j = r, sonst Leerzeichen; Zeichenlage GB nur für das *
+              Ende    Halt mit .STOP 0 (US EIN)
+Verhalten:    Liest nichts ein. Das Schreibwerk bleibt in den ersten Minuten stumm (Teil 1 rechnet nur), erst dann beginnt die Zeichnung; sie ist danach schnell fertig
+Dauer:        Die Rechnung vor dem ersten Zeichen ist der längste Abschnitt (Größenordnung Minuten, länger als die Zeichnung selbst); die Zeichnung ist vom Schreibwerk bestimmt (je Zeichen und je Zeilenschaltung eine feste Zeit).
+              Die Zahlen stehen nicht hier (Festlegung des Inhabers 09.12.2026: keine veränderlichen Zahlen in Karten), sondern als Warnzeile und im Kommentar „Dauer“ des Ablaufs sinusfunktion_zeichnen.commander
+Optimierung:  Status: nicht untersucht, nicht optimiert. Die Rechenzeit vor dem ersten Zeichen ist die des Sinus (gk_add, gk_sub, gk_mul, gk_sin); die abgeschlossene Optimierung der Division berührt dieses Programm nicht (Befund Lieferung 132, aufgabe_historie/s114). Weiteres: Karte gk_trigonomie_sin.readme, Feld Optimierung
+Benötigte Bänder:
+              nur sinusfunktion_zeichnen.obj (Assembler/Projekt_Gleitkomma/): Hauptprogramm ab 2000, Leitadresse `212000.` (1. Leitadresse); keine 2. Leitadresse, kein UP-Band
+Lage:         Hauptprogramm relativ 0000 bis 1036 (die Literale stehen hinter dem Halt auf 0776; reicht bei LA1 2000 bis 3036); das Band beginnt bei Rel 0000, Zelle 0000 ist der Sprung zum Hauptprogramm
+Start:        `102000000.` an den Pultschaltern (Sprung nach LA1 + 0 = 2000), Stellung T, K0, ohne SW; mit dem Punkt beginnt das Programm zu rechnen
+Arbeitszellen: abs 7640 bis 7677 (Arbeitsspur von gk_add, gk_mul, gk_sin), R1 (7773), R2 (7776)
+Bahnsperre:   Betrieb mit `111111` (das Programm schreibt nur in sich selbst, in die Arbeitsspur und in R1 und R2); Prüfung 09.12.2026: `bash testscripte/lochstreifen_basp_pruefen.sh Assembler/Projekt_Gleitkomma/sinusfunktion_zeichnen.obj 2000 2000 BZ=2777 OPT="--max-knoten 60000000"` ohne gesperrten Schreibzugriff (rc 0; mit dem Standardlimit der Knoten bricht Lauf 2 ab, die Rechnung ist lang); Lauf am Pult steht aus
+Zeichenlage:  setzt sie selbst (dz $ingb vor dem *, dz $inkb am Zeilenende); Prüfung k2_zeichenlage_pruefen.py ohne Befund
+Ausgabe:      SW1 (Kanal K2), zwei Zeilenschaltungen, dann 15 Zeilen Kurve zu 26 Zeichen; danach K0. Soll: Test-Ergebnisvergleiche/sinusfunktion_zeichnen-sw-ausgabe.txt
+Assemblieren: Art Test-Hauptprogramm; Assembler/c82ass.sh -p Projekt_Gleitkomma -s sinusfunktion_zeichnen.asm; Test mit Assembler/asm_und_test.sh (Sollwerte im ;#PRUEFE-Block, Zeichnung gegen die Soll-Datei)
+Ablauf:       Standard-Ablauf Bedien-Commander/Commanderablaeufe/sinusfunktion_zeichnen.commander, Start mit Bedien-Commander/Benutzerscripte/sinusfunktion_zeichnen.sh (.bat): lädt das Band, startet, wartet auf den Stopp,
+              prüft zwei Bildzeilen im Papier, schaltet das Netz aus und legt das Papier in den PAPIERKORB
+Verwandt:     sinusfunktion_zeichnen_ausgabe.asm (dieselbe Kurve, danach die 26 Funktionswerte mit gk_ausgabe; braucht das UP-Band gk_ausgabe.obj und zwei Leitadressen)

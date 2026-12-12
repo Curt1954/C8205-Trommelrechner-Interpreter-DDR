@@ -1,220 +1,240 @@
-; Quellliste (--QLISTE) von gk_ausgabe.asm, c82ass 1.04-021: nach Adressen sortiert, Textzeilen als dt/dto/dtm/dz (Rueckfall dw)
+; Quellliste (--QLISTE) von gk_ausgabe.asm, c82ass 1.04-025: nach Adressen sortiert, Textzeilen als dt/dto/dtm/dz (Rueckfall dw)
 ; Wieder assemblierbar mit --no-opt (Speicherbild gleich dem des Originals; die .obj hat die Wortfolge nach Adressen)
-sp7640:          abs     07640          ; Arbeitsspur (nur Bezug)
+sp7640:          abs     07640          ; Arbeitsspur: Operand der Spurbefehle 440, 472, 412
+sch1:            abs     07663          ; 1 Schritt
+sch5:            abs     07677          ; 5 Schritte
+sch6:            abs     07662          ; 6 Schritte
+sch9:            abs     07653          ; 9 Schritte
+sch25:           abs     07673          ; 25 Schritte
+sch26:           abs     07656          ; 26 Schritte
+zabs:            abs     07700          ; Arbeitszelle (nie verschoben)
+aa:              abs     07701          ; Arbeitszelle (nie verschoben)
+e1:              abs     07703          ; Arbeitszelle (nie verschoben)
+idx:             abs     07706          ; Arbeitszelle (nie verschoben)
+tmp:             abs     07707          ; Arbeitszelle (nie verschoben)
+ea:              abs     07711          ; Arbeitszelle (nie verschoben)
+ww:              abs     07712          ; Arbeitszelle (nie verschoben)
+pq:              abs     07713          ; Arbeitszelle (nie verschoben)
+cnt:             abs     07714          ; Arbeitszelle (nie verschoben)
+nn:              abs     07716          ; Arbeitszelle (nie verschoben)
+pwi:             abs     07731          ; Arbeitszelle (nie verschoben)
+dcnt:            abs     07732          ; Arbeitszelle (nie verschoben)
+pwv:             abs     07735          ; Arbeitszelle (nie verschoben)
+dg:              abs     07736          ; Arbeitszelle (nie verschoben)
                  start  
-gk_ausgabe:      240     zabs           ; 0000 00000513240 ; Eintritt, Zahl im AC: merken
+gk_ausgabe:      240     zabs           ; 0000 00007700240 ; Eintritt, Zahl im AC: merken
                  040     gk_n           ; 0001 00000004040 ; z0 gesetzt: negativ
                  dto     +              ; 0002 ; Vorzeichen + drucken
                  000     gk_c           ; 0003 00000010000 ; weiter
 gk_n:            dto     -              ; 0004 ; Vorzeichen - drucken
-                 211     zabs           ; 0005 00000513211 ; AC := z
+                 211     zabs           ; 0005 00007700211 ; AC := z
                  200     l0001          ; 0006 00000420200 ; z0 loeschen: Betrag
-                 240     zabs           ; 0007 00000513240 ; Betrag merken
-gk_c:            211     zabs           ; 0010 00000513211 ; AC := |z|
+                 240     zabs           ; 0007 00007700240 ; Betrag merken
+gk_c:            211     zabs           ; 0010 00007700211 ; AC := |z|
                  330     l0002          ; 0011 00000421330 ; mit 0 vergleichen
                  170     gk_null        ; 0012 00000104170 ; gleich: Null
                  200     l0003          ; 0013 00000422200 ; Mantisse (26 Bit) ausblenden
-                 644     07662          ; 0014 00007662644 ; 6 links: Bruch m = 0,5 bis 1 (32 Bit)
-                 240     aa             ; 0015 00000514240 ; Bruch a merken
-                 211     zabs           ; 0016 00000513211 ; AC := |z|
-                 642     07656          ; 0017 00007656642 ; 26 rechts: e' = e + 32
-                 240     e1             ; 0020 00000517240 ; e' merken
+                 644     sch6           ; 0014 00007662644 ; 6 links: Bruch m = 0,5 bis 1 (32 Bit)
+                 240     aa             ; 0015 00007701240 ; Bruch a merken
+                 211     zabs           ; 0016 00007700211 ; AC := |z|
+                 642     sch26          ; 0017 00007656642 ; 26 rechts: e' = e + 32
+                 240     e1             ; 0020 00007703240 ; e' merken
                  211     l0004          ; 0021 00000423211 ; AC := Adresse des letzten Tabellenworts (10^9)
-                 240     idx            ; 0022 00000521240 ; Suchzeiger
-gk_sl:           211     idx            ; 0023 00000521211 ; Suchschleife: AC := Zeiger
+                 240     idx            ; 0022 00007706240 ; Suchzeiger
+gk_sl:           211     idx            ; 0023 00007706211 ; Suchschleife: AC := Zeiger
                  251     0              ; 0024 00000000251 ; AC := T10[Zeiger]
-                 240     tmp            ; 0025 00000522240 ; Tabellenwert merken
-                 211     zabs           ; 0026 00000513211 ; AC := |z|
-                 330     tmp            ; 0027 00000522330 ; |z| mit Tabellenwert vergleichen
+                 240     tmp            ; 0025 00007707240 ; Tabellenwert merken
+                 211     zabs           ; 0026 00007700211 ; AC := |z|
+                 330     tmp            ; 0027 00007707330 ; |z| mit Tabellenwert vergleichen
                  150     gk_gef         ; 0030 00000035150 ; |z| >= Tabellenwert: gefunden (Abbruchwort 0 trifft immer)
-                 211     idx            ; 0031 00000521211 ; Zeiger
+                 211     idx            ; 0031 00007706211 ; Zeiger
                  220     l0005          ; 0032 00000424220 ; ein Wort tiefer
-                 240     idx            ; 0033 00000521240 ; Zeiger merken
+                 240     idx            ; 0033 00007706240 ; Zeiger merken
                  000     gk_sl          ; 0034 00000023000 ; weiter suchen
-gk_gef:          211     idx            ; 0035 00000521211 ; Zeiger i
+gk_gef:          211     idx            ; 0035 00007706211 ; Zeiger i
                  220     l0006          ; 0036 00000425220 ; i - 9 = E (in Adresseneinheiten)
-                 240     ea             ; 0037 00000523240 ; E * 01000 merken
-                 211     aa             ; 0040 00000514211 ; Bruch a
-                 440     07640          ; 0041 00007640440 ; a in alle Zellen der Arbeitsspur
-                 211     idx            ; 0042 00000521211 ; Zeiger
+                 240     ea             ; 0037 00007711240 ; E * 01000 merken
+                 211     aa             ; 0040 00007701211 ; Bruch a
+                 440     sp7640         ; 0041 00007640440 ; a in alle Zellen der Arbeitsspur
+                 211     idx            ; 0042 00007706211 ; Zeiger
                  210     l0007          ; 0043 00000426210 ; 20 Worte weiter: Tabelle P
                  251     0              ; 0044 00000000251 ; AC := P (Faktor)
-                 472     07640          ; 0045 00007640472 ; Teilprodukte
+                 472     sp7640         ; 0045 00007640472 ; Teilprodukte
                  211     l0008          ; 0046 00000427211 ; Rundung 2^-1
-                 412     07640          ; 0047 00007640412 ; AC := a * P
-                 240     ww             ; 0050 00000524240 ; Produkt merken
-                 211     idx            ; 0051 00000521211 ; Zeiger
+                 412     sp7640         ; 0047 00007640412 ; AC := a * P
+                 240     ww             ; 0050 00007712240 ; Produkt merken
+                 211     idx            ; 0051 00007706211 ; Zeiger
                  210     l0009          ; 0052 00000430210 ; 40 Worte weiter: Tabelle p
                  251     0              ; 0053 00000000251 ; AC := p
-                 240     pq             ; 0054 00000526240 ; p merken
+                 240     pq             ; 0054 00007713240 ; p merken
                  211     l0010          ; 0055 00000431211 ; 62
-                 220     e1             ; 0056 00000517220 ; - e'
-                 220     pq             ; 0057 00000526220 ; - p = s - 2
-                 240     cnt            ; 0060 00000527240 ; Zaehler
-gk_sh:           211     ww             ; 0061 00000524211 ; Schiebeschleife: AC := Produkt
+                 220     e1             ; 0056 00007703220 ; - e'
+                 220     pq             ; 0057 00007713220 ; - p = s - 2
+                 240     cnt            ; 0060 00007714240 ; Zaehler
+gk_sh:           211     ww             ; 0061 00007712211 ; Schiebeschleife: AC := Produkt
                  212     l0002          ; 0062 00000421212 ; 1 rechts
-                 240     ww             ; 0063 00000524240 ; merken
-                 211     cnt            ; 0064 00000527211 ; Zaehler
+                 240     ww             ; 0063 00007712240 ; merken
+                 211     cnt            ; 0064 00007714211 ; Zaehler
                  220     l0011          ; 0065 00000432220 ; - 1
-                 240     cnt            ; 0066 00000527240 ; merken
+                 240     cnt            ; 0066 00007714240 ; merken
                  050     gk_sh          ; 0067 00000061050 ; s-1 Schritte
-                 211     ww             ; 0070 00000524211 ; AC := Produkt
+                 211     ww             ; 0070 00007712211 ; AC := Produkt
                  210     l0011          ; 0071 00000432210 ; + 1 (Rundung)
                  212     l0002          ; 0072 00000421212 ; letzter Schritt rechts
-                 240     nn             ; 0073 00000530240 ; N = 10^7 bis 10^8
+                 240     nn             ; 0073 00007716240 ; N = 10^7 bis 10^8
                  220     l0012          ; 0074 00000433220 ; N - 10^8
                  040     gk_prt         ; 0075 00000106040 ; kleiner: in Ordnung
                  211     l0013          ; 0076 00000434211 ; N := 10^7
-                 240     nn             ; 0077 00000530240 ; merken
-                 211     ea             ; 0100 00000523211 ; E
+                 240     nn             ; 0077 00007716240 ; merken
+                 211     ea             ; 0100 00007711211 ; E
                  210     l0005          ; 0101 00000424210 ; E + 1
-                 240     ea             ; 0102 00000523240 ; merken
+                 240     ea             ; 0102 00007711240 ; merken
                  000     gk_prt         ; 0103 00000106000 ; drucken
-gk_null:         241     nn             ; 0104 00000530241 ; Null: N := 0
-                 241     ea             ; 0105 00000523241 ; E := 0
+gk_null:         241     nn             ; 0104 00007716241 ; Null: N := 0
+                 241     ea             ; 0105 00007711241 ; E := 0
 gk_prt:          dto     0              ; 0106 ; Druck: 0
                  dto     ,              ; 0107 ; Dezimalkomma
                  211     l0014          ; 0110 00000435211 ; Zeiger auf 10^7
-                 240     pwi            ; 0111 00000531240 ; merken
+                 240     pwi            ; 0111 00007731240 ; merken
                  211     l0015          ; 0112 00000436211 ; 8 Ziffern
-                 240     dcnt           ; 0113 00000534240 ; Zaehler
-gk_nd:           211     pwi            ; 0114 00000531211 ; naechste Ziffer: Zeiger
+                 240     dcnt           ; 0113 00007732240 ; Zaehler
+gk_nd:           211     pwi            ; 0114 00007731211 ; naechste Ziffer: Zeiger
                  251     0              ; 0115 00000000251 ; AC := Zehnerpotenz
-                 240     pwv            ; 0116 00000535240 ; merken
-                 241     dg             ; 0117 00000536241 ; Ziffer := 0
-gk_sb:           211     nn             ; 0120 00000530211 ; Subtraktionsschleife: N
-                 220     pwv            ; 0121 00000535220 ; - Zehnerpotenz
+                 240     pwv            ; 0116 00007735240 ; merken
+                 241     dg             ; 0117 00007736241 ; Ziffer := 0
+gk_sb:           211     nn             ; 0120 00007716211 ; Subtraktionsschleife: N
+                 220     pwv            ; 0121 00007735220 ; - Zehnerpotenz
                  040     gk_sd          ; 0122 00000130040 ; negativ: Ziffer fertig
-                 240     nn             ; 0123 00000530240 ; N verkleinern
-                 211     dg             ; 0124 00000536211 ; Ziffer
+                 240     nn             ; 0123 00007716240 ; N verkleinern
+                 211     dg             ; 0124 00007736211 ; Ziffer
                  210     l0005          ; 0125 00000424210 ; + 1 (Adresseneinheit)
-                 240     dg             ; 0126 00000536240 ; merken
+                 240     dg             ; 0126 00007736240 ; merken
                  000     gk_sb          ; 0127 00000120000 ; weiter
 gk_sd:           025     prdig          ; 0130 00000165025 ; Ziffer drucken
-                 211     pwi            ; 0131 00000531211 ; Zeiger
+                 211     pwi            ; 0131 00007731211 ; Zeiger
                  210     l0005          ; 0132 00000424210 ; naechstes Wort
-                 240     pwi            ; 0133 00000531240 ; merken
-                 211     dcnt           ; 0134 00000534211 ; Zaehler
+                 240     pwi            ; 0133 00007731240 ; merken
+                 211     dcnt           ; 0134 00007732211 ; Zaehler
                  220     l0011          ; 0135 00000432220 ; - 1
-                 240     dcnt           ; 0136 00000534240 ; merken
+                 240     dcnt           ; 0136 00007732240 ; merken
                  050     gk_nd          ; 0137 00000114050 ; 8 Ziffern
                  dto     e              ; 0140 ; Exponentenzeichen
-                 211     ea             ; 0141 00000523211 ; E
+                 211     ea             ; 0141 00007711211 ; E
                  040     gk_en          ; 0142 00000145040 ; negativ
                  dto     +              ; 0143 ; Vorzeichen +
                  000     gk_ex          ; 0144 00000150000 ; weiter
 gk_en:           dto     -              ; 0145 ; Vorzeichen -
-                 221     ea             ; 0146 00000523221 ; AC := -E
-                 240     ea             ; 0147 00000523240 ; |E| merken
-gk_ex:           211     ea             ; 0150 00000523211 ; |E|
+                 221     ea             ; 0146 00007711221 ; AC := -E
+                 240     ea             ; 0147 00007711240 ; |E| merken
+gk_ex:           211     ea             ; 0150 00007711211 ; |E|
                  220     l0016          ; 0151 00000437220 ; - 10
                  040     gk_t0          ; 0152 00000157040 ; unter 10: Zehnerziffer 0
-                 240     ea             ; 0153 00000523240 ; |E| - 10
+                 240     ea             ; 0153 00007711240 ; |E| - 10
                  211     l0005          ; 0154 00000424211 ; Ziffer 1
-                 240     dg             ; 0155 00000536240 ; merken
+                 240     dg             ; 0155 00007736240 ; merken
                  000     gk_t1          ; 0156 00000160000 ; drucken
-gk_t0:           241     dg             ; 0157 00000536241 ; Ziffer 0
+gk_t0:           241     dg             ; 0157 00007736241 ; Ziffer 0
 gk_t1:           025     prdig          ; 0160 00000165025 ; Zehnerziffer drucken
-                 211     ea             ; 0161 00000523211 ; Einerziffer
-                 240     dg             ; 0162 00000536240 ; merken
+                 211     ea             ; 0161 00007711211 ; Einerziffer
+                 240     dg             ; 0162 00007736240 ; merken
                  025     prdig          ; 0163 00000165025 ; Einerziffer drucken
 gk_rueck:        db      1              ; 0164  ; Rueckkehrwort vom Aufrufer, wird zuletzt durchlaufen (010)
 prdig:           240     pr_rueck       ; 0165 00000173240 ; UP Ziffer drucken: Rueckkehrwort sichern
-                 211     dg             ; 0166 00000536211 ; Ziffer * 01000
+                 211     dg             ; 0166 00007736211 ; Ziffer * 01000
                  210     l0017          ; 0167 00000440210 ; + Adresse der Ausgabebefehle
                  251     0              ; 0170 00000000251 ; AC := Ausgabebefehl der Ziffer
                  240     pr             ; 0171 00000172240 ; auf die naechste Zelle legen
 pr:              db      1              ; 0172  ; Laufzeit: Ausgabebefehl, druckt die Ziffer
 pr_rueck:        db      1              ; 0173  ; Rueckkehrwort, wird durchlaufen (010)
-gk_eingabe:      241     nn             ; 0174 00000530241 ; N := 0
-                 241     dcnt           ; 0175 00000534241 ; Phase := 0 (vor dem Punkt)
-                 241     pwv            ; 0176 00000535241 ; Vorzeichenmerker := 0
-                 241     ea             ; 0177 00000523241 ; Dezimalexponent k := 0
+gk_eingabe:      241     nn             ; 0174 00007716241 ; N := 0
+                 241     dcnt           ; 0175 00007732241 ; Phase := 0 (vor dem Punkt)
+                 241     pwv            ; 0176 00007735241 ; Vorzeichenmerker := 0
+                 241     ea             ; 0177 00007711241 ; Dezimalexponent k := 0
 gk_rd:           011     tab            ; 0200 00000500011 ; Zeichen lesen: AC := Tabellenzelle (Sprungzeichen springen selbst)
                  330     l0018          ; 0201 00000441330 ; Vergleich mit 10
                  170     gk_rd          ; 0202 00000200170 ; gleich 10: Plus, uebergehen
                  150     gk_e           ; 0203 00000247150 ; groesser: e
-gk_dg:           240     tmp            ; 0204 00000522240 ; Ziffer merken
-                 211     dcnt           ; 0205 00000534211 ; Phase
+gk_dg:           240     tmp            ; 0204 00007707240 ; Ziffer merken
+                 211     dcnt           ; 0205 00007732211 ; Phase
                  330     l0019          ; 0206 00000442330 ; Exponent?
                  170     gk_xz          ; 0207 00000237170 ; ja: Exponentenziffer
-                 211     nn             ; 0210 00000530211 ; N
+                 211     nn             ; 0210 00007716211 ; N
                  330     l0020          ; 0211 00000443330 ; noch Platz fuer eine Stelle (N*10+9 < 2^32)?
                  150     gk_fl          ; 0212 00000227150 ; nein
                  004     *+1            ; 0213 00000214004 ; 2 N
                  004     *+1            ; 0214 00000215004 ; 4 N
-                 210     nn             ; 0215 00000530210 ; 5 N
+                 210     nn             ; 0215 00007716210 ; 5 N
                  004     *+1            ; 0216 00000217004 ; 10 N
-                 210     tmp            ; 0217 00000522210 ; + Ziffer
-                 240     nn             ; 0220 00000530240 ; N merken
-                 211     dcnt           ; 0221 00000534211 ; Phase
+                 210     tmp            ; 0217 00007707210 ; + Ziffer
+                 240     nn             ; 0220 00007716240 ; N merken
+                 211     dcnt           ; 0221 00007732211 ; Phase
                  330     l0002          ; 0222 00000421330 ; vor dem Punkt?
                  170     gk_rd          ; 0223 00000200170 ; ja: weiter
-                 211     ea             ; 0224 00000523211 ; hinter dem Punkt: k := k - 1
+                 211     ea             ; 0224 00007711211 ; hinter dem Punkt: k := k - 1
                  220     l0005          ; 0225 00000424220 ; ... - 1
                  000     gk_ke          ; 0226 00000235000 ; speichern
-gk_fl:           211     dcnt           ; 0227 00000534211 ; N voll: Phase
+gk_fl:           211     dcnt           ; 0227 00007732211 ; N voll: Phase
                  330     l0002          ; 0230 00000421330 ; vor dem Punkt?
                  170     gk_pi          ; 0231 00000233170 ; ja: k := k + 1
                  000     gk_rd          ; 0232 00000200000 ; nein: Ziffer verwerfen
-gk_pi:           211     ea             ; 0233 00000523211 ; k
+gk_pi:           211     ea             ; 0233 00007711211 ; k
                  210     l0005          ; 0234 00000424210 ; + 1
-gk_ke:           240     ea             ; 0235 00000523240 ; k merken
+gk_ke:           240     ea             ; 0235 00007711240 ; k merken
                  000     gk_rd          ; 0236 00000200000 ; naechstes Zeichen
-gk_xz:           211     ww             ; 0237 00000524211 ; Exponentenziffer: Exponent
+gk_xz:           211     ww             ; 0237 00007712211 ; Exponentenziffer: Exponent
                  004     *+1            ; 0240 00000241004 ; 2 x
                  004     *+1            ; 0241 00000242004 ; 4 x
-                 210     ww             ; 0242 00000524210 ; 5 x
+                 210     ww             ; 0242 00007712210 ; 5 x
                  004     *+1            ; 0243 00000244004 ; 10 x
-                 210     tmp            ; 0244 00000522210 ; + Ziffer
-                 240     ww             ; 0245 00000524240 ; merken
+                 210     tmp            ; 0244 00007707210 ; + Ziffer
+                 240     ww             ; 0245 00007712240 ; merken
                  000     gk_rd          ; 0246 00000200000 ; weiter
-gk_e:            211     pwv            ; 0247 00000535211 ; e: Vorzeichen der Mantisse
-                 240     zabs           ; 0250 00000513240 ; merken
-                 241     pwv            ; 0251 00000535241 ; Vorzeichenmerker := 0 (jetzt fuer den Exponenten)
-                 241     ww             ; 0252 00000524241 ; Exponentenwert := 0
+gk_e:            211     pwv            ; 0247 00007735211 ; e: Vorzeichen der Mantisse
+                 240     zabs           ; 0250 00007700240 ; merken
+                 241     pwv            ; 0251 00007735241 ; Vorzeichenmerker := 0 (jetzt fuer den Exponenten)
+                 241     ww             ; 0252 00007712241 ; Exponentenwert := 0
                  211     l0019          ; 0253 00000442211 ; Phase 2
-                 240     dcnt           ; 0254 00000534240 ; merken
+                 240     dcnt           ; 0254 00007732240 ; merken
                  000     gk_rd          ; 0255 00000200000 ; weiter
 gk_pt:           211     l0011          ; 0256 00000432211 ; Komma: Phase 1 (Nachkommastellen)
-                 240     dcnt           ; 0257 00000534240 ; merken
+                 240     dcnt           ; 0257 00007732240 ; merken
                  000     gk_rd          ; 0260 00000200000 ; weiter
 gk_mi:           211     l0011          ; 0261 00000432211 ; Minus: Merker setzen
-                 240     pwv            ; 0262 00000535240 ; merken
+                 240     pwv            ; 0262 00007735240 ; merken
                  000     gk_rd          ; 0263 00000200000 ; weiter
-gk_te:           211     dcnt           ; 0264 00000534211 ; Phase
+gk_te:           211     dcnt           ; 0264 00007732211 ; Phase
                  330     l0019          ; 0265 00000442330 ; Exponent vorhanden?
                  170     gk_x           ; 0266 00000272170 ; ja
-                 211     pwv            ; 0267 00000535211 ; nein: Merker ist das Vorzeichen der Mantisse
-                 240     zabs           ; 0270 00000513240 ; merken
+                 211     pwv            ; 0267 00007735211 ; nein: Merker ist das Vorzeichen der Mantisse
+                 240     zabs           ; 0270 00007700240 ; merken
                  000     gk_nx          ; 0271 00000305000 ; weiter
-gk_x:            211     ww             ; 0272 00000524211 ; Exponentenwert
-                 644     07653          ; 0273 00007653644 ; 9 links: in Adresseneinheiten
-                 240     tmp            ; 0274 00000522240 ; merken
-                 211     pwv            ; 0275 00000535211 ; Vorzeichen des Exponenten
+gk_x:            211     ww             ; 0272 00007712211 ; Exponentenwert
+                 644     sch9           ; 0273 00007653644 ; 9 links: in Adresseneinheiten
+                 240     tmp            ; 0274 00007707240 ; merken
+                 211     pwv            ; 0275 00007735211 ; Vorzeichen des Exponenten
                  330     l0002          ; 0276 00000421330 ; Vergleich mit 0
-                 211     ea             ; 0277 00000523211 ; k
+                 211     ea             ; 0277 00007711211 ; k
                  170     gk_pe          ; 0300 00000303170 ; Exponent positiv
-                 220     tmp            ; 0301 00000522220 ; k - Exponent
+                 220     tmp            ; 0301 00007707220 ; k - Exponent
                  000     gk_ne          ; 0302 00000304000 ; weiter
-gk_pe:           210     tmp            ; 0303 00000522210 ; k + Exponent
-gk_ne:           240     ea             ; 0304 00000523240 ; k merken
+gk_pe:           210     tmp            ; 0303 00007707210 ; k + Exponent
+gk_ne:           240     ea             ; 0304 00007711240 ; k merken
 gk_nx:           211     l0021          ; 0305 00000444211 ; Exponentenfeld fuer N: 64
-                 240     e1             ; 0306 00000517240 ; merken
-                 211     nn             ; 0307 00000530211 ; N
+                 240     e1             ; 0306 00007703240 ; merken
+                 211     nn             ; 0307 00007716211 ; N
                  330     l0002          ; 0310 00000421330 ; Null?
                  170     gk_rueck_ein   ; 0311 00000417170 ; ja: Ergebnis 0 (AC = 0)
 gk_nl:           330     l0008          ; 0312 00000427330 ; Normieren: Bit z1 gesetzt?
                  150     gk_nf          ; 0313 00000323150 ; ja: fertig
                  004     *+1            ; 0314 00000315004 ; sonst 1 links
-                 240     nn             ; 0315 00000530240 ; merken
-                 211     e1             ; 0316 00000517211 ; Exponentenfeld
+                 240     nn             ; 0315 00007716240 ; merken
+                 211     e1             ; 0316 00007703211 ; Exponentenfeld
                  220     l0011          ; 0317 00000432220 ; - 1
-                 240     e1             ; 0320 00000517240 ; merken
-                 211     nn             ; 0321 00000530211 ; AC := N
+                 240     e1             ; 0320 00007703240 ; merken
+                 211     nn             ; 0321 00007716211 ; AC := N
                  000     gk_nl          ; 0322 00000312000 ; weiter
-gk_nf:           240     aa             ; 0323 00000514240 ; Bruch a (0,5 bis 1)
-gk_ml:           211     ea             ; 0324 00000523211 ; Multiplikationsschleife: k
+gk_nf:           240     aa             ; 0323 00007701240 ; Bruch a (0,5 bis 1)
+gk_ml:           211     ea             ; 0324 00007711211 ; Multiplikationsschleife: k
                  330     l0002          ; 0325 00000421330 ; fertig?
                  170     gk_pk          ; 0326 00000375170 ; ja: packen
                  330     l0022          ; 0327 00000445330 ; k mit +9 vergleichen
@@ -223,54 +243,54 @@ gk_ml:           211     ea             ; 0324 00000523211 ; Multiplikationsschl
 gk_a:            330     l0023          ; 0332 00000446330 ; mit -9 vergleichen
                  150     gk_b           ; 0333 00000335150 ; groesser oder gleich
                  211     l0023          ; 0334 00000446211 ; k := -9
-gk_b:            240     tmp            ; 0335 00000522240 ; Schritt j
+gk_b:            240     tmp            ; 0335 00007707240 ; Schritt j
                  211     l0024          ; 0336 00000447211 ; Adresse von 10^0
-                 210     tmp            ; 0337 00000522210 ; + j: Adresse von 10^j
+                 210     tmp            ; 0337 00007707210 ; + j: Adresse von 10^j
                  251     0              ; 0340 00000000251 ; AC := Tabellenwort (dwg)
-                 240     idx            ; 0341 00000521240 ; merken
+                 240     idx            ; 0341 00007706240 ; merken
                  200     l0003          ; 0342 00000422200 ; Mantisse (26 Bit)
-                 644     07662          ; 0343 00007662644 ; 6 links: Bruch m (32 Bit)
-                 240     ww             ; 0344 00000524240 ; merken
-                 211     aa             ; 0345 00000514211 ; Bruch a
-                 440     07640          ; 0346 00007640440 ; a in alle Zellen der Arbeitsspur
-                 211     ww             ; 0347 00000524211 ; m
-                 472     07640          ; 0350 00007640472 ; Teilprodukte
+                 644     sch6           ; 0343 00007662644 ; 6 links: Bruch m (32 Bit)
+                 240     ww             ; 0344 00007712240 ; merken
+                 211     aa             ; 0345 00007701211 ; Bruch a
+                 440     sp7640         ; 0346 00007640440 ; a in alle Zellen der Arbeitsspur
+                 211     ww             ; 0347 00007712211 ; m
+                 472     sp7640         ; 0350 00007640472 ; Teilprodukte
                  211     l0008          ; 0351 00000427211 ; Rundung 2^-1
-                 412     07640          ; 0352 00007640412 ; AC := a * m
-                 240     aa             ; 0353 00000514240 ; merken
-                 211     idx            ; 0354 00000521211 ; Tabellenwort
-                 642     07656          ; 0355 00007656642 ; 26 rechts: Exponentenfeld
-                 210     e1             ; 0356 00000517210 ; + e1
+                 412     sp7640         ; 0352 00007640412 ; AC := a * m
+                 240     aa             ; 0353 00007701240 ; merken
+                 211     idx            ; 0354 00007706211 ; Tabellenwort
+                 642     sch26          ; 0355 00007656642 ; 26 rechts: Exponentenfeld
+                 210     e1             ; 0356 00007703210 ; + e1
                  220     l0025          ; 0357 00000450220 ; - 32
-                 240     e1             ; 0360 00000517240 ; merken
-                 211     aa             ; 0361 00000514211 ; Produkt
+                 240     e1             ; 0360 00007703240 ; merken
+                 211     aa             ; 0361 00007701211 ; Produkt
                  330     l0008          ; 0362 00000427330 ; Bit z1 gesetzt?
                  150     gk_n1          ; 0363 00000371150 ; ja
                  004     *+1            ; 0364 00000365004 ; sonst 1 links
-                 240     aa             ; 0365 00000514240 ; merken
-                 211     e1             ; 0366 00000517211 ; Exponentenfeld
+                 240     aa             ; 0365 00007701240 ; merken
+                 211     e1             ; 0366 00007703211 ; Exponentenfeld
                  220     l0011          ; 0367 00000432220 ; - 1
-                 240     e1             ; 0370 00000517240 ; merken
-gk_n1:           211     ea             ; 0371 00000523211 ; k
-                 220     tmp            ; 0372 00000522220 ; - j
-                 240     ea             ; 0373 00000523240 ; merken
+                 240     e1             ; 0370 00007703240 ; merken
+gk_n1:           211     ea             ; 0371 00007711211 ; k
+                 220     tmp            ; 0372 00007707220 ; - j
+                 240     ea             ; 0373 00007711240 ; merken
                  000     gk_ml          ; 0374 00000324000 ; weiter
-gk_pk:           211     aa             ; 0375 00000514211 ; Packen: Bruch a
-                 642     07677          ; 0376 00007677642 ; 5 rechts
+gk_pk:           211     aa             ; 0375 00007701211 ; Packen: Bruch a
+                 642     sch5           ; 0376 00007677642 ; 5 rechts
                  210     l0011          ; 0377 00000432210 ; + 1 (Rundung, kein Ueberlauf moeglich)
-                 642     07663          ; 0400 00007663642 ; 1 rechts: M = 26-Bit-Mantisse (2^25 bis 2^26)
-                 240     aa             ; 0401 00000514240 ; merken
-                 642     07656          ; 0402 00007656642 ; 26 rechts: 1 bei Rundungsueberlauf (M = 2^26), sonst 0
-                 644     07673          ; 0403 00007673644 ; 25 links: 2^25 bei Ueberlauf (Exponent +1, Mantisse 0,5)
-                 210     aa             ; 0404 00000514210 ; + M
-                 240     aa             ; 0405 00000514240 ; merken
-                 211     e1             ; 0406 00000517211 ; Exponentenfeld
-                 644     07656          ; 0407 00007656644 ; 26 links
-                 210     aa             ; 0410 00000514210 ; + Mantisse
-                 240     aa             ; 0411 00000514240 ; merken
-                 211     zabs           ; 0412 00000513211 ; Vorzeichen
+                 642     sch1           ; 0400 00007663642 ; 1 rechts: M = 26-Bit-Mantisse (2^25 bis 2^26)
+                 240     aa             ; 0401 00007701240 ; merken
+                 642     sch26          ; 0402 00007656642 ; 26 rechts: 1 bei Rundungsueberlauf (M = 2^26), sonst 0
+                 644     sch25          ; 0403 00007673644 ; 25 links: 2^25 bei Ueberlauf (Exponent +1, Mantisse 0,5)
+                 210     aa             ; 0404 00007701210 ; + M
+                 240     aa             ; 0405 00007701240 ; merken
+                 211     e1             ; 0406 00007703211 ; Exponentenfeld
+                 644     sch26          ; 0407 00007656644 ; 26 links
+                 210     aa             ; 0410 00007701210 ; + Mantisse
+                 240     aa             ; 0411 00007701240 ; merken
+                 211     zabs           ; 0412 00007700211 ; Vorzeichen
                  330     l0002          ; 0413 00000421330 ; positiv?
-                 211     aa             ; 0414 00000514211 ; AC := Ergebnis
+                 211     aa             ; 0414 00007701211 ; AC := Ergebnis
                  170     gk_rueck_ein   ; 0415 00000417170 ; ja: zurueck
                  210     l0026          ; 0416 00000451210 ; z0 setzen: negativ (Wert -2^32 addieren)
 gk_rueck_ein:    db      1              ; 0417  ; Laufzeit: Rueckkehrwort (am UP-Ende sequentiell erreicht)
@@ -312,26 +332,26 @@ tab:             dw      0              ; 0500 00000000000 ; 00: Ziffer 0 (Tabel
                  dw      8              ; 0510 00000000010 ; 10: Ziffer 8
                  dw      9              ; 0511 00000000011 ; 11: Ziffer 9
                  000     gk_rd          ; 0512 00000200000 ; 12: Leertaste: Sprungzeichen, uebergehen
-zabs:            db      1              ; 0513  ; 13: Arbeitszelle |z| bzw. Vorzeichen der Mantisse
-aa:              db      1              ; 0514  ; 14: Arbeitszelle Bruch der Mantisse
+                 dw      0              ; 0513 00000000000 ; 13: frei (Arbeitszelle zabs liegt jetzt abs auf 07700)
+                 dw      0              ; 0514 00000000000 ; 14: frei (Arbeitszelle aa liegt jetzt abs auf 07701)
                  000     gk_rd          ; 0515 00000200000 ; 15: Doppelpunkt: Sprungzeichen, uebergehen
                  000     gk_rd          ; 0516 00000200000 ; 16: Irrung Satz: Sprungzeichen, uebergehen
-e1:              db      1              ; 0517  ; 17: Arbeitszelle e'
+                 dw      0              ; 0517 00000000000 ; 17: frei (Arbeitszelle e1 liegt jetzt abs auf 07703)
                  dw      10             ; 0520 00000000012 ; 20: Plus: Wert 10
-idx:             db      1              ; 0521  ; 21: Arbeitszelle Suchzeiger bzw. Tabellenwort
-tmp:             db      1              ; 0522  ; 22: Arbeitszelle Tabellenwert bzw. Ziffer
-ea:              db      1              ; 0523  ; 23: Arbeitszelle E * 01000 bzw. k
-ww:              db      1              ; 0524  ; 24: Arbeitszelle Produkt bzw. Exponentenwert
+                 dw      0              ; 0521 00000000000 ; 21: frei (Arbeitszelle idx liegt jetzt abs auf 07706)
+                 dw      0              ; 0522 00000000000 ; 22: frei (Arbeitszelle tmp liegt jetzt abs auf 07707)
+                 dw      0              ; 0523 00000000000 ; 23: frei (Arbeitszelle ea liegt jetzt abs auf 07711)
+                 dw      0              ; 0524 00000000000 ; 24: frei (Arbeitszelle ww liegt jetzt abs auf 07712)
                  dw      11             ; 0525 00000000013 ; 25: e: Wert 11
-pq:              db      1              ; 0526  ; 26: Arbeitszelle p
-cnt:             db      1              ; 0527  ; 27: Arbeitszelle Zaehler
-nn:              db      1              ; 0530  ; 30: Arbeitszelle N
-pwi:             db      1              ; 0531  ; 31: Arbeitszelle Zeiger Zehnerpotenz
+                 dw      0              ; 0526 00000000000 ; 26: frei (Arbeitszelle pq liegt jetzt abs auf 07713)
+                 dw      0              ; 0527 00000000000 ; 27: frei (Arbeitszelle cnt liegt jetzt abs auf 07714)
+                 dw      0              ; 0530 00000000000 ; 30: frei (Arbeitszelle nn liegt jetzt abs auf 07716)
+                 dw      0              ; 0531 00000000000 ; 31: frei (Arbeitszelle pwi liegt jetzt abs auf 07731)
                  000     gk_rd          ; 0532 00000200000 ; 32: WRZL: Sprungzeichen, uebergehen
                  000     gk_te          ; 0533 00000264000 ; 33: Punkt: Sprungzeichen, Eingabeende
-dcnt:            db      1              ; 0534  ; 34: Arbeitszelle Ziffernzaehler bzw. Phase
-pwv:             db      1              ; 0535  ; 35: Arbeitszelle Zehnerpotenz bzw. Vorzeichenmerker
-dg:              db      1              ; 0536  ; 36: Arbeitszelle Ziffer * 01000
+                 dw      0              ; 0534 00000000000 ; 34: frei (Arbeitszelle dcnt liegt jetzt abs auf 07732)
+                 dw      0              ; 0535 00000000000 ; 35: frei (Arbeitszelle pwv liegt jetzt abs auf 07735)
+                 dw      0              ; 0536 00000000000 ; 36: frei (Arbeitszelle dg liegt jetzt abs auf 07736)
                  000     gk_rd          ; 0537 00000200000 ; 37: Um. GB: Sprungzeichen, uebergehen
                  000     gk_mi          ; 0540 00000261000 ; 40: Minus: Sprungzeichen, Vorzeichen
 zif:             dto     0123456789     ; 0541 (10 Zellen) ; 41 bis 52: Ausgabebefehle der Ziffern 0 bis 9
@@ -416,38 +436,4 @@ t10_19:          dwg     1E9            ; 0623 37356326240 ; i=19: 10^9
                  dw      1              ; 0671 00000000001 ; i=17: p
                  dw      -3             ; 0672 77777777775 ; i=18: p
                  dw      -6             ; 0673 77777777772 ; i=19: p
-                 equ     02000          ; Luecke
-;+++ haupt:               ANWAHL               K2                   ; Kanal 2 = Schreibwerk
-haupt:           030     04500          ; 2000 00004500030 ; 4500 oder K2 oder LSL2 oder SW1 Output
-;+++                      KB                                        ; Schreibwerk auf Kleinbuchstaben (KB) schalten
-                 dz      $inkb          ; 2001 ; Umschaltung in Kleinbuchstabe
-;+++                      WRZL                                      ; Zeilenschaltung, danach ist K0 (Eingabe) angewaehlt
-                 dz      $wrzl          ; 2002 ; Zeilenschaltung
-;+++                      ANWAHL               4700
-                 030     04700          ; 2003 00004700030 ; 4700 oder K0 oder SW1 Input oder KON Input
-lese:            211     rwe            ; 2004 00002025211 ; Rueckkehrwort der Eingabe
-                 240     gk_rueck_ein   ; 2005 00000417240 ; in die Rueckkehrzelle von gk_eingabe
-                 000     gk_eingabe     ; 2006 00000174000 ; Zahl einlesen, Ergebnis im AC
-nache:           240     zw             ; 2007 00002027240 ; gk-Zahl merken
-;+++                      ANWAHL               K2                   ; Kanal 2 = Schreibwerk
-                 030     04500          ; 2010 00004500030 ; 4500 oder K2 oder LSL2 oder SW1 Output
-;+++                      KB                                        ; Schreibwerk auf Kleinbuchstaben (KB) schalten
-                 dz      $inkb          ; 2011 ; Umschaltung in Kleinbuchstabe
-                 211     rwa            ; 2012 00002026211 ; Rueckkehrwort der Ausgabe
-                 240     gk_rueck       ; 2013 00000164240 ; in die Rueckkehrzelle von gk_ausgabe
-                 211     zw             ; 2014 00002027211 ; gk-Zahl in den AC
-                 000     gk_ausgabe     ; 2015 00000000000 ; Zahl ausgeben
-;+++ nacha:               WRZL                                      ; Zeilenschaltung, danach ist K0 (Eingabe) angewaehlt
-nacha:           dz      $wrzl          ; 2016 ; Zeilenschaltung
-;+++                      ANWAHL               4700
-                 030     04700          ; 2017 00004700030 ; 4700 oder K0 oder SW1 Input oder KON Input
-                 211     zn             ; 2020 00002030211 ; Zaehler
-                 220     l0011          ; 2021 00000432220 ; - 1
-                 240     zn             ; 2022 00002030240 ; merken
-                 050     lese           ; 2023 00002004050 ; noch nicht fertig: naechste Zahl
-                 020     0              ; 2024 00000000020 ; Halt
-rwe:             da      nache          ; 2025 00002007000 ; Rueckkehrwort der Eingabe
-rwa:             da      nacha          ; 2026 00002016000 ; Rueckkehrwort der Ausgabe
-zw:              db      1              ; 2027  ; gelesene gk-Zahl
-zn:              dw      10             ; 2030 00000000012 ; Zaehler: 11 Zahlen
 ende:            end

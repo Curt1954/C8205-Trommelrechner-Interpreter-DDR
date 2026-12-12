@@ -1,0 +1,39 @@
+bst5_4 - BIS-Baustein B 5.4: Festkommamultiplikation mit Korrekturfaktor, c = a * b * 10^(-p1) (Karte)
+Stand: 10.12.2026, Quelle Assembler/BIS-Bausteine/Bst5.4/bst5_4.asm (erzeugt von testscripte/b54_lage_sa.py), c82ass wie im Zip, Streifen bst5_4.obj
+Alle Adressen oktal; relativ = Abstand von der Hauptleitadresse HLA.
+
+Zweck:        Festkommamultiplikation a * b, skaliert mit 10^(-p1) (p1 = 0 bis 7), Zahlen im Festkommaformat dwf (Wort = 2 * Z, negativ im Zweierkomplement
+              über 33 Stellen, |Z| höchstens 2147483647); a = R1 (7773), b = R3 (7774)
+Aufruf:       Externbefehl 7542 / 7543; Aufrufwort `p1 * 2^30 + Ansprungzelle * 01000 + 025` (p1 in z0 bis z2), Aufruf immer mit `025`
+Anschlusszellen (der Hilfscode init_54 trägt in beiden Zellen den Sprung `000 <HLA + Einsprung>` ein):
+              7542  Multiplikation ohne Rückspeicherung  Einsprung relativ 0001 (einspr_o): AC := a * b * 10^(-p1), R1 und R3 unverändert
+              7543  Multiplikation mit Rückspeicherung   Einsprung relativ 0004 (einspr_m): R1 := AC := a * b * 10^(-p1), R3 unverändert
+Eingabe:      R1 = a, R3 = b; p1 liest der Baustein selbst aus dem Aufrufwort (Zelle Rückkehradresse - 1); der AC enthält nur das Rückkehrwort.
+              Eingabeworte mit z32 = 1 werden auf z32 = 0 abgeschnitten (Z = Wort / 2)
+Ergebnis:     Betrag = Za * Zb / 10^p1 abgeschnitten (gegen Null, nicht gerundet), Wort = 2 * Betrag, Vorzeichen zuletzt (negativ bei ungleichen Vorzeichen);
+              ein Operand 0 liefert 0; die Zwischenrechnung ist exakt (zweiwortiges Produkt in Basis 2^31)
+Überlauf:     |Ergebnis| größer als 2147483647: künstlicher Überlauf (AC := 2^32 - 1, danach + 1): FUE und US, Halt hinter dem eigenen Additionsbefehl des Bausteins
+              (die Anzeige 7542 des Originals ist nicht nachgebildet); die Wiederaufnahme kehrt ohne Ergebnis zurück (R1 bleibt)
+Leitadresse:  HLA funktional beliebig (ganz relativ, K2 = 1); die zeitoptimierte Lage gilt nur bei einer HLA, die ein Vielfaches von 040 ist (Sektor = Relativadresse mod 040);
+              Eingabe `2 1 aaaa .`; kein PRECOMMAND; geprüft bei HLA 0400, 1040, 1640, 2000 und 2040 (Ladetest, `B54_HLA`).
+              Mit anderen Bausteinen im selben Lauf dürfen sich die Spannen nicht überlappen: die Spanne (höchste Relativadresse) steht in der Assemblerliste bst5_4.dmp;
+              Beispiel zusammen mit B 4.4 und B 5.5: B 4.4 ab 0400, B 5.4 ab 1640, B 5.5 ab 2500 (testscripte/fk_wurzel_bis_test.sh)
+Übersetzung:  relativ ab Rel 0 (Zelle 0000 unbelegt, `equ 0001` am Anfang; das Band beginnt mit `2000000001.`)
+Einsprung:    keiner (Baustein, nur über Anschlusszellen; der vom POSTCOMMAND `110227025.` gestartete Hilfscode init_54 zählt nicht)
+Länge:        Zellenzahl und Lage aus der Assemblerliste bst5_4.dmp (`Assembler/asm_und_test.sh` oder der Ladetest liefert sie); der Hilfscode init_54 liegt hinter allen
+              bleibenden Zellen und ist nach dem Laden frei
+Arbeitszellen: alle im Arbeitsbereich 7700 bis 7777 (absolut, nie verschoben, keine Zelle in den Spuren des Bausteins; nicht gesperrt nach Tabelle 11 der BIS-Dokumentation):
+              7700 7701 7735 7736 7737 7744 7745 7746 7751 7752 7757 7760 7764 7767; R1 (7773) bei 7543 beschrieben, sonst nur gelesen, R3 (7774) nur gelesen;
+              nicht die dauerhaften Zellen jw0 bis jw9 von B 4.4 (7703 7706 7707 7711 7712 7713 7714 7716 7731 7732)
+Arbeitsspuren: keine; der Drehbefehl 616 liest die Nullzelle 7644 des Minimalprogramms (12 Drehungen), schreibt nicht
+Read-only:    Der Baustein schreibt zur Laufzeit in keine Zelle seiner eigenen Spuren und nie unter 02000: laden unter Bahnsperrenschalter BASP 100000, ausführen unter BASP 111111;
+              Nachweis im Ladetest (Read-only-Prüfung)
+Laden:        B 1.1 auf der Trommel (Benutzer-Script trommel-vorbereiten_BIS-Minimalprogramm.sh); `2 1 aaaa .` tippen, dann Streifen; der Sofortbefehl `110227025.` am Streifenende
+              (POSTCOMMAND) startet init_54; Halt in sx (Zelle 0040, BZ 0041, US 1); weiter mit HGR; R allein wiederholt den Sofortbefehl
+POSTCOMMAND: Pflicht (Initialisierungszweig)
+Tasten:       H G K0 SW R, `2 1 aaaa .` tippen, K1 (Streifen in Leser 1) oder K2 (Leser 2)
+Assemblieren: `;#VERSCHIEBEGRENZE=07540`, `--BAUSTEIN --OHNE-ENDEKZ` (kein `/` am Streifenende)
+Prüfung:      Assembler/BIS-Bausteine/Bst5.4/bst5_4_ladetest.sh (Rückgabecode 0; Laden, Vergleich mit der Assemblerliste, Betrieb mit allen Fällen von 7542 und 7543,
+              Read-only; Leitadresse mit B54_HLA wählbar); direkter Testrahmen: `Assembler/asm_und_test.sh BIS-Bausteine/Bst5.4/direkt direkt` und `ueber1` bis `ueber4`
+Besonderheiten: Der Korrekturfaktor p1 wird vom Baustein selbst angewandt (fk_mul kennt ihn nicht); p1 > 7 ist nicht vorgesehen
+Optimierung:  Status: abgeschlossen am 10.12.2026 (Auftrag des Inhabers "B 5.4 vollständig optimieren"; Entscheidung von Claude, weil fünf weitere Suchläufe keinen Gewinn mehr brachten). Aufbau wie B 5.5 umgesetzt (kleinerer Betrag als Multiplikator, Horner von oben, Tabelle 10^p1, Division wie B 5.5, Sonderwege a = 0, b = 0, p1 = 0), Lage mit b54_lage_sa.py gesucht (Keime 31 bis 36 von der Zwischenlage aus, danach Keim 34 vom besten Stand; Aufruf im Kopf der .asm; zuletzt Keime 41 bis 44 vom Stand Keim 34 ohne Verbesserung). Weitere Lagesuche nur auf neue Anweisung des Inhabers. Mittel: testscripte/b54_lage.py, b54_lage_sa.py, b54_messen.sh (Takte je Aufruf); Messwerte im Stand der jeweiligen Lieferung (aufgabe, aufgabe_historie).

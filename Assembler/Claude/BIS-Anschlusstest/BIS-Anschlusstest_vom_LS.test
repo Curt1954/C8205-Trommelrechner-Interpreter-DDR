@@ -1,6 +1,7 @@
 Trommeldatei:
-#DOK-0001 BIS-Anschlusstest: BIS-Objektcode-Hauptprogramm (geladen mit 2 1 2000 . auf 02000); jede Anschlusszelle 0203 bis 0211, 0220, 0222, 0224 enthält nach dem Laden einen Aufruf 025 auf eine eigene Einsprungstelle,
-#DOK-0001         die das Rückkehrwort sichert, Kanal 2 (SW1) anwählt, das Kennzeichen K1 druckt, eine Zeilenschaltung gibt und über das gesicherte Rückkehrwort zum BIS-Minimalprogramm (lb_neu, nächstes Kennzeichen) zurückkehrt.
+#DOK-0001 BIS-Anschlusstest: BIS-Objektcode-Hauptprogramm (geladen mit 2 1 2000 . auf 02000); jede Anschlusszelle 0203 bis 0211, 0220, 0222, 0224 enthält nach dem Laden einen unbedingten Sprung `000 <Einsprung>`
+#DOK-0001         auf eine eigene Einsprungstelle (das BIS-Minimalprogramm ruft die Anschlusszelle mit 025 auf, im AC steht das Rückkehrwort; vor dem Laden steht dort ein Stopp `.STOP <eigene Adresse>`),
+#DOK-0001         die das Rückkehrwort sichert, Kanal 2 (SW1) anwählt, das Kennzeichen K1 druckt, eine Zeilenschaltung gibt und über das gesicherte Rückkehrwort zum BIS-Minimalprogramm (PA1 bzw. PB1, nächstes Kennzeichen) zurückkehrt.
 #PROT STUFE=2
 #TROMMEL=LEER
 0000: 00000213240 # einsprung3: 240 rs
@@ -16,7 +17,7 @@ Trommeldatei:
 0012: 00001170030
 0013: 00000230030
 0014: 00002720030 # dz $wrzl ; Zeilenschaltung
-0015: 00000212000 # 000 rs-1 ; Rückkehr über das gesicherte Rückkehrwort (000 0167 -> lb_neu): nächstes Kennzeichen
+0015: 00000212000 # 000 rs-1 ; Rückkehr über das gesicherte Rückkehrwort (000 7750 -> PA1, pa_ret): AC speichern, nächstes Kennzeichen
 0016: 00000213240 # einsprung4: 240 rs
 0017: 00004500030 # 030 a_kanal
 0020: 00000570030 # dtm K1 = 4
@@ -30,7 +31,7 @@ Trommeldatei:
 0030: 00001170030
 0031: 00000040030
 0032: 00002720030 # dz $wrzl ; Zeilenschaltung
-0033: 00000212000 # 000 rs-1 ; Rückkehr über das gesicherte Rückkehrwort (000 0167 -> lb_neu): nächstes Kennzeichen
+0033: 00000212000 # 000 rs-1 ; Rückkehr über das gesicherte Rückkehrwort (000 7750 -> PA1, pa_ret): AC speichern, nächstes Kennzeichen
 0034: 00000213240 # einsprung5: 240 rs
 0035: 00004500030 # 030 a_kanal
 0036: 00000570030 # dtm K1 = 5
@@ -44,7 +45,7 @@ Trommeldatei:
 0046: 00001170030
 0047: 00000250030
 0050: 00002720030 # dz $wrzl
-0051: 00000212000 # 000 rs-1 ; Rückkehr über das gesicherte Rückkehrwort (000 0167 -> lb_neu): nächstes Kennzeichen
+0051: 00000212000 # 000 rs-1 ; Rückkehr über das gesicherte Rückkehrwort (000 7750 -> PA1, pa_ret): AC speichern, nächstes Kennzeichen
 0052: 00000213240 # einsprung6: 240 rs
 0053: 00004500030 # 030 a_kanal
 0054: 00000570030 # dtm K1 = 6
@@ -58,7 +59,7 @@ Trommeldatei:
 0064: 00001170030
 0065: 00000260030
 0066: 00002720030 # dz $wrzl
-0067: 00000212000 # 000 rs-1 ; Rückkehr über das gesicherte Rückkehrwort (000 0167 -> lb_neu): nächstes Kennzeichen
+0067: 00000212000 # 000 rs-1 ; Rückkehr über das gesicherte Rückkehrwort (000 7750 -> PA1, pa_ret): AC speichern, nächstes Kennzeichen
 0070: 00000213240 # einsprung7: 240 rs
 0071: 00004500030 # 030 a_kanal
 0072: 00000570030 # dtm K1 = 7
@@ -72,7 +73,7 @@ Trommeldatei:
 0102: 00001170030
 0103: 00000070030
 0104: 00002720030 # dz $wrzl
-0105: 00000212000 # 000 rs-1 ; Rückkehr über das gesicherte Rückkehrwort (000 0167 -> lb_neu): nächstes Kennzeichen
+0105: 00000212000 # 000 rs-1 ; Rückkehr über das gesicherte Rückkehrwort (000 7750 -> PA1, pa_ret): AC speichern, nächstes Kennzeichen
 0106: 00000213240 # einsprung8: 240 rs
 0107: 00004500030 # 030 a_kanal
 0110: 00000570030 # dtm K1 = 8
@@ -86,7 +87,7 @@ Trommeldatei:
 0120: 00001170030
 0121: 00000100030
 0122: 00002720030 # dz $wrzl
-0123: 00000212000 # 000 rs-1 ; Rückkehr über das gesicherte Rückkehrwort (000 0167 -> lb_neu): nächstes Kennzeichen
+0123: 00000212000 # 000 rs-1 ; Rückkehr über das gesicherte Rückkehrwort (000 7750 -> PA1, pa_ret): AC speichern, nächstes Kennzeichen
 0124: 00000213240 # einsprung9: 240 rs
 0125: 00004500030 # 030 a_kanal
 0126: 00000570030 # dtm K1 = 9
@@ -100,7 +101,7 @@ Trommeldatei:
 0136: 00001170030
 0137: 00000310030
 0140: 00002720030 # dz $wrzl
-0141: 00000212000 # 000 rs-1 ; Rückkehr über das gesicherte Rückkehrwort (000 0167 -> lb_neu): nächstes Kennzeichen
+0141: 00000212000 # 000 rs-1 ; Rückkehr über das gesicherte Rückkehrwort (000 7750 -> PA1, pa_ret): AC speichern, nächstes Kennzeichen
 0142: 00000213240 # einsprung_plus: 240 rs
 0143: 00004500030 # 030 a_kanal
 0144: 00000570030 # dtm K1 = +
@@ -114,7 +115,7 @@ Trommeldatei:
 0154: 00001170030
 0155: 00000400030
 0156: 00002720030 # dz $wrzl
-0157: 00000212000 # 000 rs-1 ; Rückkehr über das gesicherte Rückkehrwort (000 0167 -> lb_neu): nächstes Kennzeichen
+0157: 00000212000 # 000 rs-1 ; Rückkehr über das gesicherte Rückkehrwort (000 7750 -> PA1, pa_ret): AC speichern, nächstes Kennzeichen
 0160: 00000213240 # einsprung_B: 240 rs
 0161: 00004500030 # 030 a_kanal
 0162: 00000570030 # dtm K1 = B
@@ -127,7 +128,7 @@ Trommeldatei:
 0171: 00000320030
 0172: 00000620030
 0173: 00002720030 # dz $wrzl
-0174: 00000212000 # 000 rs-1 ; Rückkehr über das gesicherte Rückkehrwort (000 0167 -> lb_neu): nächstes Kennzeichen
+0174: 00000212000 # 000 rs-1 ; Rückkehr über das gesicherte Rückkehrwort (000 7705 -> PB1, rs0): nichts speichern, nächstes Kennzeichen
 0175: 00000213240 # einsprung_D: 240 rs
 0176: 00004500030 # 030 a_kanal
 0177: 00000570030 # dtm K1 = D
@@ -140,7 +141,7 @@ Trommeldatei:
 0206: 00000320030
 0207: 00000640030
 0210: 00002720030 # dz $wrzl
-0211: 00000212000 # 000 rs-1 ; Rückkehr über das gesicherte Rückkehrwort (000 0167 -> lb_neu): nächstes Kennzeichen
+0211: 00000212000 # 000 rs-1 ; Rückkehr über das gesicherte Rückkehrwort (000 7705 -> PB1, rs0): nichts speichern, nächstes Kennzeichen
 0212: 00004500030 # 030 e_kanal ; Kanal 2 (Eingabe Leser 2) wieder anwählen: das nächste Kennzeichen K1 kommt von Leser 2 (bisher K0-SW)
 0214: 00000213240 # fill_anschl: 240 rs ; Rücksprung sichern
 0215: 00000322060 # 060 muell ; damit wegen der disjunktivern Verknüpfung nach Taste ST (mit 240 --> 260) mit dem nächsten
@@ -212,15 +213,18 @@ Trommeldatei:
 0317: 00002720030 # dz $wrzl ; Zeilenschaltung
 0320: 00004600030 # 030 lb_kanal ; Kanal, von dem das Lochbandende gelesen werden kann
 0321: 00000213000 # 000 rs
-0323: 00000000025 # bef3: 025 einsprung3 ; K1 = 3
-0324: 00000016025 # bef4: 025 einsprung4
-0325: 00000034025 # bef5: 025 einsprung5
-0326: 00000052025 # bef6: 025 einsprung6
-0327: 00000070025 # bef7: 025 einsprung7
-0330: 00000106025 # bef8: 025 einsprung8
-0331: 00000124025 # bef9: 025 einsprung9
-0332: 00000142025 # befp: 025 einsprung_plus
-0333: 00000160025 # befb: 025 einsprung_B
-0334: 00000175025 # befd: 025 einsprung_D
+0323: 00000000000 # bef3: 000 einsprung3 ; K1 = 3
+0324: 00000016000 # bef4: 000 einsprung4
+0325: 00000034000 # bef5: 000 einsprung5
+0326: 00000052000 # bef6: 000 einsprung6
+0327: 00000070000 # bef7: 000 einsprung7
+0330: 00000106000 # bef8: 000 einsprung8
+0331: 00000124000 # bef9: 000 einsprung9
+0332: 00000142000 # befp: 000 einsprung_plus
+0333: 00000160000 # befb: 000 einsprung_B
+0334: 00000175000 # befd: 000 einsprung_D
 Tastenfolge:
 H G R
+
+Prüfungen:
+US=1
